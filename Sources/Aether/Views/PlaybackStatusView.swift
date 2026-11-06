@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PlaybackStatusView: View {
+    @Environment(\.openSettings) private var openSettings
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var displays: DisplayManager
@@ -65,7 +66,7 @@ struct PlaybackStatusView: View {
                         }
                         .help("Manual pause; other power protections remain active")
                     }
-                    SettingsLink { Image(systemName: "gearshape") }
+                    Button { openSettings() } label: { Image(systemName: "gearshape") }
                         .help("Settings (⌘,)")
                         .accessibilityLabel("Open Aether Settings")
                 }

@@ -58,6 +58,9 @@ jobs:
           codesign --force --deep --sign - build/Aether.app
           codesign --verify --deep --strict build/Aether.app
 
+      - name: Launch packaged app smoke tests
+        run: python3 Packaging/launch-smoke-test.py build/Aether.app/Contents/MacOS/Aether
+
       - name: Create downloadable ZIP
         run: ditto -c -k --sequesterRsrc --keepParent build/Aether.app "build/Aether-${AETHER_VERSION}-${AETHER_BUILD}-arm64.zip"
 

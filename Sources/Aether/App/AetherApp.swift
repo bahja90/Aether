@@ -10,13 +10,14 @@ struct AetherApp: App {
     @StateObject private var system = SystemStateMonitor()
     @StateObject private var launchAtLogin = LaunchAtLoginManager()
     @StateObject private var updates = UpdateService()
-    @StateObject private var preferences = AppPreferences()
+    // Keep preference notifications in the window views, outside Scene rebuilding.
+    @State private var preferences = AppPreferences()
+    @AppStorage("Aether.ShowMenuBar") private var showMenuBar = true
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(preferences)
-                .preferredColorScheme(preferences.appearance.colorScheme)
                 .environmentObject(library)
                 .environmentObject(engine)
                 .environmentObject(displays)
@@ -48,7 +49,6 @@ struct AetherApp: App {
         Settings {
             SettingsView()
                 .environmentObject(preferences)
-                .preferredColorScheme(preferences.appearance.colorScheme)
                 .environmentObject(engine)
                 .environmentObject(displays)
                 .environmentObject(library)
@@ -57,7 +57,7 @@ struct AetherApp: App {
                 .environmentObject(updates)
         }
 
-        MenuBarExtra("Aether", systemImage: engine.isSuspended ? "pause.circle" : "sparkles", isInserted: $preferences.showMenuBar) {
+        MenuBarExtra("Aether", systemImage: "sparkles", isInserted: $showMenuBar) {
             MenuBarView()
                 .environmentObject(library)
                 .environmentObject(engine)

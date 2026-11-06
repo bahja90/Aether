@@ -1,4 +1,12 @@
-# Aether 0.38 release candidate
+# Aether 0.39 crash-fix candidate
+
+## Current investigation
+
+The supplied 0.38 (17) crash report shows stack exhaustion during recursive SwiftUI AppGraph/scene updates (over 1,700 recursion levels), entering AetherApp.body and Scene.commands. It does not establish the exact setter or prove a framework defect.
+
+The mitigation removes preference ObservableObject observation from the App scene owner, moves appearance handling into window views, uses AppStorage for menu insertion, ignores redundant visibility writes and replaces SettingsLink with the openSettings action. These target the new scene/window feedback paths introduced in 0.38.
+
+New build gate: launch the packaged app for 20 seconds in System/menu-visible and Dark/menu-hidden configurations. Unit tests alone did not exercise this path. Local Python syntax and configuration checks can run here; native launch/Swift tests remain pending an approved build. The CI runner uses macOS 15, so successful CI cannot prove compatibility with the affected macOS 27.2. Physical confirmation is required.
 
 ## Settings and reliability batch
 

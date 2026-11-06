@@ -15,7 +15,15 @@ final class AppPreferences: ObservableObject {
     @Published var useWallpaperColors: Bool { didSet { defaults.set(useWallpaperColors, forKey: "Aether.WallpaperColors") } }
     @Published var animatePreviews: Bool { didSet { defaults.set(animatePreviews, forKey: "Aether.AnimatePreviews") } }
     @Published var restoreOnLaunch: Bool { didSet { defaults.set(restoreOnLaunch, forKey: "Aether.RestoreOnLaunch") } }
-    @Published var showMenuBar: Bool { didSet { defaults.set(showMenuBar, forKey: "Aether.ShowMenuBar") } }
+    @Published private var menuBarVisible: Bool
+    var showMenuBar: Bool {
+        get { menuBarVisible }
+        set {
+            guard newValue != menuBarVisible else { return }
+            menuBarVisible = newValue
+            defaults.set(newValue, forKey: "Aether.ShowMenuBar")
+        }
+    }
     @Published var sceneFPS: Int { didSet {
         let valid = Self.validFPS(sceneFPS)
         if valid != sceneFPS { sceneFPS = valid }
@@ -25,10 +33,10 @@ final class AppPreferences: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         appearance = AppAppearance(rawValue: defaults.string(forKey: "Aether.Appearance") ?? "") ?? .system
-        useWallpaperColors = defaults.object(forKey: "Aether.WallpaperColors") as? Bool ?? true
-        animatePreviews = defaults.object(forKey: "Aether.AnimatePreviews") as? Bool ?? true
-        restoreOnLaunch = defaults.object(forKey: "Aether.RestoreOnLaunch") as? Bool ?? true
-        showMenuBar = defaults.object(forKey: "Aether.ShowMenuBar") as? Bool ?? true
+        useWallpaperColors = defaults.object(forKey: "Aether.WallpaperColors") == nil ? true : defaults.bool(forKey: "Aether.WallpaperColors")
+        animatePreviews = defaults.object(forKey: "Aether.AnimatePreviews") == nil ? true : defaults.bool(forKey: "Aether.AnimatePreviews")
+        restoreOnLaunch = defaults.object(forKey: "Aether.RestoreOnLaunch") == nil ? true : defaults.bool(forKey: "Aether.RestoreOnLaunch")
+        menuBarVisible = defaults.object(forKey: "Aether.ShowMenuBar") == nil ? true : defaults.bool(forKey: "Aether.ShowMenuBar")
         sceneFPS = Self.validFPS(defaults.object(forKey: "Aether.SceneFPS") as? Int ?? 30)
     }
 

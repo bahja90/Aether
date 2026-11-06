@@ -9,7 +9,19 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.38] - Unreleased
+## [0.39] - Unreleased
+
+### Fixed
+
+- Isolate preference observation and color-scheme changes from App scene construction to address the recursive SwiftUI scene-update crash reported on macOS 27.2.
+- Use AppStorage for MenuBarExtra insertion and ignore duplicate menu-visibility writes.
+- Use the openSettings action from a regular button instead of SettingsLink in the playback panel.
+
+### Added
+
+- A regression test for repeated visibility writes and packaged-app launch smoke tests with visible/hidden menu bar before artifact upload.
+
+## [0.38] - 2026-11-07
 
 ### Added
 

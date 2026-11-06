@@ -28,6 +28,7 @@ struct SettingsView: View {
         }
         .padding(18)
         .frame(width: 680, height: 520)
+        .preferredColorScheme(preferences.appearance.colorScheme)
         .onAppear { launchAtLogin.refresh() }
         .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
