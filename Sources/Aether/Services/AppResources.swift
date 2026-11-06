@@ -15,6 +15,13 @@ enum AppResources {
         }
 
         for container in candidateContainers() {
+            let directURL = container
+                .appendingPathComponent(name)
+                .appendingPathExtension(fileExtension)
+            if FileManager.default.fileExists(atPath: directURL.path) {
+                return directURL
+            }
+
             let bundleURL = container.appendingPathComponent(resourceBundleName, isDirectory: true)
             if let bundle = Bundle(url: bundleURL),
                let url = bundle.url(forResource: name, withExtension: fileExtension) {
@@ -36,6 +43,20 @@ enum AppResources {
                 directory.deleteLastPathComponent()
             }
         }
+
+#if DEBUG
+        // SwiftPM tests execute from an XCTest bundle rather than the app
+        // executable. Keep source resources discoverable for debug/test runs;
+        // this path is excluded from release builds.
+        let packageRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        candidates.append(
+            packageRoot.appendingPathComponent("Sources/Aether/Resources", isDirectory: true)
+        )
+#endif
 
         var seen = Set<String>()
         return candidates.filter { seen.insert($0.standardizedFileURL.path).inserted }

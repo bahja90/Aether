@@ -51,7 +51,7 @@
 
 ## Release verification
 
-- Confirm Settings displays version `0.32` and the expected build number.
+- Confirm Settings displays version `0.33` and the expected build number.
 - Confirm the binary reports only `arm64`.
 - Confirm the privacy manifest is present.
 - Export diagnostics and verify no wallpaper content or personal data appears.

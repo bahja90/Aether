@@ -9,7 +9,13 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.32] - Unreleased
+## [0.33] - Unreleased
+
+### Fixed
+
+- SwiftPM debug and XCTest resource discovery used by the packaged-catalog regression test
+
+## [0.32] - 2026-11-06
 
 ### Fixed
 
