@@ -5,7 +5,12 @@ import SwiftUI
 @MainActor
 final class WallpaperEngine: ObservableObject {
     @Published var playbackRate: Float = 1
-    @Published var isMuted = true
+    @Published var isMuted = true {
+        didSet {
+            desktopWindows.compactMap { $0.contentView as? PlayerDesktopView }
+                .forEach { $0.player.isMuted = isMuted }
+        }
+    }
     @Published var pauseOnBattery = true
     @Published var pauseForFullScreenApps = true
     @Published private(set) var activeWallpaper: Wallpaper?
@@ -27,7 +32,7 @@ final class WallpaperEngine: ObservableObject {
             } else {
                 installImage(url: url, in: window)
             }
-            window.orderFrontRegardless()
+            window.orderBack(nil)
             desktopWindows.append(window)
         }
         activeWallpaper = wallpaper
@@ -63,6 +68,8 @@ final class WallpaperEngine: ObservableObject {
         window.ignoresMouseEvents = true
         window.hasShadow = false
         window.isOpaque = true
+        window.backgroundColor = .black
+        window.isReleasedWhenClosed = false
         return window
     }
 
