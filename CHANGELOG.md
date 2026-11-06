@@ -9,6 +9,17 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
+## [0.32] - Unreleased
+
+### Fixed
+
+- Launch crash caused by SwiftPM resource lookup inside the packaged macOS app
+- Release packaging now verifies and installs the catalog and privacy manifest in standard app resource locations
+
+### Added
+
+- Regression coverage for locating and decoding the packaged wallpaper catalog
+
 ## [0.31] - Unreleased
 
 ### Fixed

@@ -156,7 +156,7 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     private func bundledCatalog() -> [Wallpaper] {
-        guard let url = Bundle.module.url(forResource: "catalog", withExtension: "json"),
+        guard let url = AppResources.url(forResource: "catalog", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let manifest = try? JSONDecoder().decode(CatalogManifest.self, from: data),
               !manifest.wallpapers.isEmpty else { return Wallpaper.samples }

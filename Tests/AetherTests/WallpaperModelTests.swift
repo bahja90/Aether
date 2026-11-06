@@ -2,6 +2,13 @@ import XCTest
 @testable import Aether
 
 final class WallpaperModelTests: XCTestCase {
+    func testPackagedCatalogCanBeLocatedAndDecoded() throws {
+        let url = try XCTUnwrap(AppResources.url(forResource: "catalog", withExtension: "json"))
+        let data = try Data(contentsOf: url)
+        let catalog = try JSONDecoder().decode(CatalogManifest.self, from: data)
+        XCTAssertFalse(catalog.wallpapers.isEmpty)
+    }
+
     func testDisplayClassification() {
         let display = DisplayProfile(
             id: "1", name: "4K Display",

@@ -47,9 +47,12 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $AETHER_VERSION" build/Aether.app/Contents/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $AETHER_BUILD" build/Aether.app/Contents/Info.plist
           RESOURCE_BUNDLE="$(swift build --configuration release --arch arm64 --show-bin-path)/Aether_Aether.bundle"
-          if [ -d "$RESOURCE_BUNDLE" ]; then
-            cp -R "$RESOURCE_BUNDLE" build/Aether.app/Contents/Resources/
-          fi
+          test -d "$RESOURCE_BUNDLE"
+          cp -R "$RESOURCE_BUNDLE" build/Aether.app/Contents/Resources/
+          cp "$RESOURCE_BUNDLE/catalog.json" build/Aether.app/Contents/Resources/catalog.json
+          cp "$RESOURCE_BUNDLE/PrivacyInfo.xcprivacy" build/Aether.app/Contents/Resources/PrivacyInfo.xcprivacy
+          test -f build/Aether.app/Contents/Resources/catalog.json
+          test -f build/Aether.app/Contents/Resources/PrivacyInfo.xcprivacy
           codesign --force --deep --sign - build/Aether.app
           codesign --verify --deep --strict build/Aether.app
 
