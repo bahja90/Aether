@@ -6,12 +6,14 @@ A native macOS prototype for premium static and animated wallpapers.
 
 - Premium SwiftUI discovery gallery and wallpaper detail experience
 - Static image and animated video imports
+- Imported wallpapers are copied into a persistent local Aether library
+- Real image and seamless looping video previews
 - Animated playback speed from 0.25× to 2×
 - Seamless video looping with AVFoundation
 - Desktop-level wallpaper windows on every connected display
 - Settings foundations for battery and full-screen pausing
 
-The included catalog cards are visual placeholders. Import a local image or video to apply a real wallpaper.
+The included catalog cards are visual placeholders. Import a local image or video, preview it, adjust its speed, and apply it to the desktop.
 
 ## Run on macOS
 
