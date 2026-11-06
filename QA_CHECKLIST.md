@@ -2,7 +2,8 @@
 
 ## Installation and lifecycle
 
-- Launch 0.39 on macOS 27.2 with the existing preferences that crashed 0.38; leave it open for at least a minute.
+- Launch 0.40 on macOS 27.2 with existing preferences; verify sidebar/button input responds and memory stabilizes over five minutes.
+- Open the native status menu repeatedly, apply artwork, switch quality, pause/resume, and hide/show it from Settings.
 - Repeatedly toggle menu-bar visibility and switch System/Light/Dark themes; verify no crash or scene-update loop.
 - Open Settings from the status panel and ⌘, with menu visibility both on and off.
 - Launch on an M1-or-newer Mac running macOS 14 or newer.
@@ -91,7 +92,7 @@
 - At the minimum window size, select artwork and verify the details sheet opens, scrolls, closes, and accepts clicks.
 - Widen the gallery area beyond 940 points and confirm details move into the resizable pane; shrink it again and verify no controls clip.
 - Verify large imported images and concept artwork stay inside their preview bounds.
-- Confirm Settings displays version `0.39` and the expected build number.
+- Confirm Settings displays version `0.40` and the expected build number.
 - Confirm the binary reports only `arm64`.
 - Confirm the privacy manifest is present.
 - Export diagnostics and verify no wallpaper content or personal data appears.

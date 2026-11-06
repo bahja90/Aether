@@ -3,16 +3,16 @@ import SwiftUI
 @main
 struct AetherApp: App {
     @NSApplicationDelegateAdaptor(AppLifecycleDelegate.self) private var appDelegate
-    @StateObject private var library = WallpaperLibrary()
-    @StateObject private var engine = WallpaperEngine()
-    @StateObject private var displays = DisplayManager()
-    @StateObject private var automation = AutomationManager()
-    @StateObject private var system = SystemStateMonitor()
-    @StateObject private var launchAtLogin = LaunchAtLoginManager()
-    @StateObject private var updates = UpdateService()
+    @State private var library = WallpaperLibrary()
+    @State private var engine = WallpaperEngine()
+    @State private var displays = DisplayManager()
+    @State private var automation = AutomationManager()
+    @State private var system = SystemStateMonitor()
+    @State private var launchAtLogin = LaunchAtLoginManager()
+    @State private var updates = UpdateService()
     // Keep preference notifications in the window views, outside Scene rebuilding.
     @State private var preferences = AppPreferences()
-    @AppStorage("Aether.ShowMenuBar") private var showMenuBar = true
+    @State private var statusItem: StatusItemController?
 
     var body: some Scene {
         WindowGroup {
@@ -26,24 +26,16 @@ struct AetherApp: App {
                 .environmentObject(launchAtLogin)
                 .environmentObject(updates)
                 .frame(minWidth: 980, minHeight: 680)
+                .task {
+                    if statusItem == nil {
+                        statusItem = StatusItemController(preferences: preferences, engine: engine,
+                            library: library, displays: displays, system: system, automation: automation)
+                    }
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .commands {
-            CommandGroup(after: .newItem) {
-                Button("Import Wallpaper…") { library.presentImporter = true }
-                    .keyboardShortcut("o")
-            }
-            CommandMenu("Wallpaper") {
-                Button(engine.isManuallyPaused ? "Resume Animation" : "Pause Animation") {
-                    engine.isManuallyPaused.toggle()
-                    engine.updatePlaybackPolicy(system: system)
-                }
-                .keyboardShortcut("p", modifiers: [.command, .option])
-                .disabled(engine.assignments.isEmpty)
-                Button("Stop All Wallpapers") { engine.removeCurrentWallpaper() }
-                    .keyboardShortcut(".", modifiers: [.command, .option])
-                    .disabled(engine.assignments.isEmpty)
-            }
+            WallpaperCommands(library: library, engine: engine, system: system)
         }
 
         Settings {
@@ -57,14 +49,28 @@ struct AetherApp: App {
                 .environmentObject(updates)
         }
 
-        MenuBarExtra("Aether", systemImage: "sparkles", isInserted: $showMenuBar) {
-            MenuBarView()
-                .environmentObject(library)
-                .environmentObject(engine)
-                .environmentObject(displays)
-                .environmentObject(automation)
-                .environmentObject(system)
+    }
+}
+
+private struct WallpaperCommands: Commands {
+    @ObservedObject var library: WallpaperLibrary
+    @ObservedObject var engine: WallpaperEngine
+    let system: SystemStateMonitor
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
         }
-        .menuBarExtraStyle(.menu)
+        CommandMenu("Wallpaper") {
+            Button(engine.isManuallyPaused ? "Resume Animation" : "Pause Animation") {
+                engine.isManuallyPaused.toggle()
+                engine.updatePlaybackPolicy(system: system)
+            }
+            .keyboardShortcut("p", modifiers: [.command, .option])
+            .disabled(engine.assignments.isEmpty)
+            Button("Stop All Wallpapers") { engine.removeCurrentWallpaper() }
+                .keyboardShortcut(".", modifiers: [.command, .option])
+                .disabled(engine.assignments.isEmpty)
+        }
     }
 }

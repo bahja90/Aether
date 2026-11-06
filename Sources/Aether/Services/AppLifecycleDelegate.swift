@@ -2,11 +2,21 @@ import AppKit
 
 @MainActor
 final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
+    private var responsivenessProbe: Timer?
     func applicationDidFinishLaunching(_ notification: Notification) {
         CrashRecoveryService.shared.startSession()
+        if let path = ProcessInfo.processInfo.environment["AETHER_SMOKE_HEARTBEAT"] {
+            let timer = Timer(timeInterval: 0.5, repeats: true) { _ in
+                let stamp = String(ProcessInfo.processInfo.systemUptime)
+                try? stamp.write(toFile: path, atomically: true, encoding: .utf8)
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            responsivenessProbe = timer
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        responsivenessProbe?.invalidate()
         CrashRecoveryService.shared.finishSession()
     }
 }

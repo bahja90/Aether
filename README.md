@@ -4,7 +4,7 @@ A native macOS application for premium static and animated wallpapers.
 
 The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
 
-Current development version: **0.39**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+Current development version: **0.40**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
 
 Production signing, notarization, and update-hosting requirements are tracked in `RELEASE_CHECKLIST.md`; private test builds remain ad-hoc signed.
 

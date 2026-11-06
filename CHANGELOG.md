@@ -9,7 +9,20 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.39] - Unreleased
+## [0.40] - Unreleased
+
+### Changed
+
+- Replace the SwiftUI MenuBarExtra scene with an AppKit status item; rebuild its menu only on opening.
+- Scope observable model updates to window views and commands rather than the App scene owner.
+- Apply appearance directly to each native window with equality guards instead of scene preference propagation.
+- Require a main-run-loop heartbeat during packaged-app launch tests; an alive but hung process fails.
+
+### Investigation
+
+- The supplied macOS 27.2 sample of 0.39 shows a busy SwiftUI graph/menu update loop and 2.3 GB footprint. These changes remove implicated integration paths; confirmation on the affected OS is pending.
+
+## [0.39] - 2026-11-07
 
 ### Fixed
 

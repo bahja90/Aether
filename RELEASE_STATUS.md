@@ -1,4 +1,12 @@
-# Aether 0.39 crash-fix candidate
+# Aether 0.40 responsiveness candidate
+
+## New evidence and mitigation
+
+The supplied 0.39 process sample captures all 1,186 main-thread samples within run-loop SwiftUI view/app graph and menu/status-host work. The footprint is 2.3 GB. It supports UI update livelock rather than waiting for a decoder, but cannot prove a single application setter or Apple framework defect.
+
+0.40 removes MenuBarExtra, keeps an AppKit status item, limits model observation to views/commands and applies guarded window appearance directly. The native menu is built only when opened. Startup tests now require repeated main-run-loop heartbeats instead of merely process survival.
+
+Swift compilation, native menu interaction, memory behavior and responsiveness on macOS 27.2 remain pending. The CI environment is macOS 15. Local syntax/configuration checks do not establish resolution of the reported hang.
 
 ## Current investigation
 

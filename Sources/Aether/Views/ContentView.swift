@@ -107,7 +107,7 @@ struct ContentView: View {
         }
         .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .safeAreaInset(edge: .bottom, spacing: 0) { PlaybackStatusView() }
-        .preferredColorScheme(preferences.appearance.colorScheme)
+        .background(WindowAppearance(appearance: preferences.appearance))
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
