@@ -50,7 +50,7 @@ final class WallpaperLibrary: ObservableObject {
         wallpapers.first { $0.id == id }
     }
 
-    func importWallpaper(from url: URL) {
+    func importWallpaper(from url: URL) async {
         let hasAccess = url.startAccessingSecurityScopedResource()
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
 
@@ -59,6 +59,15 @@ final class WallpaperLibrary: ObservableObject {
             guard supportedVideoExtensions.contains(ext) || supportedImageExtensions.contains(ext) else {
                 throw ImportFailure.unsupportedFormat
             }
+            let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
+            let candidate = Wallpaper(
+                title: url.deletingPathExtension().lastPathComponent,
+                collection: "My Wallpapers", category: .other, kind: kind,
+                sourceURL: url,
+                palette: .init(primary: "222632", secondary: "58667A", accent: "B9C8D8"),
+                variants: []
+            )
+            let report = try await WallpaperAssetInspector.inspect(candidate)
             let folder = try wallpaperFolder()
             let safeName = url.deletingPathExtension().lastPathComponent
                 .replacingOccurrences(of: "/", with: "-")
@@ -67,12 +76,10 @@ final class WallpaperLibrary: ObservableObject {
                 .appendingPathExtension(ext)
             try FileManager.default.copyItem(at: url, to: destination)
 
-            let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
-            let dimensions = mediaDimensions(for: destination, kind: kind)
             let variant = WallpaperVariant(
-                pixelWidth: dimensions.width,
-                pixelHeight: dimensions.height,
-                label: resolutionLabel(width: dimensions.width)
+                pixelWidth: report.pixelWidth,
+                pixelHeight: report.pixelHeight,
+                label: resolutionLabel(width: report.pixelWidth)
             )
             let item = Wallpaper(
                 title: safeName,
@@ -98,12 +105,13 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     func setPlaybackRate(_ rate: Float, for wallpaper: Wallpaper) {
+        guard rate.isFinite, (0.25...2).contains(rate) else { return }
         update(id: wallpaper.id) { $0.playbackRate = rate }
     }
 
     func setLoopRange(start: Double?, end: Double?, for wallpaper: Wallpaper) {
         update(id: wallpaper.id) {
-            guard let start, let end, start >= 0, end > start else {
+            guard let start, let end, start.isFinite, end.isFinite, start >= 0, end > start else {
                 $0.loopStart = nil
                 $0.loopEnd = nil
                 return

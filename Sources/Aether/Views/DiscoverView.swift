@@ -171,6 +171,7 @@ private struct FeaturedCard: View {
 struct WallpaperCard: View {
     let wallpaper: Wallpaper
     @EnvironmentObject private var displays: DisplayManager
+    @EnvironmentObject private var library: WallpaperLibrary
 
     private var compatibility: String {
         guard let display = displays.displays.first,
@@ -181,7 +182,10 @@ struct WallpaperCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .topTrailing) {
-                WallpaperMediaView(wallpaper: wallpaper, playbackRate: wallpaper.playbackRate)
+                WallpaperMediaView(
+                    wallpaper: wallpaper, playbackRate: wallpaper.playbackRate,
+                    isPlaybackEnabled: library.previewedWallpaper?.id == wallpaper.id
+                )
                     .aspectRatio(16 / 10, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 Label(wallpaper.kind.rawValue, systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")

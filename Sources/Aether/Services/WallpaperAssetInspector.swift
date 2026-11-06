@@ -28,6 +28,7 @@ enum WallpaperAssetInspector {
 
         let values = try url.resourceValues(forKeys: [.fileSizeKey])
         let fileSize = Int64(values.fileSize ?? 0)
+        guard fileSize > 0 else { throw InspectionFailure.unreadableMedia }
 
         if wallpaper.kind == .staticImage {
             guard let image = NSImage(contentsOf: url),
@@ -54,9 +55,15 @@ enum WallpaperAssetInspector {
         let naturalSize = try await track.load(.naturalSize)
         let transform = try await track.load(.preferredTransform)
         let transformed = naturalSize.applying(transform)
-        let width = max(Int(abs(transformed.width)), 1)
-        let height = max(Int(abs(transformed.height)), 1)
+        guard transformed.width.isFinite, transformed.height.isFinite,
+              abs(transformed.width) >= 1, abs(transformed.height) >= 1,
+              abs(transformed.width) < 100_000, abs(transformed.height) < 100_000 else {
+            throw InspectionFailure.unreadableMedia
+        }
+        let width = Int(abs(transformed.width))
+        let height = Int(abs(transformed.height))
         let duration = try await asset.load(.duration).seconds
+        guard duration.isFinite, duration > 0 else { throw InspectionFailure.unreadableMedia }
         let audioTracks = try await asset.loadTracks(withMediaType: .audio)
         let descriptions = try await track.load(.formatDescriptions)
         let codec = descriptions.first.map { fourCC(CMFormatDescriptionGetMediaSubType($0)) }

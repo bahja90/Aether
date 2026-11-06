@@ -7,10 +7,13 @@ final class SystemStateMonitor: ObservableObject {
     @Published private(set) var isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published private(set) var isOnBattery = false
     @Published private(set) var hasFullScreenForegroundApp = false
+    @Published private(set) var isDisplaySleeping = false
+    @Published private(set) var isThermallyConstrained = false
 
     private var powerObserver: NSObjectProtocol?
     private var workspaceObserver: NSObjectProtocol?
     private var timer: Timer?
+    private var lifecycleObservers: [NSObjectProtocol] = []
 
     init() {
         refreshPowerState()
@@ -26,7 +29,25 @@ final class SystemStateMonitor: ObservableObject {
             queue: .main
         ) { [weak self] _ in Task { @MainActor in self?.refreshForegroundState() } }
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.refreshForegroundState() }
+            Task { @MainActor in
+                self?.refreshForegroundState()
+                self?.refreshPowerState()
+            }
+        }
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification] {
+            lifecycleObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.isDisplaySleeping = true }
+            })
+        }
+        for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification] {
+            lifecycleObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    self?.isDisplaySleeping = false
+                    self?.refreshPowerState()
+                    self?.refreshForegroundState()
+                }
+            })
         }
     }
 
@@ -34,10 +55,15 @@ final class SystemStateMonitor: ObservableObject {
         if let powerObserver { NotificationCenter.default.removeObserver(powerObserver) }
         if let workspaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(workspaceObserver) }
         timer?.invalidate()
+        for observer in lifecycleObservers {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
     }
 
     func refreshPowerState() {
         isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
+        let thermal = ProcessInfo.processInfo.thermalState
+        isThermallyConstrained = thermal == .serious || thermal == .critical
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let source = IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() else {
             isOnBattery = false

@@ -17,6 +17,34 @@ struct WallpaperStudioView: View {
     }
 
     var body: some View {
+        GeometryReader { geometry in
+            if geometry.size.width < 860 {
+                VStack(spacing: 0) {
+                    HStack {
+                        Picker("Wallpaper", selection: $selectedID) {
+                            Text("Choose a wallpaper").tag(Optional<UUID>.none)
+                            ForEach(imported) { wallpaper in
+                                Text(wallpaper.title).tag(Optional(wallpaper.id))
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        Button { library.presentImporter = true } label: {
+                            Label("Import", systemImage: "plus")
+                        }
+                    }
+                    .padding(16)
+                    Divider()
+                    editor
+                }
+            } else {
+                wideWorkspace
+            }
+        }
+        .onAppear { selectFirstIfNeeded() }
+        .onChange(of: imported.map(\.id)) { _, _ in selectFirstIfNeeded() }
+    }
+
+    private var wideWorkspace: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Wallpaper Studio")
@@ -50,6 +78,12 @@ struct WallpaperStudioView: View {
 
             Divider()
 
+            editor
+        }
+    }
+
+    @ViewBuilder
+    private var editor: some View {
             if let selectedWallpaper {
                 WallpaperStudioEditor(wallpaper: selectedWallpaper)
                     .id(selectedWallpaper.id)
@@ -61,9 +95,6 @@ struct WallpaperStudioView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-        }
-        .onAppear { selectFirstIfNeeded() }
-        .onChange(of: imported.map(\.id)) { _, _ in selectFirstIfNeeded() }
     }
 
     private func selectFirstIfNeeded() {
@@ -85,6 +116,7 @@ private struct WallpaperStudioEditor: View {
     @State private var loopStart: Double
     @State private var loopEnd: Double
     @State private var exportError: String?
+    @State private var isExporting = false
 
     init(wallpaper: Wallpaper) {
         self.wallpaper = wallpaper
@@ -103,18 +135,20 @@ private struct WallpaperStudioEditor: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(current.title).font(.largeTitle.bold())
+                VStack(alignment: .leading, spacing: 10) {
+                        Text(current.title)
+                            .font(.title2.bold())
+                            .lineLimit(2)
+                            .truncationMode(.middle)
+                            .help(current.title)
                         Text(current.kind.rawValue).foregroundStyle(.secondary)
-                    }
-                    Spacer()
                     validationBadge
                 }
 
-                WallpaperMediaView(wallpaper: current, playbackRate: current.playbackRate)
-                    .aspectRatio(16 / 9, contentMode: .fit)
+                WallpaperMediaView(wallpaper: current, playbackRate: current.playbackRate, scalingMode: scalingMode)
+                    .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
                     .frame(maxWidth: .infinity)
+                    .background(.black)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                 inspectionPanel
@@ -127,7 +161,10 @@ private struct WallpaperStudioEditor: View {
 
                 HStack {
                     if current.kind == .animated {
-                        Button("Export Poster Frame…") { exportPosterFrame() }
+                        Button(isExporting ? "Exporting…" : "Export Poster Frame…") {
+                            Task { await exportPosterFrame() }
+                        }
+                        .disabled(isExporting || isInspecting || inspectionError != nil)
                     }
                     Spacer()
                     Button("Apply to \(selectedDisplay?.name ?? "Display")") {
@@ -136,7 +173,7 @@ private struct WallpaperStudioEditor: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
-                    .disabled(selectedDisplay == nil)
+                    .disabled(selectedDisplay == nil || isInspecting || inspectionError != nil)
                 }
             }
             .padding(28)
@@ -144,6 +181,11 @@ private struct WallpaperStudioEditor: View {
             .frame(maxWidth: .infinity)
         }
         .task(id: wallpaper.id) { await inspect() }
+        .onChange(of: displays.displays) { _, available in
+            if !available.contains(where: { $0.id == displayID }) {
+                displayID = available.first?.id ?? ""
+            }
+        }
         .onAppear {
             if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
         }
@@ -165,8 +207,9 @@ private struct WallpaperStudioEditor: View {
             Label("Ready", systemImage: "checkmark.seal.fill")
                 .foregroundStyle(.green)
         } else {
-            Label("Review", systemImage: "exclamationmark.triangle.fill")
+            Label("Recommendations", systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
+                .font(.callout)
         }
     }
 
@@ -225,10 +268,12 @@ private struct WallpaperStudioEditor: View {
                             loopStart = 0
                             loopEnd = duration
                             library.setLoopRange(start: nil, end: nil, for: current)
+                            refreshAppliedWallpaper()
                         }
                         Spacer()
                         Button("Save Loop") {
                             library.setLoopRange(start: loopStart, end: loopEnd, for: current)
+                            refreshAppliedWallpaper()
                         }
                         .buttonStyle(.borderedProminent)
                     }
@@ -275,20 +320,29 @@ private struct WallpaperStudioEditor: View {
         isInspecting = false
     }
 
+    private func refreshAppliedWallpaper() {
+        let targets = Array(engine.assignments.values).filter { $0.wallpaperID == current.id }
+        for assignment in targets {
+            guard let display = displays.displays.first(where: { $0.id == assignment.displayID }) else { continue }
+            engine.apply(current, to: display, scalingMode: assignment.scalingMode, displayManager: displays)
+        }
+    }
+
     private func timeLabel(_ seconds: Double) -> String {
         String(format: "%.2f s", seconds)
     }
 
-    private func exportPosterFrame() {
+    @MainActor
+    private func exportPosterFrame() async {
         guard let url = current.sourceURL else { return }
+        guard !isExporting else { return }
+        isExporting = true
+        defer { isExporting = false }
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         generator.appliesPreferredTrackTransform = true
         do {
-            let image = try generator.copyCGImage(
-                at: CMTime(seconds: loopStart, preferredTimescale: 600),
-                actualTime: nil
-            )
-            let representation = NSBitmapImageRep(cgImage: image)
+            let result = try await generator.image(at: CMTime(seconds: loopStart, preferredTimescale: 600))
+            let representation = NSBitmapImageRep(cgImage: result.image)
             guard let data = representation.representation(using: .jpeg, properties: [.compressionFactor: 0.95]) else {
                 throw PosterFailure.encoding
             }

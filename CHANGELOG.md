@@ -9,7 +9,31 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.35] - Unreleased
+## [0.36] - Unreleased
+
+### Added
+
+- Automatic desktop animation pausing during display sleep and serious thermal pressure, with wake reconciliation.
+- Pause-policy regression tests covering all 64 combinations of pause conditions.
+- Media validation before import, including empty files and invalid video dimensions or duration.
+
+### Fixed
+
+- Studio previews use the selected display aspect ratio and accurate Fill/Fit presentation.
+- Poster extraction runs asynchronously, shows progress and prevents duplicate export requests.
+- Studio updates its selected display when monitors disconnect and disables Apply when inspection fails.
+- Saving loop boundaries refreshes matching desktop assignments immediately.
+- Deleting assignments for disconnected displays no longer leaves stale saved assignments.
+- Maximum playback quality resets prior decoder resolution limits.
+- Gallery cards animate only the selected preview and previews pause when the window is inactive.
+- Studio uses the full workspace without a duplicate details pane and switches its media list to a picker in narrow windows.
+- Studio titles use two-line truncation and a separate recommendations status to avoid filename wrapping.
+- Constrain wallpaper media to its allocated bounds so large image dimensions cannot expand the details pane.
+- Present wallpaper details in a scrollable sheet when the gallery area is too narrow for two columns.
+- Stack display and presentation labels above their controls to preserve usable picker widths.
+- Remove duplicated Concept Preview text from wallpaper details.
+
+## [0.35] - 2026-11-06
 
 ### Added
 

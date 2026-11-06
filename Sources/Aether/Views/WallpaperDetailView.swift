@@ -23,7 +23,7 @@ struct WallpaperDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ZStack(alignment: .topTrailing) {
-                    WallpaperMediaView(wallpaper: current, playbackRate: current.playbackRate)
+                    WallpaperMediaView(wallpaper: current, playbackRate: current.playbackRate, scalingMode: scalingMode)
                         .frame(height: 210)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { library.selection = nil } label: {
@@ -39,8 +39,11 @@ struct WallpaperDetailView: View {
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(current.title).font(.title2.bold())
-                    Text("\(current.collection) · \(current.resolution)")
+                    Text(current.collection.contains(current.resolution)
+                         ? current.collection
+                         : "\(current.collection) · \(current.resolution)")
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 HStack {
@@ -72,23 +75,28 @@ struct WallpaperDetailView: View {
 
                 GroupBox("Display") {
                     VStack(alignment: .leading, spacing: 12) {
+                        Text("Apply to").font(.caption).foregroundStyle(.secondary)
                         Picker("Apply to", selection: $displayID) {
                             ForEach(displays.displays) { display in
                                 Text(display.name).tag(display.id)
                             }
                         }
+                        .labelsHidden()
+                        .frame(maxWidth: .infinity)
                         if let display = selectedDisplay {
                             LabeledContent("Resolution", value: display.resolutionLabel)
                             if let variant = current.bestVariant(for: display) {
                                 LabeledContent("Best variant", value: variant.label)
                             }
                         }
+                        Text("Presentation").font(.caption).foregroundStyle(.secondary)
                         Picker("Presentation", selection: $scalingMode) {
                             ForEach(WallpaperScalingMode.allCases) { mode in
                                 Text(mode.rawValue).tag(mode)
                             }
                         }
                         .pickerStyle(.segmented)
+                        .labelsHidden()
                     }
                     .padding(.top, 4)
                 }

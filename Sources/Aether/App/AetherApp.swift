@@ -21,7 +21,7 @@ struct AetherApp: App {
                 .environmentObject(system)
                 .environmentObject(launchAtLogin)
                 .environmentObject(updates)
-                .frame(minWidth: library.selection == nil ? 980 : 1_120, minHeight: 680)
+                .frame(minWidth: 980, minHeight: 680)
         }
         .windowStyle(.hiddenTitleBar)
         .commands {

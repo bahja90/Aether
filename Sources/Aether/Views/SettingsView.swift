@@ -71,6 +71,9 @@ struct SettingsView: View {
                 Toggle("Pause when another app is full screen", isOn: $engine.pauseForFullScreenApps)
                 LabeledContent("Power", value: system.isOnBattery ? "Battery" : "Power adapter")
                 LabeledContent("Low Power Mode", value: system.isLowPowerModeEnabled ? "On" : "Off")
+                LabeledContent("Thermal protection", value: system.isThermallyConstrained ? "Animation paused" : "Normal")
+                Text("Animation pauses automatically during display sleep and serious thermal pressure.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

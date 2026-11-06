@@ -28,6 +28,7 @@ struct ContentView: View {
             NavigationSplitView {
                 Sidebar(selection: $section)
             } detail: {
+                GeometryReader { geometry in
                 HSplitView {
                     Group {
                         if section == .automation {
@@ -40,17 +41,25 @@ struct ContentView: View {
                     }
                     .frame(minWidth: 560, maxWidth: .infinity, maxHeight: .infinity)
 
-                    if let wallpaper = library.selection {
+                    if section != .studio, section != .automation,
+                       geometry.size.width >= 940, let wallpaper = library.selection {
                         WallpaperDetailView(wallpaper: wallpaper)
                             .frame(minWidth: 320, idealWidth: 360, maxWidth: 440, maxHeight: .infinity)
                             .background(.regularMaterial)
                     }
                 }
-                .navigationSplitViewColumnWidth(
-                    min: library.selection == nil ? 560 : 880,
-                    ideal: library.selection == nil ? 760 : 1_120,
-                    max: 1_600
-                )
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .sheet(isPresented: Binding(
+                    get: { completedOnboarding && section != .studio && section != .automation
+                        && geometry.size.width < 940 && library.selection != nil },
+                    set: { if !$0 { library.selection = nil } }
+                )) {
+                    if let wallpaper = library.selection {
+                        WallpaperDetailView(wallpaper: wallpaper)
+                            .frame(width: 420, height: 580)
+                    }
+                }
+                }
             }
             .background(.clear)
         }
@@ -60,7 +69,7 @@ struct ContentView: View {
             allowsMultipleSelection: false
         ) { result in
             if case let .success(urls) = result, let url = urls.first {
-                library.importWallpaper(from: url)
+                Task { await library.importWallpaper(from: url) }
             }
         }
         .toolbar {
@@ -90,6 +99,14 @@ struct ContentView: View {
             engine.reconcileDisplays(library: library, displayManager: displays)
         }
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: system.isDisplaySleeping) { _, sleeping in
+            if !sleeping {
+                displays.refresh()
+                engine.reconcileDisplays(library: library, displayManager: displays)
+            }
+            engine.updatePlaybackPolicy(system: system)
+        }
         .onChange(of: system.isOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.hasFullScreenForegroundApp) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }

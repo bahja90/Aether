@@ -70,6 +70,10 @@ final class WallpaperEngine: ObservableObject {
             status = "The selected display is no longer connected"
             return
         }
+        guard FileManager.default.isReadableFile(atPath: url.path) else {
+            status = "The wallpaper file is missing or unreadable"
+            return
+        }
 
         removeWallpaper(from: display.id, preservingAssignment: true)
         let window = makeDesktopWindow(for: screen)
@@ -145,18 +149,14 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func updatePlaybackPolicy(system: SystemStateMonitor) {
-        let reason: String?
-        if isManuallyPaused {
-            reason = "manual pause"
-        } else if system.isLowPowerModeEnabled {
-            reason = "Low Power Mode"
-        } else if pauseOnBattery && system.isOnBattery {
-            reason = "battery power"
-        } else if pauseForFullScreenApps && system.hasFullScreenForegroundApp {
-            reason = "a full-screen application"
-        } else {
-            reason = nil
-        }
+        let reason = PlaybackPolicy.suspensionReason(
+            manual: isManuallyPaused,
+            sleeping: system.isDisplaySleeping,
+            thermalPressure: system.isThermallyConstrained,
+            lowPower: system.isLowPowerModeEnabled,
+            battery: pauseOnBattery && system.isOnBattery,
+            fullScreen: pauseForFullScreenApps && system.hasFullScreenForegroundApp
+        )
         guard reason != suspensionReason else { return }
         suspensionReason = reason
         isSuspended = reason != nil
@@ -193,11 +193,11 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private func removeWallpaper(from displayID: String, preservingAssignment: Bool) {
+        if !preservingAssignment { assignments.removeValue(forKey: displayID) }
         guard let window = desktopWindows.removeValue(forKey: displayID) else { return }
         (window.contentView as? PlayerDesktopView)?.player.pause()
         window.orderOut(nil)
         window.close()
-        if !preservingAssignment { assignments.removeValue(forKey: displayID) }
     }
 
     private func makeDesktopWindow(for screen: NSScreen) -> NSWindow {
@@ -247,7 +247,7 @@ final class WallpaperEngine: ObservableObject {
 
     private func configure(item: AVPlayerItem) {
         let maximum = performanceMode.maximumResolution
-        if maximum != .zero { item.preferredMaximumResolution = maximum }
+        item.preferredMaximumResolution = maximum
         switch performanceMode {
         case .efficient:
             item.preferredPeakBitRate = 12_000_000

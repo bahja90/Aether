@@ -5,7 +5,10 @@ import SwiftUI
 struct WallpaperMediaView: View {
     let wallpaper: Wallpaper
     var playbackRate: Float = 1
+    var scalingMode: WallpaperScalingMode = .fill
+    var isPlaybackEnabled = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     private var mediaURL: URL? {
         if let sourceURL = wallpaper.sourceURL { return sourceURL }
@@ -20,19 +23,29 @@ struct WallpaperMediaView: View {
     }
 
     var body: some View {
+        GeometryReader { geometry in
+            media
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .clipped()
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var media: some View {
         Group {
             if let url = mediaURL {
                 if wallpaper.kind == .animated {
                     LoopingVideoView(
                         url: url,
-                        playbackRate: reduceMotion ? 0 : playbackRate,
+                        playbackRate: reduceMotion || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
+                        scalingMode: scalingMode,
                         loopStart: wallpaper.loopStart,
                         loopEnd: wallpaper.loopEnd
                     )
                 } else if let image = NSImage(contentsOf: url) {
                     Image(nsImage: image)
                         .resizable()
-                        .scaledToFill()
+                        .aspectRatio(contentMode: scalingMode == .fill ? .fill : .fit)
                 } else {
                     placeholder
                 }
@@ -55,19 +68,23 @@ struct WallpaperMediaView: View {
 private struct LoopingVideoView: NSViewRepresentable {
     let url: URL
     let playbackRate: Float
+    let scalingMode: WallpaperScalingMode
     let loopStart: Double?
     let loopEnd: Double?
 
     func makeNSView(context: Context) -> LoopingPlayerView {
-        LoopingPlayerView(
+        let view = LoopingPlayerView(
             url: url,
             playbackRate: playbackRate,
             loopStart: loopStart,
             loopEnd: loopEnd
         )
+        view.setScalingMode(scalingMode)
+        return view
     }
 
     func updateNSView(_ view: LoopingPlayerView, context: Context) {
+        view.setScalingMode(scalingMode)
         view.configureIfNeeded(url: url, loopStart: loopStart, loopEnd: loopEnd)
         view.setPlaybackRate(playbackRate)
     }
@@ -104,6 +121,10 @@ private final class LoopingPlayerView: NSView {
     override func layout() {
         super.layout()
         playerLayer.frame = bounds
+    }
+
+    func setScalingMode(_ mode: WallpaperScalingMode) {
+        playerLayer.videoGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
     }
 
     func configureIfNeeded(url: URL, loopStart: Double?, loopEnd: Double?) {

@@ -26,6 +26,10 @@
 
 ## Animated playback
 
+- Put displays and the Mac to sleep, wake them, and verify restoration respects manual pause, battery and Low Power Mode.
+- Verify serious thermal pressure pauses animation and recovery resumes only when other pause conditions clear.
+- Switch from Efficient to Maximum and verify the decoder resolution limit clears.
+- Disconnect a display, delete its wallpaper, reconnect it, and verify no stale assignment returns.
 - Verify seamless loops at 0.25×, 0.5×, 1×, 1.5×, and 2×.
 - Verify mute, manual pause, and resume from both the app and menu bar.
 - Test Efficient, Balanced, and Maximum quality modes.
@@ -34,6 +38,12 @@
 
 ## Wallpaper Studio
 
+- Compare Fit and Fill against portrait, Retina and ultrawide display shapes.
+- Save loop edits while the same wallpaper plays on two displays and confirm both update.
+- Attempt to import an empty or damaged video and verify an error appears without a new library entry.
+- Export a poster from a large video and verify the interface stays responsive.
+- Enter Studio while gallery details are open and confirm no duplicate details panel appears.
+- Resize Studio through 860 points of workspace width; verify the media selector changes layout and the editor remains usable with long filenames.
 - Inspect static and animated imports and verify resolution, file size, duration, codec, audio, and warnings.
 - Save a custom loop range, restart Aether, and confirm the loop persists.
 - Verify custom loops remain seamless at 0.25×, 1×, and 2× playback.
@@ -63,7 +73,10 @@
 
 ## Release verification
 
-- Confirm Settings displays version `0.35` and the expected build number.
+- At the minimum window size, select artwork and verify the details sheet opens, scrolls, closes, and accepts clicks.
+- Widen the gallery area beyond 940 points and confirm details move into the resizable pane; shrink it again and verify no controls clip.
+- Verify large imported images and concept artwork stay inside their preview bounds.
+- Confirm Settings displays version `0.36` and the expected build number.
 - Confirm the binary reports only `arm64`.
 - Confirm the privacy manifest is present.
 - Export diagnostics and verify no wallpaper content or personal data appears.
