@@ -61,6 +61,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var kind: WallpaperKind
     var sourceURL: URL?
     var previewResource: String?
+    var sceneEffect: SceneEffect?
     var palette: WallpaperPalette
     var variants: [WallpaperVariant]
     var isFavorite = false
@@ -70,6 +71,17 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var importedAt: Date?
 
     var colors: [Color] { palette.colors }
+    var playableURL: URL? {
+        if let sourceURL { return sourceURL }
+        guard let previewResource else { return nil }
+        let resource = previewResource as NSString
+        return AppResources.url(
+            forResource: (resource.lastPathComponent as NSString).deletingPathExtension,
+            withExtension: resource.pathExtension,
+            subdirectory: resource.deletingLastPathComponent
+        )
+    }
+    var usesScene: Bool { kind == .staticImage && (sceneEffect ?? .none) != SceneEffect.none }
     var resolution: String {
         variants.max(by: { $0.pixelWidth < $1.pixelWidth })?.label ?? "Local"
     }

@@ -49,7 +49,11 @@
 - Verify custom loops remain seamless at 0.25×, 1×, and 2× playback.
 - Export a poster frame and verify orientation, dimensions, and JPEG readability.
 - Change display and Fill/Fit presentation, then apply from Studio.
-- Verify all five bundled concept previews render and remain disabled for desktop application.
+- Apply all five bundled concepts directly, stop them, switch between them, and verify restoration after restarting.
+- Add bundled artwork to a playlist and apply it through the menu bar.
+- Toggle Still/Fog/Embers, adjust speed, restart, and verify saved effects restore.
+- Verify scene effects pause under manual pause, battery, Low Power Mode, thermal pressure and Reduce Motion.
+- Confirm Done remains reachable while details scroll, in both a sheet and the wide pane.
 
 ## Automation
 
@@ -76,7 +80,7 @@
 - At the minimum window size, select artwork and verify the details sheet opens, scrolls, closes, and accepts clicks.
 - Widen the gallery area beyond 940 points and confirm details move into the resizable pane; shrink it again and verify no controls clip.
 - Verify large imported images and concept artwork stay inside their preview bounds.
-- Confirm Settings displays version `0.36` and the expected build number.
+- Confirm Settings displays version `0.37` and the expected build number.
 - Confirm the binary reports only `arm64`.
 - Confirm the privacy manifest is present.
 - Export diagnostics and verify no wallpaper content or personal data appears.

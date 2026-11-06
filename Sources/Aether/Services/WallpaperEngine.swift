@@ -23,6 +23,8 @@ final class WallpaperEngine: ObservableObject {
             desktopWindows.values.compactMap { $0.contentView as? PlayerDesktopView }
                 .flatMap { $0.player.items() }
                 .forEach(configure)
+            desktopWindows.values.compactMap { $0.contentView as? MetalSceneView }
+                .forEach { $0.preferredFramesPerSecond = performanceMode == .efficient ? 15 : 30 }
         }
     }
     @Published private(set) var assignments: [String: DisplayAssignment] = [:]
@@ -62,7 +64,7 @@ final class WallpaperEngine: ObservableObject {
         scalingMode: WallpaperScalingMode,
         displayManager: DisplayManager
     ) {
-        guard let url = wallpaper.sourceURL else {
+        guard let url = wallpaper.playableURL else {
             status = "Import this wallpaper before applying it"
             return
         }
@@ -77,7 +79,12 @@ final class WallpaperEngine: ObservableObject {
 
         removeWallpaper(from: display.id, preservingAssignment: true)
         let window = makeDesktopWindow(for: screen)
-        if wallpaper.kind == .animated {
+        if wallpaper.usesScene,
+           let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode) {
+            scene.speed = wallpaper.playbackRate
+            scene.preferredFramesPerSecond = performanceMode == .efficient ? 15 : 30
+            window.contentView = scene
+        } else if wallpaper.kind == .animated {
             installVideo(
                 url: url,
                 in: window,
@@ -93,6 +100,7 @@ final class WallpaperEngine: ObservableObject {
         desktopWindows[display.id] = window
         if isSuspended {
             (window.contentView as? PlayerDesktopView)?.player.pause()
+            (window.contentView as? MetalSceneView)?.setPlaying(false)
         }
         assignments[display.id] = DisplayAssignment(
             displayID: display.id,
@@ -110,7 +118,7 @@ final class WallpaperEngine: ObservableObject {
         for assignment in Array(assignments.values) {
             guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }),
                   var wallpaper = library.wallpaper(id: assignment.wallpaperID),
-                  wallpaper.sourceURL != nil else { continue }
+                  wallpaper.playableURL != nil else { continue }
             wallpaper.playbackRate = assignment.playbackRate
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager)
         }
@@ -131,7 +139,7 @@ final class WallpaperEngine: ObservableObject {
         where connected.contains(assignment.displayID) && desktopWindows[assignment.displayID] == nil {
             guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }),
                   var wallpaper = library.wallpaper(id: assignment.wallpaperID),
-                  wallpaper.sourceURL != nil else { continue }
+                  wallpaper.playableURL != nil else { continue }
             wallpaper.playbackRate = assignment.playbackRate
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager)
         }
@@ -139,6 +147,7 @@ final class WallpaperEngine: ObservableObject {
 
     func setRate(_ rate: Float, for wallpaperID: UUID) {
         for (displayID, assignment) in assignments where assignment.wallpaperID == wallpaperID {
+            (desktopWindows[displayID]?.contentView as? MetalSceneView)?.speed = rate
             if !isSuspended {
                 (desktopWindows[displayID]?.contentView as? PlayerDesktopView)?
                     .player.playImmediately(atRate: rate)
@@ -155,12 +164,14 @@ final class WallpaperEngine: ObservableObject {
             thermalPressure: system.isThermallyConstrained,
             lowPower: system.isLowPowerModeEnabled,
             battery: pauseOnBattery && system.isOnBattery,
-            fullScreen: pauseForFullScreenApps && system.hasFullScreenForegroundApp
+            fullScreen: pauseForFullScreenApps && system.hasFullScreenForegroundApp,
+            reduceMotion: system.isReduceMotionEnabled
         )
         guard reason != suspensionReason else { return }
         suspensionReason = reason
         isSuspended = reason != nil
         for (displayID, window) in desktopWindows {
+            (window.contentView as? MetalSceneView)?.setPlaying(!isSuspended)
             guard let view = window.contentView as? PlayerDesktopView else { continue }
             if isSuspended {
                 view.player.pause()
@@ -196,6 +207,7 @@ final class WallpaperEngine: ObservableObject {
         if !preservingAssignment { assignments.removeValue(forKey: displayID) }
         guard let window = desktopWindows.removeValue(forKey: displayID) else { return }
         (window.contentView as? PlayerDesktopView)?.player.pause()
+        (window.contentView as? MetalSceneView)?.setPlaying(false)
         window.orderOut(nil)
         window.close()
     }

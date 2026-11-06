@@ -8,6 +8,7 @@ final class SystemStateMonitor: ObservableObject {
     @Published private(set) var isOnBattery = false
     @Published private(set) var hasFullScreenForegroundApp = false
     @Published private(set) var isDisplaySleeping = false
+    @Published private(set) var isReduceMotionEnabled = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     @Published private(set) var isThermallyConstrained = false
 
     private var powerObserver: NSObjectProtocol?
@@ -61,6 +62,7 @@ final class SystemStateMonitor: ObservableObject {
     }
 
     func refreshPowerState() {
+        isReduceMotionEnabled = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
         let thermal = ProcessInfo.processInfo.thermalState
         isThermallyConstrained = thermal == .serious || thermal == .critical

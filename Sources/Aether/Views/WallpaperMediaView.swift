@@ -11,15 +11,7 @@ struct WallpaperMediaView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private var mediaURL: URL? {
-        if let sourceURL = wallpaper.sourceURL { return sourceURL }
-        guard let resource = wallpaper.previewResource else { return nil }
-        let url = URL(fileURLWithPath: resource)
-        let directory = (resource as NSString).deletingLastPathComponent
-        return AppResources.url(
-            forResource: url.deletingPathExtension().lastPathComponent,
-            withExtension: url.pathExtension,
-            subdirectory: directory == "." ? nil : directory
-        )
+        wallpaper.playableURL
     }
 
     var body: some View {
@@ -34,7 +26,12 @@ struct WallpaperMediaView: View {
     private var media: some View {
         Group {
             if let url = mediaURL {
-                if wallpaper.kind == .animated {
+                if wallpaper.usesScene {
+                    ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
+                                 mode: scalingMode, speed: playbackRate,
+                                 playing: !reduceMotion && isPlaybackEnabled && scenePhase == .active)
+                        .id("\(url.path)-\(wallpaper.sceneEffect?.rawValue ?? "")-\(scalingMode.rawValue)")
+                } else if wallpaper.kind == .animated {
                     LoopingVideoView(
                         url: url,
                         playbackRate: reduceMotion || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
@@ -62,6 +59,30 @@ struct WallpaperMediaView: View {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
+    }
+}
+
+private struct ScenePreview: NSViewRepresentable {
+    let url: URL
+    let effect: SceneEffect
+    let mode: WallpaperScalingMode
+    let speed: Float
+    let playing: Bool
+
+    func makeNSView(context: Context) -> NSView {
+        if let view = try? MetalSceneView(url: url, effect: effect, mode: mode) { return view }
+        let image = NSImageView()
+        image.image = NSImage(contentsOf: url)
+        image.imageScaling = .scaleProportionallyUpOrDown
+        return image
+    }
+    func updateNSView(_ nsView: NSView, context: Context) {
+        guard let view = nsView as? MetalSceneView else { return }
+        view.speed = speed
+        view.setPlaying(playing)
+    }
+    static func dismantleNSView(_ nsView: NSView, coordinator: ()) {
+        (nsView as? MetalSceneView)?.setPlaying(false)
     }
 }
 

@@ -15,13 +15,13 @@ struct MenuBarView: View {
         }
         Divider()
         Menu("Apply Wallpaper") {
-            ForEach(library.wallpapers.filter { $0.sourceURL != nil }.prefix(12)) { wallpaper in
+            ForEach(library.wallpapers.filter { $0.playableURL != nil }.prefix(12)) { wallpaper in
                 Button(wallpaper.title) {
                     guard let display = displays.displays.first else { return }
                     engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays)
                 }
             }
-            if library.wallpapers.allSatisfy({ $0.sourceURL == nil }) {
+            if library.wallpapers.allSatisfy({ $0.playableURL == nil }) {
                 Text("Import a wallpaper in Aether")
             }
         }

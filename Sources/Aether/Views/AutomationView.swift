@@ -152,7 +152,7 @@ private struct PlaylistEditorView: View {
     @State private var interval = 30
     @State private var shuffles = true
 
-    private var imported: [Wallpaper] { library.wallpapers.filter { $0.sourceURL != nil } }
+    private var imported: [Wallpaper] { library.wallpapers.filter { $0.playableURL != nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {

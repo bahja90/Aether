@@ -99,6 +99,7 @@ struct ContentView: View {
             engine.reconcileDisplays(library: library, displayManager: displays)
         }
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isDisplaySleeping) { _, sleeping in
             if !sleeping {

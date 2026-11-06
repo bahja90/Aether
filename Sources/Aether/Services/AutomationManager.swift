@@ -128,7 +128,7 @@ final class AutomationManager: ObservableObject {
         engine: WallpaperEngine,
         displayManager: DisplayManager
     ) {
-        let available = playlist.wallpaperIDs.compactMap { library.wallpaper(id: $0) }.filter { $0.sourceURL != nil }
+        let available = playlist.wallpaperIDs.compactMap { library.wallpaper(id: $0) }.filter { $0.playableURL != nil }
         guard !available.isEmpty, let display = displayManager.displays.first else {
             nextRotationDate = Date().addingTimeInterval(60)
             return

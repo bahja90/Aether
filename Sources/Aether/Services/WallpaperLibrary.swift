@@ -109,6 +109,10 @@ final class WallpaperLibrary: ObservableObject {
         update(id: wallpaper.id) { $0.playbackRate = rate }
     }
 
+    func setSceneEffect(_ effect: SceneEffect, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { $0.sceneEffect = effect }
+    }
+
     func setLoopRange(start: Double?, end: Double?, for wallpaper: Wallpaper) {
         update(id: wallpaper.id) {
             guard let start, let end, start.isFinite, end.isFinite, start >= 0, end > start else {
@@ -165,6 +169,7 @@ final class WallpaperLibrary: ObservableObject {
             return
         }
         for index in samples.indices {
+            samples[index].sceneEffect = state.sceneEffects?[samples[index].id.uuidString]
             samples[index].isFavorite = state.favoriteIDs.contains(samples[index].id)
             samples[index].playbackRate = state.playbackRates[samples[index].id.uuidString] ?? 1
         }
@@ -221,7 +226,10 @@ final class WallpaperLibrary: ObservableObject {
         let state = LibraryState(
             imported: wallpapers.filter { $0.sourceURL != nil },
             favoriteIDs: Set(wallpapers.filter(\.isFavorite).map(\.id)),
-            playbackRates: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.playbackRate) })
+            playbackRates: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.playbackRate) }),
+            sceneEffects: Dictionary(uniqueKeysWithValues: wallpapers.compactMap { item in
+                item.sceneEffect.map { (item.id.uuidString, $0) }
+            })
         )
         guard let data = try? JSONEncoder().encode(state) else { return }
         try? data.write(to: stateURL, options: .atomic)
@@ -308,6 +316,7 @@ private struct LibraryState: Codable {
     var imported: [Wallpaper]
     var favoriteIDs: Set<UUID>
     var playbackRates: [String: Float]
+    var sceneEffects: [String: SceneEffect]?
 }
 
 private enum ImportFailure: LocalizedError {

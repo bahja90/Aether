@@ -9,7 +9,18 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.36] - Unreleased
+## [0.37] - Unreleased
+
+### Added
+
+- Apply bundled concepts directly, restore them after launch, and use them in playlists and the menu bar.
+- Persistent Done control in wallpaper details and actual concept resolution notices.
+- First Metal scene prototype: drifting fog and embers with adjustable speed over static artwork.
+- Persistent scene choices, live preview, per-display application and quality-dependent frame rates.
+- Reduce Motion pauses desktop animations as well as previews.
+- Developer ID signing/notarization helper and TestFlight feasibility checklist.
+
+## [0.36] - 2026-11-06
 
 ### Added
 

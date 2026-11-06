@@ -4,7 +4,7 @@ A native macOS application for premium static and animated wallpapers.
 
 The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
 
-Current development version: **0.36**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+Current development version: **0.37**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
 
 Production signing, notarization, and update-hosting requirements are tracked in `RELEASE_CHECKLIST.md`; private test builds remain ad-hoc signed.
 
@@ -30,7 +30,7 @@ Production signing, notarization, and update-hosting requirements are tracked in
 - Rename, delete, categorize, and storage-management tools
 - Onboarding, local diagnostics, privacy manifest, and crash-session detection
 
-The included premium artwork is explicitly labeled as concept preview media. Import a production image or video in Wallpaper Studio to inspect it, configure looping and speed, and apply it to the desktop.
+The five bundled concept images can be applied directly, with their actual resolution disclosed. Static artwork can optionally use the beta Metal fog or ember effects. These effects preserve the original artwork resolution. Import a production image or video in Wallpaper Studio to inspect it, configure looping and speed, and apply it to the desktop.
 
 ## Run on macOS
 

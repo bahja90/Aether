@@ -101,7 +101,24 @@ struct WallpaperDetailView: View {
                     .padding(.top, 4)
                 }
 
-                if current.kind == .animated {
+                if current.kind == .staticImage, current.playableURL != nil {
+                    GroupBox("Scene Effects · Beta") {
+                        Picker("Atmosphere", selection: Binding(
+                            get: { current.sceneEffect ?? .none },
+                            set: { effect in
+                                library.setSceneEffect(effect, for: current)
+                                refreshAppliedScene()
+                            }
+                        )) {
+                            ForEach(SceneEffect.allCases) { effect in
+                                Text(effect.rawValue).tag(effect)
+                            }
+                        }
+                        .padding(.top, 4)
+                    }
+                }
+
+                if current.kind == .animated || current.usesScene {
                     GroupBox("Motion") {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
@@ -149,22 +166,41 @@ struct WallpaperDetailView: View {
                     guard let display = selectedDisplay else { return }
                     engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays)
                 } label: {
-                    Text(current.sourceURL == nil ? "Preview Artwork" : "Apply to \(selectedDisplay?.name ?? "Display")")
+                    Text("Apply Wallpaper")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(current.sourceURL == nil || selectedDisplay == nil)
+                .disabled(current.playableURL == nil || selectedDisplay == nil)
 
-                Text(current.sourceURL == nil ? "Catalog artwork is a design preview. Import a local file to apply it." : engine.status)
+                if current.previewResource != nil, let variant = current.variants.first {
+                    Text("Concept artwork · \(variant.pixelWidth) × \(variant.pixelHeight). May appear soft on higher-resolution displays.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Text(engine.status)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .padding(18)
         }
         .contentShape(Rectangle())
+        .safeAreaInset(edge: .top) {
+            HStack {
+                Text("Wallpaper Details").font(.headline)
+                Spacer()
+                Button("Done") { library.selection = nil }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(12)
+            .background(.regularMaterial)
+        }
         .onAppear {
             if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
+        }
+        .onChange(of: displays.displays) { _, available in
+            if !available.contains(where: { $0.id == displayID }) {
+                displayID = available.first?.id ?? ""
+            }
         }
         .alert("Rename Wallpaper", isPresented: $showingRename) {
             TextField("Name", text: $editedName)
@@ -183,6 +219,13 @@ struct WallpaperDetailView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This removes the imported file from Aether’s local library. This cannot be undone.")
+        }
+    }
+
+    private func refreshAppliedScene() {
+        for assignment in Array(engine.assignments.values) where assignment.wallpaperID == current.id {
+            guard let display = displays.displays.first(where: { $0.id == assignment.displayID }) else { continue }
+            engine.apply(current, to: display, scalingMode: assignment.scalingMode, displayManager: displays)
         }
     }
 }
