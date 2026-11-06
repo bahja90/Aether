@@ -17,3 +17,7 @@ Every approved feature batch must:
 2. Update `CHANGELOG.md` before the consolidated commit.
 3. Produce an artifact named with version, build, and architecture.
 4. Display both marketing version and build number in Aether Settings.
+
+## Build authorization
+
+Normal repository pushes do not compile the app. After the owner approves a publish, the consolidated release commit includes `[release-build]` in its message. That marker authorizes exactly one GitHub Actions artifact build for that publish. Manual workflow dispatch remains available for an explicitly approved rerun.

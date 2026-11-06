@@ -1,6 +1,8 @@
 name: Build macOS App
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -9,6 +11,7 @@ permissions:
 jobs:
   build:
     name: Compile and package Aether
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-build]')
     runs-on: macos-15
 
     steps:
