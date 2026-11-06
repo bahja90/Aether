@@ -2,15 +2,30 @@ import SwiftUI
 
 struct DiscoverView: View {
     @EnvironmentObject private var library: WallpaperLibrary
-    let title: String
+    let section: SidebarSection
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 18)]
+
+    private var wallpapers: [Wallpaper] {
+        switch section {
+        case .animated:
+            library.filtered.filter { $0.kind == .animated }
+        case .staticWallpapers:
+            library.filtered.filter { $0.kind == .staticImage }
+        case .favorites:
+            library.filtered.filter(\.isFavorite)
+        case .library:
+            library.filtered.filter { $0.sourceURL != nil }
+        case .discover:
+            library.filtered
+        }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(title).font(.system(size: 32, weight: .bold, design: .rounded))
+                        Text(section.title).font(.system(size: 32, weight: .bold, design: .rounded))
                         Text("Exceptional scenes for your desktop")
                             .foregroundStyle(.secondary)
                     }
@@ -20,7 +35,7 @@ struct DiscoverView: View {
                         .frame(width: 220)
                 }
 
-                FeaturedCard(wallpaper: library.filtered.first ?? Wallpaper.samples[0])
+                FeaturedCard(wallpaper: wallpapers.first ?? Wallpaper.samples[0])
 
                 HStack {
                     Text("Curated for you").font(.title2.bold())
@@ -29,7 +44,7 @@ struct DiscoverView: View {
                 }
 
                 LazyVGrid(columns: columns, spacing: 20) {
-                    ForEach(library.filtered) { wallpaper in
+                    ForEach(wallpapers) { wallpaper in
                         WallpaperCard(wallpaper: wallpaper)
                             .onTapGesture { library.selection = wallpaper }
                     }
@@ -71,7 +86,7 @@ struct WallpaperCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .topTrailing) {
-                LinearGradient(colors: wallpaper.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                WallpaperMediaView(wallpaper: wallpaper, playbackRate: 1)
                     .aspectRatio(16 / 10, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 Label(wallpaper.kind.rawValue, systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")
