@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ContentView: View {
+    @EnvironmentObject private var preferences: AppPreferences
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
@@ -10,9 +11,11 @@ struct ContentView: View {
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @State private var section: SidebarSection = .discover
     @State private var didRestore = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var palette: [Color] {
-        library.previewedWallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]
+        guard preferences.useWallpaperColors else { return [Color(nsColor: .windowBackgroundColor)] }
+        return library.previewedWallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]
     }
 
     var body: some View {
@@ -23,7 +26,7 @@ struct ContentView: View {
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
-            .animation(.easeInOut(duration: 0.55), value: library.previewedWallpaper?.id)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.55), value: library.previewedWallpaper?.id)
 
             NavigationSplitView {
                 Sidebar(selection: $section)
@@ -91,13 +94,19 @@ struct ContentView: View {
         .task {
             guard !didRestore else { return }
             didRestore = true
-            engine.restoreAssignments(library: library, displayManager: displays)
+            engine.setSceneFrameLimit(preferences.sceneFPS)
+            engine.prepareSession(restoreSaved: preferences.restoreOnLaunch)
+            if preferences.restoreOnLaunch {
+                engine.restoreAssignments(library: library, displayManager: displays)
+            }
             engine.updatePlaybackPolicy(system: system)
             automation.tick(library: library, engine: engine, displayManager: displays)
         }
         .onChange(of: displays.displays) { _, _ in
             engine.reconcileDisplays(library: library, displayManager: displays)
         }
+        .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
+        .safeAreaInset(edge: .bottom, spacing: 0) { PlaybackStatusView() }
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }

@@ -1,4 +1,13 @@
-# Aether 0.37 release candidate
+# Aether 0.38 release candidate
+
+## Settings and reliability batch
+
+- Persistent appearance, wallpaper colors, preview animation, menu-bar visibility, startup restoration and scene FPS.
+- Per-display status and stop controls, pause reasons and missing-file/video recovery actions.
+- Settings access from the playback panel, reset confirmation and diagnostic export errors.
+- Tests added for real UserDefaults persistence, invalid saved values and preserving unrelated preferences on reset.
+- 0.37 passed all 17 tests, including native Metal initialization, in GitHub Actions.
+- 0.38 is local: Swift compilation, preference tests and manual UI/accessibility checks are pending.
 
 ## New in this batch
 
@@ -8,7 +17,7 @@
 - Developer ID helper and TestFlight feasibility guide in Packaging/DISTRIBUTION.md.
 - Scene tests verify persistence, bundled resolution and Metal initialization when a GPU is available.
 
-0.36 passed 13 tests and compiled in GitHub Actions. New 0.37 Swift/Metal tests have not run yet. This prototype supplies atmospheric effects, not a full scene layer editor. Physical Mac visual/performance testing remains required.
+The Metal prototype supplies atmospheric effects, not a full scene layer editor. Physical Mac visual/performance testing remains required.
 
 ## Implemented locally
 

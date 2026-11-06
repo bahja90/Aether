@@ -9,7 +9,24 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.37] - Unreleased
+## [0.38] - Unreleased
+
+### Added
+
+- Persistent theme, wallpaper-color, animated-preview, startup-restoration and menu-bar preferences.
+- Configurable 15/30/60 fps scene limit with a 15 fps ceiling in Efficient mode.
+- Connected-display Settings tab and per-display Stop controls.
+- Expandable playback status with per-display wallpaper names and pause reasons.
+- Recovery panel with Retry, alternate wallpaper choices and import replacement actions.
+- Preference persistence, invalid-value fallback and non-destructive reset tests.
+
+### Improved
+
+- Reachable Settings control with an accessibility label in the playback panel.
+- Confirmation before resetting interface preferences and errors reported during diagnostic export.
+- Diagnostics privacy copy reflects wallpaper titles and display names in logs.
+
+## [0.37] - 2026-11-06
 
 ### Added
 

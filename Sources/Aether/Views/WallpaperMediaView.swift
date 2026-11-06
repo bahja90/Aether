@@ -3,6 +3,7 @@ import AVFoundation
 import SwiftUI
 
 struct WallpaperMediaView: View {
+    @EnvironmentObject private var preferences: AppPreferences
     let wallpaper: Wallpaper
     var playbackRate: Float = 1
     var scalingMode: WallpaperScalingMode = .fill
@@ -29,12 +30,13 @@ struct WallpaperMediaView: View {
                 if wallpaper.usesScene {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
                                  mode: scalingMode, speed: playbackRate,
-                                 playing: !reduceMotion && isPlaybackEnabled && scenePhase == .active)
+                                 playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,
+                                 fps: preferences.sceneFPS)
                         .id("\(url.path)-\(wallpaper.sceneEffect?.rawValue ?? "")-\(scalingMode.rawValue)")
                 } else if wallpaper.kind == .animated {
                     LoopingVideoView(
                         url: url,
-                        playbackRate: reduceMotion || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
+                        playbackRate: reduceMotion || !preferences.animatePreviews || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
                         scalingMode: scalingMode,
                         loopStart: wallpaper.loopStart,
                         loopEnd: wallpaper.loopEnd
@@ -68,6 +70,7 @@ private struct ScenePreview: NSViewRepresentable {
     let mode: WallpaperScalingMode
     let speed: Float
     let playing: Bool
+    let fps: Int
 
     func makeNSView(context: Context) -> NSView {
         if let view = try? MetalSceneView(url: url, effect: effect, mode: mode) { return view }
@@ -79,6 +82,7 @@ private struct ScenePreview: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) {
         guard let view = nsView as? MetalSceneView else { return }
         view.speed = speed
+        view.preferredFramesPerSecond = fps
         view.setPlaying(playing)
     }
     static func dismantleNSView(_ nsView: NSView, coordinator: ()) {

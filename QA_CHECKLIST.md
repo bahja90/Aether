@@ -65,6 +65,14 @@
 
 ## Interface and accessibility
 
+- Change theme, wallpaper colors, menu-bar visibility, preview animation and frame limit; relaunch and verify persistence.
+- Turn restoration off, relaunch and verify no saved wallpaper starts; turn it on and relaunch again.
+- Verify Efficient mode caps desktop scenes at 15 fps regardless of a higher configured limit.
+- Remove a saved file outside Aether, relaunch and verify the recovery panel offers a replacement.
+- Verify Retry on an unreadable file reports failure and selecting a bundled replacement applies to the intended display.
+- Check per-display playback status, disconnected-display labels and Stop controls.
+- Navigate Settings and the playback panel with keyboard and VoiceOver; confirm standard ⌘, opens Settings.
+- Reset interface preferences; confirm library, assignments and login registration are retained.
 - Resize the main window to minimum and large-display sizes.
 - Open wallpaper details, drag its divider to both limits, and confirm center-column headings remain readable.
 - Verify Favorite, display, presentation, motion, and imported-wallpaper controls accept pointer input in the details pane.
@@ -80,7 +88,7 @@
 - At the minimum window size, select artwork and verify the details sheet opens, scrolls, closes, and accepts clicks.
 - Widen the gallery area beyond 940 points and confirm details move into the resizable pane; shrink it again and verify no controls clip.
 - Verify large imported images and concept artwork stay inside their preview bounds.
-- Confirm Settings displays version `0.37` and the expected build number.
+- Confirm Settings displays version `0.38` and the expected build number.
 - Confirm the binary reports only `arm64`.
 - Confirm the privacy manifest is present.
 - Export diagnostics and verify no wallpaper content or personal data appears.

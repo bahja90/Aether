@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct SettingsView: View {
+    @EnvironmentObject private var preferences: AppPreferences
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var library: WallpaperLibrary
@@ -9,6 +10,8 @@ struct SettingsView: View {
     @EnvironmentObject private var launchAtLogin: LaunchAtLoginManager
     @EnvironmentObject private var updates: UpdateService
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
+    @State private var confirmingReset = false
+    @State private var exportError: String?
 
     var body: some View {
         TabView {
@@ -16,13 +19,28 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gear") }
             performance
                 .tabItem { Label("Performance", systemImage: "gauge.with.dots.needle.67percent") }
+            displaySettings
+                .tabItem { Label("Displays", systemImage: "display.2") }
             storage
                 .tabItem { Label("Storage", systemImage: "internaldrive") }
             about
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
         .padding(18)
-        .frame(width: 590, height: 410)
+        .frame(width: 680, height: 520)
+        .onAppear { launchAtLogin.refresh() }
+        .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
+        .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: engine.pauseForFullScreenApps) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .confirmationDialog("Reset appearance and startup preferences?", isPresented: $confirmingReset) {
+            Button("Reset Preferences") { preferences.resetInterfacePreferences() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your library, display assignments, login registration and playback quality settings are preserved.")
+        }
+        .alert("Diagnostic Export Failed", isPresented: Binding(
+            get: { exportError != nil }, set: { if !$0 { exportError = nil } }
+        )) { Button("OK") { exportError = nil } } message: { Text(exportError ?? "Could not save the log.") }
         .alert("Launch at Login", isPresented: Binding(
             get: { launchAtLogin.errorMessage != nil },
             set: { if !$0 { launchAtLogin.errorMessage = nil } }
@@ -40,9 +58,18 @@ struct SettingsView: View {
                     get: { launchAtLogin.isEnabled },
                     set: { launchAtLogin.setEnabled($0) }
                 ))
-                Text("Saved display assignments are restored when Aether opens.")
+                Toggle("Restore wallpapers when Aether opens", isOn: $preferences.restoreOnLaunch)
+                Toggle("Show menu-bar icon", isOn: $preferences.showMenuBar)
+                Text("Closing the window keeps wallpapers running. Quit Aether from its app menu to exit.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Show Onboarding Again") { completedOnboarding = false }
+            }
+            Section("Appearance") {
+                Picker("Theme", selection: $preferences.appearance) {
+                    ForEach(AppAppearance.allCases) { appearance in Text(appearance.rawValue).tag(appearance) }
+                }
+                Toggle("Use wallpaper colors in the interface", isOn: $preferences.useWallpaperColors)
+                Button("Reset Appearance and Startup Preferences…") { confirmingReset = true }
             }
             Section("Playback") {
                 Toggle("Mute wallpaper audio", isOn: $engine.isMuted)
@@ -58,6 +85,12 @@ struct SettingsView: View {
     private var performance: some View {
         Form {
             Section("Quality") {
+                Toggle("Animate previews", isOn: $preferences.animatePreviews)
+                Picker("Scene frame-rate limit", selection: $preferences.sceneFPS) {
+                    ForEach([15, 30, 60], id: \.self) { fps in Text("\(fps) fps").tag(fps) }
+                }
+                Text("Efficient mode limits desktop scenes to 15 fps. Higher limits can increase GPU and battery use.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Picker("Playback quality", selection: $engine.performanceMode) {
                     ForEach(PerformanceMode.allCases) { mode in
                         Text(mode.rawValue).tag(mode)
@@ -92,8 +125,32 @@ struct SettingsView: View {
             }
             Section("Diagnostics") {
                 Button("Export Diagnostic Log…") { exportDiagnostics() }
-                Text("Logs contain Aether events, not wallpaper files or personal content.")
+                Text("Logs can include wallpaper titles and display names. Review them before sharing; media files are not included.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var displaySettings: some View {
+        Form {
+            Section("Connected Displays") {
+                ForEach(displays.displays) { display in
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(display.name).font(.headline)
+                        Text(display.resolutionLabel).foregroundStyle(.secondary)
+                        if let assignment = engine.assignments[display.id] {
+                            Text(library.wallpaper(id: assignment.wallpaperID)?.title ?? "Unavailable wallpaper")
+                            Text("Presentation: \(assignment.scalingMode.rawValue)").font(.caption)
+                            Button("Stop on This Display") { engine.stopWallpaper(on: display.id) }
+                        } else { Text("No wallpaper assigned").font(.caption) }
+                    }
+                }
+                if displays.displays.isEmpty { Text("No displays detected") }
+            }
+            Section("Assignments") {
+                Text("Choose display and Fill/Fit in wallpaper details or Studio. Connected displays retain separate assignments.")
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -134,7 +191,8 @@ struct SettingsView: View {
             let panel = NSSavePanel()
             panel.nameFieldStringValue = "Aether-Diagnostics.txt"
             guard panel.runModal() == .OK, let url = panel.url else { return }
-            try? text.write(to: url, atomically: true, encoding: .utf8)
+            do { try text.write(to: url, atomically: true, encoding: .utf8) }
+            catch { exportError = error.localizedDescription }
         }
     }
 }

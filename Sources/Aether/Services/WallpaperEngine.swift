@@ -2,6 +2,12 @@ import AppKit
 import AVFoundation
 import SwiftUI
 
+struct PlaybackIssue: Equatable {
+    let wallpaperID: UUID
+    let displayID: String
+    let message: String
+}
+
 @MainActor
 final class WallpaperEngine: ObservableObject {
     @Published var isMuted = true {
@@ -24,7 +30,7 @@ final class WallpaperEngine: ObservableObject {
                 .flatMap { $0.player.items() }
                 .forEach(configure)
             desktopWindows.values.compactMap { $0.contentView as? MetalSceneView }
-                .forEach { $0.preferredFramesPerSecond = performanceMode == .efficient ? 15 : 30 }
+                .forEach { $0.preferredFramesPerSecond = effectiveSceneFPS }
         }
     }
     @Published private(set) var assignments: [String: DisplayAssignment] = [:]
@@ -33,6 +39,11 @@ final class WallpaperEngine: ObservableObject {
     @Published private(set) var isSuspended = false
     @Published private(set) var suspensionReason: String?
     @Published var isManuallyPaused = false
+    @Published var playbackIssue: PlaybackIssue?
+    private var sceneFrameLimit = 30
+    private var failureObserver: NSObjectProtocol?
+    private var didPrepareSession = false
+    private var effectiveSceneFPS: Int { performanceMode == .efficient ? 15 : sceneFrameLimit }
 
     private var desktopWindows: [String: NSWindow] = [:]
     private let assignmentKey = "Aether.DisplayAssignments.v1"
@@ -56,6 +67,55 @@ final class WallpaperEngine: ObservableObject {
         if UserDefaults.standard.object(forKey: fullScreenKey) != nil {
             pauseForFullScreenApps = UserDefaults.standard.bool(forKey: fullScreenKey)
         }
+        failureObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemFailedToPlayToEndTime, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let item = notification.object as? AVPlayerItem else { return }
+            Task { @MainActor in self?.recordPlaybackFailure(item) }
+        }
+    }
+
+    deinit {
+        if let failureObserver { NotificationCenter.default.removeObserver(failureObserver) }
+    }
+
+    func setSceneFrameLimit(_ fps: Int) {
+        sceneFrameLimit = [15, 30, 60].contains(fps) ? fps : 30
+        for view in desktopWindows.values.compactMap({ $0.contentView as? MetalSceneView }) {
+            view.preferredFramesPerSecond = effectiveSceneFPS
+        }
+    }
+
+    func isRendering(on displayID: String) -> Bool { desktopWindows[displayID] != nil }
+
+    func prepareSession(restoreSaved: Bool) {
+        guard !didPrepareSession else { return }
+        didPrepareSession = true
+        // Leave stored assignments intact until the user makes a new selection.
+        if !restoreSaved { assignments.removeAll() }
+    }
+
+    func stopWallpaper(on displayID: String) {
+        removeWallpaper(from: displayID, preservingAssignment: false)
+        saveAssignments()
+        status = assignments.isEmpty ? "Wallpaper stopped" : "Display wallpaper stopped"
+        if playbackIssue?.displayID == displayID { playbackIssue = nil }
+    }
+
+    private func fail(_ message: String, wallpaper: Wallpaper, displayID: String) {
+        status = message
+        playbackIssue = PlaybackIssue(wallpaperID: wallpaper.id, displayID: displayID, message: message)
+    }
+
+    private func recordPlaybackFailure(_ item: AVPlayerItem) {
+        for (displayID, window) in desktopWindows {
+            guard let view = window.contentView as? PlayerDesktopView,
+                  view.player.currentItem === item || view.player.items().contains(where: { $0 === item }),
+                  let assignment = assignments[displayID] else { continue }
+            playbackIssue = PlaybackIssue(wallpaperID: assignment.wallpaperID, displayID: displayID,
+                message: "Video playback failed. Retry or choose another wallpaper.")
+            status = "Video playback failed"
+        }
     }
 
     func apply(
@@ -65,15 +125,19 @@ final class WallpaperEngine: ObservableObject {
         displayManager: DisplayManager
     ) {
         guard let url = wallpaper.playableURL else {
-            status = "Import this wallpaper before applying it"
+            fail("The wallpaper artwork is unavailable", wallpaper: wallpaper, displayID: display.id)
             return
         }
         guard let screen = displayManager.screen(for: display.id) else {
-            status = "The selected display is no longer connected"
+            fail("The selected display is no longer connected", wallpaper: wallpaper, displayID: display.id)
             return
         }
         guard FileManager.default.isReadableFile(atPath: url.path) else {
-            status = "The wallpaper file is missing or unreadable"
+            fail("The wallpaper file is missing or unreadable", wallpaper: wallpaper, displayID: display.id)
+            return
+        }
+        if wallpaper.kind == .staticImage, NSImage(contentsOf: url) == nil {
+            fail("The image cannot be decoded. Choose another wallpaper.", wallpaper: wallpaper, displayID: display.id)
             return
         }
 
@@ -82,7 +146,7 @@ final class WallpaperEngine: ObservableObject {
         if wallpaper.usesScene,
            let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode) {
             scene.speed = wallpaper.playbackRate
-            scene.preferredFramesPerSecond = performanceMode == .efficient ? 15 : 30
+            scene.preferredFramesPerSecond = effectiveSceneFPS
             window.contentView = scene
         } else if wallpaper.kind == .animated {
             installVideo(
@@ -111,14 +175,19 @@ final class WallpaperEngine: ObservableObject {
         activeWallpaper = wallpaper
         saveAssignments()
         status = "Applied to \(display.name)"
+        if playbackIssue?.displayID == display.id { playbackIssue = nil }
         Task { await DiagnosticsService.shared.record("Applied \(wallpaper.title) to \(display.name) using \(scalingMode.rawValue)") }
     }
 
     func restoreAssignments(library: WallpaperLibrary, displayManager: DisplayManager) {
         for assignment in Array(assignments.values) {
-            guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }),
-                  var wallpaper = library.wallpaper(id: assignment.wallpaperID),
-                  wallpaper.playableURL != nil else { continue }
+            guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }) else { continue }
+            guard var wallpaper = library.wallpaper(id: assignment.wallpaperID) else {
+                playbackIssue = PlaybackIssue(wallpaperID: assignment.wallpaperID, displayID: display.id,
+                    message: "A saved wallpaper is no longer in your library. Choose another wallpaper.")
+                status = "Saved wallpaper unavailable"
+                continue
+            }
             wallpaper.playbackRate = assignment.playbackRate
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager)
         }
@@ -188,6 +257,7 @@ final class WallpaperEngine: ObservableObject {
             removeWallpaper(from: displayID, preservingAssignment: false)
         }
         assignments.removeAll()
+        playbackIssue = nil
         activeWallpaper = nil
         saveAssignments()
         status = "Wallpaper stopped"
