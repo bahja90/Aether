@@ -9,7 +9,7 @@ struct ContentView: View {
         NavigationSplitView {
             Sidebar(selection: $section)
         } detail: {
-            DiscoverView(title: section.title)
+            DiscoverView(section: section)
         }
         .background(Color(nsColor: .windowBackgroundColor))
         .fileImporter(
@@ -23,6 +23,14 @@ struct ContentView: View {
         }
         .sheet(item: $library.selection) { wallpaper in
             WallpaperDetailView(wallpaper: wallpaper)
+        }
+        .alert("Import Failed", isPresented: Binding(
+            get: { library.importError != nil },
+            set: { if !$0 { library.importError = nil } }
+        )) {
+            Button("OK", role: .cancel) { library.importError = nil }
+        } message: {
+            Text(library.importError ?? "The wallpaper could not be imported.")
         }
     }
 }
