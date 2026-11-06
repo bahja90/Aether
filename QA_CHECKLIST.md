@@ -1,0 +1,57 @@
+# Aether Core Complete acceptance checklist
+
+## Installation and lifecycle
+
+- Launch on an M1-or-newer Mac running macOS 14 or newer.
+- Complete, skip, and reset first-launch onboarding.
+- Enable launch at login and verify restoration after signing out and back in.
+- Quit normally and force-quit once; confirm diagnostics identify the unclean session.
+
+## Library
+
+- Import PNG, JPEG, HEIC, MP4, MOV, H.264, and HEVC assets.
+- Restart and confirm all imports, names, categories, favorites, palettes, and speeds persist.
+- Rename, recategorize, and delete an imported wallpaper.
+- Verify storage totals and Show in Finder.
+- Search by title, collection, and category.
+
+## Displays and desktop behavior
+
+- Test the built-in display alone and with a standard 4K external display.
+- If available, test 5K/6K and ultrawide displays.
+- Assign different wallpapers to separate displays using Fill and Fit.
+- Connect, disconnect, rearrange, and change scaling while Aether is running.
+- Verify behavior across Spaces, Mission Control, Stage Manager, desktop icon interaction, and screen locking.
+- Restart Aether and the Mac and verify assignment restoration.
+
+## Animated playback
+
+- Verify seamless loops at 0.25×, 0.5×, 1×, 1.5×, and 2×.
+- Verify mute, manual pause, and resume from both the app and menu bar.
+- Test Efficient, Balanced, and Maximum quality modes.
+- Verify automatic pause on battery, in Low Power Mode, and for a full-screen app.
+- Verify playback resumes only when every applicable pause condition clears.
+
+## Automation
+
+- Create ordered and shuffled playlists.
+- Test a one-minute rotation interval.
+- Restart Aether with an active playlist and verify continuation.
+- Create, disable, re-enable, and delete a daily schedule.
+- Verify a schedule triggers at most once per day.
+
+## Interface and accessibility
+
+- Resize the main window to minimum and large-display sizes.
+- Navigate categories, filters, cards, inspector controls, menus, and settings by keyboard.
+- Test VoiceOver labels and focus order.
+- Enable Reduce Motion and verify animated previews stop.
+- Test light mode, dark mode, increased contrast, and larger text.
+- Verify dynamic palettes preserve legibility.
+
+## Release verification
+
+- Confirm Settings displays version `0.3` and the expected build number.
+- Confirm the binary reports only `arm64`.
+- Confirm the privacy manifest is present.
+- Export diagnostics and verify no wallpaper content or personal data appears.

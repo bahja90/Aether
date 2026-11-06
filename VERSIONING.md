@@ -1,19 +1,21 @@
 # Versioning policy
 
-Aether uses semantic versioning: `MAJOR.MINOR.PATCH`.
+Aether uses a simple owner-defined development sequence.
 
-- `0.x.y` — product development and private beta
-- `MINOR` — an approved feature batch or milestone
-- `PATCH` — compatible fixes and polish within a milestone
-- `1.0.0` — first production-ready, signed, and notarized release
+- `0.3` — Core Complete baseline
+- `0.31` — first approved update after `0.3`
+- `0.32`, `0.33`, and so on — subsequent approved publishes
+- `1.0` — first production-ready, signed, and notarized release
+
+The version is treated as a sequence label rather than conventional semantic versioning. After `0.39`, continue with `0.40`; do not shorten it to `0.4`, because `0.4` would be interpreted as an earlier sequence value by standard version comparison.
 
 The root `VERSION` file is the single source of truth for the marketing version. GitHub Actions uses its unique workflow run number as `CFBundleVersion`, so every compiled artifact has a monotonically increasing build identifier.
 
-Release candidates use Git tags such as `v0.2.0-alpha.1` or `v1.0.0-rc.1`. Tags are created only after a successful build and approval. Stable releases use tags such as `v1.0.0`.
+Release tags mirror the product version, such as `v0.3`, `v0.31`, and `v1.0`. Tags are created only after a successful build and approval.
 
 Every approved feature batch must:
 
-1. Update `VERSION` when the semantic version changes.
+1. Update `VERSION` when the product version changes.
 2. Update `CHANGELOG.md` before the consolidated commit.
 3. Produce an artifact named with version, build, and architecture.
 4. Display both marketing version and build number in Aether Settings.

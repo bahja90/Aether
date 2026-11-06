@@ -103,6 +103,11 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
 }
 
+struct CatalogManifest: Codable {
+    var version: Int
+    var wallpapers: [Wallpaper]
+}
+
 extension Wallpaper {
     private static let mac6K = WallpaperVariant(pixelWidth: 6016, pixelHeight: 3384, label: "6K")
     private static let mac5K = WallpaperVariant(pixelWidth: 5120, pixelHeight: 2880, label: "5K")

@@ -7,6 +7,9 @@ struct WallpaperDetailView: View {
     @EnvironmentObject private var displays: DisplayManager
     @State private var displayID = ""
     @State private var scalingMode: WallpaperScalingMode = .fill
+    @State private var showingRename = false
+    @State private var showingDeleteConfirmation = false
+    @State private var editedName = ""
 
     private var current: Wallpaper {
         library.wallpaper(id: wallpaper.id) ?? wallpaper
@@ -47,6 +50,21 @@ struct WallpaperDetailView: View {
                     Spacer()
                     Label(current.kind.rawValue, systemImage: current.kind == .animated ? "play.fill" : "photo")
                         .foregroundStyle(.secondary)
+                    if current.sourceURL != nil {
+                        Menu {
+                            Button("Rename…") {
+                                editedName = current.title
+                                showingRename = true
+                            }
+                            Divider()
+                            Button("Delete Wallpaper", role: .destructive) {
+                                showingDeleteConfirmation = true
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                        }
+                        .menuStyle(.borderlessButton)
+                    }
                 }
 
                 Divider()
@@ -137,6 +155,24 @@ struct WallpaperDetailView: View {
         }
         .onAppear {
             if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
+        }
+        .alert("Rename Wallpaper", isPresented: $showingRename) {
+            TextField("Name", text: $editedName)
+            Button("Cancel", role: .cancel) { }
+            Button("Rename") { library.rename(current, to: editedName) }
+        }
+        .confirmationDialog(
+            "Delete \(current.title)?",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete Wallpaper", role: .destructive) {
+                engine.removeAssignments(for: current.id)
+                try? library.delete(current)
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This removes the imported file from Aether’s local library. This cannot be undone.")
         }
     }
 }

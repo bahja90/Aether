@@ -1,4 +1,92 @@
 {
   "version": 1,
-  "collections": []
+  "wallpapers": [
+    {
+      "id": "01A00000-0000-0000-0000-000000000001",
+      "title": "Velvet Horizon",
+      "collection": "Afterglow",
+      "category": "Abstract",
+      "kind": "Animated",
+      "sourceURL": null,
+      "palette": { "primary": "5B2AA8", "secondary": "C0448F", "accent": "F28A55" },
+      "variants": [
+        { "id": "01B00000-0000-0000-0000-000000000001", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
+        { "id": "01B00000-0000-0000-0000-000000000002", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01A00000-0000-0000-0000-000000000002",
+      "title": "Alpine Silence",
+      "collection": "Still Earth",
+      "category": "Nature",
+      "kind": "Static",
+      "sourceURL": null,
+      "palette": { "primary": "152A32", "secondary": "318B83", "accent": "DDEBE8" },
+      "variants": [
+        { "id": "01B00000-0000-0000-0000-000000000003", "pixelWidth": 6016, "pixelHeight": 3384, "label": "6K" },
+        { "id": "01B00000-0000-0000-0000-000000000004", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
+        { "id": "01B00000-0000-0000-0000-000000000005", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01A00000-0000-0000-0000-000000000003",
+      "title": "Neon Current",
+      "collection": "Electric Dreams",
+      "category": "Gaming",
+      "kind": "Animated",
+      "sourceURL": null,
+      "palette": { "primary": "071023", "secondary": "155ED8", "accent": "F23AAE" },
+      "variants": [
+        { "id": "01B00000-0000-0000-0000-000000000006", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
+        { "id": "01B00000-0000-0000-0000-000000000007", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" },
+        { "id": "01B00000-0000-0000-0000-000000000008", "pixelWidth": 5120, "pixelHeight": 2160, "label": "5K Ultrawide" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01A00000-0000-0000-0000-000000000004",
+      "title": "Dune Light",
+      "collection": "Solitude",
+      "category": "Minimal",
+      "kind": "Static",
+      "sourceURL": null,
+      "palette": { "primary": "4A2818", "secondary": "BA6836", "accent": "F4BE73" },
+      "variants": [
+        { "id": "01B00000-0000-0000-0000-000000000009", "pixelWidth": 6016, "pixelHeight": 3384, "label": "6K" },
+        { "id": "01B00000-0000-0000-0000-000000000010", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01A00000-0000-0000-0000-000000000005",
+      "title": "Cloud Temple",
+      "collection": "Elsewhere",
+      "category": "Space",
+      "kind": "Animated",
+      "sourceURL": null,
+      "palette": { "primary": "272B65", "secondary": "5E9FC7", "accent": "E9E7DD" },
+      "variants": [
+        { "id": "01B00000-0000-0000-0000-000000000011", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
+        { "id": "01B00000-0000-0000-0000-000000000012", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" },
+        { "id": "01B00000-0000-0000-0000-000000000013", "pixelWidth": 5120, "pixelHeight": 2160, "label": "5K Ultrawide" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01A00000-0000-0000-0000-000000000006",
+      "title": "Midnight Bloom",
+      "collection": "Botanica",
+      "category": "Nature",
+      "kind": "Animated",
+      "sourceURL": null,
+      "palette": { "primary": "090B21", "secondary": "5927A3", "accent": "EE4E9D" },
+      "variants": [
+        { "id": "01B00000-0000-0000-0000-000000000014", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
+        { "id": "01B00000-0000-0000-0000-000000000015", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    }
+  ]
 }

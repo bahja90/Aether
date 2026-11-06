@@ -25,6 +25,8 @@ struct DiscoverView: View {
                 sectionMatches = wallpaper.isFavorite
             case .library:
                 sectionMatches = wallpaper.sourceURL != nil
+            case .automation:
+                sectionMatches = false
             }
             let kindMatches: Bool
             switch kindFilter {
@@ -65,12 +67,13 @@ struct DiscoverView: View {
                 } else {
                     LazyVGrid(columns: columns, spacing: 20) {
                         ForEach(wallpapers) { wallpaper in
-                            WallpaperCard(wallpaper: wallpaper)
-                                .onTapGesture { library.select(wallpaper) }
+                            Button { library.select(wallpaper) } label: {
+                                WallpaperCard(wallpaper: wallpaper)
+                            }
+                                .buttonStyle(.plain)
                                 .onHover { hovering in
                                     if hovering { library.previewedWallpaper = wallpaper }
                                 }
-                                .accessibilityAddTraits(.isButton)
                                 .accessibilityHint("Open wallpaper controls")
                         }
                     }

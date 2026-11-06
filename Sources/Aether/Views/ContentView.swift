@@ -5,6 +5,9 @@ struct ContentView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
+    @EnvironmentObject private var automation: AutomationManager
+    @EnvironmentObject private var system: SystemStateMonitor
+    @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @State private var section: SidebarSection = .discover
     @State private var didRestore = false
 
@@ -25,7 +28,11 @@ struct ContentView: View {
             NavigationSplitView {
                 Sidebar(selection: $section)
             } detail: {
-                DiscoverView(section: section)
+                if section == .automation {
+                    AutomationView()
+                } else {
+                    DiscoverView(section: section)
+                }
             }
             .background(.clear)
         }
@@ -67,9 +74,25 @@ struct ContentView: View {
             guard !didRestore else { return }
             didRestore = true
             engine.restoreAssignments(library: library, displayManager: displays)
+            engine.updatePlaybackPolicy(system: system)
+            automation.tick(library: library, engine: engine, displayManager: displays)
         }
         .onChange(of: displays.displays) { _, _ in
             engine.reconcileDisplays(library: library, displayManager: displays)
+        }
+        .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: system.isOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: system.hasFullScreenForegroundApp) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onChange(of: engine.pauseForFullScreenApps) { _, _ in engine.updatePlaybackPolicy(system: system) }
+        .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
+            automation.tick(library: library, engine: engine, displayManager: displays)
+        }
+        .sheet(isPresented: Binding(
+            get: { !completedOnboarding },
+            set: { if !$0 { completedOnboarding = true } }
+        )) {
+            OnboardingView { completedOnboarding = true }
         }
     }
 }
@@ -79,6 +102,7 @@ enum SidebarSection: Hashable, Identifiable {
     case category(WallpaperCategory)
     case favorites
     case library
+    case automation
 
     var id: String { title }
     var title: String {
@@ -87,6 +111,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category(let category): category.rawValue
         case .favorites: "Favorites"
         case .library: "My Library"
+        case .automation: "Automation"
         }
     }
     var icon: String {
@@ -95,6 +120,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category(let category): category.symbol
         case .favorites: "heart"
         case .library: "square.stack"
+        case .automation: "calendar.badge.clock"
         }
     }
 }
@@ -115,6 +141,7 @@ private struct Sidebar: View {
             Section("Yours") {
                 Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)
                 Label("My Library", systemImage: "square.stack").tag(SidebarSection.library)
+                Label("Automation", systemImage: "calendar.badge.clock").tag(SidebarSection.automation)
             }
         }
         .listStyle(.sidebar)

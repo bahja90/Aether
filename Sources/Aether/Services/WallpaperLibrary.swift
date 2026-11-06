@@ -39,6 +39,13 @@ final class WallpaperLibrary: ObservableObject {
         }
     }
 
+    var libraryStorageBytes: Int64 {
+        wallpapers.compactMap(\.sourceURL).reduce(0) { total, url in
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+            return total + size
+        }
+    }
+
     func wallpaper(id: UUID) -> Wallpaper? {
         wallpapers.first { $0.id == id }
     }
@@ -98,6 +105,24 @@ final class WallpaperLibrary: ObservableObject {
         update(id: wallpaper.id) { $0.category = category }
     }
 
+    func rename(_ wallpaper: Wallpaper, to name: String) {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+        update(id: wallpaper.id) { $0.title = clean }
+    }
+
+    func delete(_ wallpaper: Wallpaper) throws {
+        guard wallpaper.sourceURL != nil else { return }
+        if let url = wallpaper.sourceURL, FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
+        }
+        wallpapers.removeAll { $0.id == wallpaper.id }
+        if selection?.id == wallpaper.id { selection = nil }
+        if previewedWallpaper?.id == wallpaper.id { previewedWallpaper = wallpapers.first }
+        save()
+        Task { await DiagnosticsService.shared.record("Deleted imported wallpaper \(wallpaper.title)") }
+    }
+
     func select(_ wallpaper: Wallpaper) {
         previewedWallpaper = wallpaper
         selection = wallpaper
@@ -112,7 +137,7 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     private func load() {
-        var samples = Wallpaper.samples
+        var samples = bundledCatalog()
         guard let data = try? Data(contentsOf: stateURL),
               let state = try? JSONDecoder().decode(LibraryState.self, from: data) else {
             wallpapers = discoverExistingImports() + samples
@@ -128,6 +153,14 @@ final class WallpaperLibrary: ObservableObject {
             return FileManager.default.fileExists(atPath: url.path)
         }
         wallpapers = imported + samples
+    }
+
+    private func bundledCatalog() -> [Wallpaper] {
+        guard let url = Bundle.module.url(forResource: "catalog", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let manifest = try? JSONDecoder().decode(CatalogManifest.self, from: data),
+              !manifest.wallpapers.isEmpty else { return Wallpaper.samples }
+        return manifest.wallpapers
     }
 
     private func discoverExistingImports() -> [Wallpaper] {

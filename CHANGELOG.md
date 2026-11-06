@@ -1,15 +1,37 @@
 # Changelog
 
-All notable Aether changes are recorded here. Aether uses semantic versioning while it is in development.
+All notable Aether changes are recorded here. Development releases follow the owner-defined sequence in `VERSIONING.md`.
 
 ## [Unreleased]
 
 ### Planned
 
-- Full-screen application detection and battery-aware playback
-- Catalog downloads and storage management
+- Signed distribution, notarization, and production update hosting
+- Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.2.0] - Unreleased
+## [0.3] - Unreleased
+
+### Added
+
+- Menu-bar playback, wallpaper, playlist, and quality controls
+- Automatic pausing on battery, in Low Power Mode, and for full-screen applications
+- Efficient, Balanced, and Maximum playback quality modes
+- Launch-at-login control and automatic desktop restoration
+- Persistent playlists, shuffle, rotation intervals, and daily schedules
+- Imported-wallpaper rename, category, deletion, and storage-management controls
+- First-launch onboarding and local diagnostic export
+- Privacy manifest and local-only Core Complete privacy model
+- Bundled catalog manifest architecture with resolution variants
+- Configurable HTTPS update-manifest client with version and checksum metadata
+
+### Improved
+
+- Display hot-plug reconciliation and window resizing
+- Spaces and multi-display window behavior
+- Accessibility and Reduce Motion behavior
+- Settings organization and status visibility
+
+## [0.2.0] - 2026-11-06
 
 ### Added
 

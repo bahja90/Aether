@@ -6,21 +6,54 @@ import SwiftUI
 final class WallpaperEngine: ObservableObject {
     @Published var isMuted = true {
         didSet {
+            UserDefaults.standard.set(isMuted, forKey: muteKey)
             desktopWindows.values.compactMap { $0.contentView as? PlayerDesktopView }
                 .forEach { $0.player.isMuted = isMuted }
         }
     }
-    @Published var pauseOnBattery = true
-    @Published var pauseForFullScreenApps = true
+    @Published var pauseOnBattery = true {
+        didSet { UserDefaults.standard.set(pauseOnBattery, forKey: batteryKey) }
+    }
+    @Published var pauseForFullScreenApps = true {
+        didSet { UserDefaults.standard.set(pauseForFullScreenApps, forKey: fullScreenKey) }
+    }
+    @Published var performanceMode: PerformanceMode = .balanced {
+        didSet {
+            UserDefaults.standard.set(performanceMode.rawValue, forKey: performanceKey)
+            desktopWindows.values.compactMap { $0.contentView as? PlayerDesktopView }
+                .flatMap { $0.player.items() }
+                .forEach(configure)
+        }
+    }
     @Published private(set) var assignments: [String: DisplayAssignment] = [:]
     @Published private(set) var activeWallpaper: Wallpaper?
     @Published private(set) var status = "Ready"
+    @Published private(set) var isSuspended = false
+    @Published private(set) var suspensionReason: String?
+    @Published var isManuallyPaused = false
 
     private var desktopWindows: [String: NSWindow] = [:]
     private let assignmentKey = "Aether.DisplayAssignments.v1"
+    private let performanceKey = "Aether.PerformanceMode"
+    private let muteKey = "Aether.Muted"
+    private let batteryKey = "Aether.PauseOnBattery"
+    private let fullScreenKey = "Aether.PauseForFullScreen"
 
     init() {
         loadAssignments()
+        if let value = UserDefaults.standard.string(forKey: performanceKey),
+           let mode = PerformanceMode(rawValue: value) {
+            performanceMode = mode
+        }
+        if UserDefaults.standard.object(forKey: muteKey) != nil {
+            isMuted = UserDefaults.standard.bool(forKey: muteKey)
+        }
+        if UserDefaults.standard.object(forKey: batteryKey) != nil {
+            pauseOnBattery = UserDefaults.standard.bool(forKey: batteryKey)
+        }
+        if UserDefaults.standard.object(forKey: fullScreenKey) != nil {
+            pauseForFullScreenApps = UserDefaults.standard.bool(forKey: fullScreenKey)
+        }
     }
 
     func apply(
@@ -47,6 +80,9 @@ final class WallpaperEngine: ObservableObject {
         }
         window.orderBack(nil)
         desktopWindows[display.id] = window
+        if isSuspended {
+            (window.contentView as? PlayerDesktopView)?.player.pause()
+        }
         assignments[display.id] = DisplayAssignment(
             displayID: display.id,
             wallpaperID: wallpaper.id,
@@ -56,6 +92,7 @@ final class WallpaperEngine: ObservableObject {
         activeWallpaper = wallpaper
         saveAssignments()
         status = "Applied to \(display.name)"
+        Task { await DiagnosticsService.shared.record("Applied \(wallpaper.title) to \(display.name) using \(scalingMode.rawValue)") }
     }
 
     func restoreAssignments(library: WallpaperLibrary, displayManager: DisplayManager) {
@@ -70,6 +107,12 @@ final class WallpaperEngine: ObservableObject {
 
     func reconcileDisplays(library: WallpaperLibrary, displayManager: DisplayManager) {
         let connected = Set(displayManager.displays.map(\.id))
+        for (displayID, window) in desktopWindows {
+            if let screen = displayManager.screen(for: displayID) {
+                window.setFrame(screen.frame, display: true)
+                window.orderBack(nil)
+            }
+        }
         for displayID in Array(desktopWindows.keys) where !connected.contains(displayID) {
             removeWallpaper(from: displayID, preservingAssignment: true)
         }
@@ -91,6 +134,34 @@ final class WallpaperEngine: ObservableObject {
         saveAssignments()
     }
 
+    func updatePlaybackPolicy(system: SystemStateMonitor) {
+        let reason: String?
+        if isManuallyPaused {
+            reason = "manual pause"
+        } else if system.isLowPowerModeEnabled {
+            reason = "Low Power Mode"
+        } else if pauseOnBattery && system.isOnBattery {
+            reason = "battery power"
+        } else if pauseForFullScreenApps && system.hasFullScreenForegroundApp {
+            reason = "a full-screen application"
+        } else {
+            reason = nil
+        }
+        guard reason != suspensionReason else { return }
+        suspensionReason = reason
+        isSuspended = reason != nil
+        for (displayID, window) in desktopWindows {
+            guard let view = window.contentView as? PlayerDesktopView else { continue }
+            if isSuspended {
+                view.player.pause()
+            } else {
+                view.player.playImmediately(atRate: assignments[displayID]?.playbackRate ?? 1)
+            }
+        }
+        status = reason.map { "Paused for \($0)" } ?? "Playing"
+        Task { await DiagnosticsService.shared.record(status) }
+    }
+
     func removeCurrentWallpaper() {
         for displayID in Array(desktopWindows.keys) {
             removeWallpaper(from: displayID, preservingAssignment: false)
@@ -99,6 +170,16 @@ final class WallpaperEngine: ObservableObject {
         activeWallpaper = nil
         saveAssignments()
         status = "Wallpaper stopped"
+    }
+
+    func removeAssignments(for wallpaperID: UUID) {
+        let displayIDs = assignments.values
+            .filter { $0.wallpaperID == wallpaperID }
+            .map(\.displayID)
+        for displayID in displayIDs {
+            removeWallpaper(from: displayID, preservingAssignment: false)
+        }
+        saveAssignments()
     }
 
     private func removeWallpaper(from displayID: String, preservingAssignment: Bool) {
@@ -133,13 +214,31 @@ final class WallpaperEngine: ObservableObject {
     ) {
         let player = AVQueuePlayer()
         player.isMuted = isMuted
-        let looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
+        let item = AVPlayerItem(url: url)
+        configure(item: item)
+        let looper = AVPlayerLooper(player: player, templateItem: item)
         window.contentView = PlayerDesktopView(player: player, looper: looper, mode: mode)
         player.playImmediately(atRate: rate)
     }
 
     private func installImage(url: URL, in window: NSWindow, mode: WallpaperScalingMode) {
         window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: mode)
+    }
+
+    private func configure(item: AVPlayerItem) {
+        let maximum = performanceMode.maximumResolution
+        if maximum != .zero { item.preferredMaximumResolution = maximum }
+        switch performanceMode {
+        case .efficient:
+            item.preferredPeakBitRate = 12_000_000
+            item.preferredForwardBufferDuration = 2
+        case .balanced:
+            item.preferredPeakBitRate = 35_000_000
+            item.preferredForwardBufferDuration = 4
+        case .maximum:
+            item.preferredPeakBitRate = 0
+            item.preferredForwardBufferDuration = 6
+        }
     }
 
     private func loadAssignments() {
