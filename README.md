@@ -2,6 +2,10 @@
 
 A native macOS prototype for premium static and animated wallpapers.
 
+The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
+
+Current development version: **0.2.0**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+
 ## Current prototype
 
 - Premium SwiftUI discovery gallery and wallpaper detail experience
@@ -12,6 +16,11 @@ A native macOS prototype for premium static and animated wallpapers.
 - Seamless video looping with AVFoundation
 - Desktop-level wallpaper windows on every connected display
 - Settings foundations for battery and full-screen pausing
+- Theme-based navigation with Static and Animated filters
+- Connected-display detection and resolution classification
+- Fill/Fit and separate per-display assignments
+- Persistent favorites, speed, imports, and display assignments
+- Wallpaper-derived interface theming and a native inspector
 
 The included catalog cards are visual placeholders. Import a local image or video, preview it, adjust its speed, and apply it to the desktop.
 

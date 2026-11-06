@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var engine: WallpaperEngine
+    @EnvironmentObject private var displays: DisplayManager
 
     var body: some View {
         Form {
@@ -12,12 +13,23 @@ struct SettingsView: View {
             }
             Section("Current Wallpaper") {
                 LabeledContent("Status", value: engine.status)
+                LabeledContent("Connected displays", value: "\(displays.displays.count)")
                 Button("Stop Wallpaper") { engine.removeCurrentWallpaper() }
-                    .disabled(engine.activeWallpaper == nil)
+                    .disabled(engine.assignments.isEmpty)
+            }
+            Section("About") {
+                LabeledContent("Version", value: version)
+                LabeledContent("Architecture", value: "Apple Silicon")
             }
         }
         .formStyle(.grouped)
         .padding()
-        .frame(width: 520, height: 300)
+        .frame(width: 520, height: 360)
+    }
+
+    private var version: String {
+        let marketing = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "Local"
+        return "\(marketing) (\(build))"
     }
 }

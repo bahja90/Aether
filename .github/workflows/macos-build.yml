@@ -1,10 +1,6 @@
 name: Build macOS App
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,28 +20,43 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Build release executable
-        run: swift build --configuration release
+      - name: Read version
+        run: |
+          AETHER_VERSION="$(tr -d '[:space:]' < VERSION)"
+          test -n "$AETHER_VERSION"
+          echo "AETHER_VERSION=$AETHER_VERSION" >> "$GITHUB_ENV"
+          echo "AETHER_BUILD=${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Run model tests
+        run: swift test
+
+      - name: Build Apple Silicon release
+        run: swift build --configuration release --arch arm64
 
       - name: Create application bundle
         run: |
           mkdir -p build/Aether.app/Contents/MacOS
           mkdir -p build/Aether.app/Contents/Resources
-          cp .build/release/Aether build/Aether.app/Contents/MacOS/Aether
+          BINARY_PATH="$(swift build --configuration release --arch arm64 --show-bin-path)/Aether"
+          test "$(lipo -archs "$BINARY_PATH")" = "arm64"
+          cp "$BINARY_PATH" build/Aether.app/Contents/MacOS/Aether
           cp Packaging/Info.plist build/Aether.app/Contents/Info.plist
-          if [ -d .build/release/Aether_Aether.bundle ]; then
-            cp -R .build/release/Aether_Aether.bundle build/Aether.app/Contents/Resources/
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $AETHER_VERSION" build/Aether.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $AETHER_BUILD" build/Aether.app/Contents/Info.plist
+          RESOURCE_BUNDLE="$(swift build --configuration release --arch arm64 --show-bin-path)/Aether_Aether.bundle"
+          if [ -d "$RESOURCE_BUNDLE" ]; then
+            cp -R "$RESOURCE_BUNDLE" build/Aether.app/Contents/Resources/
           fi
           codesign --force --deep --sign - build/Aether.app
           codesign --verify --deep --strict build/Aether.app
 
       - name: Create downloadable ZIP
-        run: ditto -c -k --sequesterRsrc --keepParent build/Aether.app build/Aether-macOS.zip
+        run: ditto -c -k --sequesterRsrc --keepParent build/Aether.app "build/Aether-${AETHER_VERSION}-${AETHER_BUILD}-arm64.zip"
 
       - name: Upload compiled app
         uses: actions/upload-artifact@v4
         with:
-          name: Aether-macOS
-          path: build/Aether-macOS.zip
+          name: Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64
+          path: build/Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64.zip
           if-no-files-found: error
           retention-days: 14

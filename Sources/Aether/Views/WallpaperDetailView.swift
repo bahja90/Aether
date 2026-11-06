@@ -4,69 +4,139 @@ struct WallpaperDetailView: View {
     let wallpaper: Wallpaper
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
-    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var displays: DisplayManager
+    @State private var displayID = ""
+    @State private var scalingMode: WallpaperScalingMode = .fill
+
+    private var current: Wallpaper {
+        library.wallpaper(id: wallpaper.id) ?? wallpaper
+    }
+
+    private var selectedDisplay: DisplayProfile? {
+        displays.displays.first { $0.id == displayID }
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .topTrailing) {
-                WallpaperMediaView(wallpaper: wallpaper, playbackRate: engine.playbackRate)
-                    .frame(height: 380)
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").padding(8).background(.ultraThinMaterial, in: Circle())
-                }.buttonStyle(.plain).padding(18)
-                if wallpaper.kind == .animated && wallpaper.sourceURL == nil {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 64)).foregroundStyle(.white.opacity(0.9))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                ZStack(alignment: .topTrailing) {
+                    WallpaperMediaView(wallpaper: current, playbackRate: current.playbackRate)
+                        .frame(height: 210)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    Button { library.selection = nil } label: {
+                        Image(systemName: "xmark")
+                            .padding(7)
+                            .background(.ultraThinMaterial, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(10)
+                    .help("Close inspector")
                 }
-            }
 
-            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(current.title).font(.title2.bold())
+                    Text("\(current.collection) · \(current.resolution)")
+                        .foregroundStyle(.secondary)
+                }
+
                 HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(wallpaper.title).font(.title.bold())
-                        Text("\(wallpaper.collection)  ·  \(wallpaper.resolution)")
-                            .foregroundStyle(.secondary)
+                    Button { library.toggleFavorite(current) } label: {
+                        Label(current.isFavorite ? "Favorited" : "Favorite", systemImage: current.isFavorite ? "heart.fill" : "heart")
                     }
+                    .buttonStyle(.bordered)
                     Spacer()
-                    Button { library.toggleFavorite(wallpaper) } label: {
-                        Image(systemName: wallpaper.isFavorite ? "heart.fill" : "heart")
-                    }.buttonStyle(.bordered)
-                    Button(wallpaper.sourceURL == nil ? "Preview Only" : "Apply Wallpaper") {
-                        engine.apply(wallpaper)
-                    }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
-                        .disabled(wallpaper.sourceURL == nil)
+                    Label(current.kind.rawValue, systemImage: current.kind == .animated ? "play.fill" : "photo")
+                        .foregroundStyle(.secondary)
                 }
 
-                if wallpaper.kind == .animated {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Label("Playback Speed", systemImage: "speedometer")
-                            Spacer()
-                            Text(String(format: "%.2f×", engine.playbackRate)).monospacedDigit()
-                        }.font(.headline)
-                        HStack {
-                            Text("0.25×").font(.caption).foregroundStyle(.secondary)
-                            Slider(value: Binding(
-                                get: { Double(engine.playbackRate) },
-                                set: { engine.setRate(Float($0)) }
-                            ), in: 0.25...2, step: 0.05)
-                            Text("2×").font(.caption).foregroundStyle(.secondary)
-                        }
-                        HStack(spacing: 8) {
-                            ForEach([0.5, 0.75, 1.0, 1.5, 2.0], id: \.self) { rate in
-                                Button("\(rate, specifier: "%g")×") { engine.setRate(Float(rate)) }
-                                    .buttonStyle(.bordered)
+                Divider()
+
+                GroupBox("Display") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Picker("Apply to", selection: $displayID) {
+                            ForEach(displays.displays) { display in
+                                Text(display.name).tag(display.id)
                             }
                         }
+                        if let display = selectedDisplay {
+                            LabeledContent("Resolution", value: display.resolutionLabel)
+                            if let variant = current.bestVariant(for: display) {
+                                LabeledContent("Best variant", value: variant.label)
+                            }
+                        }
+                        Picker("Presentation", selection: $scalingMode) {
+                            ForEach(WallpaperScalingMode.allCases) { mode in
+                                Text(mode.rawValue).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
                     }
-                    .padding(16).background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.top, 4)
                 }
 
-                Text(engine.status).font(.caption).foregroundStyle(.secondary)
+                if current.kind == .animated {
+                    GroupBox("Motion") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Label("Playback speed", systemImage: "speedometer")
+                                Spacer()
+                                Text(String(format: "%.2f×", current.playbackRate)).monospacedDigit()
+                            }
+                            Slider(value: Binding(
+                                get: { Double(current.playbackRate) },
+                                set: { value in
+                                    let rate = Float(value)
+                                    library.setPlaybackRate(rate, for: current)
+                                    engine.setRate(rate, for: current.id)
+                                }
+                            ), in: 0.25...2, step: 0.05)
+                            HStack {
+                                Text("0.25×")
+                                Spacer()
+                                Button("Reset to 1×") {
+                                    library.setPlaybackRate(1, for: current)
+                                    engine.setRate(1, for: current.id)
+                                }
+                                Spacer()
+                                Text("2×")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
+                        .padding(.top, 4)
+                    }
+                }
+
+                if current.sourceURL != nil {
+                    Picker("Category", selection: Binding(
+                        get: { current.category },
+                        set: { library.setCategory($0, for: current) }
+                    )) {
+                        ForEach(WallpaperCategory.allCases) { category in
+                            Label(category.rawValue, systemImage: category.symbol).tag(category)
+                        }
+                    }
+                }
+
+                Button {
+                    guard let display = selectedDisplay else { return }
+                    engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays)
+                } label: {
+                    Text(current.sourceURL == nil ? "Preview Artwork" : "Apply to \(selectedDisplay?.name ?? "Display")")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(current.sourceURL == nil || selectedDisplay == nil)
+
+                Text(current.sourceURL == nil ? "Catalog artwork is a design preview. Import a local file to apply it." : engine.status)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            .padding(26)
+            .padding(18)
         }
-        .frame(width: 760)
+        .onAppear {
+            if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
+        }
     }
 }

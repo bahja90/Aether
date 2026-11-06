@@ -1,57 +1,103 @@
 import SwiftUI
 
+private enum KindFilter: String, CaseIterable, Identifiable {
+    case all = "All"
+    case animated = "Animated"
+    case staticImage = "Static"
+    var id: Self { self }
+}
+
 struct DiscoverView: View {
     @EnvironmentObject private var library: WallpaperLibrary
+    @State private var kindFilter: KindFilter = .all
     let section: SidebarSection
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 18)]
 
     private var wallpapers: [Wallpaper] {
-        switch section {
-        case .animated:
-            library.filtered.filter { $0.kind == .animated }
-        case .staticWallpapers:
-            library.filtered.filter { $0.kind == .staticImage }
-        case .favorites:
-            library.filtered.filter(\.isFavorite)
-        case .library:
-            library.filtered.filter { $0.sourceURL != nil }
-        case .discover:
-            library.filtered
+        library.filtered.filter { wallpaper in
+            let sectionMatches: Bool
+            switch section {
+            case .discover:
+                sectionMatches = true
+            case .category(let category):
+                sectionMatches = wallpaper.category == category
+            case .favorites:
+                sectionMatches = wallpaper.isFavorite
+            case .library:
+                sectionMatches = wallpaper.sourceURL != nil
+            }
+            let kindMatches: Bool
+            switch kindFilter {
+            case .all: kindMatches = true
+            case .animated: kindMatches = wallpaper.kind == .animated
+            case .staticImage: kindMatches = wallpaper.kind == .staticImage
+            }
+            return sectionMatches && kindMatches
         }
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(section.title).font(.system(size: 32, weight: .bold, design: .rounded))
-                        Text("Exceptional scenes for your desktop")
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    TextField("Search", text: $library.searchText)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 220)
+                header
+                if section == .discover, let featured = wallpapers.first ?? Wallpaper.samples.first {
+                    FeaturedCard(wallpaper: featured)
                 }
-
-                FeaturedCard(wallpaper: wallpapers.first ?? Wallpaper.samples[0])
-
                 HStack {
-                    Text("Curated for you").font(.title2.bold())
+                    Text(section == .discover ? "Curated for you" : "\(section.title) wallpapers")
+                        .font(.title2.bold())
                     Spacer()
-                    Button("View all") { }
+                    Picker("Wallpaper type", selection: $kindFilter) {
+                        ForEach(KindFilter.allCases) { filter in Text(filter.rawValue).tag(filter) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(width: 230)
                 }
 
-                LazyVGrid(columns: columns, spacing: 20) {
-                    ForEach(wallpapers) { wallpaper in
-                        WallpaperCard(wallpaper: wallpaper)
-                            .onTapGesture { library.selection = wallpaper }
+                if wallpapers.isEmpty {
+                    ContentUnavailableView(
+                        "No Wallpapers",
+                        systemImage: "photo.on.rectangle.angled",
+                        description: Text(emptyMessage)
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 260)
+                } else {
+                    LazyVGrid(columns: columns, spacing: 20) {
+                        ForEach(wallpapers) { wallpaper in
+                            WallpaperCard(wallpaper: wallpaper)
+                                .onTapGesture { library.select(wallpaper) }
+                                .onHover { hovering in
+                                    if hovering { library.previewedWallpaper = wallpaper }
+                                }
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityHint("Open wallpaper controls")
+                        }
                     }
                 }
             }
             .padding(30)
         }
+        .navigationTitle(section.title)
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(section.title)
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                Text("Exceptional scenes, optimized for every connected display")
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            TextField("Search wallpapers", text: $library.searchText)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 230)
+        }
+    }
+
+    private var emptyMessage: String {
+        section == .library ? "Import an image or video to begin your library." : "Try another category or filter."
     }
 }
 
@@ -61,13 +107,14 @@ private struct FeaturedCard: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            LinearGradient(colors: wallpaper.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [.white.opacity(0.25), .clear], center: .topTrailing, startRadius: 20, endRadius: 400)
+            WallpaperMediaView(wallpaper: wallpaper, playbackRate: wallpaper.playbackRate)
+            LinearGradient(colors: [.black.opacity(0.72), .clear], startPoint: .bottomLeading, endPoint: .topTrailing)
             VStack(alignment: .leading, spacing: 8) {
                 Text("FEATURED COLLECTION").font(.caption.bold()).tracking(1.4)
                 Text(wallpaper.collection).font(.system(size: 34, weight: .semibold, design: .rounded))
-                Text("Immersive color. Effortless motion.").foregroundStyle(.white.opacity(0.8))
-                Button("Explore") { library.selection = wallpaper }
+                Text("\(wallpaper.category.rawValue) · \(wallpaper.kind.rawValue) · \(wallpaper.resolution)")
+                    .foregroundStyle(.white.opacity(0.82))
+                Button("Show Details") { library.select(wallpaper) }
                     .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
                     .padding(.top, 8)
             }
@@ -75,32 +122,43 @@ private struct FeaturedCard: View {
         }
         .foregroundStyle(.white)
         .frame(height: 260)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.15)))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.14)))
     }
 }
 
 struct WallpaperCard: View {
     let wallpaper: Wallpaper
+    @EnvironmentObject private var displays: DisplayManager
+
+    private var compatibility: String {
+        guard let display = displays.displays.first,
+              let variant = wallpaper.bestVariant(for: display) else { return wallpaper.resolution }
+        return "\(variant.label) · \(display.classification)"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .topTrailing) {
-                WallpaperMediaView(wallpaper: wallpaper, playbackRate: 1)
+                WallpaperMediaView(wallpaper: wallpaper, playbackRate: wallpaper.playbackRate)
                     .aspectRatio(16 / 10, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 Label(wallpaper.kind.rawValue, systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")
                     .font(.caption.bold())
                     .padding(.horizontal, 9).padding(.vertical, 6)
                     .background(.ultraThinMaterial, in: Capsule())
                     .padding(10)
             }
-            Text(wallpaper.title).font(.headline)
             HStack {
-                Text(wallpaper.collection).foregroundStyle(.secondary)
+                Text(wallpaper.title).font(.headline)
+                if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
+            }
+            HStack {
+                Text(wallpaper.category.rawValue).foregroundStyle(.secondary)
                 Spacer()
-                Text(wallpaper.resolution).foregroundStyle(.tertiary)
-            }.font(.caption)
+                Text(compatibility).foregroundStyle(.tertiary)
+            }
+            .font(.caption)
         }
         .contentShape(Rectangle())
     }

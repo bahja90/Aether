@@ -10,6 +10,11 @@ let package = Package(
             name: "Aether",
             path: "Sources/Aether",
             resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "AetherTests",
+            dependencies: ["Aether"],
+            path: "Tests/AetherTests"
         )
     ]
 )

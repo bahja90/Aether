@@ -5,12 +5,13 @@ import SwiftUI
 struct WallpaperMediaView: View {
     let wallpaper: Wallpaper
     var playbackRate: Float = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
             if let url = wallpaper.sourceURL {
                 if wallpaper.kind == .animated {
-                    LoopingVideoView(url: url, playbackRate: playbackRate)
+                    LoopingVideoView(url: url, playbackRate: reduceMotion ? 0 : playbackRate)
                 } else if let image = NSImage(contentsOf: url) {
                     Image(nsImage: image)
                         .resizable()
@@ -64,7 +65,7 @@ private final class LoopingPlayerView: NSView {
         playerLayer.videoGravity = .resizeAspectFill
         layer?.addSublayer(playerLayer)
         looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
-        player.playImmediately(atRate: playbackRate)
+        if playbackRate > 0 { player.playImmediately(atRate: playbackRate) }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -75,6 +76,10 @@ private final class LoopingPlayerView: NSView {
     }
 
     func setPlaybackRate(_ rate: Float) {
+        guard rate > 0 else {
+            player.pause()
+            return
+        }
         if player.timeControlStatus != .playing {
             player.play()
         }

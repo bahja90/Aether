@@ -1,43 +1,58 @@
 import AppKit
+import AVFoundation
+import CoreImage
 import SwiftUI
-import UniformTypeIdentifiers
 
 @MainActor
 final class WallpaperLibrary: ObservableObject {
-    @Published var wallpapers = Wallpaper.samples
+    @Published private(set) var wallpapers: [Wallpaper] = []
     @Published var selection: Wallpaper?
+    @Published var previewedWallpaper: Wallpaper?
     @Published var presentImporter = false
     @Published var searchText = ""
     @Published var importError: String?
 
     private let supportedVideoExtensions = ["mp4", "mov", "m4v", "hevc"]
     private let supportedImageExtensions = ["jpg", "jpeg", "png", "heic", "tiff", "webp"]
+    private let stateURL: URL
 
     init() {
-        loadImportedWallpapers()
+        let support = (try? FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )) ?? FileManager.default.temporaryDirectory
+        let folder = support.appendingPathComponent("Aether", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        stateURL = folder.appendingPathComponent("Library.json")
+        load()
+        previewedWallpaper = wallpapers.first
     }
 
     var filtered: [Wallpaper] {
         guard !searchText.isEmpty else { return wallpapers }
         return wallpapers.filter {
-            $0.title.localizedCaseInsensitiveContains(searchText) ||
-            $0.collection.localizedCaseInsensitiveContains(searchText)
+            $0.title.localizedCaseInsensitiveContains(searchText)
+            || $0.collection.localizedCaseInsensitiveContains(searchText)
+            || $0.category.rawValue.localizedCaseInsensitiveContains(searchText)
         }
+    }
+
+    func wallpaper(id: UUID) -> Wallpaper? {
+        wallpapers.first { $0.id == id }
     }
 
     func importWallpaper(from url: URL) {
         let hasAccess = url.startAccessingSecurityScopedResource()
-        defer {
-            if hasAccess { url.stopAccessingSecurityScopedResource() }
-        }
+        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
 
         do {
-            let folder = try libraryFolder()
             let ext = url.pathExtension.lowercased()
             guard supportedVideoExtensions.contains(ext) || supportedImageExtensions.contains(ext) else {
                 throw ImportFailure.unsupportedFormat
             }
-
+            let folder = try wallpaperFolder()
             let safeName = url.deletingPathExtension().lastPathComponent
                 .replacingOccurrences(of: "/", with: "-")
             let destination = folder
@@ -45,81 +60,204 @@ final class WallpaperLibrary: ObservableObject {
                 .appendingPathExtension(ext)
             try FileManager.default.copyItem(at: url, to: destination)
 
-            let item = makeWallpaper(for: destination)
+            let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
+            let dimensions = mediaDimensions(for: destination, kind: kind)
+            let variant = WallpaperVariant(
+                pixelWidth: dimensions.width,
+                pixelHeight: dimensions.height,
+                label: resolutionLabel(width: dimensions.width)
+            )
+            let item = Wallpaper(
+                title: safeName,
+                collection: "My Wallpapers",
+                category: .other,
+                kind: kind,
+                sourceURL: destination,
+                palette: mediaPalette(for: destination, kind: kind),
+                variants: [variant],
+                importedAt: Date()
+            )
             wallpapers.insert(item, at: 0)
+            previewedWallpaper = item
             selection = item
+            save()
         } catch {
             importError = error.localizedDescription
         }
     }
 
     func toggleFavorite(_ wallpaper: Wallpaper) {
-        guard let index = wallpapers.firstIndex(where: { $0.id == wallpaper.id }) else { return }
-        wallpapers[index].isFavorite.toggle()
-        selection = wallpapers[index]
+        update(id: wallpaper.id) { $0.isFavorite.toggle() }
     }
 
-    private func loadImportedWallpapers() {
-        do {
-            let folder = try libraryFolder()
-            let files = try FileManager.default.contentsOfDirectory(
+    func setPlaybackRate(_ rate: Float, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { $0.playbackRate = rate }
+    }
+
+    func setCategory(_ category: WallpaperCategory, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { $0.category = category }
+    }
+
+    func select(_ wallpaper: Wallpaper) {
+        previewedWallpaper = wallpaper
+        selection = wallpaper
+    }
+
+    private func update(id: UUID, mutation: (inout Wallpaper) -> Void) {
+        guard let index = wallpapers.firstIndex(where: { $0.id == id }) else { return }
+        mutation(&wallpapers[index])
+        if selection?.id == id { selection = wallpapers[index] }
+        if previewedWallpaper?.id == id { previewedWallpaper = wallpapers[index] }
+        save()
+    }
+
+    private func load() {
+        var samples = Wallpaper.samples
+        guard let data = try? Data(contentsOf: stateURL),
+              let state = try? JSONDecoder().decode(LibraryState.self, from: data) else {
+            wallpapers = discoverExistingImports() + samples
+            if wallpapers.contains(where: { $0.sourceURL != nil }) { save() }
+            return
+        }
+        for index in samples.indices {
+            samples[index].isFavorite = state.favoriteIDs.contains(samples[index].id)
+            samples[index].playbackRate = state.playbackRates[samples[index].id.uuidString] ?? 1
+        }
+        let imported = state.imported.filter { item in
+            guard let url = item.sourceURL else { return false }
+            return FileManager.default.fileExists(atPath: url.path)
+        }
+        wallpapers = imported + samples
+    }
+
+    private func discoverExistingImports() -> [Wallpaper] {
+        guard let folder = try? wallpaperFolder(),
+              let files = try? FileManager.default.contentsOfDirectory(
                 at: folder,
                 includingPropertiesForKeys: [.contentModificationDateKey],
                 options: [.skipsHiddenFiles]
+              ) else { return [] }
+        return files.compactMap { url in
+            let ext = url.pathExtension.lowercased()
+            guard supportedVideoExtensions.contains(ext) || supportedImageExtensions.contains(ext) else { return nil }
+            let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
+            let dimensions = mediaDimensions(for: url, kind: kind)
+            var title = url.deletingPathExtension().lastPathComponent
+            if let range = title.range(of: #"-[A-F0-9]{8}$"#, options: .regularExpression) {
+                title.removeSubrange(range)
+            }
+            return Wallpaper(
+                title: title,
+                collection: "My Wallpapers",
+                category: .other,
+                kind: kind,
+                sourceURL: url,
+                palette: mediaPalette(for: url, kind: kind),
+                variants: [.init(
+                    pixelWidth: dimensions.width,
+                    pixelHeight: dimensions.height,
+                    label: resolutionLabel(width: dimensions.width)
+                )],
+                importedAt: (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             )
-            let imported = files
-                .filter { url in
-                    let ext = url.pathExtension.lowercased()
-                    return supportedVideoExtensions.contains(ext) || supportedImageExtensions.contains(ext)
-                }
-                .sorted { lhs, rhs in
-                    let left = try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-                    let right = try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-                    return (left ?? .distantPast) > (right ?? .distantPast)
-                }
-                .map(makeWallpaper)
-            wallpapers.insert(contentsOf: imported, at: 0)
-        } catch {
-            importError = error.localizedDescription
         }
+        .sorted { ($0.importedAt ?? .distantPast) > ($1.importedAt ?? .distantPast) }
     }
 
-    private func libraryFolder() throws -> URL {
-        let applicationSupport = try FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
+    private func save() {
+        let state = LibraryState(
+            imported: wallpapers.filter { $0.sourceURL != nil },
+            favoriteIDs: Set(wallpapers.filter(\.isFavorite).map(\.id)),
+            playbackRates: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.playbackRate) })
         )
-        let folder = applicationSupport
-            .appendingPathComponent("Aether", isDirectory: true)
-            .appendingPathComponent("Wallpapers", isDirectory: true)
+        guard let data = try? JSONEncoder().encode(state) else { return }
+        try? data.write(to: stateURL, options: .atomic)
+    }
+
+    private func wallpaperFolder() throws -> URL {
+        let folder = stateURL.deletingLastPathComponent().appendingPathComponent("Wallpapers", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder
     }
 
-    private func makeWallpaper(for url: URL) -> Wallpaper {
-        let ext = url.pathExtension.lowercased()
-        let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
-        var title = url.deletingPathExtension().lastPathComponent
-        if let range = title.range(of: #"-[A-F0-9]{8}$"#, options: .regularExpression) {
-            title.removeSubrange(range)
+    private func mediaDimensions(for url: URL, kind: WallpaperKind) -> (width: Int, height: Int) {
+        if kind == .staticImage,
+           let image = NSImage(contentsOf: url),
+           let representation = image.representations.max(by: { $0.pixelsWide < $1.pixelsWide }) {
+            return (max(representation.pixelsWide, 1), max(representation.pixelsHigh, 1))
         }
-        return Wallpaper(
-            title: title,
-            collection: "My Wallpapers",
-            kind: kind,
-            sourceURL: url,
-            colors: [.gray, .black],
-            resolution: "Local"
-        )
+        if kind == .animated {
+            let asset = AVURLAsset(url: url)
+            if let track = asset.tracks(withMediaType: .video).first {
+                let size = track.naturalSize.applying(track.preferredTransform)
+                return (max(Int(abs(size.width)), 1), max(Int(abs(size.height)), 1))
+            }
+        }
+        return (3840, 2160)
     }
+
+    private func resolutionLabel(width: Int) -> String {
+        if width >= 7000 { return "8K" }
+        if width >= 5900 { return "6K" }
+        if width >= 4900 { return "5K" }
+        if width >= 3700 { return "4K" }
+        return "\(width)p"
+    }
+
+    private func mediaPalette(for url: URL, kind: WallpaperKind) -> WallpaperPalette {
+        let image: CIImage?
+        if kind == .staticImage {
+            image = CIImage(contentsOf: url)
+        } else {
+            let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+            generator.appliesPreferredTrackTransform = true
+            let cgImage = try? generator.copyCGImage(
+                at: CMTime(seconds: 0.15, preferredTimescale: 600),
+                actualTime: nil
+            )
+            image = cgImage.map { CIImage(cgImage: $0) }
+        }
+        guard let image, !image.extent.isEmpty else {
+            return .init(primary: "222632", secondary: "58667A", accent: "B9C8D8")
+        }
+        let extent = image.extent
+        let samples = [
+            CGRect(x: extent.minX, y: extent.midY, width: extent.width / 2, height: extent.height / 2),
+            CGRect(x: extent.midX - extent.width / 4, y: extent.midY - extent.height / 4, width: extent.width / 2, height: extent.height / 2),
+            CGRect(x: extent.midX, y: extent.minY, width: extent.width / 2, height: extent.height / 2)
+        ]
+        let hex = samples.map { averageHex(image: image, extent: $0) }
+        return .init(primary: hex[0], secondary: hex[1], accent: hex[2])
+    }
+
+    private func averageHex(image: CIImage, extent: CGRect) -> String {
+        guard let filter = CIFilter(name: "CIAreaAverage", parameters: [
+            kCIInputImageKey: image,
+            kCIInputExtentKey: CIVector(cgRect: extent)
+        ]), let output = filter.outputImage else { return "58667A" }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        pixel.withUnsafeMutableBytes { buffer in
+            guard let address = buffer.baseAddress else { return }
+            CIContext(options: [.workingColorSpace: NSNull()]).render(
+                output,
+                toBitmap: address,
+                rowBytes: 4,
+                bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                format: .RGBA8,
+                colorSpace: nil
+            )
+        }
+        return String(format: "%02X%02X%02X", pixel[0], pixel[1], pixel[2])
+    }
+}
+
+private struct LibraryState: Codable {
+    var imported: [Wallpaper]
+    var favoriteIDs: Set<UUID>
+    var playbackRates: [String: Float]
 }
 
 private enum ImportFailure: LocalizedError {
     case unsupportedFormat
-
-    var errorDescription: String? {
-        "Aether cannot import this file format yet."
-    }
+    var errorDescription: String? { "Aether cannot import this file format yet." }
 }

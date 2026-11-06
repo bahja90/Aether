@@ -1,49 +1,133 @@
 import Foundation
 import SwiftUI
 
-enum WallpaperKind: String, Codable, CaseIterable {
+enum WallpaperKind: String, Codable, CaseIterable, Identifiable {
     case staticImage = "Static"
     case animated = "Animated"
+    var id: Self { self }
 }
 
-struct Wallpaper: Identifiable, Hashable {
+enum WallpaperCategory: String, Codable, CaseIterable, Identifiable {
+    case nature = "Nature"
+    case space = "Space"
+    case abstract = "Abstract"
+    case minimal = "Minimal"
+    case gaming = "Gaming"
+    case other = "Other"
+
+    var id: Self { self }
+    var symbol: String {
+        switch self {
+        case .nature: "leaf"
+        case .space: "sparkles"
+        case .abstract: "square.3.layers.3d"
+        case .minimal: "square"
+        case .gaming: "gamecontroller"
+        case .other: "rectangle.stack"
+        }
+    }
+}
+
+enum WallpaperScalingMode: String, Codable, CaseIterable, Identifiable {
+    case fill = "Fill"
+    case fit = "Fit"
+    var id: Self { self }
+}
+
+struct WallpaperPalette: Codable, Hashable {
+    var primary: String
+    var secondary: String
+    var accent: String
+    var colors: [Color] { [Color(hex: primary), Color(hex: secondary), Color(hex: accent)] }
+}
+
+struct WallpaperVariant: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var pixelWidth: Int
+    var pixelHeight: Int
+    var label: String
+
+    var aspectRatio: Double {
+        guard pixelHeight > 0 else { return 16.0 / 9.0 }
+        return Double(pixelWidth) / Double(pixelHeight)
+    }
+}
+
+struct Wallpaper: Identifiable, Hashable, Codable {
     let id: UUID
     var title: String
     var collection: String
+    var category: WallpaperCategory
     var kind: WallpaperKind
     var sourceURL: URL?
-    var colors: [Color]
-    var resolution: String
-    var isFavorite: Bool = false
+    var palette: WallpaperPalette
+    var variants: [WallpaperVariant]
+    var isFavorite = false
+    var playbackRate: Float = 1
+    var importedAt: Date?
+
+    var colors: [Color] { palette.colors }
+    var resolution: String {
+        variants.max(by: { $0.pixelWidth < $1.pixelWidth })?.label ?? "Local"
+    }
 
     init(
         id: UUID = UUID(), title: String, collection: String,
-        kind: WallpaperKind, sourceURL: URL? = nil,
-        colors: [Color], resolution: String = "6K"
+        category: WallpaperCategory, kind: WallpaperKind,
+        sourceURL: URL? = nil, palette: WallpaperPalette,
+        variants: [WallpaperVariant], isFavorite: Bool = false,
+        playbackRate: Float = 1, importedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
         self.collection = collection
+        self.category = category
         self.kind = kind
         self.sourceURL = sourceURL
-        self.colors = colors
-        self.resolution = resolution
+        self.palette = palette
+        self.variants = variants
+        self.isFavorite = isFavorite
+        self.playbackRate = playbackRate
+        self.importedAt = importedAt
+    }
+
+    func bestVariant(for display: DisplayProfile) -> WallpaperVariant? {
+        variants.min { variantScore($0, display: display) < variantScore($1, display: display) }
+    }
+
+    private func variantScore(_ variant: WallpaperVariant, display: DisplayProfile) -> Double {
+        let ratioPenalty = abs(variant.aspectRatio - display.aspectRatio) * 10_000
+        let missing = max(0, display.pixelWidth - variant.pixelWidth) + max(0, display.pixelHeight - variant.pixelHeight)
+        let excess = max(0, variant.pixelWidth - display.pixelWidth) + max(0, variant.pixelHeight - display.pixelHeight)
+        return ratioPenalty + Double(missing * 20 + excess)
     }
 }
 
 extension Wallpaper {
+    private static let mac6K = WallpaperVariant(pixelWidth: 6016, pixelHeight: 3384, label: "6K")
+    private static let mac5K = WallpaperVariant(pixelWidth: 5120, pixelHeight: 2880, label: "5K")
+    private static let external4K = WallpaperVariant(pixelWidth: 3840, pixelHeight: 2160, label: "4K")
+    private static let ultrawide = WallpaperVariant(pixelWidth: 5120, pixelHeight: 2160, label: "5K Ultrawide")
+
     static let samples: [Wallpaper] = [
-        Wallpaper(title: "Velvet Horizon", collection: "Afterglow", kind: .animated,
-                  colors: [.indigo, .purple, .orange]),
-        Wallpaper(title: "Alpine Silence", collection: "Still Earth", kind: .staticImage,
-                  colors: [.black, .teal, .white]),
-        Wallpaper(title: "Neon Current", collection: "Electric Dreams", kind: .animated,
-                  colors: [.black, .blue, .pink]),
-        Wallpaper(title: "Dune Light", collection: "Solitude", kind: .staticImage,
-                  colors: [.brown, .orange, .yellow]),
-        Wallpaper(title: "Cloud Temple", collection: "Elsewhere", kind: .animated,
-                  colors: [.indigo, .cyan, .white]),
-        Wallpaper(title: "Midnight Bloom", collection: "Botanica", kind: .animated,
-                  colors: [.black, .purple, .pink])
+        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000001")!, title: "Velvet Horizon", collection: "Afterglow", category: .abstract, kind: .animated, palette: .init(primary: "5B2AA8", secondary: "C0448F", accent: "F28A55"), variants: [mac5K, external4K]),
+        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000002")!, title: "Alpine Silence", collection: "Still Earth", category: .nature, kind: .staticImage, palette: .init(primary: "152A32", secondary: "318B83", accent: "DDEBE8"), variants: [mac6K, mac5K, external4K]),
+        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000003")!, title: "Neon Current", collection: "Electric Dreams", category: .gaming, kind: .animated, palette: .init(primary: "071023", secondary: "155ED8", accent: "F23AAE"), variants: [mac5K, external4K, ultrawide]),
+        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000004")!, title: "Dune Light", collection: "Solitude", category: .minimal, kind: .staticImage, palette: .init(primary: "4A2818", secondary: "BA6836", accent: "F4BE73"), variants: [mac6K, external4K]),
+        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000005")!, title: "Cloud Temple", collection: "Elsewhere", category: .space, kind: .animated, palette: .init(primary: "272B65", secondary: "5E9FC7", accent: "E9E7DD"), variants: [mac5K, external4K, ultrawide]),
+        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000006")!, title: "Midnight Bloom", collection: "Botanica", category: .nature, kind: .animated, palette: .init(primary: "090B21", secondary: "5927A3", accent: "EE4E9D"), variants: [mac5K, external4K])
     ]
+}
+
+extension Color {
+    init(hex: String) {
+        let clean = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var value: UInt64 = 0
+        Scanner(string: clean).scanHexInt64(&value)
+        self.init(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
+    }
 }
