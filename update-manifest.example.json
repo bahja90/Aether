@@ -1,8 +1,8 @@
 {
-  "version": "0.33",
+  "version": "0.35",
   "build": 1,
   "minimumSystemVersion": "14.0",
-  "downloadURL": "https://example.com/Aether-0.33-arm64.zip",
-  "releaseNotesURL": "https://example.com/aether/releases/0.33",
+  "downloadURL": "https://example.com/Aether-0.35-arm64.zip",
+  "releaseNotesURL": "https://example.com/aether/releases/0.35",
   "sha256": "REPLACE_WITH_RELEASE_ARTIFACT_SHA256"
 }

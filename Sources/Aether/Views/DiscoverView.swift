@@ -25,6 +25,8 @@ struct DiscoverView: View {
                 sectionMatches = wallpaper.isFavorite
             case .library:
                 sectionMatches = wallpaper.sourceURL != nil
+            case .studio:
+                sectionMatches = false
             case .automation:
                 sectionMatches = false
             }
@@ -45,17 +47,7 @@ struct DiscoverView: View {
                 if section == .discover, let featured = wallpapers.first ?? Wallpaper.samples.first {
                     FeaturedCard(wallpaper: featured)
                 }
-                HStack {
-                    Text(section == .discover ? "Curated for you" : "\(section.title) wallpapers")
-                        .font(.title2.bold())
-                    Spacer()
-                    Picker("Wallpaper type", selection: $kindFilter) {
-                        ForEach(KindFilter.allCases) { filter in Text(filter.rawValue).tag(filter) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 230)
-                }
+                filterHeader
 
                 if wallpapers.isEmpty {
                     ContentUnavailableView(
@@ -85,18 +77,64 @@ struct DiscoverView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(section.title)
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                Text("Exceptional scenes, optimized for every connected display")
-                    .foregroundStyle(.secondary)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 24) {
+                headerText
+                    .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                searchField
+                    .frame(width: 230)
             }
-            Spacer()
-            TextField("Search wallpapers", text: $library.searchText)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 230)
+            VStack(alignment: .leading, spacing: 12) {
+                headerText
+                searchField
+                    .frame(maxWidth: 320)
+            }
         }
+    }
+
+    private var headerText: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(section.title)
+                .font(.system(size: 32, weight: .bold, design: .rounded))
+            Text("Exceptional scenes, optimized for every connected display")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var searchField: some View {
+        TextField("Search wallpapers", text: $library.searchText)
+            .textFieldStyle(.roundedBorder)
+    }
+
+    private var filterHeader: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 20) {
+                filterTitle
+                    .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                kindPicker
+                    .frame(width: 230)
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                filterTitle
+                kindPicker
+                    .frame(maxWidth: 300)
+            }
+        }
+    }
+
+    private var filterTitle: some View {
+        Text(section == .discover ? "Curated for you" : "\(section.title) wallpapers")
+            .font(.title2.bold())
+    }
+
+    private var kindPicker: some View {
+        Picker("Wallpaper type", selection: $kindFilter) {
+            ForEach(KindFilter.allCases) { filter in Text(filter.rawValue).tag(filter) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
     }
 
     private var emptyMessage: String {

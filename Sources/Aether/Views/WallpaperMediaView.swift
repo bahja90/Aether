@@ -7,11 +7,28 @@ struct WallpaperMediaView: View {
     var playbackRate: Float = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var mediaURL: URL? {
+        if let sourceURL = wallpaper.sourceURL { return sourceURL }
+        guard let resource = wallpaper.previewResource else { return nil }
+        let url = URL(fileURLWithPath: resource)
+        let directory = (resource as NSString).deletingLastPathComponent
+        return AppResources.url(
+            forResource: url.deletingPathExtension().lastPathComponent,
+            withExtension: url.pathExtension,
+            subdirectory: directory == "." ? nil : directory
+        )
+    }
+
     var body: some View {
         Group {
-            if let url = wallpaper.sourceURL {
+            if let url = mediaURL {
                 if wallpaper.kind == .animated {
-                    LoopingVideoView(url: url, playbackRate: reduceMotion ? 0 : playbackRate)
+                    LoopingVideoView(
+                        url: url,
+                        playbackRate: reduceMotion ? 0 : playbackRate,
+                        loopStart: wallpaper.loopStart,
+                        loopEnd: wallpaper.loopEnd
+                    )
                 } else if let image = NSImage(contentsOf: url) {
                     Image(nsImage: image)
                         .resizable()
@@ -38,12 +55,20 @@ struct WallpaperMediaView: View {
 private struct LoopingVideoView: NSViewRepresentable {
     let url: URL
     let playbackRate: Float
+    let loopStart: Double?
+    let loopEnd: Double?
 
     func makeNSView(context: Context) -> LoopingPlayerView {
-        LoopingPlayerView(url: url, playbackRate: playbackRate)
+        LoopingPlayerView(
+            url: url,
+            playbackRate: playbackRate,
+            loopStart: loopStart,
+            loopEnd: loopEnd
+        )
     }
 
     func updateNSView(_ view: LoopingPlayerView, context: Context) {
+        view.configureIfNeeded(url: url, loopStart: loopStart, loopEnd: loopEnd)
         view.setPlaybackRate(playbackRate)
     }
 
@@ -56,15 +81,21 @@ private final class LoopingPlayerView: NSView {
     private let player = AVQueuePlayer()
     private var looper: AVPlayerLooper?
     private let playerLayer = AVPlayerLayer()
+    private var currentURL: URL
+    private var currentLoopStart: Double?
+    private var currentLoopEnd: Double?
 
-    init(url: URL, playbackRate: Float) {
+    init(url: URL, playbackRate: Float, loopStart: Double?, loopEnd: Double?) {
+        currentURL = url
+        currentLoopStart = loopStart
+        currentLoopEnd = loopEnd
         super.init(frame: .zero)
         wantsLayer = true
         player.isMuted = true
         playerLayer.player = player
         playerLayer.videoGravity = .resizeAspectFill
         layer?.addSublayer(playerLayer)
-        looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
+        installLooper(url: url, loopStart: loopStart, loopEnd: loopEnd)
         if playbackRate > 0 { player.playImmediately(atRate: playbackRate) }
     }
 
@@ -73,6 +104,32 @@ private final class LoopingPlayerView: NSView {
     override func layout() {
         super.layout()
         playerLayer.frame = bounds
+    }
+
+    func configureIfNeeded(url: URL, loopStart: Double?, loopEnd: Double?) {
+        guard url != currentURL || loopStart != currentLoopStart || loopEnd != currentLoopEnd else { return }
+        currentURL = url
+        currentLoopStart = loopStart
+        currentLoopEnd = loopEnd
+        let rate = player.rate
+        installLooper(url: url, loopStart: loopStart, loopEnd: loopEnd)
+        if rate > 0 { player.playImmediately(atRate: rate) }
+    }
+
+    private func installLooper(url: URL, loopStart: Double?, loopEnd: Double?) {
+        player.pause()
+        looper?.disableLooping()
+        player.removeAllItems()
+        let item = AVPlayerItem(url: url)
+        if let loopStart, let loopEnd, loopEnd > loopStart {
+            let range = CMTimeRange(
+                start: CMTime(seconds: loopStart, preferredTimescale: 600),
+                end: CMTime(seconds: loopEnd, preferredTimescale: 600)
+            )
+            looper = AVPlayerLooper(player: player, templateItem: item, timeRange: range)
+        } else {
+            looper = AVPlayerLooper(player: player, templateItem: item)
+        }
     }
 
     func setPlaybackRate(_ rate: Float) {

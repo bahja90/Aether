@@ -7,6 +7,18 @@ final class WallpaperModelTests: XCTestCase {
         let data = try Data(contentsOf: url)
         let catalog = try JSONDecoder().decode(CatalogManifest.self, from: data)
         XCTAssertFalse(catalog.wallpapers.isEmpty)
+        let concepts = catalog.wallpapers.filter { $0.previewResource != nil }
+        XCTAssertEqual(concepts.count, 5)
+        for wallpaper in concepts {
+            let resource = try XCTUnwrap(wallpaper.previewResource)
+            let resourceURL = URL(fileURLWithPath: resource)
+            let directory = (resource as NSString).deletingLastPathComponent
+            XCTAssertNotNil(AppResources.url(
+                forResource: resourceURL.deletingPathExtension().lastPathComponent,
+                withExtension: resourceURL.pathExtension,
+                subdirectory: directory == "." ? nil : directory
+            ))
+        }
     }
 
     func testDisplayClassification() {
@@ -47,5 +59,20 @@ final class WallpaperModelTests: XCTestCase {
         )
         let data = try JSONEncoder().encode(original)
         XCTAssertEqual(try JSONDecoder().decode(DisplayAssignment.self, from: data), original)
+    }
+
+    func testWallpaperLoopRangeRoundTrip() throws {
+        let original = Wallpaper(
+            title: "Loop", collection: "Tests", category: .abstract,
+            kind: .animated,
+            palette: .init(primary: "000000", secondary: "222222", accent: "FFFFFF"),
+            variants: [.init(pixelWidth: 3840, pixelHeight: 2160, label: "4K")],
+            loopStart: 1.25,
+            loopEnd: 9.5
+        )
+        let data = try JSONEncoder().encode(original)
+        let decoded = try JSONDecoder().decode(Wallpaper.self, from: data)
+        XCTAssertEqual(decoded.loopStart, 1.25)
+        XCTAssertEqual(decoded.loopEnd, 9.5)
     }
 }

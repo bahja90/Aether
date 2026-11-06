@@ -32,6 +32,15 @@
 - Verify automatic pause on battery, in Low Power Mode, and for a full-screen app.
 - Verify playback resumes only when every applicable pause condition clears.
 
+## Wallpaper Studio
+
+- Inspect static and animated imports and verify resolution, file size, duration, codec, audio, and warnings.
+- Save a custom loop range, restart Aether, and confirm the loop persists.
+- Verify custom loops remain seamless at 0.25×, 1×, and 2× playback.
+- Export a poster frame and verify orientation, dimensions, and JPEG readability.
+- Change display and Fill/Fit presentation, then apply from Studio.
+- Verify all five bundled concept previews render and remain disabled for desktop application.
+
 ## Automation
 
 - Create ordered and shuffled playlists.
@@ -43,6 +52,9 @@
 ## Interface and accessibility
 
 - Resize the main window to minimum and large-display sizes.
+- Open wallpaper details, drag its divider to both limits, and confirm center-column headings remain readable.
+- Verify Favorite, display, presentation, motion, and imported-wallpaper controls accept pointer input in the details pane.
+- Close wallpaper details with its close button, then select another card and confirm the pane reopens.
 - Navigate categories, filters, cards, inspector controls, menus, and settings by keyboard.
 - Test VoiceOver labels and focus order.
 - Enable Reduce Motion and verify animated previews stop.
@@ -51,7 +63,7 @@
 
 ## Release verification
 
-- Confirm Settings displays version `0.33` and the expected build number.
+- Confirm Settings displays version `0.35` and the expected build number.
 - Confirm the binary reports only `arm64`.
 - Confirm the privacy manifest is present.
 - Export diagnostics and verify no wallpaper content or personal data appears.

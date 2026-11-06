@@ -9,13 +9,23 @@ import Foundation
 enum AppResources {
     private static let resourceBundleName = "Aether_Aether.bundle"
 
-    static func url(forResource name: String, withExtension fileExtension: String) -> URL? {
-        if let url = Bundle.main.url(forResource: name, withExtension: fileExtension) {
+    static func url(
+        forResource name: String,
+        withExtension fileExtension: String,
+        subdirectory: String? = nil
+    ) -> URL? {
+        if let url = Bundle.main.url(
+            forResource: name,
+            withExtension: fileExtension,
+            subdirectory: subdirectory
+        ) {
             return url
         }
 
         for container in candidateContainers() {
-            let directURL = container
+            var directURL = container
+            if let subdirectory { directURL.appendPathComponent(subdirectory, isDirectory: true) }
+            directURL = directURL
                 .appendingPathComponent(name)
                 .appendingPathExtension(fileExtension)
             if FileManager.default.fileExists(atPath: directURL.path) {
@@ -24,11 +34,18 @@ enum AppResources {
 
             let bundleURL = container.appendingPathComponent(resourceBundleName, isDirectory: true)
             if let bundle = Bundle(url: bundleURL),
-               let url = bundle.url(forResource: name, withExtension: fileExtension) {
+               let url = bundle.url(
+                   forResource: name,
+                   withExtension: fileExtension,
+                   subdirectory: subdirectory
+               ) {
                 return url
             }
         }
 
+        if subdirectory != nil {
+            return url(forResource: name, withExtension: fileExtension, subdirectory: nil)
+        }
         return nil
     }
 

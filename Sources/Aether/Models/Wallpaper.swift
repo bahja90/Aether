@@ -60,10 +60,13 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var category: WallpaperCategory
     var kind: WallpaperKind
     var sourceURL: URL?
+    var previewResource: String?
     var palette: WallpaperPalette
     var variants: [WallpaperVariant]
     var isFavorite = false
     var playbackRate: Float = 1
+    var loopStart: Double?
+    var loopEnd: Double?
     var importedAt: Date?
 
     var colors: [Color] { palette.colors }
@@ -74,9 +77,11 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     init(
         id: UUID = UUID(), title: String, collection: String,
         category: WallpaperCategory, kind: WallpaperKind,
-        sourceURL: URL? = nil, palette: WallpaperPalette,
+        sourceURL: URL? = nil, previewResource: String? = nil,
+        palette: WallpaperPalette,
         variants: [WallpaperVariant], isFavorite: Bool = false,
-        playbackRate: Float = 1, importedAt: Date? = nil
+        playbackRate: Float = 1, loopStart: Double? = nil,
+        loopEnd: Double? = nil, importedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -84,10 +89,13 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         self.category = category
         self.kind = kind
         self.sourceURL = sourceURL
+        self.previewResource = previewResource
         self.palette = palette
         self.variants = variants
         self.isFavorite = isFavorite
         self.playbackRate = playbackRate
+        self.loopStart = loopStart
+        self.loopEnd = loopEnd
         self.importedAt = importedAt
     }
 
@@ -109,18 +117,23 @@ struct CatalogManifest: Codable {
 }
 
 extension Wallpaper {
+    private static func sampleID(_ suffix: UInt8) -> UUID {
+        UUID(uuid: (0x01, 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, suffix))
+    }
+
     private static let mac6K = WallpaperVariant(pixelWidth: 6016, pixelHeight: 3384, label: "6K")
     private static let mac5K = WallpaperVariant(pixelWidth: 5120, pixelHeight: 2880, label: "5K")
     private static let external4K = WallpaperVariant(pixelWidth: 3840, pixelHeight: 2160, label: "4K")
     private static let ultrawide = WallpaperVariant(pixelWidth: 5120, pixelHeight: 2160, label: "5K Ultrawide")
 
     static let samples: [Wallpaper] = [
-        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000001")!, title: "Velvet Horizon", collection: "Afterglow", category: .abstract, kind: .animated, palette: .init(primary: "5B2AA8", secondary: "C0448F", accent: "F28A55"), variants: [mac5K, external4K]),
-        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000002")!, title: "Alpine Silence", collection: "Still Earth", category: .nature, kind: .staticImage, palette: .init(primary: "152A32", secondary: "318B83", accent: "DDEBE8"), variants: [mac6K, mac5K, external4K]),
-        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000003")!, title: "Neon Current", collection: "Electric Dreams", category: .gaming, kind: .animated, palette: .init(primary: "071023", secondary: "155ED8", accent: "F23AAE"), variants: [mac5K, external4K, ultrawide]),
-        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000004")!, title: "Dune Light", collection: "Solitude", category: .minimal, kind: .staticImage, palette: .init(primary: "4A2818", secondary: "BA6836", accent: "F4BE73"), variants: [mac6K, external4K]),
-        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000005")!, title: "Cloud Temple", collection: "Elsewhere", category: .space, kind: .animated, palette: .init(primary: "272B65", secondary: "5E9FC7", accent: "E9E7DD"), variants: [mac5K, external4K, ultrawide]),
-        Wallpaper(id: UUID(uuidString: "01A00000-0000-0000-0000-000000000006")!, title: "Midnight Bloom", collection: "Botanica", category: .nature, kind: .animated, palette: .init(primary: "090B21", secondary: "5927A3", accent: "EE4E9D"), variants: [mac5K, external4K])
+        Wallpaper(id: sampleID(1), title: "Velvet Horizon", collection: "Afterglow", category: .abstract, kind: .animated, palette: .init(primary: "5B2AA8", secondary: "C0448F", accent: "F28A55"), variants: [mac5K, external4K]),
+        Wallpaper(id: sampleID(2), title: "Alpine Silence", collection: "Still Earth", category: .nature, kind: .staticImage, palette: .init(primary: "152A32", secondary: "318B83", accent: "DDEBE8"), variants: [mac6K, mac5K, external4K]),
+        Wallpaper(id: sampleID(3), title: "Neon Current", collection: "Electric Dreams", category: .gaming, kind: .animated, palette: .init(primary: "071023", secondary: "155ED8", accent: "F23AAE"), variants: [mac5K, external4K, ultrawide]),
+        Wallpaper(id: sampleID(4), title: "Dune Light", collection: "Solitude", category: .minimal, kind: .staticImage, palette: .init(primary: "4A2818", secondary: "BA6836", accent: "F4BE73"), variants: [mac6K, external4K]),
+        Wallpaper(id: sampleID(5), title: "Cloud Temple", collection: "Elsewhere", category: .space, kind: .animated, palette: .init(primary: "272B65", secondary: "5E9FC7", accent: "E9E7DD"), variants: [mac5K, external4K, ultrawide]),
+        Wallpaper(id: sampleID(6), title: "Midnight Bloom", collection: "Botanica", category: .nature, kind: .animated, palette: .init(primary: "090B21", secondary: "5927A3", accent: "EE4E9D"), variants: [mac5K, external4K])
     ]
 }
 

@@ -13,6 +13,8 @@
 - Model tests pass.
 - The release binary contains only `arm64`.
 - The app bundle contains `PrivacyInfo.xcprivacy`.
+- The app bundle contains exactly five labeled concept-preview images.
+- Wallpaper Studio inspection, loop persistence, poster export, and Apply controls pass on Apple Silicon.
 - The artifact version and build number match the app’s About settings.
 - The final artifact digest is recorded.
 

@@ -4,7 +4,7 @@ A native macOS application for premium static and animated wallpapers.
 
 The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
 
-Current development version: **0.33**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+Current development version: **0.35**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
 
 Production signing, notarization, and update-hosting requirements are tracked in `RELEASE_CHECKLIST.md`; private test builds remain ad-hoc signed.
 
@@ -12,6 +12,7 @@ Production signing, notarization, and update-hosting requirements are tracked in
 
 - Premium SwiftUI discovery gallery and wallpaper detail experience
 - Static image and animated video imports
+- Wallpaper Studio with media inspection, loop trimming, poster export, display preview, and Apply controls
 - Imported wallpapers are copied into a persistent local Aether library
 - Real image and seamless looping video previews
 - Animated playback speed from 0.25× to 2×
@@ -23,13 +24,13 @@ Production signing, notarization, and update-hosting requirements are tracked in
 - Connected-display detection and resolution classification
 - Fill/Fit and separate per-display assignments
 - Persistent favorites, speed, imports, and display assignments
-- Wallpaper-derived interface theming and a native inspector
+- Wallpaper-derived interface theming and an interactive resizable details pane
 - Menu-bar controls and launch at login
 - Playlists, shuffle, rotation intervals, and daily schedules
 - Rename, delete, categorize, and storage-management tools
 - Onboarding, local diagnostics, privacy manifest, and crash-session detection
 
-The included catalog cards are visual placeholders. Import a local image or video, preview it, adjust its speed, and apply it to the desktop.
+The included premium artwork is explicitly labeled as concept preview media. Import a production image or video in Wallpaper Studio to inspect it, configure looping and speed, and apply it to the desktop.
 
 ## Run on macOS
 

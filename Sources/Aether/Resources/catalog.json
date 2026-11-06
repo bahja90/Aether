@@ -1,6 +1,76 @@
 {
-  "version": 1,
+  "version": 2,
   "wallpapers": [
+    {
+      "id": "01C00000-0000-0000-0000-000000000001",
+      "title": "Eclipse of the Silent Blade",
+      "collection": "Shadows of Jianghu · Concept Preview",
+      "category": "Gaming",
+      "kind": "Static",
+      "sourceURL": null,
+      "previewResource": "Wallpapers/eclipse-silent-blade-concept.png",
+      "palette": { "primary": "11181D", "secondary": "5D2520", "accent": "E7A15A" },
+      "variants": [
+        { "id": "01D00000-0000-0000-0000-000000000001", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01C00000-0000-0000-0000-000000000002",
+      "title": "Emerald Sanctuary",
+      "collection": "Wild Horizons · Concept Preview",
+      "category": "Nature",
+      "kind": "Static",
+      "sourceURL": null,
+      "previewResource": "Wallpapers/emerald-sanctuary-concept.png",
+      "palette": { "primary": "0B2521", "secondary": "176A61", "accent": "E4B46A" },
+      "variants": [
+        { "id": "01D00000-0000-0000-0000-000000000002", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01C00000-0000-0000-0000-000000000003",
+      "title": "Silent Orbit",
+      "collection": "Celestial Frontiers · Concept Preview",
+      "category": "Space",
+      "kind": "Static",
+      "sourceURL": null,
+      "previewResource": "Wallpapers/silent-orbit-concept.png",
+      "palette": { "primary": "060B20", "secondary": "3F2E82", "accent": "5DE1DC" },
+      "variants": [
+        { "id": "01D00000-0000-0000-0000-000000000003", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01C00000-0000-0000-0000-000000000004",
+      "title": "Chromatic Tides",
+      "collection": "Luminous Forms · Concept Preview",
+      "category": "Abstract",
+      "kind": "Static",
+      "sourceURL": null,
+      "previewResource": "Wallpapers/chromatic-tides-concept.png",
+      "palette": { "primary": "0B1230", "secondary": "45249A", "accent": "F08A70" },
+      "variants": [
+        { "id": "01D00000-0000-0000-0000-000000000004", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
+    {
+      "id": "01C00000-0000-0000-0000-000000000005",
+      "title": "Stillpoint",
+      "collection": "Quiet Geometry · Concept Preview",
+      "category": "Minimal",
+      "kind": "Static",
+      "sourceURL": null,
+      "previewResource": "Wallpapers/stillpoint-concept.png",
+      "palette": { "primary": "504A49", "secondary": "C39A7D", "accent": "F0B66E" },
+      "variants": [
+        { "id": "01D00000-0000-0000-0000-000000000005", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+      ],
+      "isFavorite": false, "playbackRate": 1, "importedAt": null
+    },
     {
       "id": "01A00000-0000-0000-0000-000000000001",
       "title": "Velvet Horizon",

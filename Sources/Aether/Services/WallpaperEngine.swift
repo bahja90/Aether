@@ -74,7 +74,14 @@ final class WallpaperEngine: ObservableObject {
         removeWallpaper(from: display.id, preservingAssignment: true)
         let window = makeDesktopWindow(for: screen)
         if wallpaper.kind == .animated {
-            installVideo(url: url, in: window, mode: scalingMode, rate: wallpaper.playbackRate)
+            installVideo(
+                url: url,
+                in: window,
+                mode: scalingMode,
+                rate: wallpaper.playbackRate,
+                loopStart: wallpaper.loopStart,
+                loopEnd: wallpaper.loopEnd
+            )
         } else {
             installImage(url: url, in: window, mode: scalingMode)
         }
@@ -128,7 +135,10 @@ final class WallpaperEngine: ObservableObject {
 
     func setRate(_ rate: Float, for wallpaperID: UUID) {
         for (displayID, assignment) in assignments where assignment.wallpaperID == wallpaperID {
-            (desktopWindows[displayID]?.contentView as? PlayerDesktopView)?.player.rate = rate
+            if !isSuspended {
+                (desktopWindows[displayID]?.contentView as? PlayerDesktopView)?
+                    .player.playImmediately(atRate: rate)
+            }
             assignments[displayID]?.playbackRate = rate
         }
         saveAssignments()
@@ -210,13 +220,23 @@ final class WallpaperEngine: ObservableObject {
 
     private func installVideo(
         url: URL, in window: NSWindow,
-        mode: WallpaperScalingMode, rate: Float
+        mode: WallpaperScalingMode, rate: Float,
+        loopStart: Double?, loopEnd: Double?
     ) {
         let player = AVQueuePlayer()
         player.isMuted = isMuted
         let item = AVPlayerItem(url: url)
         configure(item: item)
-        let looper = AVPlayerLooper(player: player, templateItem: item)
+        let looper: AVPlayerLooper
+        if let loopStart, let loopEnd, loopEnd > loopStart {
+            let range = CMTimeRange(
+                start: CMTime(seconds: loopStart, preferredTimescale: 600),
+                end: CMTime(seconds: loopEnd, preferredTimescale: 600)
+            )
+            looper = AVPlayerLooper(player: player, templateItem: item, timeRange: range)
+        } else {
+            looper = AVPlayerLooper(player: player, templateItem: item)
+        }
         window.contentView = PlayerDesktopView(player: player, looper: looper, mode: mode)
         player.playImmediately(atRate: rate)
     }

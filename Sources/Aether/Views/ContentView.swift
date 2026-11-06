@@ -28,11 +28,29 @@ struct ContentView: View {
             NavigationSplitView {
                 Sidebar(selection: $section)
             } detail: {
-                if section == .automation {
-                    AutomationView()
-                } else {
-                    DiscoverView(section: section)
+                HSplitView {
+                    Group {
+                        if section == .automation {
+                            AutomationView()
+                        } else if section == .studio {
+                            WallpaperStudioView()
+                        } else {
+                            DiscoverView(section: section)
+                        }
+                    }
+                    .frame(minWidth: 560, maxWidth: .infinity, maxHeight: .infinity)
+
+                    if let wallpaper = library.selection {
+                        WallpaperDetailView(wallpaper: wallpaper)
+                            .frame(minWidth: 320, idealWidth: 360, maxWidth: 440, maxHeight: .infinity)
+                            .background(.regularMaterial)
+                    }
                 }
+                .navigationSplitViewColumnWidth(
+                    min: library.selection == nil ? 560 : 880,
+                    ideal: library.selection == nil ? 760 : 1_120,
+                    max: 1_600
+                )
             }
             .background(.clear)
         }
@@ -43,15 +61,6 @@ struct ContentView: View {
         ) { result in
             if case let .success(urls) = result, let url = urls.first {
                 library.importWallpaper(from: url)
-            }
-        }
-        .inspector(isPresented: Binding(
-            get: { library.selection != nil },
-            set: { if !$0 { library.selection = nil } }
-        )) {
-            if let wallpaper = library.selection {
-                WallpaperDetailView(wallpaper: wallpaper)
-                    .inspectorColumnWidth(min: 320, ideal: 360, max: 440)
             }
         }
         .toolbar {
@@ -102,6 +111,7 @@ enum SidebarSection: Hashable, Identifiable {
     case category(WallpaperCategory)
     case favorites
     case library
+    case studio
     case automation
 
     var id: String { title }
@@ -111,6 +121,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category(let category): category.rawValue
         case .favorites: "Favorites"
         case .library: "My Library"
+        case .studio: "Wallpaper Studio"
         case .automation: "Automation"
         }
     }
@@ -120,6 +131,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category(let category): category.symbol
         case .favorites: "heart"
         case .library: "square.stack"
+        case .studio: "slider.horizontal.3"
         case .automation: "calendar.badge.clock"
         }
     }
@@ -141,6 +153,7 @@ private struct Sidebar: View {
             Section("Yours") {
                 Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)
                 Label("My Library", systemImage: "square.stack").tag(SidebarSection.library)
+                Label("Wallpaper Studio", systemImage: "slider.horizontal.3").tag(SidebarSection.studio)
                 Label("Automation", systemImage: "calendar.badge.clock").tag(SidebarSection.automation)
             }
         }

@@ -9,7 +9,30 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.33] - Unreleased
+## [0.35] - Unreleased
+
+### Added
+
+- Wallpaper Studio for imported images and videos
+- Media inspection for resolution, duration, codec, audio, file size, and compatibility warnings
+- Persistent animated loop start and end points
+- Poster-frame export, display selection, Fill/Fit preview, speed controls, and direct application
+- Five original premium catalog concept previews across Gaming, Nature, Space, Abstract, and Minimal
+
+### Improved
+
+- Packaged-resource validation now requires all five concept preview images
+- Catalog tests verify artwork discovery and decoding
+
+## [0.34] - 2026-11-06
+
+### Fixed
+
+- Wallpaper details now use a constrained, interactive macOS split pane with a working close control
+- Center-column headings adapt before text collapses into narrow character-by-character wrapping
+- Opening wallpaper details preserves a usable minimum width for both content and controls
+
+## [0.33] - 2026-11-06
 
 ### Fixed
 

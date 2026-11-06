@@ -51,6 +51,8 @@ jobs:
           cp -R "$RESOURCE_BUNDLE" build/Aether.app/Contents/Resources/
           cp "$RESOURCE_BUNDLE/catalog.json" build/Aether.app/Contents/Resources/catalog.json
           cp "$RESOURCE_BUNDLE/PrivacyInfo.xcprivacy" build/Aether.app/Contents/Resources/PrivacyInfo.xcprivacy
+          CONCEPT_COUNT="$(find "$RESOURCE_BUNDLE" -type f -name '*concept.png' | wc -l | tr -d '[:space:]')"
+          test "$CONCEPT_COUNT" = "5"
           test -f build/Aether.app/Contents/Resources/catalog.json
           test -f build/Aether.app/Contents/Resources/PrivacyInfo.xcprivacy
           codesign --force --deep --sign - build/Aether.app

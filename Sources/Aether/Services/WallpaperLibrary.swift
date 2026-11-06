@@ -101,6 +101,18 @@ final class WallpaperLibrary: ObservableObject {
         update(id: wallpaper.id) { $0.playbackRate = rate }
     }
 
+    func setLoopRange(start: Double?, end: Double?, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) {
+            guard let start, let end, start >= 0, end > start else {
+                $0.loopStart = nil
+                $0.loopEnd = nil
+                return
+            }
+            $0.loopStart = start
+            $0.loopEnd = end
+        }
+    }
+
     func setCategory(_ category: WallpaperCategory, for wallpaper: Wallpaper) {
         update(id: wallpaper.id) { $0.category = category }
     }

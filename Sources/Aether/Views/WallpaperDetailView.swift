@@ -33,7 +33,8 @@ struct WallpaperDetailView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(10)
-                    .help("Close inspector")
+                    .help("Close wallpaper details")
+                    .accessibilityLabel("Close wallpaper details")
                 }
 
                 VStack(alignment: .leading, spacing: 5) {
@@ -153,6 +154,7 @@ struct WallpaperDetailView: View {
             }
             .padding(18)
         }
+        .contentShape(Rectangle())
         .onAppear {
             if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
         }
