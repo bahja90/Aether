@@ -9,7 +9,14 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.3] - Unreleased
+## [0.31] - Unreleased
+
+### Fixed
+
+- Swift 6.1 Core Foundation bridging for battery and full-screen monitoring
+- Diagnostic log warning during the macOS test build
+
+## [0.3] - 2026-11-06
 
 ### Added
 

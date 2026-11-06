@@ -43,7 +43,7 @@ final class SystemStateMonitor: ObservableObject {
             isOnBattery = false
             return
         }
-        isOnBattery = CFEqual(source, kIOPSBatteryPowerValue)
+        isOnBattery = (source as String) == kIOPSBatteryPowerValue
     }
 
     func refreshForegroundState() {
@@ -61,8 +61,8 @@ final class SystemStateMonitor: ObservableObject {
             guard let owner = window[kCGWindowOwnerPID as String] as? NSNumber,
                   owner.int32Value == application.processIdentifier,
                   (window[kCGWindowLayer as String] as? Int) == 0,
-                  let bounds = window[kCGWindowBounds as String] as? CFDictionary,
-                  let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
+                  let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { return false }
             return NSScreen.screens.contains { screen in
                 abs(rect.width - screen.frame.width) < 2 && abs(rect.height - screen.frame.height) < 2
             }
