@@ -9,12 +9,12 @@ struct WallpaperDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                LinearGradient(colors: wallpaper.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                WallpaperMediaView(wallpaper: wallpaper, playbackRate: engine.playbackRate)
                     .frame(height: 380)
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").padding(8).background(.ultraThinMaterial, in: Circle())
                 }.buttonStyle(.plain).padding(18)
-                if wallpaper.kind == .animated {
+                if wallpaper.kind == .animated && wallpaper.sourceURL == nil {
                     Image(systemName: "play.circle.fill")
                         .font(.system(size: 64)).foregroundStyle(.white.opacity(0.9))
                 }
@@ -31,8 +31,11 @@ struct WallpaperDetailView: View {
                     Button { library.toggleFavorite(wallpaper) } label: {
                         Image(systemName: wallpaper.isFavorite ? "heart.fill" : "heart")
                     }.buttonStyle(.bordered)
-                    Button("Apply Wallpaper") { engine.apply(wallpaper) }
+                    Button(wallpaper.sourceURL == nil ? "Preview Only" : "Apply Wallpaper") {
+                        engine.apply(wallpaper)
+                    }
                         .buttonStyle(.borderedProminent).controlSize(.large)
+                        .disabled(wallpaper.sourceURL == nil)
                 }
 
                 if wallpaper.kind == .animated {
