@@ -15,6 +15,12 @@ final class SystemStateMonitor: ObservableObject {
     private var workspaceObserver: NSObjectProtocol?
     private var timer: Timer?
     private var lifecycleObservers: [NSObjectProtocol] = []
+    private weak var playbackEngine: WallpaperEngine?
+
+    func bindPlaybackPolicy(to engine: WallpaperEngine) {
+        playbackEngine = engine
+        engine.updatePlaybackPolicy(system: self)
+    }
 
     init() {
         refreshPowerState()
@@ -38,7 +44,11 @@ final class SystemStateMonitor: ObservableObject {
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification] {
             lifecycleObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.isDisplaySleeping = true }
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.isDisplaySleeping = true
+                    self.playbackEngine?.updatePlaybackPolicy(system: self)
+                }
             })
         }
         for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification] {
@@ -62,6 +72,7 @@ final class SystemStateMonitor: ObservableObject {
     }
 
     func refreshPowerState() {
+        defer { playbackEngine?.updatePlaybackPolicy(system: self) }
         isReduceMotionEnabled = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
         let thermal = ProcessInfo.processInfo.thermalState
@@ -75,6 +86,7 @@ final class SystemStateMonitor: ObservableObject {
     }
 
     func refreshForegroundState() {
+        defer { playbackEngine?.updatePlaybackPolicy(system: self) }
         guard let application = NSWorkspace.shared.frontmostApplication,
               application.processIdentifier != ProcessInfo.processInfo.processIdentifier else {
             hasFullScreenForegroundApp = false

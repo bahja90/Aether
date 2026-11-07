@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var section: SidebarSection = .discover
     @State private var didRestore = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openWindow) private var openWindow
 
     private var palette: [Color] {
         guard preferences.useWallpaperColors else { return [Color(nsColor: .windowBackgroundColor)] }
@@ -95,11 +96,13 @@ struct ContentView: View {
             guard !didRestore else { return }
             didRestore = true
             engine.setSceneFrameLimit(preferences.sceneFPS)
-            engine.prepareSession(restoreSaved: preferences.restoreOnLaunch)
+            system.bindPlaybackPolicy(to: engine)
+            guard engine.prepareSession(restoreSaved: preferences.restoreOnLaunch) else { return }
             if preferences.restoreOnLaunch {
                 engine.restoreAssignments(library: library, displayManager: displays)
             }
             engine.updatePlaybackPolicy(system: system)
+            automation.start(library: library, engine: engine, displayManager: displays)
             automation.tick(library: library, engine: engine, displayManager: displays)
         }
         .onChange(of: displays.displays) { _, _ in
@@ -108,6 +111,7 @@ struct ContentView: View {
         .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .safeAreaInset(edge: .bottom, spacing: 0) { PlaybackStatusView() }
         .background(WindowAppearance(appearance: preferences.appearance))
+        .background(MainWindowRegistration { openWindow(id: "aether-main") })
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
@@ -122,9 +126,6 @@ struct ContentView: View {
         .onChange(of: system.hasFullScreenForegroundApp) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: engine.pauseForFullScreenApps) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
-            automation.tick(library: library, engine: engine, displayManager: displays)
-        }
         .sheet(isPresented: Binding(
             get: { !completedOnboarding },
             set: { if !$0 { completedOnboarding = true } }

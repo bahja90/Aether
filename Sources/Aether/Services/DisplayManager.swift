@@ -26,11 +26,17 @@ final class DisplayManager: ObservableObject {
             guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else {
                 return nil
             }
+            let mode = CGDisplayCopyDisplayMode(CGDirectDisplayID(number.uint32Value))
+            let pixels = DisplayProfile.orientedPixels(
+                width: mode?.pixelWidth ?? Int(screen.frame.width * screen.backingScaleFactor),
+                height: mode?.pixelHeight ?? Int(screen.frame.height * screen.backingScaleFactor),
+                portrait: screen.frame.height > screen.frame.width
+            )
             return DisplayProfile(
                 id: number.stringValue,
                 name: screen.localizedName,
-                pixelWidth: Int(screen.frame.width * screen.backingScaleFactor),
-                pixelHeight: Int(screen.frame.height * screen.backingScaleFactor),
+                pixelWidth: pixels.width,
+                pixelHeight: pixels.height,
                 scaleFactor: screen.backingScaleFactor,
                 isMain: screen == NSScreen.main
             )

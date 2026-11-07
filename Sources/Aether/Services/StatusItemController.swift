@@ -87,8 +87,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     @objc private func openApp() {
-        NSApp.activate(ignoringOtherApps: true)
-        NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
+        MainWindowCoordinator.shared.show()
     }
     @objc private func togglePause() {
         engine.isManuallyPaused.toggle(); engine.updatePlaybackPolicy(system: system)

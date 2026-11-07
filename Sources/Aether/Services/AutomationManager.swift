@@ -7,6 +7,30 @@ final class AutomationManager: ObservableObject {
     @Published private(set) var schedules: [WallpaperSchedule] = []
     @Published private(set) var activePlaylistID: UUID?
     @Published private(set) var nextRotationDate: Date?
+    @Published private(set) var dayNight = DayNightProfile()
+    @Published private(set) var dayNightStatus = "Disabled"
+    private var lastDayNightPhase: String?
+    private var scheduler: Timer?
+
+    func start(library: WallpaperLibrary, engine: WallpaperEngine, displayManager: DisplayManager) {
+        guard scheduler == nil else { return }
+        let timer = Timer(timeInterval: 30, repeats: true) { [weak self, weak library, weak engine, weak displayManager] _ in
+            Task { @MainActor in
+                guard let self, let library, let engine, let displayManager else { return }
+                self.tick(library: library, engine: engine, displayManager: displayManager)
+            }
+        }
+        scheduler = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    deinit { scheduler?.invalidate() }
+
+    func setDayNight(_ profile: DayNightProfile) {
+        dayNight = profile
+        lastDayNightPhase = nil
+        save()
+    }
 
     private let stateURL: URL
     private var playlistIndexes: [UUID: Int] = [:]
@@ -54,6 +78,7 @@ final class AutomationManager: ObservableObject {
     }
 
     func activate(_ playlist: WallpaperPlaylist) {
+        lastDayNightPhase = nil
         activePlaylistID = playlist.id
         playlistIndexes[playlist.id] = 0
         nextRotationDate = Date()
@@ -95,11 +120,41 @@ final class AutomationManager: ObservableObject {
         now: Date = Date()
     ) {
         evaluateSchedules(at: now)
+        if activePlaylistID == nil {
+            evaluateDayNight(now: now, library: library, engine: engine, displays: displayManager)
+        } else if dayNight.isEnabled {
+            lastDayNightPhase = nil
+            dayNightStatus = "Paused while a playlist is active"
+        }
         let rotationIsDue = nextRotationDate.map { now >= $0 } ?? true
         guard let activePlaylistID,
               let playlist = playlists.first(where: { $0.id == activePlaylistID }),
               rotationIsDue else { return }
         applyNext(in: playlist, library: library, engine: engine, displayManager: displayManager)
+    }
+
+    private func evaluateDayNight(now: Date, library: WallpaperLibrary, engine: WallpaperEngine, displays: DisplayManager) {
+        guard dayNight.isEnabled else { dayNightStatus = "Disabled"; return }
+        guard dayNight.isValid, let id = dayNight.displayID else {
+            dayNightStatus = "Choose two wallpapers, different start times and a display"; return
+        }
+        guard let display = displays.displays.first(where: { $0.id == id }) else {
+            lastDayNightPhase = nil; dayNightStatus = "Waiting for the selected display"; return
+        }
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let day = dayNight.isDay(at: (parts.hour ?? 0) * 60 + (parts.minute ?? 0))
+        guard let wallpaperID = day ? dayNight.dayWallpaperID : dayNight.nightWallpaperID,
+              let wallpaper = library.wallpaper(id: wallpaperID), wallpaper.playableURL != nil else {
+            dayNightStatus = "Selected wallpaper unavailable"; return
+        }
+        let key = "\(id)-\(day)-\(wallpaperID)"
+        if lastDayNightPhase != key {
+            engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays)
+            if engine.assignments[id]?.wallpaperID == wallpaperID, engine.isRendering(on: id) {
+                lastDayNightPhase = key
+            }
+        }
+        dayNightStatus = day ? "Day profile · local time" : "Night profile · local time"
     }
 
     private func evaluateSchedules(at date: Date) {
@@ -116,6 +171,7 @@ final class AutomationManager: ObservableObject {
                   schedules[index].minute == minute,
                   schedules[index].lastTriggeredDay != dayKey else { continue }
             activePlaylistID = schedules[index].playlistID
+            lastDayNightPhase = nil
             nextRotationDate = date
             schedules[index].lastTriggeredDay = dayKey
             save()
@@ -157,11 +213,13 @@ final class AutomationManager: ObservableObject {
         playlists = state.playlists
         schedules = state.schedules
         activePlaylistID = state.activePlaylistID
+        dayNight = state.dayNight ?? DayNightProfile()
         nextRotationDate = state.nextRotationDate
     }
 
     private func save() {
         let state = AutomationState(
+            dayNight: dayNight,
             playlists: playlists,
             schedules: schedules,
             activePlaylistID: activePlaylistID,

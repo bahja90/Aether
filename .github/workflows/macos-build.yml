@@ -44,6 +44,7 @@ jobs:
           test "$(lipo -archs "$BINARY_PATH")" = "arm64"
           cp "$BINARY_PATH" build/Aether.app/Contents/MacOS/Aether
           cp Packaging/Info.plist build/Aether.app/Contents/Info.plist
+          bash Packaging/build-icon.sh Packaging/Branding/AetherIcon-source.png build/Aether.app/Contents/Resources/Aether.icns
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $AETHER_VERSION" build/Aether.app/Contents/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $AETHER_BUILD" build/Aether.app/Contents/Info.plist
           RESOURCE_BUNDLE="$(swift build --configuration release --arch arm64 --show-bin-path)/Aether_Aether.bundle"

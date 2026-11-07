@@ -10,11 +10,12 @@ private enum KindFilter: String, CaseIterable, Identifiable {
 struct DiscoverView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @State private var kindFilter: KindFilter = .all
+    @AppStorage("Aether.LibrarySort") private var librarySort = LibrarySort.newest.rawValue
     let section: SidebarSection
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 18)]
 
     private var wallpapers: [Wallpaper] {
-        library.filtered.filter { wallpaper in
+        let filtered = library.filtered.filter { wallpaper in
             let sectionMatches: Bool
             switch section {
             case .discover:
@@ -38,6 +39,7 @@ struct DiscoverView: View {
             }
             return sectionMatches && kindMatches
         }
+        return section == .library ? (LibrarySort(rawValue: librarySort) ?? .newest).sorted(filtered) : filtered
     }
 
     var body: some View {
@@ -48,6 +50,16 @@ struct DiscoverView: View {
                     FeaturedCard(wallpaper: featured)
                 }
                 filterHeader
+                if section == .library {
+                    HStack {
+                        Text("\(wallpapers.count) wallpapers").foregroundStyle(.secondary)
+                        Spacer()
+                        Picker("Sort by", selection: $librarySort) {
+                            ForEach(LibrarySort.allCases) { order in Text(order.rawValue).tag(order.rawValue) }
+                        }
+                        .frame(maxWidth: 240)
+                    }
+                }
 
                 if wallpapers.isEmpty {
                     ContentUnavailableView(

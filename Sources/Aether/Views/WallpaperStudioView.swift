@@ -117,6 +117,8 @@ private struct WallpaperStudioEditor: View {
     @State private var loopEnd: Double
     @State private var exportError: String?
     @State private var isExporting = false
+    @State private var crop = CropPosition.center
+    private var preview: Wallpaper { var item = current; item.cropPosition = crop; return item }
 
     init(wallpaper: Wallpaper) {
         self.wallpaper = wallpaper
@@ -145,8 +147,9 @@ private struct WallpaperStudioEditor: View {
                     validationBadge
                 }
 
-                WallpaperMediaView(wallpaper: current, playbackRate: current.playbackRate, scalingMode: scalingMode)
+                WallpaperMediaView(wallpaper: preview, playbackRate: current.playbackRate, scalingMode: scalingMode)
                     .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
+                    .frame(maxHeight: 420)
                     .frame(maxWidth: .infinity)
                     .background(.black)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -158,6 +161,7 @@ private struct WallpaperStudioEditor: View {
                 }
 
                 displayPanel
+                if scalingMode == .fill { CropControls(position: $crop) }
 
                 HStack {
                     if current.kind == .animated {
@@ -169,7 +173,7 @@ private struct WallpaperStudioEditor: View {
                     Spacer()
                     Button("Apply to \(selectedDisplay?.name ?? "Display")") {
                         guard let display = selectedDisplay else { return }
-                        engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays)
+                        engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
@@ -181,6 +185,12 @@ private struct WallpaperStudioEditor: View {
             .frame(maxWidth: .infinity)
         }
         .task(id: wallpaper.id) { await inspect() }
+        .onChange(of: displayID) { _, _ in
+            if let assignment = engine.assignments[displayID], assignment.wallpaperID == current.id {
+                crop = assignment.cropPosition ?? .center
+                scalingMode = assignment.scalingMode
+            } else { crop = .center }
+        }
         .onChange(of: displays.displays) { _, available in
             if !available.contains(where: { $0.id == displayID }) {
                 displayID = available.first?.id ?? ""

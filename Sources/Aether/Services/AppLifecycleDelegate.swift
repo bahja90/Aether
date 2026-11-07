@@ -3,6 +3,14 @@ import AppKit
 @MainActor
 final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
     private var responsivenessProbe: Timer?
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        !MainWindowCoordinator.shared.show()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         CrashRecoveryService.shared.startSession()
         if let path = ProcessInfo.processInfo.environment["AETHER_SMOKE_HEARTBEAT"] {

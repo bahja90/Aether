@@ -69,6 +69,8 @@ struct SettingsView: View {
                 Picker("Theme", selection: $preferences.appearance) {
                     ForEach(AppAppearance.allCases) { appearance in Text(appearance.rawValue).tag(appearance) }
                 }
+                Text("System follows macOS Appearance automatically, including scheduled Light/Dark changes. Light and Dark override macOS for Aether’s windows.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("Use wallpaper colors in the interface", isOn: $preferences.useWallpaperColors)
                 Button("Reset Appearance and Startup Preferences…") { confirmingReset = true }
             }

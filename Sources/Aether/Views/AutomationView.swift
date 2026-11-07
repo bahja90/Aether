@@ -5,6 +5,7 @@ struct AutomationView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @State private var showingPlaylistEditor = false
     @State private var showingScheduleEditor = false
+    @State private var showingDayNightEditor = false
 
     var body: some View {
         ScrollView {
@@ -14,6 +15,16 @@ struct AutomationView: View {
                     Text("Rotate your wallpapers with playlists and schedules.")
                         .foregroundStyle(.secondary)
                 }
+
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(automation.dayNightStatus).foregroundStyle(.secondary)
+                        Text("Choose local start times for day and night. Active playlists take priority; manual wallpaper changes remain until the next transition.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("Configure Day / Night…") { showingDayNightEditor = true }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } label: { Label("Day / Night", systemImage: "sun.max") }
 
                 GroupBox {
                     if automation.playlists.isEmpty {
@@ -72,6 +83,65 @@ struct AutomationView: View {
         }
         .sheet(isPresented: $showingPlaylistEditor) { PlaylistEditorView() }
         .sheet(isPresented: $showingScheduleEditor) { ScheduleEditorView() }
+        .sheet(isPresented: $showingDayNightEditor) { DayNightEditor(profile: automation.dayNight) }
+    }
+}
+
+private struct DayNightEditor: View {
+    @EnvironmentObject private var automation: AutomationManager
+    @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var displays: DisplayManager
+    @EnvironmentObject private var engine: WallpaperEngine
+    @Environment(\.dismiss) private var dismiss
+    @State var profile: DayNightProfile
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Day / Night Profile").font(.title2.bold())
+            Toggle("Enable scheduled changes", isOn: $profile.isEnabled)
+            Picker("Display", selection: $profile.displayID) {
+                Text("Choose a display").tag(Optional<String>.none)
+                ForEach(displays.displays) { display in Text(display.name).tag(Optional(display.id)) }
+            }
+            wallpaperPicker("Day wallpaper", selection: $profile.dayWallpaperID)
+            DatePicker("Day starts", selection: timeBinding(day: true), displayedComponents: .hourAndMinute)
+            wallpaperPicker("Night wallpaper", selection: $profile.nightWallpaperID)
+            DatePicker("Night starts", selection: timeBinding(day: false), displayedComponents: .hourAndMinute)
+            Text("Uses this Mac’s local clock, including timezone changes. Evaluated within 30 seconds while Aether is running; a sleeping Mac catches up after waking.")
+                .font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Button("Cancel", role: .cancel) { dismiss() }
+                Spacer()
+                Button("Save") {
+                    automation.setDayNight(profile)
+                    automation.tick(library: library, engine: engine, displayManager: displays)
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(profile.isEnabled && !profile.isValid)
+            }
+        }
+        .padding(24).frame(width: 500)
+    }
+
+    private func wallpaperPicker(_ label: String, selection: Binding<UUID?>) -> some View {
+        Picker(label, selection: selection) {
+            Text("Choose a wallpaper").tag(Optional<UUID>.none)
+            ForEach(library.wallpapers.filter { $0.playableURL != nil }) { wallpaper in
+                Text(wallpaper.title).tag(Optional(wallpaper.id))
+            }
+        }
+    }
+
+    private func timeBinding(day: Bool) -> Binding<Date> {
+        Binding(get: {
+            let minute = day ? profile.dayMinute : profile.nightMinute
+            return Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+        }, set: { date in
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+            let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            if day { profile.dayMinute = minute } else { profile.nightMinute = minute }
+        })
     }
 }
 

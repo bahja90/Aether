@@ -44,6 +44,7 @@ struct WallpaperSchedule: Identifiable, Codable, Hashable {
 }
 
 struct AutomationState: Codable {
+    var dayNight: DayNightProfile? = nil
     var playlists: [WallpaperPlaylist] = []
     var schedules: [WallpaperSchedule] = []
     var activePlaylistID: UUID?

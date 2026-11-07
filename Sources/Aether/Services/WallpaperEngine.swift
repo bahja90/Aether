@@ -88,11 +88,13 @@ final class WallpaperEngine: ObservableObject {
 
     func isRendering(on displayID: String) -> Bool { desktopWindows[displayID] != nil }
 
-    func prepareSession(restoreSaved: Bool) {
-        guard !didPrepareSession else { return }
+    @discardableResult
+    func prepareSession(restoreSaved: Bool) -> Bool {
+        guard !didPrepareSession else { return false }
         didPrepareSession = true
         // Leave stored assignments intact until the user makes a new selection.
         if !restoreSaved { assignments.removeAll() }
+        return true
     }
 
     func stopWallpaper(on displayID: String) {
@@ -122,7 +124,8 @@ final class WallpaperEngine: ObservableObject {
         _ wallpaper: Wallpaper,
         to display: DisplayProfile,
         scalingMode: WallpaperScalingMode,
-        displayManager: DisplayManager
+        displayManager: DisplayManager,
+        cropPosition: CropPosition? = nil
     ) {
         guard let url = wallpaper.playableURL else {
             fail("The wallpaper artwork is unavailable", wallpaper: wallpaper, displayID: display.id)
@@ -141,11 +144,14 @@ final class WallpaperEngine: ObservableObject {
             return
         }
 
+        let savedCrop = assignments[display.id].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil }
+        let crop = cropPosition ?? savedCrop ?? .center
         removeWallpaper(from: display.id, preservingAssignment: true)
         let window = makeDesktopWindow(for: screen)
         if wallpaper.usesScene,
            let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode) {
             scene.speed = wallpaper.playbackRate
+            scene.crop = crop
             scene.preferredFramesPerSecond = effectiveSceneFPS
             window.contentView = scene
         } else if wallpaper.kind == .animated {
@@ -155,10 +161,11 @@ final class WallpaperEngine: ObservableObject {
                 mode: scalingMode,
                 rate: wallpaper.playbackRate,
                 loopStart: wallpaper.loopStart,
-                loopEnd: wallpaper.loopEnd
+                loopEnd: wallpaper.loopEnd,
+                sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: crop
             )
         } else {
-            installImage(url: url, in: window, mode: scalingMode)
+            window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: scalingMode, crop: crop)
         }
         window.orderBack(nil)
         desktopWindows[display.id] = window
@@ -170,7 +177,8 @@ final class WallpaperEngine: ObservableObject {
             displayID: display.id,
             wallpaperID: wallpaper.id,
             scalingMode: scalingMode,
-            playbackRate: wallpaper.playbackRate
+            playbackRate: wallpaper.playbackRate,
+            cropPosition: crop
         )
         activeWallpaper = wallpaper
         saveAssignments()
@@ -303,7 +311,7 @@ final class WallpaperEngine: ObservableObject {
     private func installVideo(
         url: URL, in window: NSWindow,
         mode: WallpaperScalingMode, rate: Float,
-        loopStart: Double?, loopEnd: Double?
+        loopStart: Double?, loopEnd: Double?, sourceSize: CGSize, crop: CropPosition
     ) {
         let player = AVQueuePlayer()
         player.isMuted = isMuted
@@ -319,7 +327,7 @@ final class WallpaperEngine: ObservableObject {
         } else {
             looper = AVPlayerLooper(player: player, templateItem: item)
         }
-        window.contentView = PlayerDesktopView(player: player, looper: looper, mode: mode)
+        window.contentView = PlayerDesktopView(player: player, looper: looper, mode: mode, sourceSize: sourceSize, crop: crop)
         player.playImmediately(atRate: rate)
     }
 
@@ -359,12 +367,17 @@ private final class PlayerDesktopView: NSView {
     let player: AVQueuePlayer
     private let looper: AVPlayerLooper
     private let playerLayer = AVPlayerLayer()
+    private let mode: WallpaperScalingMode
+    private let sourceSize: CGSize
+    private let crop: CropPosition
 
-    init(player: AVQueuePlayer, looper: AVPlayerLooper, mode: WallpaperScalingMode) {
+    init(player: AVQueuePlayer, looper: AVPlayerLooper, mode: WallpaperScalingMode, sourceSize: CGSize, crop: CropPosition) {
+        self.mode = mode; self.sourceSize = sourceSize; self.crop = crop
         self.player = player
         self.looper = looper
         super.init(frame: .zero)
         wantsLayer = true
+        layer?.masksToBounds = true
         playerLayer.player = player
         playerLayer.videoGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
         layer?.addSublayer(playerLayer)
@@ -373,16 +386,22 @@ private final class PlayerDesktopView: NSView {
     required init?(coder: NSCoder) { nil }
     override func layout() {
         super.layout()
-        playerLayer.frame = bounds
+        let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
+        playerLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }
 
 private final class ImageDesktopView: NSView {
     private let imageLayer = CALayer()
+    private let mode: WallpaperScalingMode
+    private let crop: CropPosition
+    private let sourceSize: CGSize
 
-    init(image: NSImage?, mode: WallpaperScalingMode) {
+    init(image: NSImage?, mode: WallpaperScalingMode, crop: CropPosition = .center) {
+        self.mode = mode; self.crop = crop; sourceSize = image?.size ?? CGSize(width: 16, height: 9)
         super.init(frame: .zero)
         wantsLayer = true
+        layer?.masksToBounds = true
         layer?.backgroundColor = NSColor.black.cgColor
         imageLayer.contents = image
         imageLayer.contentsGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
@@ -393,6 +412,7 @@ private final class ImageDesktopView: NSView {
     required init?(coder: NSCoder) { nil }
     override func layout() {
         super.layout()
-        imageLayer.frame = bounds
+        let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
+        imageLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }

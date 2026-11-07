@@ -1,4 +1,20 @@
-# Aether 0.40 responsiveness candidate
+# Aether 0.41 window-reopen candidate
+
+## Current batch
+
+- Saved per-display crop anchors across static/video/Metal pipelines, library sorting and local-time day/night profiles.
+- Automation scheduling remains active with the main window closed.
+- System remains the default appearance, following macOS automatically; Light/Dark explicitly override it.
+- New Swift tests and renderer visual checks are pending. This is a local batch, not a published build.
+- Review portrait display-mode orientation, long-edge resolution classification, orientation-aware asset validation and matching wallpaper variants.
+- Cap portrait previews to usable heights and explain the cropping difference between Fit and Fill.
+- Add an original app-icon PNG and native macOS ICNS packaging; actual ICNS generation runs on the macOS build runner.
+- Add portrait resolution/rotation/variant regression tests. Physical vertical-monitor testing remains pending.
+- Add explicit Dock reopen handling and a main-window coordinator shared with the native status menu.
+- Register the SwiftUI openWindow action for a named main scene; exclude Settings and desktop windows from reopening.
+- Preserve wallpaper playback while closing the last window and avoid repeated session initialization when a new window appears.
+- Add native tests for hidden-window reuse and recreation requests after closing.
+- Swift compilation, tests and physical Dock/menu interaction checks are pending. No new publish/build has been performed.
 
 ## New evidence and mitigation
 

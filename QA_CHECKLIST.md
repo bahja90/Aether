@@ -2,6 +2,9 @@
 
 ## Installation and lifecycle
 
+- Apply a wallpaper, close the main window using both the red button and ⌘W, then click the Dock icon; verify the main window returns without resetting playback.
+- Repeat close/reopen from the status menu, with Settings still visible, and with the main window minimized.
+- Disable the menu-bar icon, close the main window, and verify the Dock still reopens it.
 - Launch 0.40 on macOS 27.2 with existing preferences; verify sidebar/button input responds and memory stabilizes over five minutes.
 - Open the native status menu repeatedly, apply artwork, switch quality, pause/resume, and hide/show it from Settings.
 - Repeatedly toggle menu-bar visibility and switch System/Light/Dark themes; verify no crash or scene-update loop.
@@ -13,6 +16,8 @@
 
 ## Library
 
+- Sort by name, newest and resolution; relaunch and verify sort persistence.
+- Search with leading/trailing spaces and verify title/category/collection matches.
 - Import PNG, JPEG, HEIC, MP4, MOV, H.264, and HEVC assets.
 - Restart and confirm all imports, names, categories, favorites, palettes, and speeds persist.
 - Rename, recategorize, and delete an imported wallpaper.
@@ -21,6 +26,12 @@
 
 ## Displays and desktop behavior
 
+- Test Fill crop anchors for static, video and Metal scenes; restart and verify per-display persistence.
+- Switch to Fit and confirm the entire image is visible regardless of crop settings.
+- Test 1080×1920, 1440×2560, 2160×3840 portrait modes and a mixed landscape/portrait setup.
+- Rotate a connected monitor while a wallpaper is running; verify bounds, display label, Fit and Fill update.
+- Verify portrait images stay uncropped in Fit, Fill crops landscape content predictably, and Metal/video previews follow orientation.
+- Verify Finder, Dock and About show the packaged Aether logo after installing the new app.
 - Test the built-in display alone and with a standard 4K external display.
 - If available, test 5K/6K and ultrawide displays.
 - Assign different wallpapers to separate displays using Fill and Fit.
@@ -61,6 +72,10 @@
 
 ## Automation
 
+- Test local day/night boundaries, midnight wrap and reconnect behavior.
+- Close the main window across a day/night transition and verify automation still runs.
+- Start/stop a playlist while day/night is enabled; verify profile resumption within 30 seconds.
+- Manually change/stop wallpaper during a profile phase; verify it remains until the next transition.
 - Create ordered and shuffled playlists.
 - Test a one-minute rotation interval.
 - Restart Aether with an active playlist and verify continuation.
@@ -92,7 +107,7 @@
 - At the minimum window size, select artwork and verify the details sheet opens, scrolls, closes, and accepts clicks.
 - Widen the gallery area beyond 940 points and confirm details move into the resizable pane; shrink it again and verify no controls clip.
 - Verify large imported images and concept artwork stay inside their preview bounds.
-- Confirm Settings displays version `0.40` and the expected build number.
+- Confirm Settings displays version `0.41` and the expected build number.
 - Confirm the binary reports only `arm64`.
 - Confirm the privacy manifest is present.
 - Export diagnostics and verify no wallpaper content or personal data appears.

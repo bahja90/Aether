@@ -86,11 +86,8 @@ enum WallpaperAssetInspector {
 
     private static func resolutionWarnings(width: Int, height: Int) -> [String] {
         var warnings: [String] = []
-        if width < 2560 || height < 1440 {
+        if max(width, height) < 2560 || min(width, height) < 1440 {
             warnings.append("Below the recommended 2560 × 1440 minimum.")
-        }
-        if Double(width) / Double(max(height, 1)) < 1.4 {
-            warnings.append("This aspect ratio may require substantial cropping on wide displays.")
         }
         return warnings
     }

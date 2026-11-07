@@ -62,6 +62,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var sourceURL: URL?
     var previewResource: String?
     var sceneEffect: SceneEffect?
+    var cropPosition: CropPosition?
     var palette: WallpaperPalette
     var variants: [WallpaperVariant]
     var isFavorite = false
@@ -112,7 +113,11 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
 
     func bestVariant(for display: DisplayProfile) -> WallpaperVariant? {
-        variants.min { variantScore($0, display: display) < variantScore($1, display: display) }
+        let valid = variants.filter { $0.pixelWidth > 0 && $0.pixelHeight > 0 }
+        let matching = valid.filter { ($0.pixelHeight > $0.pixelWidth) == display.isPortrait }
+        return (matching.isEmpty ? valid : matching).min {
+            variantScore($0, display: display) < variantScore($1, display: display)
+        }
     }
 
     private func variantScore(_ variant: WallpaperVariant, display: DisplayProfile) -> Double {

@@ -31,7 +31,7 @@ struct WallpaperMediaView: View {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
                                  mode: scalingMode, speed: playbackRate,
                                  playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,
-                                 fps: preferences.sceneFPS)
+                                 fps: preferences.sceneFPS, crop: wallpaper.cropPosition ?? .center)
                         .id("\(url.path)-\(wallpaper.sceneEffect?.rawValue ?? "")-\(scalingMode.rawValue)")
                 } else if wallpaper.kind == .animated {
                     LoopingVideoView(
@@ -39,12 +39,17 @@ struct WallpaperMediaView: View {
                         playbackRate: reduceMotion || !preferences.animatePreviews || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
                         scalingMode: scalingMode,
                         loopStart: wallpaper.loopStart,
-                        loopEnd: wallpaper.loopEnd
+                        loopEnd: wallpaper.loopEnd,
+                        sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
                     )
                 } else if let image = NSImage(contentsOf: url) {
-                    Image(nsImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: scalingMode == .fill ? .fill : .fit)
+                    GeometryReader { geometry in
+                        let rect = CropLayout.frame(source: image.size, container: geometry.size,
+                            mode: scalingMode, position: wallpaper.cropPosition ?? .center)
+                        Image(nsImage: image).resizable()
+                            .frame(width: rect.width, height: rect.height)
+                            .position(x: rect.midX, y: rect.midY)
+                    }
                 } else {
                     placeholder
                 }
@@ -71,6 +76,7 @@ private struct ScenePreview: NSViewRepresentable {
     let speed: Float
     let playing: Bool
     let fps: Int
+    let crop: CropPosition
 
     func makeNSView(context: Context) -> NSView {
         if let view = try? MetalSceneView(url: url, effect: effect, mode: mode) { return view }
@@ -82,6 +88,7 @@ private struct ScenePreview: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) {
         guard let view = nsView as? MetalSceneView else { return }
         view.speed = speed
+        view.crop = crop
         view.preferredFramesPerSecond = fps
         view.setPlaying(playing)
     }
@@ -96,6 +103,8 @@ private struct LoopingVideoView: NSViewRepresentable {
     let scalingMode: WallpaperScalingMode
     let loopStart: Double?
     let loopEnd: Double?
+    let sourceSize: CGSize
+    let crop: CropPosition
 
     func makeNSView(context: Context) -> LoopingPlayerView {
         let view = LoopingPlayerView(
@@ -105,11 +114,13 @@ private struct LoopingVideoView: NSViewRepresentable {
             loopEnd: loopEnd
         )
         view.setScalingMode(scalingMode)
+        view.setCrop(crop, sourceSize: sourceSize)
         return view
     }
 
     func updateNSView(_ view: LoopingPlayerView, context: Context) {
         view.setScalingMode(scalingMode)
+        view.setCrop(crop, sourceSize: sourceSize)
         view.configureIfNeeded(url: url, loopStart: loopStart, loopEnd: loopEnd)
         view.setPlaybackRate(playbackRate)
     }
@@ -120,6 +131,9 @@ private struct LoopingVideoView: NSViewRepresentable {
 }
 
 private final class LoopingPlayerView: NSView {
+    private var mode: WallpaperScalingMode = .fill
+    private var crop: CropPosition = .center
+    private var sourceSize = CGSize(width: 16, height: 9)
     private let player = AVQueuePlayer()
     private var looper: AVPlayerLooper?
     private let playerLayer = AVPlayerLayer()
@@ -133,6 +147,7 @@ private final class LoopingPlayerView: NSView {
         currentLoopEnd = loopEnd
         super.init(frame: .zero)
         wantsLayer = true
+        layer?.masksToBounds = true
         player.isMuted = true
         playerLayer.player = player
         playerLayer.videoGravity = .resizeAspectFill
@@ -145,11 +160,18 @@ private final class LoopingPlayerView: NSView {
 
     override func layout() {
         super.layout()
-        playerLayer.frame = bounds
+        let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
+        playerLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 
     func setScalingMode(_ mode: WallpaperScalingMode) {
+        self.mode = mode
+        needsLayout = true
         playerLayer.videoGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
+    }
+
+    func setCrop(_ position: CropPosition, sourceSize: CGSize) {
+        crop = position; self.sourceSize = sourceSize; needsLayout = true
     }
 
     func configureIfNeeded(url: URL, loopStart: Double?, loopEnd: Double?) {

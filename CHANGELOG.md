@@ -9,7 +9,30 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.40] - Unreleased
+## [0.41] - Unreleased
+
+### Fixed
+
+- Portrait displays use oriented display-mode pixels and classify 4K/5K/6K using their long edge.
+- Wallpaper variants prefer matching orientation when available; portrait previews use the target display shape.
+- Imported portrait assets use orientation-independent resolution labels and validation thresholds.
+- Dock reopen and menu-bar Open Aether share a registered main-window route: restore an existing window or recreate the closed SwiftUI window scene.
+- Closing the last app window explicitly preserves background wallpaper playback.
+- Reopening the main window no longer repeats startup wallpaper restoration or automation initialization.
+
+### Added
+
+- Original folded-aurora A icon source and macOS ICNS packaging for Finder and Dock.
+- Per-display crop positioning for static images, video and Metal previews/rendering, saved with each assignment.
+- Persistent My Library sorting by newest, name or resolution, alongside trimmed search.
+- Local-time day/night profiles with separate wallpapers and a display target; active playlists take priority.
+- Background automation independent of the main window and System/Light/Dark appearance guidance.
+- Power and sleep protection continue updating through the system monitor with the main window closed.
+- Crop layout, legacy-state decoding, sorting, time-boundary and theme mapping tests.
+- Portrait-display classification, rotation and variant-selection regression tests.
+- Native window-coordinator tests for reusing a hidden window and recreating a closed window.
+
+## [0.40] - 2026-11-07
 
 ### Changed
 

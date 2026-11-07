@@ -31,11 +31,12 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     var filtered: [Wallpaper] {
-        guard !searchText.isEmpty else { return wallpapers }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return wallpapers }
         return wallpapers.filter {
-            $0.title.localizedCaseInsensitiveContains(searchText)
-            || $0.collection.localizedCaseInsensitiveContains(searchText)
-            || $0.category.rawValue.localizedCaseInsensitiveContains(searchText)
+            $0.title.localizedCaseInsensitiveContains(query)
+            || $0.collection.localizedCaseInsensitiveContains(query)
+            || $0.category.rawValue.localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -79,7 +80,7 @@ final class WallpaperLibrary: ObservableObject {
             let variant = WallpaperVariant(
                 pixelWidth: report.pixelWidth,
                 pixelHeight: report.pixelHeight,
-                label: resolutionLabel(width: report.pixelWidth)
+                label: resolutionLabel(width: report.pixelWidth, height: report.pixelHeight)
             )
             let item = Wallpaper(
                 title: safeName,
@@ -214,7 +215,7 @@ final class WallpaperLibrary: ObservableObject {
                 variants: [.init(
                     pixelWidth: dimensions.width,
                     pixelHeight: dimensions.height,
-                    label: resolutionLabel(width: dimensions.width)
+                    label: resolutionLabel(width: dimensions.width, height: dimensions.height)
                 )],
                 importedAt: (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             )
@@ -257,12 +258,13 @@ final class WallpaperLibrary: ObservableObject {
         return (3840, 2160)
     }
 
-    private func resolutionLabel(width: Int) -> String {
-        if width >= 7000 { return "8K" }
-        if width >= 5900 { return "6K" }
-        if width >= 4900 { return "5K" }
-        if width >= 3700 { return "4K" }
-        return "\(width)p"
+    private func resolutionLabel(width: Int, height: Int) -> String {
+        let long = max(width, height)
+        if long >= 7600 { return "8K" }
+        if long >= 6000 { return "6K" }
+        if long >= 5000 { return "5K" }
+        if long >= 3800 { return "4K" }
+        return "\(width) × \(height)"
     }
 
     private func mediaPalette(for url: URL, kind: WallpaperKind) -> WallpaperPalette {

@@ -5,6 +5,7 @@ import MetalKit
 /// Time advances only while playing; no catch-up jump after a pause.
 final class MetalSceneView: MTKView {
     private var sceneRenderer: SceneRenderer?
+    var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop } }
     var speed: Float = 1 {
         didSet { sceneRenderer?.speed = speed }
     }
@@ -43,6 +44,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private var time: Float = 0
     var lastFrame: TimeInterval?
     var speed: Float = 1
+    var crop: CropPosition = .center
 
     init(device: MTLDevice, url: URL, effect: SceneEffect, mode: WallpaperScalingMode) throws {
         guard let queue = device.makeCommandQueue() else { throw SceneFailure.unavailable }
@@ -73,7 +75,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         // Two aligned float4 values, matching the shader's constant buffer.
         var uniforms: [SIMD4<Float>] = [
             SIMD4(time, Float(view.drawableSize.width), Float(view.drawableSize.height), effect.shaderIndex),
-            SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, 0)
+            SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, 0),
+            SIMD4(Float(crop.horizontal), Float(crop.vertical), 0, 0)
         ]
         encoder.setRenderPipelineState(pipeline)
         uniforms.withUnsafeMutableBytes { bytes in
@@ -112,7 +115,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         bool fill=u[1].z>0.5;
         if ((aspect>source)==fill) scale.y=source/aspect;
         else scale.x=aspect/source;
-        float2 uv=(v.uv-0.5)*scale+0.5;
+        float2 uv=fill ? v.uv*scale+(1.0-scale)*u[2].xy : (v.uv-0.5)*scale+0.5;
         if(any(uv<0.0)||any(uv>1.0)) return float4(0,0,0,1);
         float3 color=image.sample(s,uv).rgb;
         if(u[0].w>0.5 && u[0].w<1.5) {

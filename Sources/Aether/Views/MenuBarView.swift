@@ -54,8 +54,7 @@ struct MenuBarView: View {
         }
         .disabled(engine.assignments.isEmpty)
         Button("Open Aether") {
-            NSApp.activate(ignoringOtherApps: true)
-            NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
+            MainWindowCoordinator.shared.show()
         }
         Button("Stop All Wallpapers") { engine.removeCurrentWallpaper() }
             .disabled(engine.assignments.isEmpty)

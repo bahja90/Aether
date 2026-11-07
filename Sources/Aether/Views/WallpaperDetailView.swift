@@ -10,6 +10,8 @@ struct WallpaperDetailView: View {
     @State private var showingRename = false
     @State private var showingDeleteConfirmation = false
     @State private var editedName = ""
+    @State private var crop = CropPosition.center
+    private var preview: Wallpaper { var item = current; item.cropPosition = crop; return item }
 
     private var current: Wallpaper {
         library.wallpaper(id: wallpaper.id) ?? wallpaper
@@ -23,8 +25,11 @@ struct WallpaperDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ZStack(alignment: .topTrailing) {
-                    WallpaperMediaView(wallpaper: current, playbackRate: current.playbackRate, scalingMode: scalingMode)
-                        .frame(height: 210)
+                    WallpaperMediaView(wallpaper: preview, playbackRate: current.playbackRate, scalingMode: scalingMode)
+                        .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
+                        .frame(maxHeight: 320)
+                        .frame(maxWidth: .infinity)
+                        .background(.black)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { library.selection = nil } label: {
                         Image(systemName: "xmark")
@@ -85,6 +90,10 @@ struct WallpaperDetailView: View {
                         .frame(maxWidth: .infinity)
                         if let display = selectedDisplay {
                             LabeledContent("Resolution", value: display.resolutionLabel)
+                            if display.isPortrait {
+                                Text("Portrait display: Fit shows the whole image; Fill crops the sides of landscape artwork.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
                             if let variant = current.bestVariant(for: display) {
                                 LabeledContent("Best variant", value: variant.label)
                             }
@@ -100,6 +109,8 @@ struct WallpaperDetailView: View {
                     }
                     .padding(.top, 4)
                 }
+
+                if scalingMode == .fill { CropControls(position: $crop) }
 
                 if current.kind == .staticImage, current.playableURL != nil {
                     GroupBox("Scene Effects · Beta") {
@@ -164,7 +175,7 @@ struct WallpaperDetailView: View {
 
                 Button {
                     guard let display = selectedDisplay else { return }
-                    engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays)
+                    engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
                 } label: {
                     Text("Apply Wallpaper")
                         .frame(maxWidth: .infinity)
@@ -196,7 +207,9 @@ struct WallpaperDetailView: View {
         }
         .onAppear {
             if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
+            loadDisplayCrop()
         }
+        .onChange(of: displayID) { _, _ in loadDisplayCrop() }
         .onChange(of: displays.displays) { _, available in
             if !available.contains(where: { $0.id == displayID }) {
                 displayID = available.first?.id ?? ""
@@ -227,5 +240,13 @@ struct WallpaperDetailView: View {
             guard let display = displays.displays.first(where: { $0.id == assignment.displayID }) else { continue }
             engine.apply(current, to: display, scalingMode: assignment.scalingMode, displayManager: displays)
         }
+    }
+
+    private func loadDisplayCrop() {
+        guard let assignment = engine.assignments[displayID], assignment.wallpaperID == current.id else {
+            crop = .center; return
+        }
+        crop = assignment.cropPosition ?? .center
+        scalingMode = assignment.scalingMode
     }
 }
