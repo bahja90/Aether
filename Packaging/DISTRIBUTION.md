@@ -12,6 +12,10 @@ bash Packaging/sign-and-notarize.sh /path/Aether.app /path/new-output aether-not
 
 The script copies the app into a new directory, signs with hardened runtime, submits to Apple, staples/verifies notarization, and creates a distribution ZIP/checksum. It refuses an existing output directory. Running it submits the app externally to Apple. It has not been executed in this Linux workspace.
 
+0.42 includes `Aether.entitlements` with the hardened-runtime audio-input entitlement and an Info.plist microphone usage declaration. Capture is off until the user explicitly enables it. Test permission denial, hardware changes, suspension and quitting in the actual signed build. This entitlement does not enable App Sandbox or authorize system-audio capture.
+
+Owner-dependent release blockers: Developer ID certificate/private key and notarization keychain profile; HTTPS production artifact/catalog hosting; distribution rights and source-resolution masters for premium content. Do not send certificates, private keys or passwords in chat; configure them in the signing Mac's keychain or approved secret storage.
+
 Host the archive and manifest over HTTPS. The current update client offers a download link; it does not install or cryptographically validate updates. Add a signed updater before claiming automatic updates.
 
 ## TestFlight feasibility

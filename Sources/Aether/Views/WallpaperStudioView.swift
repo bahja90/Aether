@@ -18,7 +18,7 @@ struct WallpaperStudioView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            if geometry.size.width < 860 {
+            if geometry.size.width < AppLayout.studioSidebarBreakpoint {
                 VStack(spacing: 0) {
                     HStack {
                         Picker("Wallpaper", selection: $selectedID) {
@@ -28,6 +28,8 @@ struct WallpaperStudioView: View {
                             }
                         }
                         .frame(maxWidth: .infinity)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                         Button { library.presentImporter = true } label: {
                             Label("Import", systemImage: "plus")
                         }
@@ -118,7 +120,13 @@ private struct WallpaperStudioEditor: View {
     @State private var exportError: String?
     @State private var isExporting = false
     @State private var crop = CropPosition.center
-    private var preview: Wallpaper { var item = current; item.cropPosition = crop; return item }
+    @State private var previewLoop: ClosedRange<Double>?
+    private var preview: Wallpaper {
+        var item = current
+        item.cropPosition = crop
+        if let previewLoop { item.loopStart = previewLoop.lowerBound; item.loopEnd = previewLoop.upperBound }
+        return item
+    }
 
     init(wallpaper: Wallpaper) {
         self.wallpaper = wallpaper
@@ -156,33 +164,33 @@ private struct WallpaperStudioEditor: View {
 
                 inspectionPanel
 
+                if current.kind == .staticImage { SceneLayerEditor(wallpaper: current) }
+
                 if current.kind == .animated {
                     motionPanel
                 }
 
                 displayPanel
                 if scalingMode == .fill { CropControls(position: $crop) }
-
-                HStack {
-                    if current.kind == .animated {
-                        Button(isExporting ? "Exporting…" : "Export Poster Frame…") {
-                            Task { await exportPosterFrame() }
-                        }
-                        .disabled(isExporting || isInspecting || inspectionError != nil)
-                    }
-                    Spacer()
-                    Button("Apply to \(selectedDisplay?.name ?? "Display")") {
-                        guard let display = selectedDisplay else { return }
-                        engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(selectedDisplay == nil || isInspecting || inspectionError != nil)
-                }
             }
             .padding(28)
             .frame(maxWidth: 880)
             .frame(maxWidth: .infinity)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        exportButton
+                        Spacer(minLength: 16)
+                        applyButton
+                    }
+                    VStack(alignment: .trailing, spacing: 10) {
+                        applyButton
+                        exportButton
+                    }
+                }
+                .padding(16)
+                .background(.bar)
         }
         .task(id: wallpaper.id) { await inspect() }
         .onChange(of: displayID) { _, _ in
@@ -207,6 +215,28 @@ private struct WallpaperStudioEditor: View {
         } message: {
             Text(exportError ?? "The poster frame could not be exported.")
         }
+    }
+
+    @ViewBuilder private var exportButton: some View {
+        if current.kind == .animated {
+            Button(isExporting ? "Exporting…" : "Export Poster Frame…") {
+                Task { await exportPosterFrame() }
+            }
+            .disabled(isExporting || isInspecting || inspectionError != nil)
+        }
+    }
+
+    private var applyButton: some View {
+        Button {
+            guard let display = selectedDisplay else { return }
+            engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+        } label: {
+            Text("Apply Wallpaper").lineLimit(1)
+        }
+        .help("Apply to \(selectedDisplay?.name ?? "Display")")
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(selectedDisplay == nil || isInspecting || inspectionError != nil)
     }
 
     @ViewBuilder
@@ -287,10 +317,20 @@ private struct WallpaperStudioEditor: View {
                         }
                         .buttonStyle(.borderedProminent)
                     }
+                    Button(previewLoop == nil ? "Preview Loop and Inspect Seam" : "Stop Draft Preview") {
+                        previewLoop = previewLoop == nil ? loopStart...loopEnd : nil
+                    }
+                    Text("Preview does not save the loop or change the desktop. A smooth loop depends on matching start/end imagery; this does not generate missing frames.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if let range = previewLoop, let url = current.sourceURL {
+                        LoopSeamView(url: url, range: range)
+                    }
                 }
             }
             .padding(.top, 5)
         }
+        .onChange(of: loopStart) { _, _ in previewLoop = nil }
+        .onChange(of: loopEnd) { _, _ in previewLoop = nil }
     }
 
     private var displayPanel: some View {

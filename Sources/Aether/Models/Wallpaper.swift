@@ -1,18 +1,19 @@
 import Foundation
 import SwiftUI
 
-enum WallpaperKind: String, Codable, CaseIterable, Identifiable {
+enum WallpaperKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case staticImage = "Static"
     case animated = "Animated"
     var id: Self { self }
 }
 
-enum WallpaperCategory: String, Codable, CaseIterable, Identifiable {
+enum WallpaperCategory: String, Codable, CaseIterable, Identifiable, Sendable {
     case nature = "Nature"
     case space = "Space"
     case abstract = "Abstract"
     case minimal = "Minimal"
     case gaming = "Gaming"
+    case anime = "Anime"
     case other = "Other"
 
     var id: Self { self }
@@ -23,6 +24,7 @@ enum WallpaperCategory: String, Codable, CaseIterable, Identifiable {
         case .abstract: "square.3.layers.3d"
         case .minimal: "square"
         case .gaming: "gamecontroller"
+        case .anime: "face.smiling"
         case .other: "rectangle.stack"
         }
     }
@@ -34,7 +36,7 @@ enum WallpaperScalingMode: String, Codable, CaseIterable, Identifiable {
     var id: Self { self }
 }
 
-struct WallpaperPalette: Codable, Hashable {
+struct WallpaperPalette: Codable, Hashable, Sendable {
     var primary: String
     var secondary: String
     var accent: String
@@ -62,6 +64,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var sourceURL: URL?
     var previewResource: String?
     var sceneEffect: SceneEffect?
+    var sceneLayers: [SceneLayer]?
     var cropPosition: CropPosition?
     var palette: WallpaperPalette
     var variants: [WallpaperVariant]
@@ -82,7 +85,15 @@ struct Wallpaper: Identifiable, Hashable, Codable {
             subdirectory: resource.deletingLastPathComponent
         )
     }
-    var usesScene: Bool { kind == .staticImage && (sceneEffect ?? .none) != SceneEffect.none }
+    var effectiveSceneLayers: [SceneLayer] {
+        if let sceneLayers { return Array(sceneLayers.prefix(SceneLayer.limit)) }
+        switch sceneEffect ?? .none {
+        case .none: return []
+        case .fog: return [SceneLayer(id: id, kind: .fog, intensity: 1)]
+        case .embers: return [SceneLayer(id: id, kind: .embers, intensity: 1)]
+        }
+    }
+    var usesScene: Bool { kind == .staticImage && effectiveSceneLayers.contains(where: \.isEnabled) }
     var resolution: String {
         variants.max(by: { $0.pixelWidth < $1.pixelWidth })?.label ?? "Local"
     }

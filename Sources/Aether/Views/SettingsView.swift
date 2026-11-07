@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @State private var confirmingReset = false
     @State private var exportError: String?
+    @State private var showingStorage = false
 
     var body: some View {
         TabView {
@@ -29,6 +30,7 @@ struct SettingsView: View {
         .padding(18)
         .frame(width: 680, height: 520)
         .background(WindowAppearance(appearance: preferences.appearance))
+        .sheet(isPresented: $showingStorage) { StorageManagerView() }
         .onAppear { launchAtLogin.refresh() }
         .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
@@ -75,6 +77,9 @@ struct SettingsView: View {
                 Button("Reset Appearance and Startup Preferences…") { confirmingReset = true }
             }
             Section("Playback") {
+                Toggle("Crossfade static wallpaper changes", isOn: $engine.crossfadeEnabled)
+                Text("Short image transitions respect Reduce Motion. Video changes currently use a direct cut to avoid overlapping decoders.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("Mute wallpaper audio", isOn: $engine.isMuted)
                 LabeledContent("Current status", value: engine.status)
                 LabeledContent("Connected displays", value: "\(displays.displays.count)")
@@ -87,6 +92,8 @@ struct SettingsView: View {
 
     private var performance: some View {
         Form {
+            PerformanceMonitorView()
+            AudioInputSettingsView()
             Section("Quality") {
                 Toggle("Animate previews", isOn: $preferences.animatePreviews)
                 Picker("Scene frame-rate limit", selection: $preferences.sceneFPS) {
@@ -118,6 +125,10 @@ struct SettingsView: View {
     private var storage: some View {
         Form {
             Section("Wallpaper Library") {
+                Button("Manage Storage…") { showingStorage = true }
+                Button("Clear Preview Cache") { PreviewImageCache.clear() }
+                Text("Clears temporary decoded previews from memory. Your wallpaper files and assignments are preserved.")
+                    .font(.caption).foregroundStyle(.secondary)
                 LabeledContent("Imported wallpapers", value: "\(library.wallpapers.filter { $0.sourceURL != nil }.count)")
                 LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: library.libraryStorageBytes, countStyle: .file))
                 Button("Show Library in Finder") {
@@ -162,6 +173,14 @@ struct SettingsView: View {
     private var about: some View {
         Form {
             Section("Aether") {
+                HStack(spacing: 14) {
+                    Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit()
+                        .frame(width: 56, height: 56).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Aether").font(.title2.bold())
+                        Text("Your desktop, reimagined.").foregroundStyle(.secondary)
+                    }
+                }
                 LabeledContent("Version", value: version)
                 LabeledContent("Architecture", value: "Apple Silicon")
                 LabeledContent("Minimum system", value: "macOS 14")
@@ -175,8 +194,14 @@ struct SettingsView: View {
                 }
             }
             Section("Privacy") {
-                Text("Aether’s local library, preferences, and diagnostics stay on this Mac. The Core Complete build has no account or analytics service.")
+                Text("Your library, preferences and diagnostics stay on this Mac. Aether has no analytics or account service. Requested update checks and pack downloads contact their respective hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
                     .foregroundStyle(.secondary)
+            }
+            Section("Quick Guide") {
+                Text("⌘O  Import wallpapers\n⌘F  Search the gallery\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
+                    .font(.callout).textSelection(.enabled)
+                Text("Right-click an imported wallpaper to rename it, reveal its file or move Aether’s copy to Trash. Closing the window keeps playback running; click the Dock icon to return.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

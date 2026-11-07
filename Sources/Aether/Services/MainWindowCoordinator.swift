@@ -6,6 +6,7 @@ import SwiftUI
 final class MainWindowCoordinator {
     static let shared = MainWindowCoordinator()
     private weak var window: NSWindow?
+    var registeredWindow: NSWindow? { window }
     private var createWindow: (() -> Void)?
     private var closeObserver: NSObjectProtocol?
 

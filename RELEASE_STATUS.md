@@ -1,4 +1,32 @@
-# Aether 0.41 window-reopen candidate
+# Aether 0.42 product-polish candidate
+
+## 0.42 approved test publish
+
+Expanded scope is tracked in `BATCH_0.42.md`: Anime, history/restore, thumbnail-based bulk storage, loop-seam preview, static crossfades, process diagnostics, experimental scene layers/microphone response and publisher-pack importing. Signing is prepared, not performed; hosted/licensed production content is not supplied.
+
+The release workflow now includes an isolated 80-image native capture pass. It has not run. Screenshots require human review; this does not automatically certify layouts. Additional Swift tests are pending native execution, and live pack servers/audio hardware have not been tested here.
+
+- Main workspace and playback status are separate vertical layout regions. Removed the geometry-sized content frame that could extend beneath the status bar.
+- Studio pins Apply/Export actions below its scrolling editor; compact detail-sheet height follows available space.
+- Window/inspector decisions use logical points; minimum main window is 820 × 560 points. An expanded assignment list is height-bounded.
+- Multi-file imports/drop, import progress, off-main file copying/palette extraction, bounded image previews, library context actions and improved onboarding.
+- Save failures are surfaced; unreadable state is backed up before recovery; deletion refuses files outside the app-owned library.
+- New ProductPolishTests cover layout policies, import persistence/failure cleanup, library recovery, source protection and thumbnail downsampling. Native test execution is pending.
+- This Linux environment has no Swift/Xcode or macOS window server. Visual correctness, native compilation and scaled-display checks remain unverified until the approved macOS build and physical Mac testing.
+- Owner approved publishing on 2026-11-07. The consolidated release commit authorizes one Actions build; check that commit's workflow for final results before downloading. No rerun is authorized by this note.
+- Local validation passed: catalog/example JSON, Info.plist/privacy manifests, version consistency, packaging shell syntax and Python syntax. `swift test` could not run (`swift: command not found`); the new Swift tests are not reported as passed.
+- Isolated tree-sitter Swift grammar validation passed for 62 source/test files after the expanded implementation; this does not type-check Apple APIs or compile Metal on a Mac.
+- Final local checks also passed workflow YAML/release-build gating, microphone declaration/entitlement and pack-schema example JSON. The suite now contains 51 test methods; these are present, not reported as executed. No GitHub minutes have been used for this batch.
+
+## Latest published evidence: 0.41
+
+- Commit `169dec25c33a94f6bf5bf592557fc06305d7f98d`; Actions run `42403032420` succeeded on macOS 15.
+- 34 Swift tests passed and both 30-second main-run-loop responsiveness probes passed; icon packaging succeeded.
+- Artifact: `Aether-0.41-20-arm64`. This does not validate new 0.42 changes or every screen configuration.
+
+## Historical investigation notes
+
+The sections below record earlier candidate work and test limitations at the time; they do not supersede the current validation status above.
 
 ## Current batch
 

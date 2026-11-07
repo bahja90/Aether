@@ -11,6 +11,8 @@ struct ContentView: View {
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @State private var section: SidebarSection = .discover
     @State private var didRestore = false
+    @State private var isDropTargeted = false
+    @State private var importAfterOnboarding = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openWindow) private var openWindow
 
@@ -20,6 +22,7 @@ struct ContentView: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
         ZStack {
             LinearGradient(
                 colors: palette.map { $0.opacity(0.28) } + [Color(nsColor: .windowBackgroundColor)],
@@ -39,41 +42,58 @@ struct ContentView: View {
                             AutomationView()
                         } else if section == .studio {
                             WallpaperStudioView()
+                        } else if section == .history {
+                            WallpaperHistoryView()
+                        } else if section == .packs {
+                            WallpaperPacksView()
                         } else {
                             DiscoverView(section: section)
                         }
                     }
-                    .frame(minWidth: 560, maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(minWidth: min(AppLayout.minimumBrowserWidth, geometry.size.width), maxWidth: .infinity, maxHeight: .infinity)
 
-                    if section != .studio, section != .automation,
-                       geometry.size.width >= 940, let wallpaper = library.selection {
+                    if section.isGallery,
+                       AppLayout.showsInlineDetails(detailWidth: geometry.size.width), let wallpaper = library.selection {
                         WallpaperDetailView(wallpaper: wallpaper)
                             .frame(minWidth: 320, idealWidth: 360, maxWidth: 440, maxHeight: .infinity)
                             .background(.regularMaterial)
                     }
                 }
-                .frame(width: geometry.size.width, height: geometry.size.height)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .sheet(isPresented: Binding(
-                    get: { completedOnboarding && section != .studio && section != .automation
-                        && geometry.size.width < 940 && library.selection != nil },
+                    get: { completedOnboarding && section.isGallery
+                        && !AppLayout.showsInlineDetails(detailWidth: geometry.size.width) && library.selection != nil },
                     set: { if !$0 { library.selection = nil } }
                 )) {
                     if let wallpaper = library.selection {
                         WallpaperDetailView(wallpaper: wallpaper)
-                            .frame(width: 420, height: 580)
+                            .frame(width: 420, height: AppLayout.detailsSheetHeight(availableHeight: geometry.size.height))
                     }
                 }
                 }
             }
             .background(.clear)
         }
+        PlaybackStatusView()
+        }
         .fileImporter(
             isPresented: $library.presentImporter,
             allowedContentTypes: [.image, .movie],
-            allowsMultipleSelection: false
+            allowsMultipleSelection: true
         ) { result in
-            if case let .success(urls) = result, let url = urls.first {
-                Task { await library.importWallpaper(from: url) }
+            if case let .success(urls) = result {
+                Task { for url in urls { await library.importWallpaper(from: url) } }
+            }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard completedOnboarding, !library.isImporting, !urls.isEmpty, urls.allSatisfy(\.isFileURL) else { return false }
+            Task { for url in urls { await library.importWallpaper(from: url) } }
+            return true
+        } isTargeted: { isDropTargeted = $0 }
+        .overlay {
+            if isDropTargeted {
+                RoundedRectangle(cornerRadius: 12).stroke(Color.accentColor, lineWidth: 3)
+                    .padding(6).allowsHitTesting(false)
             }
         }
         .toolbar {
@@ -82,15 +102,16 @@ struct ContentView: View {
                     Label("Import Wallpaper", systemImage: "square.and.arrow.down")
                 }
                 .help("Import an image or video (⌘O)")
+                .disabled(library.isImporting)
             }
         }
-        .alert("Import Failed", isPresented: Binding(
-            get: { library.importError != nil },
-            set: { if !$0 { library.importError = nil } }
+        .alert("Aether Needs Attention", isPresented: Binding(
+            get: { library.importError != nil || library.operationError != nil },
+            set: { if !$0 { library.importError = nil; library.operationError = nil } }
         )) {
-            Button("OK", role: .cancel) { library.importError = nil }
+            Button("OK", role: .cancel) { library.importError = nil; library.operationError = nil }
         } message: {
-            Text(library.importError ?? "The wallpaper could not be imported.")
+            Text(library.importError ?? library.operationError ?? "The operation could not be completed.")
         }
         .task {
             guard !didRestore else { return }
@@ -109,9 +130,11 @@ struct ContentView: View {
             engine.reconcileDisplays(library: library, displayManager: displays)
         }
         .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
-        .safeAreaInset(edge: .bottom, spacing: 0) { PlaybackStatusView() }
         .background(WindowAppearance(appearance: preferences.appearance))
         .background(MainWindowRegistration { openWindow(id: "aether-main") })
+        .task {
+            await LayoutCaptureRunner.run(library: library, preferences: preferences) { section = $0 }
+        }
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
@@ -129,8 +152,16 @@ struct ContentView: View {
         .sheet(isPresented: Binding(
             get: { !completedOnboarding },
             set: { if !$0 { completedOnboarding = true } }
-        )) {
-            OnboardingView { completedOnboarding = true }
+        ), onDismiss: {
+            if importAfterOnboarding {
+                importAfterOnboarding = false
+                library.presentImporter = true
+            }
+        }) {
+            OnboardingView(complete: { completedOnboarding = true }, beginImport: {
+                importAfterOnboarding = true
+                completedOnboarding = true
+            })
         }
     }
 }
@@ -142,6 +173,15 @@ enum SidebarSection: Hashable, Identifiable {
     case library
     case studio
     case automation
+    case history
+    case packs
+
+    var isGallery: Bool {
+        switch self {
+        case .discover, .category, .favorites, .library: true
+        default: false
+        }
+    }
 
     var id: String { title }
     var title: String {
@@ -152,6 +192,8 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "My Library"
         case .studio: "Wallpaper Studio"
         case .automation: "Automation"
+        case .history: "History"
+        case .packs: "Wallpaper Packs"
         }
     }
     var icon: String {
@@ -162,6 +204,8 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "square.stack"
         case .studio: "slider.horizontal.3"
         case .automation: "calendar.badge.clock"
+        case .history: "clock.arrow.circlepath"
+        case .packs: "shippingbox"
         }
     }
 }
@@ -180,8 +224,10 @@ private struct Sidebar: View {
                 }
             }
             Section("Yours") {
+                Label("Wallpaper Packs", systemImage: "shippingbox").tag(SidebarSection.packs)
                 Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)
                 Label("My Library", systemImage: "square.stack").tag(SidebarSection.library)
+                Label("History", systemImage: "clock.arrow.circlepath").tag(SidebarSection.history)
                 Label("Wallpaper Studio", systemImage: "slider.horizontal.3").tag(SidebarSection.studio)
                 Label("Automation", systemImage: "calendar.badge.clock").tag(SidebarSection.automation)
             }

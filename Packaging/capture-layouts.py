@@ -1,0 +1,30 @@
+"""Capture actual native SwiftUI layouts inside one approved macOS build.
+
+Generated PNGs require human review; file existence alone is not visual correctness.
+Uses a separate temporary media library, never the operator's real imports.
+"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+binary = pathlib.Path(sys.argv[1]).resolve()
+output = pathlib.Path(sys.argv[2]).resolve()
+output.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory(prefix="aether-layout-fixtures-") as fixtures:
+    environment = dict(os.environ, AETHER_LAYOUT_CAPTURE_DIRECTORY=str(output), AETHER_TEST_LIBRARY_PATH=fixtures)
+    result = subprocess.run([
+        str(binary), "-Aether.CompletedOnboarding", "YES", "-Aether.RestoreOnLaunch", "NO",
+        "-Aether.ShowMenuBar", "NO", "-Aether.AnimatePreviews", "NO",
+    ], env=environment, timeout=150, check=True)
+report_path = output / "complete.json"
+if not report_path.exists():
+    failure = output / "failure.json"
+    raise SystemExit(failure.read_text() if failure.exists() else "Native capture did not complete")
+report = json.loads(report_path.read_text())
+assert len(report["captures"]) == 80, "Missing native layout captures"
+for capture in report["captures"]:
+    assert (output / capture["file"]).stat().st_size > 1000, capture["file"]
+print("PASS: generated 80 native Light/Dark layout captures. Human visual review is still required.")

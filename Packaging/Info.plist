@@ -16,10 +16,12 @@
     <string>Aether.icns</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Aether uses microphone loudness only when you enable audio-reactive scene effects. Audio is not recorded, stored or uploaded.</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.41</string>
+    <string>0.42</string>
     <key>CFBundleVersion</key>
     <string>2</string>
     <key>LSMinimumSystemVersion</key>

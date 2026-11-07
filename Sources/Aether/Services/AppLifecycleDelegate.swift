@@ -24,6 +24,7 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        AudioReactiveMonitor.shared.stop()
         responsivenessProbe?.invalidate()
         CrashRecoveryService.shared.finishSession()
     }

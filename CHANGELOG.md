@@ -9,7 +9,42 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
-## [0.41] - Unreleased
+## [0.42] - 2026-11-07
+
+### Expanded scope
+
+- Anime navigation/category with existing Static/Animated filtering and imported-media classification.
+- Persistent per-display history (50 prior assignments), crop/rate-aware restore and clear confirmation.
+- Thumbnail-based, largest-first storage management with multi-selection, active-use indicators and confirmed Trash cleanup.
+- Unsaved loop preview and precise requested-time end/start poster comparison; optional static-image/scene crossfades respecting Reduce Motion.
+- Live process CPU and resident-memory diagnostics, sampled only while the Performance panel is active.
+- Experimental four-layer ordered Metal atmosphere editor (fog, embers, breathing light), per-layer enable/intensity/speed and persistent composition.
+- Explicit opt-in microphone-loudness modulation; no recorded/uploaded audio and no automatic capture. Stop on playback suspension, stop-all and quit. System-audio capture is not included.
+- Publisher JSON pack review/import with license disclosure, bounded HTTPS streaming, redirect checks and size/SHA-256 validation. Production catalog hosting and rights-cleared packs remain pending.
+- Cached video posters replace inactive player instances in library/history/storage previews.
+- Audio-input usage declaration/entitlement for packaged and hardened-runtime builds; Developer ID/notarization execution remains owner-dependent.
+- One release workflow generates 80 native Light/Dark layout captures for human review, using isolated fixture media.
+- Additional history, Anime, scene, pack-integrity, audio-scalar and diagnostics-model tests. None of the new native tests are reported as passed before macOS execution.
+
+### Changed
+
+- Reserve a separate bottom layout region for playback status instead of overlaying the main workspace.
+- Keep Studio Apply/Export actions in a pinned adaptive footer; compact details sheets use available height.
+- Centralize point-based window and inspector thresholds, with an 820 × 560 point minimum main window.
+- Bound expanded per-display status height and truncate long media names in compact controls.
+- Add branded onboarding with Back/Skip, direct import entry and background-playback guidance.
+- Support multiple selected imports and file drops with visible progress; copy files and extract palettes off the main actor.
+- Hide non-playable gradient placeholders and avoid featured fallback artwork during empty searches.
+- Add right-click details, favorite, Finder, rename and Trash actions; show assignment badges and useful empty states.
+- Downsample gallery image previews to a maximum 1600-pixel edge, with a bounded cache and clear-cache control.
+- Surface save errors, preserve unreadable library state in a recovery copy, and refuse to trash files outside the app-owned library.
+- Add an About quick guide, accurate local-data/update-check wording and product-polish regression tests.
+
+### Validation
+
+- Local static/configuration checks only; Swift compilation and native layout/interaction checks are pending an approved macOS build. No claim of all-resolution visual verification.
+
+## [0.41] - 2026-11-07
 
 ### Fixed
 

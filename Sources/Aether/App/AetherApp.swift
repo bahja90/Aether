@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct AetherApp: App {
     @NSApplicationDelegateAdaptor(AppLifecycleDelegate.self) private var appDelegate
-    @State private var library = WallpaperLibrary()
+    @State private var library = WallpaperLibrary(storageDirectory: LayoutCaptureRunner.storageDirectory)
     @State private var engine = WallpaperEngine()
     @State private var displays = DisplayManager()
     @State private var automation = AutomationManager()
@@ -25,7 +25,7 @@ struct AetherApp: App {
                 .environmentObject(system)
                 .environmentObject(launchAtLogin)
                 .environmentObject(updates)
-                .frame(minWidth: 980, minHeight: 680)
+                .frame(minWidth: AppLayout.minimumWindowWidth, minHeight: AppLayout.minimumWindowHeight)
                 .task {
                     if statusItem == nil {
                         statusItem = StatusItemController(preferences: preferences, engine: engine,

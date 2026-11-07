@@ -41,6 +41,8 @@ final class SceneTests: XCTestCase {
             let view = try MetalSceneView(url: url, effect: effect, mode: .fit)
             view.setPlaying(false)
             XCTAssertTrue(view.isPaused)
+            view.layers = [SceneLayer(kind: .fog), SceneLayer(kind: .embers), SceneLayer(kind: .glow)]
+            view.draw()
         }
     }
 

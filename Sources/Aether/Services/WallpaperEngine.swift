@@ -40,6 +40,12 @@ final class WallpaperEngine: ObservableObject {
     @Published private(set) var suspensionReason: String?
     @Published var isManuallyPaused = false
     @Published var playbackIssue: PlaybackIssue?
+    @Published private(set) var history: [WallpaperHistoryEntry] = []
+    @Published var crossfadeEnabled = true {
+        didSet { UserDefaults.standard.set(crossfadeEnabled, forKey: "Aether.Crossfade") }
+    }
+    private var retiringWindows: [String: NSWindow] = [:]
+    private let historyKey = "Aether.WallpaperHistory.v1"
     private var sceneFrameLimit = 30
     private var failureObserver: NSObjectProtocol?
     private var didPrepareSession = false
@@ -54,6 +60,12 @@ final class WallpaperEngine: ObservableObject {
 
     init() {
         loadAssignments()
+        if let data = UserDefaults.standard.data(forKey: historyKey) {
+            history = Array(((try? JSONDecoder().decode([WallpaperHistoryEntry].self, from: data)) ?? []).prefix(WallpaperHistory.limit))
+        }
+        if UserDefaults.standard.object(forKey: "Aether.Crossfade") != nil {
+            crossfadeEnabled = UserDefaults.standard.bool(forKey: "Aether.Crossfade")
+        }
         if let value = UserDefaults.standard.string(forKey: performanceKey),
            let mode = PerformanceMode(rawValue: value) {
             performanceMode = mode
@@ -100,6 +112,7 @@ final class WallpaperEngine: ObservableObject {
     func stopWallpaper(on displayID: String) {
         removeWallpaper(from: displayID, preservingAssignment: false)
         saveAssignments()
+        if assignments.isEmpty { AudioReactiveMonitor.shared.stop() }
         status = assignments.isEmpty ? "Wallpaper stopped" : "Display wallpaper stopped"
         if playbackIssue?.displayID == displayID { playbackIssue = nil }
     }
@@ -120,38 +133,43 @@ final class WallpaperEngine: ObservableObject {
         }
     }
 
+    @discardableResult
     func apply(
         _ wallpaper: Wallpaper,
         to display: DisplayProfile,
         scalingMode: WallpaperScalingMode,
         displayManager: DisplayManager,
-        cropPosition: CropPosition? = nil
-    ) {
+        cropPosition: CropPosition? = nil,
+        recordHistory: Bool = true
+    ) -> Bool {
         guard let url = wallpaper.playableURL else {
             fail("The wallpaper artwork is unavailable", wallpaper: wallpaper, displayID: display.id)
-            return
+            return false
         }
         guard let screen = displayManager.screen(for: display.id) else {
             fail("The selected display is no longer connected", wallpaper: wallpaper, displayID: display.id)
-            return
+            return false
         }
         guard FileManager.default.isReadableFile(atPath: url.path) else {
             fail("The wallpaper file is missing or unreadable", wallpaper: wallpaper, displayID: display.id)
-            return
+            return false
         }
         if wallpaper.kind == .staticImage, NSImage(contentsOf: url) == nil {
             fail("The image cannot be decoded. Choose another wallpaper.", wallpaper: wallpaper, displayID: display.id)
-            return
+            return false
         }
 
         let savedCrop = assignments[display.id].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil }
         let crop = cropPosition ?? savedCrop ?? .center
-        removeWallpaper(from: display.id, preservingAssignment: true)
+        let previousAssignment = assignments[display.id]
+        closeRetiringWindow(on: display.id)
+        let previousWindow = desktopWindows[display.id]
         let window = makeDesktopWindow(for: screen)
         if wallpaper.usesScene,
            let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode) {
             scene.speed = wallpaper.playbackRate
             scene.crop = crop
+            scene.layers = wallpaper.effectiveSceneLayers
             scene.preferredFramesPerSecond = effectiveSceneFPS
             window.contentView = scene
         } else if wallpaper.kind == .animated {
@@ -167,7 +185,28 @@ final class WallpaperEngine: ObservableObject {
         } else {
             window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: scalingMode, crop: crop)
         }
-        window.orderBack(nil)
+        if let previousWindow, crossfadeEnabled, !isSuspended,
+           !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+           wallpaper.kind == .staticImage {
+            // Pause the retiring renderer; at most two surfaces exist per display during the fade.
+            (previousWindow.contentView as? PlayerDesktopView)?.player.pause()
+            (previousWindow.contentView as? MetalSceneView)?.setPlaying(false)
+            retiringWindows[display.id] = previousWindow
+            window.alphaValue = 0
+            window.order(.above, relativeTo: previousWindow.windowNumber)
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.35
+                window.animator().alphaValue = 1
+            } completionHandler: { [weak self] in
+                Task { @MainActor in
+                    guard self?.retiringWindows[display.id] === previousWindow else { return }
+                    self?.closeRetiringWindow(on: display.id)
+                }
+            }
+        } else {
+            if let previousWindow { closeDesktopWindow(previousWindow) }
+            window.orderBack(nil)
+        }
         desktopWindows[display.id] = window
         if isSuspended {
             (window.contentView as? PlayerDesktopView)?.player.pause()
@@ -181,10 +220,36 @@ final class WallpaperEngine: ObservableObject {
             cropPosition: crop
         )
         activeWallpaper = wallpaper
+        if recordHistory, let previousAssignment,
+           previousAssignment.wallpaperID != wallpaper.id {
+            history = WallpaperHistory.recording(previousAssignment, in: history)
+            saveHistory()
+        }
         saveAssignments()
         status = "Applied to \(display.name)"
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
         Task { await DiagnosticsService.shared.record("Applied \(wallpaper.title) to \(display.name) using \(scalingMode.rawValue)") }
+        return true
+    }
+
+    func restore(_ entry: WallpaperHistoryEntry, library: WallpaperLibrary, displayManager: DisplayManager) {
+        guard var wallpaper = library.wallpaper(id: entry.assignment.wallpaperID),
+              let display = displayManager.displays.first(where: { $0.id == entry.assignment.displayID }) else {
+            status = "History item unavailable: reconnect its display or restore its media file."
+            return
+        }
+        wallpaper.playbackRate = entry.assignment.playbackRate
+        if apply(wallpaper, to: display, scalingMode: entry.assignment.scalingMode,
+                 displayManager: displayManager, cropPosition: entry.assignment.cropPosition) {
+            history.removeAll { $0.id == entry.id }
+            saveHistory()
+        }
+    }
+
+    func clearHistory() { history.removeAll(); saveHistory() }
+
+    private func saveHistory() {
+        if let data = try? JSONEncoder().encode(history) { UserDefaults.standard.set(data, forKey: historyKey) }
     }
 
     func restoreAssignments(library: WallpaperLibrary, displayManager: DisplayManager) {
@@ -197,7 +262,7 @@ final class WallpaperEngine: ObservableObject {
                 continue
             }
             wallpaper.playbackRate = assignment.playbackRate
-            apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager)
+            apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
     }
 
@@ -218,7 +283,7 @@ final class WallpaperEngine: ObservableObject {
                   var wallpaper = library.wallpaper(id: assignment.wallpaperID),
                   wallpaper.playableURL != nil else { continue }
             wallpaper.playbackRate = assignment.playbackRate
-            apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager)
+            apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
     }
 
@@ -247,6 +312,7 @@ final class WallpaperEngine: ObservableObject {
         guard reason != suspensionReason else { return }
         suspensionReason = reason
         isSuspended = reason != nil
+        if isSuspended { AudioReactiveMonitor.shared.stop() }
         for (displayID, window) in desktopWindows {
             (window.contentView as? MetalSceneView)?.setPlaying(!isSuspended)
             guard let view = window.contentView as? PlayerDesktopView else { continue }
@@ -261,6 +327,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func removeCurrentWallpaper() {
+        AudioReactiveMonitor.shared.stop()
         for displayID in Array(desktopWindows.keys) {
             removeWallpaper(from: displayID, preservingAssignment: false)
         }
@@ -279,15 +346,27 @@ final class WallpaperEngine: ObservableObject {
             removeWallpaper(from: displayID, preservingAssignment: false)
         }
         saveAssignments()
+        if assignments.isEmpty { AudioReactiveMonitor.shared.stop() }
     }
 
     private func removeWallpaper(from displayID: String, preservingAssignment: Bool) {
+        closeRetiringWindow(on: displayID)
         if !preservingAssignment { assignments.removeValue(forKey: displayID) }
         guard let window = desktopWindows.removeValue(forKey: displayID) else { return }
-        (window.contentView as? PlayerDesktopView)?.player.pause()
+        closeDesktopWindow(window)
+    }
+
+    private func closeRetiringWindow(on displayID: String) {
+        if let window = retiringWindows.removeValue(forKey: displayID) { closeDesktopWindow(window) }
+    }
+
+    private func closeDesktopWindow(_ window: NSWindow) {
+        (window.contentView as? PlayerDesktopView)?.stop()
         (window.contentView as? MetalSceneView)?.setPlaying(false)
         window.orderOut(nil)
         window.close()
+        // Animation completion closures can briefly retain a closed window. Drop heavy media immediately.
+        window.contentView = nil
     }
 
     private func makeDesktopWindow(for screen: NSScreen) -> NSWindow {
@@ -384,6 +463,11 @@ private final class PlayerDesktopView: NSView {
     }
 
     required init?(coder: NSCoder) { nil }
+    func stop() {
+        player.pause()
+        looper.disableLooping()
+        player.removeAllItems()
+    }
     override func layout() {
         super.layout()
         let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)

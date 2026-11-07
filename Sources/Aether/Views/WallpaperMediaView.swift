@@ -31,9 +31,13 @@ struct WallpaperMediaView: View {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
                                  mode: scalingMode, speed: playbackRate,
                                  playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,
-                                 fps: preferences.sceneFPS, crop: wallpaper.cropPosition ?? .center)
+                                 fps: preferences.sceneFPS, crop: wallpaper.cropPosition ?? .center,
+                                 layers: wallpaper.effectiveSceneLayers)
                         .id("\(url.path)-\(wallpaper.sceneEffect?.rawValue ?? "")-\(scalingMode.rawValue)")
                 } else if wallpaper.kind == .animated {
+                    if !isPlaybackEnabled || !preferences.animatePreviews || reduceMotion || scenePhase != .active {
+                        VideoPosterView(wallpaper: wallpaper, mode: scalingMode)
+                    } else {
                     LoopingVideoView(
                         url: url,
                         playbackRate: reduceMotion || !preferences.animatePreviews || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
@@ -42,7 +46,8 @@ struct WallpaperMediaView: View {
                         loopEnd: wallpaper.loopEnd,
                         sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
                     )
-                } else if let image = NSImage(contentsOf: url) {
+                    }
+                } else if let image = PreviewImageCache.image(at: url) {
                     GeometryReader { geometry in
                         let rect = CropLayout.frame(source: image.size, container: geometry.size,
                             mode: scalingMode, position: wallpaper.cropPosition ?? .center)
@@ -69,6 +74,29 @@ struct WallpaperMediaView: View {
     }
 }
 
+private struct VideoPosterView: View {
+    let wallpaper: Wallpaper
+    let mode: WallpaperScalingMode
+    @State private var image: NSImage?
+    var body: some View {
+        GeometryReader { geometry in
+            if let image {
+                let rect = CropLayout.frame(source: image.size, container: geometry.size, mode: mode,
+                    position: wallpaper.cropPosition ?? .center)
+                Image(nsImage: image).resizable().frame(width: rect.width, height: rect.height)
+                    .position(x: rect.midX, y: rect.midY)
+            } else {
+                LinearGradient(colors: wallpaper.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
+        .clipped()
+        .task(id: wallpaper.playableURL) {
+            guard let url = wallpaper.playableURL else { return }
+            image = await PreviewImageCache.videoPoster(at: url)
+        }
+    }
+}
+
 private struct ScenePreview: NSViewRepresentable {
     let url: URL
     let effect: SceneEffect
@@ -77,6 +105,7 @@ private struct ScenePreview: NSViewRepresentable {
     let playing: Bool
     let fps: Int
     let crop: CropPosition
+    let layers: [SceneLayer]
 
     func makeNSView(context: Context) -> NSView {
         if let view = try? MetalSceneView(url: url, effect: effect, mode: mode) { return view }
@@ -89,6 +118,7 @@ private struct ScenePreview: NSViewRepresentable {
         guard let view = nsView as? MetalSceneView else { return }
         view.speed = speed
         view.crop = crop
+        view.layers = layers
         view.preferredFramesPerSecond = fps
         view.setPlaying(playing)
     }

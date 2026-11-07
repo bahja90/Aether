@@ -6,15 +6,24 @@ struct PlaybackStatusView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var system: SystemStateMonitor
-    @State private var expanded = false
+    @State private var expanded = ProcessInfo.processInfo.environment["AETHER_LAYOUT_CAPTURE_DIRECTORY"] != nil
     @State private var retrying = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if library.isImporting {
+                HStack(spacing: 10) {
+                    ProgressView().controlSize(.small)
+                    Text("Importing \(library.importingName ?? "wallpaper")…").lineLimit(1)
+                }
+                .accessibilityElement(children: .combine)
+            }
             if let issue = engine.playbackIssue {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(issue.message, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)
+                        .lineLimit(3)
+                        .help(issue.message)
                     HStack {
                         Button(retrying ? "Checking…" : "Retry") { retry(issue) }
                             .disabled(retrying || library.wallpaper(id: issue.wallpaperID) == nil
@@ -39,11 +48,14 @@ struct PlaybackStatusView: View {
                 Divider()
             }
             DisclosureGroup(isExpanded: $expanded) {
+                ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
                 ForEach(engine.assignments.values.sorted(by: { $0.displayID < $1.displayID }), id: \.displayID) { assignment in
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(library.wallpaper(id: assignment.wallpaperID)?.title ?? "Unavailable wallpaper")
                                 .font(.callout.weight(.medium))
+                                .lineLimit(1).truncationMode(.middle)
                             Text(displayLabel(assignment)).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -53,6 +65,9 @@ struct PlaybackStatusView: View {
                     .padding(.top, 8)
                 }
                 if engine.assignments.isEmpty { Text("Choose a wallpaper to get started.").foregroundStyle(.secondary) }
+                }
+                }
+                .frame(height: min(160, CGFloat(max(1, engine.assignments.count)) * 52))
             } label: {
                 HStack {
                     Label(engine.suspensionReason.map { "Animation paused for \($0)" } ?? engine.status,

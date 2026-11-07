@@ -1,0 +1,88 @@
+import AppKit
+import SwiftUI
+
+struct StorageManagerView: View {
+    @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var engine: WallpaperEngine
+    @Environment(\.dismiss) private var dismiss
+    @State private var selected: Set<UUID> = []
+    @State private var confirmingTrash = false
+    @State private var deletionError: String?
+    private var items: [Wallpaper] { library.wallpapers.filter { $0.sourceURL != nil }.sorted { bytes($0) > bytes($1) } }
+    private var selectedItems: [Wallpaper] { items.filter { selected.contains($0.id) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Manage Storage").font(.title2.bold())
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            Text("Largest files first. Use ⌘-click or Shift-click to select multiple wallpapers.")
+                .font(.callout).foregroundStyle(.secondary)
+            List(selection: $selected) {
+                ForEach(items) { wallpaper in
+                    HStack(spacing: 12) {
+                        WallpaperMediaView(wallpaper: wallpaper, isPlaybackEnabled: false)
+                            .frame(width: 76, height: 48).clipShape(RoundedRectangle(cornerRadius: 6))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(wallpaper.title).lineLimit(1).truncationMode(.middle)
+                            Text("\(wallpaper.kind.rawValue) · \(wallpaper.resolution)")
+                                .font(.caption).foregroundStyle(.secondary)
+                            if engine.assignments.values.contains(where: { $0.wallpaperID == wallpaper.id }) {
+                                Label("Applied", systemImage: "display").font(.caption)
+                            }
+                        }
+                        Spacer()
+                        Text(size(bytes(wallpaper))).monospacedDigit().font(.callout)
+                    }
+                    .tag(wallpaper.id)
+                    .contextMenu {
+                        Button("Show in Finder") {
+                            if let url = wallpaper.sourceURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                        }
+                    }
+                }
+            }
+            .overlay {
+                if items.isEmpty { ContentUnavailableView("No Imported Wallpapers", systemImage: "internaldrive") }
+            }
+            HStack {
+                Button(selected.count == items.count ? "Deselect All" : "Select All") {
+                    selected = selected.count == items.count ? [] : Set(items.map(\.id))
+                }.disabled(items.isEmpty)
+                Text("\(selectedItems.count) selected · \(size(selectedItems.reduce(0) { $0 + bytes($1) }))")
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Move to Trash…", role: .destructive) { confirmingTrash = true }
+                    .disabled(selectedItems.isEmpty)
+            }
+        }
+        .padding(22).frame(width: 640, height: 460)
+        .confirmationDialog("Move \(selectedItems.count) wallpapers to Trash?", isPresented: $confirmingTrash) {
+            Button("Move to Trash", role: .destructive) { trashSelected() }
+        } message: {
+            Text("Active wallpapers in this selection will stop. Only Aether’s copies are moved; original imports are preserved. Files remain recoverable in Finder’s Trash.")
+        }
+        .alert("Some Files Could Not Be Removed", isPresented: Binding(
+            get: { deletionError != nil }, set: { if !$0 { deletionError = nil } }
+        )) { Button("OK") { deletionError = nil } } message: { Text(deletionError ?? "") }
+    }
+
+    private func bytes(_ item: Wallpaper) -> Int64 {
+        guard let url = item.sourceURL else { return 0 }
+        return Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+    }
+    private func size(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
+    private func trashSelected() {
+        var errors: [String] = []
+        for item in selectedItems {
+            do {
+                try library.delete(item)
+                engine.removeAssignments(for: item.id)
+                selected.remove(item.id)
+            } catch { errors.append("\(item.title): \(error.localizedDescription)") }
+        }
+        if !errors.isEmpty { deletionError = errors.joined(separator: "\n") }
+    }
+}

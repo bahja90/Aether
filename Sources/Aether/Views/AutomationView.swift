@@ -150,15 +150,18 @@ private struct PlaylistRow: View {
     @EnvironmentObject private var automation: AutomationManager
 
     var body: some View {
-        HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
             Image(systemName: automation.activePlaylistID == playlist.id ? "play.circle.fill" : "rectangle.stack")
                 .font(.title2).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 3) {
-                Text(playlist.name).font(.headline)
+                Text(playlist.name).font(.headline).lineLimit(1).truncationMode(.middle)
+                    .help(playlist.name)
                 Text("\(playlist.wallpaperIDs.count) wallpapers · every \(playlist.intervalMinutes) min")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Spacer()
+            }
+            HStack(spacing: 14) {
             Toggle("Shuffle", isOn: Binding(
                 get: { playlist.shuffles },
                 set: { value in var copy = playlist; copy.shuffles = value; automation.updatePlaylist(copy) }
@@ -169,6 +172,7 @@ private struct PlaylistRow: View {
                 set: { value in var copy = playlist; copy.intervalMinutes = value; automation.updatePlaylist(copy) }
             ), in: 1...1440)
             .frame(width: 120)
+            Spacer(minLength: 0)
             Button(automation.activePlaylistID == playlist.id ? "Stop" : "Start") {
                 if automation.activePlaylistID == playlist.id {
                     automation.stop()
@@ -181,6 +185,7 @@ private struct PlaylistRow: View {
                 Button("Delete Playlist", role: .destructive) { automation.deletePlaylist(playlist) }
             } label: { Image(systemName: "ellipsis.circle") }
             .menuStyle(.borderlessButton)
+            }
         }
         .padding(.vertical, 12)
     }

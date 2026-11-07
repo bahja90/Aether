@@ -44,6 +44,7 @@ struct WallpaperDetailView: View {
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(current.title).font(.title2.bold())
+                        .lineLimit(2).truncationMode(.middle).help(current.title)
                     Text(current.collection.contains(current.resolution)
                          ? current.collection
                          : "\(current.collection) · \(current.resolution)")
@@ -113,7 +114,10 @@ struct WallpaperDetailView: View {
                 if scalingMode == .fill { CropControls(position: $crop) }
 
                 if current.kind == .staticImage, current.playableURL != nil {
-                    GroupBox("Scene Effects · Beta") {
+                    SceneLayerEditor(wallpaper: current)
+                    GroupBox("Single-Effect Preset · Beta") {
+                        VStack(alignment: .leading, spacing: 6) {
+                        Text("Choosing a preset replaces custom scene layers.").font(.caption).foregroundStyle(.secondary)
                         Picker("Atmosphere", selection: Binding(
                             get: { current.sceneEffect ?? .none },
                             set: { effect in
@@ -126,6 +130,7 @@ struct WallpaperDetailView: View {
                             }
                         }
                         .padding(.top, 4)
+                        }
                     }
                 }
 
@@ -226,12 +231,14 @@ struct WallpaperDetailView: View {
             titleVisibility: .visible
         ) {
             Button("Delete Wallpaper", role: .destructive) {
-                engine.removeAssignments(for: current.id)
-                try? library.delete(current)
+                do {
+                    try library.delete(current)
+                    engine.removeAssignments(for: current.id)
+                } catch { library.operationError = error.localizedDescription }
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("This removes the imported file from Aether’s local library. This cannot be undone.")
+            Text("The imported file moves to Trash. The bundled catalog and your original source file are unchanged.")
         }
     }
 

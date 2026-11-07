@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 private enum KindFilter: String, CaseIterable, Identifiable {
     case all = "All"
@@ -9,13 +10,19 @@ private enum KindFilter: String, CaseIterable, Identifiable {
 
 struct DiscoverView: View {
     @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var engine: WallpaperEngine
     @State private var kindFilter: KindFilter = .all
     @AppStorage("Aether.LibrarySort") private var librarySort = LibrarySort.newest.rawValue
+    @State private var renaming: Wallpaper?
+    @State private var deleting: Wallpaper?
+    @State private var editedTitle = ""
+    @FocusState private var searchFocused: Bool
     let section: SidebarSection
     private let columns = [GridItem(.adaptive(minimum: 250), spacing: 18)]
 
     private var wallpapers: [Wallpaper] {
         let filtered = library.filtered.filter { wallpaper in
+            guard wallpaper.playableURL != nil else { return false }
             let sectionMatches: Bool
             switch section {
             case .discover:
@@ -28,7 +35,7 @@ struct DiscoverView: View {
                 sectionMatches = wallpaper.sourceURL != nil
             case .studio:
                 sectionMatches = false
-            case .automation:
+            case .automation, .history, .packs:
                 sectionMatches = false
             }
             let kindMatches: Bool
@@ -46,7 +53,7 @@ struct DiscoverView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
-                if section == .discover, let featured = wallpapers.first ?? Wallpaper.samples.first {
+                if section == .discover, let featured = wallpapers.first {
                     FeaturedCard(wallpaper: featured)
                 }
                 filterHeader
@@ -62,12 +69,19 @@ struct DiscoverView: View {
                 }
 
                 if wallpapers.isEmpty {
-                    ContentUnavailableView(
-                        "No Wallpapers",
-                        systemImage: "photo.on.rectangle.angled",
-                        description: Text(emptyMessage)
-                    )
-                    .frame(maxWidth: .infinity, minHeight: 260)
+                    VStack(spacing: 12) {
+                        ContentUnavailableView(
+                            section == .favorites ? "No Favorites Yet" : "No Wallpapers Found",
+                            systemImage: section == .favorites ? "heart" : "photo.on.rectangle.angled",
+                            description: Text(emptyMessage)
+                        )
+                        if !library.searchText.isEmpty || kindFilter != .all {
+                            Button("Clear Search and Filters") { library.searchText = ""; kindFilter = .all }
+                        }
+                        Button("Import Wallpaper…") { library.presentImporter = true }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 280)
                 } else {
                     LazyVGrid(columns: columns, spacing: 20) {
                         ForEach(wallpapers) { wallpaper in
@@ -79,6 +93,15 @@ struct DiscoverView: View {
                                     if hovering { library.previewedWallpaper = wallpaper }
                                 }
                                 .accessibilityHint("Open wallpaper controls")
+                                .contextMenu {
+                                    Button("Show Details") { library.select(wallpaper) }
+                                    Button(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { library.toggleFavorite(wallpaper) }
+                                    if let url = wallpaper.sourceURL {
+                                        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                                        Button("Rename…") { editedTitle = wallpaper.title; renaming = wallpaper }
+                                        Button("Move to Trash…", role: .destructive) { deleting = wallpaper }
+                                    }
+                                }
                         }
                     }
                 }
@@ -86,6 +109,25 @@ struct DiscoverView: View {
             .padding(30)
         }
         .navigationTitle(section.title)
+        .background(Button("") { searchFocused = true }.keyboardShortcut("f").hidden().accessibilityHidden(true))
+        .alert("Rename Wallpaper", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Wallpaper name", text: $editedTitle)
+            Button("Cancel", role: .cancel) { renaming = nil }
+            Button("Rename") {
+                if let wallpaper = renaming { library.rename(wallpaper, to: editedTitle) }
+                renaming = nil
+            }
+        }
+        .confirmationDialog("Move wallpaper to Trash?", isPresented: Binding(
+            get: { deleting != nil }, set: { if !$0 { deleting = nil } }
+        ), titleVisibility: .visible) {
+            Button("Move to Trash", role: .destructive) {
+                guard let wallpaper = deleting else { return }
+                do { try library.delete(wallpaper); engine.removeAssignments(for: wallpaper.id) }
+                catch { library.operationError = error.localizedDescription }
+                deleting = nil
+            }
+        } message: { Text("Only Aether’s imported copy is moved. Your original source file is preserved.") }
     }
 
     private var header: some View {
@@ -109,13 +151,15 @@ struct DiscoverView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(section.title)
                 .font(.system(size: 32, weight: .bold, design: .rounded))
-            Text("Exceptional scenes, optimized for every connected display")
+            Text("Find the right atmosphere for your desktop")
                 .foregroundStyle(.secondary)
         }
     }
 
     private var searchField: some View {
         TextField("Search wallpapers", text: $library.searchText)
+            .focused($searchFocused)
+            .help("Search titles, collections and categories (⌘F)")
             .textFieldStyle(.roundedBorder)
     }
 
@@ -150,7 +194,9 @@ struct DiscoverView: View {
     }
 
     private var emptyMessage: String {
-        section == .library ? "Import an image or video to begin your library." : "Try another category or filter."
+        if section == .library { return "Import an image or video, or drop files into this window." }
+        if section == .favorites { return "Add favorites from a wallpaper’s details or its right-click menu." }
+        return "Try another search, category or motion filter."
     }
 }
 
@@ -184,6 +230,7 @@ struct WallpaperCard: View {
     let wallpaper: Wallpaper
     @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var engine: WallpaperEngine
 
     private var compatibility: String {
         guard let display = displays.displays.first,
@@ -208,6 +255,11 @@ struct WallpaperCard: View {
             }
             HStack {
                 Text(wallpaper.title).font(.headline)
+                    .lineLimit(1).truncationMode(.middle).help(wallpaper.title)
+                if engine.assignments.values.contains(where: { $0.wallpaperID == wallpaper.id }) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                        .accessibilityLabel("Assigned to a display")
+                }
                 if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
             }
             HStack {

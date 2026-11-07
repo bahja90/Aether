@@ -6,6 +6,7 @@ import MetalKit
 final class MetalSceneView: MTKView {
     private var sceneRenderer: SceneRenderer?
     var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop } }
+    var layers: [SceneLayer] = [] { didSet { sceneRenderer?.layers = layers } }
     var speed: Float = 1 {
         didSet { sceneRenderer?.speed = speed }
     }
@@ -40,6 +41,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private let pipeline: MTLRenderPipelineState
     private let texture: MTLTexture
     private let effect: SceneEffect
+    var layers: [SceneLayer]?
     private let mode: WallpaperScalingMode
     private var time: Float = 0
     var lastFrame: TimeInterval?
@@ -72,12 +74,17 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         let now = ProcessInfo.processInfo.systemUptime
         if let lastFrame { time += Float(min(now - lastFrame, 0.1)) * speed }
         lastFrame = now
-        // Two aligned float4 values, matching the shader's constant buffer.
+        let activeLayers = Array((layers ?? (effect == .fog ? [SceneLayer(kind: .fog, intensity: 1)] :
+            effect == .embers ? [SceneLayer(kind: .embers, intensity: 1)] : [])).filter(\.isEnabled).prefix(SceneLayer.limit))
+        let audio = AudioLevelBus.shared.level
+        // Aligned float4 values, matching the shader's constant buffer.
         var uniforms: [SIMD4<Float>] = [
             SIMD4(time, Float(view.drawableSize.width), Float(view.drawableSize.height), effect.shaderIndex),
             SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, 0),
-            SIMD4(Float(crop.horizontal), Float(crop.vertical), 0, 0)
+            SIMD4(Float(crop.horizontal), Float(crop.vertical), Float(activeLayers.count), audio)
         ]
+        uniforms += activeLayers.map { SIMD4($0.kind.shaderIndex, $0.safeIntensity, $0.safeSpeed, $0.reactsToAudio ? 1 : 0) }
+        while uniforms.count < 3 + SceneLayer.limit { uniforms.append(.zero) }
         encoder.setRenderPipelineState(pipeline)
         uniforms.withUnsafeMutableBytes { bytes in
             if let address = bytes.baseAddress {
@@ -118,18 +125,26 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         float2 uv=fill ? v.uv*scale+(1.0-scale)*u[2].xy : (v.uv-0.5)*scale+0.5;
         if(any(uv<0.0)||any(uv>1.0)) return float4(0,0,0,1);
         float3 color=image.sample(s,uv).rgb;
-        if(u[0].w>0.5 && u[0].w<1.5) {
-            float n=noise(v.uv*float2(5,3)+float2(t*0.025,0));
-            n+=0.5*noise(v.uv*float2(11,7)-float2(t*0.017,0));
+        for(int layer=0; layer<int(u[2].z); layer++) {
+          float4 settings=u[3+layer];
+          float lt=t*settings.z+float(layer)*19.7;
+          float strength=settings.y*(1.0+u[2].w*settings.w*1.5);
+          if(settings.x<1.5) {
+            float n=noise(v.uv*float2(5,3)+float2(lt*0.025,0));
+            n+=0.5*noise(v.uv*float2(11,7)-float2(lt*0.017,0));
             float fog=clamp((n-0.45)*0.20,0.0,0.16)*(0.3+0.7*v.uv.y);
-            color=mix(color,float3(0.65,0.72,0.76),fog);
-        } else if(u[0].w>1.5) {
-            float2 p=v.uv*float2(40*aspect,40)+float2(t*0.15,t*0.7);
+            color=mix(color,float3(0.65,0.72,0.76),clamp(fog*strength,0.0,0.5));
+          } else if(settings.x<2.5) {
+            float2 p=v.uv*float2(40*aspect,40)+float2(lt*0.15,lt*0.7);
             float2 cell=floor(p); float2 f=fract(p)-0.5;
             float spark=smoothstep(0.12,0.0,length(f))*step(0.975,hash(cell));
-            color+=float3(1.0,0.28,0.04)*spark*0.65;
+            color+=float3(1.0,0.28,0.04)*spark*0.65*strength;
+          } else {
+            float light=(0.5+0.5*sin(lt*0.5))*0.09*strength;
+            color+=float3(0.35,0.55,1.0)*light*(1.0-length(v.uv-0.5));
+          }
         }
-        return float4(color,1);
+        return float4(clamp(color,0.0,1.0),1);
     }
     """
 }

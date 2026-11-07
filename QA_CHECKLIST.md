@@ -1,5 +1,37 @@
 # Aether Core Complete acceptance checklist
 
+## 0.42 responsive layout acceptance (physical Mac; pending)
+
+- Resize the main window through 820 × 560, 1024 × 640, 1280 × 800, 1440 × 900 and larger sizes in **points**. Also test full screen and Split View where macOS allows it.
+- Repeat with a Retina MacBook at default and More Space/Larger Text scaling, a 3840 × 2160 external display, and a rotated 2160 × 3840 display. Pixel resolution alone does not determine usable UI space.
+- At each size, scroll Studio fully to both ends: no controls under the playback panel; Apply/Export remain visible and clickable. Expand the status list and repeat.
+- Drag sidebar/inspector dividers in both directions; no word-by-word heading wrapping, horizontal overflow or unclickable details. Narrow windows present scrollable details as a sheet; Done/Escape dismisses it.
+- Use very long wallpaper and display names, both video and static imports, portrait media, and Light/Dark/System themes.
+- Visit Discover, all categories, Favorites, Library, Studio, Automation and each Settings tab. Check empty/error/loading states and keyboard/VoiceOver navigation.
+- Native build/model tests and these layout-policy tests are necessary but do not replace screenshots and manual interaction checks at the sizes above.
+
+## 0.42 library and onboarding acceptance (pending)
+
+- Complete onboarding through Explore and Import Files; verify Back/Skip and keyboard navigation. Reset onboarding from Settings.
+- Import several image/video files using the picker and by dropping files into the window; progress must clear after success and failure.
+- Right-click to rename, favorite, reveal and trash an imported wallpaper; confirm the original outside Aether is untouched. Confirm Trash recovery in Finder.
+- Clear preview cache without deleting any media. Reopen the app and verify metadata persists.
+- With a backed-up test library only, corrupt Library.json and verify a recovery copy and visible recovery explanation; never perform this check on the sole copy of a real library.
+
+## Expanded 0.42 acceptance (native execution pending)
+
+- Review all 80 native capture PNGs from the approved workflow; compare requested/actual dimensions in complete.json. Check Studio top/bottom and its pinned Apply footer. Also test Settings, compact Details, VoiceOver, portrait and scaled physical displays manually.
+- Import/categorize a wallpaper as Anime; relaunch, search and switch Static/Animated filters.
+- Replace wallpapers on two displays, restore several history entries, verify rate/Fill/Fit/crop and disconnected-display behavior; clear history without deleting media. History does not freeze older scene edits.
+- Select multiple large videos in Manage Storage; verify real sizes, active indicators, confirmation, partial failures, untouched original files and recoverability from Finder Trash.
+- Inspect end/start loop frames, preview an unsaved range, stop preview, then save. Confirm draft preview alone never changes the desktop. Use a video with a visible discontinuity to verify the UI does not claim to repair it.
+- Switch images rapidly with crossfade on/off; check at most one retiring surface per display and no stale windows after stop, sleep, display removal or quitting. Reduce Motion disables transitions. Videos currently cut directly.
+- Check live CPU/resident-memory samples against Activity Monitor while animating, paused and idle. Separate decoder/GPU allocations are not included. Confirm periodic sampling cancels when the panel leaves the screen.
+- Stack/reorder/disable/delete all procedural scene layer types, change intensity/speed, relaunch and apply to multiple displays. Check Metal rendering, bounded layer count and no jumps on pause/resume.
+- Microphone is off on launch: test grant, deny, cancel pending request, explicit disable, hardware unplug/reconfiguration, sleep, pause, low power and quit. No audio files or uploads should be produced. Re-enable explicitly after suspension. System audio is not captured.
+- With a controlled HTTPS host, test pack success, cancel, redirected HTTP, wrong size/hash, oversized streams, malformed manifests, duplicate IDs, corrupt media, network loss and disk-full. Check partial-import messaging and absence of executable/ZIP extraction. Metadata is not proof of rights.
+- On the owner's signing Mac, run Developer ID/notarization helper with the audio-input entitlement, staple/assess, and test clean installation plus microphone permission before public distribution.
+
 ## Installation and lifecycle
 
 - Apply a wallpaper, close the main window using both the red button and ⌘W, then click the Dock icon; verify the main window returns without resetting playback.

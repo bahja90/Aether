@@ -4,7 +4,7 @@ A native macOS application for premium static and animated wallpapers.
 
 The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
 
-Current development version: **0.41**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+Current test-publish version: **0.42**. At publication, its native validation is pending; download only after the corresponding Actions run succeeds. Previous verified test build: **0.41**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
 
 Production signing, notarization, and update-hosting requirements are tracked in `RELEASE_CHECKLIST.md`; private test builds remain ad-hoc signed.
 
@@ -35,8 +35,20 @@ Production signing, notarization, and update-hosting requirements are tracked in
 - System-following, Light, and Dark appearance, independent wallpaper colors, and saved preview/frame-rate preferences
 - Native menu-bar controls, Dock window reopening, per-display playback status, and recovery actions
 - Original Aether app icon packaged for Finder and Dock
+- Multi-file importing and file drop support, visible import progress and recoverable operation errors
+- Right-click library actions, recoverable Trash deletion and bounded gallery thumbnail caching
+- Bottom playback panel reserves layout space; Studio Apply/Export footer remains visible while controls scroll
+- Compact-window details sheet adapts to available height; inline inspector appears only with sufficient width
+- Anime category alongside Nature, Space, Abstract, Minimal and Gaming
+- Per-display wallpaper history and restore, plus thumbnail-based multi-select storage cleanup
+- Draft loop playback and end/start seam comparison; optional static-image crossfades respecting Reduce Motion
+- Live process CPU/memory diagnostics in Performance settings
+- Experimental ordered Metal atmosphere layers with intensity/speed and explicit opt-in microphone loudness reactivity
+- Publisher-manifest pack imports with HTTPS, byte limits and SHA-256 verification; no hosted production catalog yet
 
 The five bundled concept images can be applied directly, with their actual resolution disclosed. Static artwork can optionally use the beta Metal fog or ember effects. These effects preserve the original artwork resolution. Import a production image or video in Wallpaper Studio to inspect it, configure looping and speed, and apply it to the desktop.
+
+See `BATCH_0.42.md` for completed scope and remaining production gates. The scene editor stacks procedural atmosphere; it is not a depth-map/3D editor. Audio response uses optional microphone loudness, not system audio; no audio is recorded or uploaded, and input never starts automatically. Signing/notarization requires the owner's Developer ID credentials. Licensed native-resolution production packs are not supplied by this batch; see `Packaging/PACK_FORMAT.md` for the experimental pack schema.
 
 ## Run on macOS
 
@@ -55,7 +67,11 @@ Settings are available through Aether → Settings (⌘,). System appearance fol
 
 ## Validation and limits
 
-See `QA_CHECKLIST.md` for physical Mac checks and `RELEASE_STATUS.md` for current investigation notes. Automated tests cover models, persistence, Metal initialization when a GPU is available, and packaged-app main-loop responsiveness. They do not establish visual correctness on every monitor or macOS release. The 0.41 batch adds native window-reopen tests, portrait cases, crop/time-boundary tests and icon conversion to release packaging; check the workflow result for the published commit before downloading.
+See `QA_CHECKLIST.md` for physical Mac checks and `RELEASE_STATUS.md` for validation status. Existing automated tests cover models, persistence, Metal initialization when a GPU is available, and packaged-app main-loop responsiveness. The 0.42 batch adds library-recovery, source-file protection, thumbnail-decoding and layout-policy regression tests; native execution is pending the next approved macOS build. These tests do not establish visual correctness on every monitor or macOS release.
+
+Window layout uses macOS **points**, independently of wallpaper pixel resolution. The minimum supported main window is 820 × 560 points. Gallery controls stack at narrow widths, Studio switches to a compact picker, and long inspectors scroll. Native visual checks must include macOS scaled-display settings, not only monitor pixel dimensions.
+
+The next approved Actions build also generates an `Aether-0.42-layout-review` artifact containing 80 native Light/Dark captures and a requested/actual-size manifest. That pass uses a separate temporary test library with a generated video fixture. Captures and new tests have not yet run; manual review remains required.
 
 ## Remaining launch roadmap
 

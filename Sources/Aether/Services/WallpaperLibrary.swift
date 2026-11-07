@@ -11,19 +11,23 @@ final class WallpaperLibrary: ObservableObject {
     @Published var presentImporter = false
     @Published var searchText = ""
     @Published var importError: String?
+    @Published private(set) var isImporting = false
+    @Published private(set) var importingName: String?
+    @Published var operationError: String?
 
     private let supportedVideoExtensions = ["mp4", "mov", "m4v", "hevc"]
     private let supportedImageExtensions = ["jpg", "jpeg", "png", "heic", "tiff", "webp"]
     private let stateURL: URL
+    private var canSaveState = true
 
-    init() {
+    init(storageDirectory: URL? = nil) {
         let support = (try? FileManager.default.url(
             for: .applicationSupportDirectory,
             in: .userDomainMask,
             appropriateFor: nil,
             create: true
         )) ?? FileManager.default.temporaryDirectory
-        let folder = support.appendingPathComponent("Aether", isDirectory: true)
+        let folder = storageDirectory ?? support.appendingPathComponent("Aether", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         stateURL = folder.appendingPathComponent("Library.json")
         load()
@@ -51,7 +55,15 @@ final class WallpaperLibrary: ObservableObject {
         wallpapers.first { $0.id == id }
     }
 
-    func importWallpaper(from url: URL) async {
+    @discardableResult
+    func importWallpaper(from url: URL) async -> Wallpaper? {
+        guard !isImporting else {
+            importError = "An import is already in progress. Please wait for it to finish."
+            return nil
+        }
+        isImporting = true
+        importingName = url.lastPathComponent
+        defer { isImporting = false; importingName = nil }
         let hasAccess = url.startAccessingSecurityScopedResource()
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
 
@@ -75,7 +87,12 @@ final class WallpaperLibrary: ObservableObject {
             let destination = folder
                 .appendingPathComponent("\(safeName)-\(UUID().uuidString.prefix(8))")
                 .appendingPathExtension(ext)
-            try FileManager.default.copyItem(at: url, to: destination)
+            try await Task.detached(priority: .userInitiated) {
+                try FileManager.default.copyItem(at: url, to: destination)
+            }.value
+            let palette = await Task.detached(priority: .userInitiated) {
+                Self.mediaPalette(for: destination, kind: kind)
+            }.value
 
             let variant = WallpaperVariant(
                 pixelWidth: report.pixelWidth,
@@ -88,7 +105,7 @@ final class WallpaperLibrary: ObservableObject {
                 category: .other,
                 kind: kind,
                 sourceURL: destination,
-                palette: mediaPalette(for: destination, kind: kind),
+                palette: palette,
                 variants: [variant],
                 importedAt: Date()
             )
@@ -96,8 +113,18 @@ final class WallpaperLibrary: ObservableObject {
             previewedWallpaper = item
             selection = item
             save()
+            return item
         } catch {
             importError = error.localizedDescription
+            return nil
+        }
+    }
+
+    func setImportMetadata(_ wallpaper: Wallpaper, title: String, collection: String, category: WallpaperCategory) {
+        update(id: wallpaper.id) { item in
+            item.title = String(title.prefix(200))
+            item.collection = String(collection.prefix(200))
+            item.category = category
         }
     }
 
@@ -111,7 +138,11 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     func setSceneEffect(_ effect: SceneEffect, for wallpaper: Wallpaper) {
-        update(id: wallpaper.id) { $0.sceneEffect = effect }
+        update(id: wallpaper.id) { $0.sceneEffect = effect; $0.sceneLayers = nil }
+    }
+
+    func setSceneLayers(_ layers: [SceneLayer], for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { $0.sceneLayers = Array(layers.prefix(SceneLayer.limit)) }
     }
 
     func setLoopRange(start: Double?, end: Double?, for wallpaper: Wallpaper) {
@@ -139,7 +170,11 @@ final class WallpaperLibrary: ObservableObject {
     func delete(_ wallpaper: Wallpaper) throws {
         guard wallpaper.sourceURL != nil else { return }
         if let url = wallpaper.sourceURL, FileManager.default.fileExists(atPath: url.path) {
-            try FileManager.default.removeItem(at: url)
+            guard url.resolvingSymlinksInPath().deletingLastPathComponent()
+                == (try wallpaperFolder()).resolvingSymlinksInPath() else {
+                throw ImportFailure.notLibraryOwned
+            }
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
         }
         wallpapers.removeAll { $0.id == wallpaper.id }
         if selection?.id == wallpaper.id { selection = nil }
@@ -163,14 +198,32 @@ final class WallpaperLibrary: ObservableObject {
 
     private func load() {
         var samples = bundledCatalog()
-        guard let data = try? Data(contentsOf: stateURL),
-              let state = try? JSONDecoder().decode(LibraryState.self, from: data) else {
+        guard FileManager.default.fileExists(atPath: stateURL.path) else {
             wallpapers = discoverExistingImports() + samples
             if wallpapers.contains(where: { $0.sourceURL != nil }) { save() }
             return
         }
+        let state: LibraryState
+        do {
+            state = try JSONDecoder().decode(LibraryState.self, from: Data(contentsOf: stateURL))
+        } catch {
+            // Never silently overwrite an unreadable library; retain the exact original first.
+            let backup = stateURL.deletingLastPathComponent()
+                .appendingPathComponent("Library-recovery-\(UUID().uuidString).json")
+            do {
+                try FileManager.default.copyItem(at: stateURL, to: backup)
+                operationError = "Aether could not read the saved library. A recovery copy was preserved as \(backup.lastPathComponent). Imported files were rediscovered; names and favorites may need to be restored."
+            } catch {
+                canSaveState = false
+                operationError = "The saved library could not be read or backed up. To protect it, library saving is disabled for this session. Check the Aether folder’s permissions before reopening the app."
+            }
+            wallpapers = discoverExistingImports() + samples
+            if canSaveState { save() }
+            return
+        }
         for index in samples.indices {
             samples[index].sceneEffect = state.sceneEffects?[samples[index].id.uuidString]
+            samples[index].sceneLayers = state.sceneLayers?[samples[index].id.uuidString]
             samples[index].isFavorite = state.favoriteIDs.contains(samples[index].id)
             samples[index].playbackRate = state.playbackRates[samples[index].id.uuidString] ?? 1
         }
@@ -211,7 +264,7 @@ final class WallpaperLibrary: ObservableObject {
                 category: .other,
                 kind: kind,
                 sourceURL: url,
-                palette: mediaPalette(for: url, kind: kind),
+                palette: Self.mediaPalette(for: url, kind: kind),
                 variants: [.init(
                     pixelWidth: dimensions.width,
                     pixelHeight: dimensions.height,
@@ -224,16 +277,24 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     private func save() {
+        guard canSaveState else { return }
         let state = LibraryState(
             imported: wallpapers.filter { $0.sourceURL != nil },
             favoriteIDs: Set(wallpapers.filter(\.isFavorite).map(\.id)),
             playbackRates: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.playbackRate) }),
             sceneEffects: Dictionary(uniqueKeysWithValues: wallpapers.compactMap { item in
                 item.sceneEffect.map { (item.id.uuidString, $0) }
+            }),
+            sceneLayers: Dictionary(uniqueKeysWithValues: wallpapers.compactMap { item in
+                item.sceneLayers.map { (item.id.uuidString, $0) }
             })
         )
-        guard let data = try? JSONEncoder().encode(state) else { return }
-        try? data.write(to: stateURL, options: .atomic)
+        do {
+            let data = try JSONEncoder().encode(state)
+            try data.write(to: stateURL, options: .atomic)
+        } catch {
+            operationError = "Your changes could not be saved: \(error.localizedDescription)"
+        }
     }
 
     private func wallpaperFolder() throws -> URL {
@@ -267,7 +328,7 @@ final class WallpaperLibrary: ObservableObject {
         return "\(width) × \(height)"
     }
 
-    private func mediaPalette(for url: URL, kind: WallpaperKind) -> WallpaperPalette {
+    nonisolated private static func mediaPalette(for url: URL, kind: WallpaperKind) -> WallpaperPalette {
         let image: CIImage?
         if kind == .staticImage {
             image = CIImage(contentsOf: url)
@@ -293,7 +354,7 @@ final class WallpaperLibrary: ObservableObject {
         return .init(primary: hex[0], secondary: hex[1], accent: hex[2])
     }
 
-    private func averageHex(image: CIImage, extent: CGRect) -> String {
+    nonisolated private static func averageHex(image: CIImage, extent: CGRect) -> String {
         guard let filter = CIFilter(name: "CIAreaAverage", parameters: [
             kCIInputImageKey: image,
             kCIInputExtentKey: CIVector(cgRect: extent)
@@ -319,9 +380,16 @@ private struct LibraryState: Codable {
     var favoriteIDs: Set<UUID>
     var playbackRates: [String: Float]
     var sceneEffects: [String: SceneEffect]?
+    var sceneLayers: [String: [SceneLayer]]?
 }
 
 private enum ImportFailure: LocalizedError {
     case unsupportedFormat
-    var errorDescription: String? { "Aether cannot import this file format yet." }
+    case notLibraryOwned
+    var errorDescription: String? {
+        switch self {
+        case .unsupportedFormat: "Aether cannot import this file format yet."
+        case .notLibraryOwned: "Aether will not move a file outside its own wallpaper library to Trash. Your source file was preserved."
+        }
+    }
 }
