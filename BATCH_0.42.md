@@ -1,6 +1,6 @@
 # 0.42 expanded batch
 
-Status: owner-approved test publish on 2026-11-07; native build and acceptance results must be checked in the matching GitHub Actions run. Not a production release.
+Status: published as 0.42 (21), Actions run 42407281605. All 51 tests and startup probes passed; 80 captures generated. CI window-height constraints and a Dark-theme contrast concern mean visual acceptance remains incomplete. See RELEASE_STATUS.md for evidence. Not a production release.
 
 | Priority | Work item | Implemented scope / remaining gate |
 | --- | --- | --- |

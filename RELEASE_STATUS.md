@@ -1,5 +1,19 @@
 # Aether 0.42 product-polish candidate
 
+## Published 0.42 build 21 evidence
+
+- Source commit `b65c9aa22ecbcd1b7633bc345eff2c653da828ec`; approved Actions run `42407281605` succeeded on macOS 15.
+- All 51 Swift tests passed with zero failures; both 30-second responsiveness probes passed (27/28 observed heartbeats).
+- Release compilation, icon conversion, ad-hoc signing verification and packaging passed. Existing AVFoundation deprecation warnings remain; this is not a warning-free build.
+- App artifact `Aether-0.42-21-arm64`, ID `13587089173`, SHA-256 `2225f6750b97097290ed6c86426455567d2fb22eb1f86607ae2a75ea534af2a2` (outer Actions artifact ZIP).
+- Layout artifact `13587902080` contains 80 captures. Downloaded and spot-checked compact Studio and gallery samples, not an exhaustive interactive review.
+- Actual content sizes differ from requested heights: 820×598, 1024×640, 1440×684, 1920×684 points. The runner's virtual screen constrained sizing, so this does not establish correctness at 1440×900/1920×1080 or the 560-point minimum.
+- Spot-check flagged Dark-theme contrast/readability for follow-up. Bottom-scroll captures also require manual confirmation of full scroll reach; do not infer all controls are verified from a completed capture pass.
+- Real microphone/hardware, controlled-host pack downloading, portrait/scaled physical monitors and production signing/notarization remain unverified.
+- Exactly one macOS build was triggered for this publish. The documentation evidence update uses `[skip ci]` and does not authorize another build.
+
+The notes below preserve the pre-build candidate state; this evidence section supersedes their pending-build statements.
+
 ## 0.42 approved test publish
 
 Expanded scope is tracked in `BATCH_0.42.md`: Anime, history/restore, thumbnail-based bulk storage, loop-seam preview, static crossfades, process diagnostics, experimental scene layers/microphone response and publisher-pack importing. Signing is prepared, not performed; hosted/licensed production content is not supplied.

@@ -4,7 +4,7 @@ A native macOS application for premium static and animated wallpapers.
 
 The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
 
-Current test-publish version: **0.42**. At publication, its native validation is pending; download only after the corresponding Actions run succeeds. Previous verified test build: **0.41**. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+Current compiled test version: **0.42 (21)**. [Download the Apple Silicon app](https://github.com/bahja90/Aether/actions/runs/42407281605/artifacts/13587089173) from the successful approved build. All 51 tests and both startup responsiveness probes passed. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
 
 Production signing, notarization, and update-hosting requirements are tracked in `RELEASE_CHECKLIST.md`; private test builds remain ad-hoc signed.
 
@@ -71,7 +71,7 @@ See `QA_CHECKLIST.md` for physical Mac checks and `RELEASE_STATUS.md` for valida
 
 Window layout uses macOS **points**, independently of wallpaper pixel resolution. The minimum supported main window is 820 × 560 points. Gallery controls stack at narrow widths, Studio switches to a compact picker, and long inspectors scroll. Native visual checks must include macOS scaled-display settings, not only monitor pixel dimensions.
 
-The next approved Actions build also generates an `Aether-0.42-layout-review` artifact containing 80 native Light/Dark captures and a requested/actual-size manifest. That pass uses a separate temporary test library with a generated video fixture. Captures and new tests have not yet run; manual review remains required.
+The approved [0.42 build](https://github.com/bahja90/Aether/actions/runs/42407281605) generated an `Aether-0.42-layout-review` artifact containing 80 native Light/Dark captures using a separate temporary library and generated video. The runner constrained requested tall windows to 684 points high and the smallest capture to 598 points high; these are not proof of every requested screen size. Spot-checking flagged Dark-theme contrast for follow-up. Physical Mac visual/interaction review remains required; this is a test build, not production-ready distribution.
 
 ## Remaining launch roadmap
 

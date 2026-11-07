@@ -11,6 +11,11 @@ All notable Aether changes are recorded here. Development releases follow the ow
 
 ## [0.42] - 2026-11-07
 
+### Published test-build evidence
+
+- Build 21 / Actions 42407281605: 51 tests passed, both startup responsiveness probes passed, Apple Silicon ZIP packaged and uploaded.
+- 80 native captures generated and compact samples spot-checked. CI constrained some requested heights; Dark-theme contrast flagged for follow-up. Physical Mac visual testing and production signing remain pending.
+
 ### Expanded scope
 
 - Anime navigation/category with existing Static/Animated filtering and imported-media classification.
