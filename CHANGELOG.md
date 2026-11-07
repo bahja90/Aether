@@ -11,6 +11,11 @@ All notable Aether changes are recorded here. Development releases follow the ow
 
 ## [0.43] - 2026-11-07
 
+### Verified build evidence
+
+- Build 22 / Actions 42410771528 succeeded: all 57 tests, both startup responsiveness checks, Apple Silicon compilation and packaging passed.
+- 80 native layout captures generated for human review. Dark-mode contrast and physical-Mac visual acceptance remain open; this update does not claim those fixes.
+
 ### Changed
 
 - Retain compatibility with all 25 Wallpaper Engine Workshop genre labels while consolidating navigation into 13 main categories plus Unspecified.
@@ -18,7 +23,7 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Use the same compact groups in sidebar navigation, gallery filtering, card labels, pack review and category assignment. Keep personal tools above the scrollable category section.
 - Migrate legacy Gaming/Other/Space/Minimal metadata to Game/Unspecified/Sci-Fi/Abstract without invalidating the saved library. Preserve old category names as search aliases.
 - Reclassify bundled catalog entries to canonical labels. New genre names do not add new artwork or support for MMD/CGI authoring formats.
-- Add source-taxonomy, compact-group coverage, metadata preservation, persistence/navigation, legacy decoding and unknown-category fallback tests. Native results must be checked in the approved release workflow.
+- Add source-taxonomy, compact-group coverage, metadata preservation, persistence/navigation, legacy decoding and unknown-category fallback tests; all six category regression tests passed in the approved workflow.
 
 ## [0.42] - 2026-11-07
 

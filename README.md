@@ -4,11 +4,11 @@ A native macOS application for premium static and animated wallpapers.
 
 The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
 
-Current compiled test version: **0.42 (21)**. [Download the Apple Silicon app](https://github.com/bahja90/Aether/actions/runs/42407281605/artifacts/13587089173) from the successful approved build. All 51 tests and both startup responsiveness probes passed. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+Current compiled test version: **0.43 (22)**. [Download the Apple Silicon app](https://github.com/bahja90/Aether/actions/runs/42410771528/artifacts/13589476458) from the successful approved build. All 57 tests and both startup responsiveness probes passed; 80 native layout captures were generated for review. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
 
 Production signing, notarization, and update-hosting requirements are tracked in `RELEASE_CHECKLIST.md`; private test builds remain ad-hoc signed.
 
-Approved test-publish version: **0.43**; native build results pending at source publication. It groups the reference's 25 genres into 13 main categories plus Unspecified, preserving granular source genres for search and saved metadata. Existing saved labels migrate: Gaming → Game, Other → Unspecified, Space → Sci-Fi, Minimal → Abstract. The compiled 0.42 download above does not contain these changes. See `CATEGORIES.md` for the grouping and compatibility details.
+Version **0.43** groups the reference's 25 genres into 13 main categories plus Unspecified, preserving granular source genres for search and saved metadata. Existing saved labels migrate: Gaming → Game, Other → Unspecified, Space → Sci-Fi, Minimal → Abstract. See `CATEGORIES.md` for the grouping and compatibility details. Dark-mode contrast fixes, new style-tag editing and new production artwork are not included in this category-focused update.
 
 ## Current development features
 
@@ -41,7 +41,7 @@ Approved test-publish version: **0.43**; native build results pending at source 
 - Right-click library actions, recoverable Trash deletion and bounded gallery thumbnail caching
 - Bottom playback panel reserves layout space; Studio Apply/Export footer remains visible while controls scroll
 - Compact-window details sheet adapts to available height; inline inspector appears only with sufficient width
-- Genre-based navigation and separate Static/Animated filtering; local 0.43 groups the 25 reference genres into 14 browsing destinations
+- Genre-based navigation and separate Static/Animated filtering; 0.43 groups the 25 reference genres into 14 browsing destinations
 - Per-display wallpaper history and restore, plus thumbnail-based multi-select storage cleanup
 - Draft loop playback and end/start seam comparison; optional static-image crossfades respecting Reduce Motion
 - Live process CPU/memory diagnostics in Performance settings

@@ -1,6 +1,14 @@
 # Aether release status
 
-## Approved 0.43 curated-category test publish
+## Published 0.43 build 22 evidence
+
+- Source commit `434221f8f92433cdabf491d41576812800afd62d`; Actions run `42410771528` succeeded on macOS 15.
+- All 57 tests passed with zero failures. Both 30-second main-loop probes passed (28/29 responsive samples); Apple Silicon release compilation, packaging and ad-hoc signature verification passed.
+- App artifact `Aether-0.43-22-arm64`, ID `13589476458`, outer ZIP SHA-256 `e84eebbdf34a2b90b820134864d5605027b217270f4de2960b93e0c18b7d9d83`.
+- Layout artifact `Aether-0.43-layout-review`, ID `13589002901`, contains 80 generated images. Those images are not reported as visually reviewed in this publish. Physical sidebar, scaling and accessibility acceptance remains pending; prior Dark-mode contrast concerns are not fixed by this update.
+- Exactly one macOS build was triggered. The result-documentation commit uses `[skip ci]` and triggers no additional build.
+
+## 0.43 scope and approval record
 
 - Supports all 25 reference genre labels as source metadata, grouped into 13 main categories plus Unspecified for browsing/assignment. The owner's category-consolidation request supersedes the earlier exact-sidebar-parity plan; see CATEGORIES.md.
 - Preserves existing saved metadata via explicit category migration and legacy search aliases; bundled catalog uses canonical labels.
