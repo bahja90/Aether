@@ -169,11 +169,11 @@ struct WallpaperDetailView: View {
 
                 if current.sourceURL != nil {
                     Picker("Category", selection: Binding(
-                        get: { current.category },
+                        get: { current.category.browsingCategory },
                         set: { library.setCategory($0, for: current) }
                     )) {
-                        ForEach(WallpaperCategory.allCases) { category in
-                            Label(category.rawValue, systemImage: category.symbol).tag(category)
+                        ForEach(WallpaperCategory.browsingCategories) { category in
+                            Label(category.browsingTitle, systemImage: category.symbol).tag(category)
                         }
                     }
                 }

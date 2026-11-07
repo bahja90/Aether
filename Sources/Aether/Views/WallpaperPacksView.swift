@@ -25,7 +25,7 @@ struct WallpaperPacksView: View {
                             Text("By \(pack.author)")
                             Link("License: \(pack.license)", destination: pack.licenseURL)
                             ForEach(pack.assets) { asset in
-                                LabeledContent(asset.title, value: "\(asset.category.rawValue) · \(ByteCountFormatter.string(fromByteCount: asset.byteCount, countStyle: .file))")
+                                LabeledContent(asset.title, value: "\(asset.category.browsingTitle) · \(ByteCountFormatter.string(fromByteCount: asset.byteCount, countStyle: .file))")
                             }
                             if installer.installing {
                                 ProgressView()

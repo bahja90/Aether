@@ -40,7 +40,7 @@ final class WallpaperLibrary: ObservableObject {
         return wallpapers.filter {
             $0.title.localizedCaseInsensitiveContains(query)
             || $0.collection.localizedCaseInsensitiveContains(query)
-            || $0.category.rawValue.localizedCaseInsensitiveContains(query)
+            || $0.category.searchTerms.contains(where: { $0.localizedCaseInsensitiveContains(query) })
         }
     }
 
@@ -75,7 +75,7 @@ final class WallpaperLibrary: ObservableObject {
             let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
             let candidate = Wallpaper(
                 title: url.deletingPathExtension().lastPathComponent,
-                collection: "My Wallpapers", category: .other, kind: kind,
+                collection: "My Wallpapers", category: .unspecified, kind: kind,
                 sourceURL: url,
                 palette: .init(primary: "222632", secondary: "58667A", accent: "B9C8D8"),
                 variants: []
@@ -102,7 +102,7 @@ final class WallpaperLibrary: ObservableObject {
             let item = Wallpaper(
                 title: safeName,
                 collection: "My Wallpapers",
-                category: .other,
+                category: .unspecified,
                 kind: kind,
                 sourceURL: destination,
                 palette: palette,
@@ -261,7 +261,7 @@ final class WallpaperLibrary: ObservableObject {
             return Wallpaper(
                 title: title,
                 collection: "My Wallpapers",
-                category: .other,
+                category: .unspecified,
                 kind: kind,
                 sourceURL: url,
                 palette: Self.mediaPalette(for: url, kind: kind),

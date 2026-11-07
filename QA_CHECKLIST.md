@@ -1,5 +1,15 @@
 # Aether Core Complete acceptance checklist
 
+## 0.43 curated categories (local; native validation pending)
+
+- Confirm 13 main category groups plus Unspecified in the sidebar/picker, without losing access to Library/Studio/History in short windows.
+- Verify every reference genre is included in exactly one browsing group, including Cartoon under Anime & Animation, Pixel art under Art & Design, and Cyberpunk under Sci-Fi & Technology.
+- Assign each browsing category to an import, relaunch and verify classification, grouped browsing and independent Static/Animated filtering.
+- Import packs with specific Pixel art/Cartoon/CGI/MMD genres; verify their metadata survives saving/relaunch and exact genre search still finds them even though sidebar destinations are grouped.
+- Load a copy of a 0.42 library containing Gaming, Other, Space and Minimal imports; confirm migration to Game, Unspecified, Sci-Fi and Abstract without lost UUIDs or files.
+- Search both old and new category names, and import a publisher pack with canonical or legacy category metadata.
+- Empty genres must show an honest empty state; a category label does not imply licensed artwork or MMD/3D format support.
+
 ## 0.42 responsive layout acceptance (physical Mac; pending)
 
 - Resize the main window through 820 × 560, 1024 × 640, 1280 × 800, 1440 × 900 and larger sizes in **points**. Also test full screen and Split View where macOS allows it.

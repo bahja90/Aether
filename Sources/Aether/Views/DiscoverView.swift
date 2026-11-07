@@ -28,7 +28,7 @@ struct DiscoverView: View {
             case .discover:
                 sectionMatches = true
             case .category(let category):
-                sectionMatches = wallpaper.category == category
+                sectionMatches = category.includes(wallpaper.category)
             case .favorites:
                 sectionMatches = wallpaper.isFavorite
             case .library:
@@ -211,7 +211,7 @@ private struct FeaturedCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("FEATURED COLLECTION").font(.caption.bold()).tracking(1.4)
                 Text(wallpaper.collection).font(.system(size: 34, weight: .semibold, design: .rounded))
-                Text("\(wallpaper.category.rawValue) · \(wallpaper.kind.rawValue) · \(wallpaper.resolution)")
+                Text("\(wallpaper.category.browsingTitle) · \(wallpaper.kind.rawValue) · \(wallpaper.resolution)")
                     .foregroundStyle(.white.opacity(0.82))
                 Button("Show Details") { library.select(wallpaper) }
                     .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
@@ -263,7 +263,7 @@ struct WallpaperCard: View {
                 if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
             }
             HStack {
-                Text(wallpaper.category.rawValue).foregroundStyle(.secondary)
+                Text(wallpaper.category.browsingTitle).foregroundStyle(.secondary)
                 Spacer()
                 Text(compatibility).foregroundStyle(.tertiary)
             }

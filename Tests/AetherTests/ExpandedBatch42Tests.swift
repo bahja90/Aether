@@ -8,7 +8,7 @@ final class ExpandedBatch42Tests: XCTestCase {
         let restored = try JSONDecoder().decode(Wallpaper.self, from: JSONEncoder().encode(wallpaper))
         XCTAssertEqual(restored.category, .anime)
         XCTAssertTrue(WallpaperCategory.allCases.contains(.anime))
-        XCTAssertEqual(SidebarSection.category(.anime).title, "Anime")
+        XCTAssertEqual(SidebarSection.category(.anime).title, "Anime & Animation")
         XCTAssertTrue(SidebarSection.category(.anime).isGallery)
         XCTAssertFalse(SidebarSection.history.isGallery)
         XCTAssertFalse(SidebarSection.packs.isGallery)

@@ -9,6 +9,17 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
+## [0.43] - 2026-11-07
+
+### Changed
+
+- Retain compatibility with all 25 Wallpaper Engine Workshop genre labels while consolidating navigation into 13 main categories plus Unspecified.
+- Group overlapping subjects/styles: Art & Design, Anime & Animation, Characters, Fantasy, Nature, and Sci-Fi & Technology. Keep granular saved/publisher genre metadata searchable rather than rewriting it to a broad group.
+- Use the same compact groups in sidebar navigation, gallery filtering, card labels, pack review and category assignment. Keep personal tools above the scrollable category section.
+- Migrate legacy Gaming/Other/Space/Minimal metadata to Game/Unspecified/Sci-Fi/Abstract without invalidating the saved library. Preserve old category names as search aliases.
+- Reclassify bundled catalog entries to canonical labels. New genre names do not add new artwork or support for MMD/CGI authoring formats.
+- Add source-taxonomy, compact-group coverage, metadata preservation, persistence/navigation, legacy decoding and unknown-category fallback tests. Native results must be checked in the approved release workflow.
+
 ## [0.42] - 2026-11-07
 
 ### Published test-build evidence

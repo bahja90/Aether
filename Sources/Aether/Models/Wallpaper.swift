@@ -8,24 +8,122 @@ enum WallpaperKind: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 enum WallpaperCategory: String, Codable, CaseIterable, Identifiable, Sendable {
-    case nature = "Nature"
-    case space = "Space"
     case abstract = "Abstract"
-    case minimal = "Minimal"
-    case gaming = "Gaming"
+    case animal = "Animal"
     case anime = "Anime"
-    case other = "Other"
+    case cartoon = "Cartoon"
+    case cgi = "CGI"
+    case cyberpunk = "Cyberpunk"
+    case fantasy = "Fantasy"
+    case game = "Game"
+    case girls = "Girls"
+    case guys = "Guys"
+    case landscape = "Landscape"
+    case medieval = "Medieval"
+    case memes = "Memes"
+    case mmd = "MMD"
+    case music = "Music"
+    case nature = "Nature"
+    case pixelArt = "Pixel art"
+    case relaxing = "Relaxing"
+    case retro = "Retro"
+    case sciFi = "Sci-Fi"
+    case sports = "Sports"
+    case technology = "Technology"
+    case television = "Television"
+    case vehicle = "Vehicle"
+    case unspecified = "Unspecified"
+
+    /// Fewer browsing destinations without discarding the original publisher/import classification.
+    static let browsingCategories: [Self] = [
+        .abstract, .animal, .anime, .girls, .fantasy, .game, .memes,
+        .television, .music, .nature, .sciFi, .sports, .vehicle, .unspecified
+    ]
+
+    var browsingCategory: Self {
+        switch self {
+        case .abstract, .cgi, .pixelArt, .retro: .abstract
+        case .anime, .cartoon: .anime
+        case .girls, .guys, .mmd: .girls
+        case .fantasy, .medieval: .fantasy
+        case .nature, .landscape, .relaxing: .nature
+        case .sciFi, .cyberpunk, .technology: .sciFi
+        default: self
+        }
+    }
+
+    var browsingTitle: String {
+        switch browsingCategory {
+        case .abstract: "Art & Design"
+        case .animal: "Animals"
+        case .anime: "Anime & Animation"
+        case .girls: "Characters"
+        case .game: "Gaming"
+        case .memes: "Humor"
+        case .television: "Movies & TV"
+        case .sciFi: "Sci-Fi & Technology"
+        case .vehicle: "Vehicles"
+        default: browsingCategory.rawValue
+        }
+    }
+
+    func includes(_ category: Self) -> Bool { browsingCategory == category.browsingCategory }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let value = try container.decode(String.self)
+        switch value {
+        case "Gaming": self = .game
+        case "Other": self = .unspecified
+        case "Space": self = .sciFi
+        case "Minimal": self = .abstract
+        default: self = Self(rawValue: value) ?? .unspecified
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    var searchTerms: [String] {
+        let aliases: [String] = switch self {
+        case .game: [rawValue, "Gaming"]
+        case .unspecified: [rawValue, "Other"]
+        case .sciFi: [rawValue, "Space"]
+        case .abstract: [rawValue, "Minimal"]
+        default: [rawValue]
+        }
+        return aliases + [browsingTitle]
+    }
 
     var id: Self { self }
     var symbol: String {
         switch self {
         case .nature: "leaf"
-        case .space: "sparkles"
         case .abstract: "square.3.layers.3d"
-        case .minimal: "square"
-        case .gaming: "gamecontroller"
+        case .animal: "pawprint"
         case .anime: "face.smiling"
-        case .other: "rectangle.stack"
+        case .cartoon: "pencil.tip"
+        case .cgi: "cube"
+        case .cyberpunk: "bolt"
+        case .fantasy: "wand.and.stars"
+        case .game: "gamecontroller"
+        case .girls, .guys: "person.crop.square"
+        case .landscape: "mountain.2"
+        case .medieval: "shield"
+        case .memes: "bubble.left.and.bubble.right"
+        case .mmd: "figure.dance"
+        case .music: "music.note"
+        case .pixelArt: "square.grid.3x3"
+        case .relaxing: "water.waves"
+        case .retro: "arcade.stick"
+        case .sciFi: "sparkles"
+        case .sports: "sportscourt"
+        case .technology: "cpu"
+        case .television: "tv"
+        case .vehicle: "car"
+        case .unspecified: "rectangle.stack"
         }
     }
 }
@@ -158,9 +256,9 @@ extension Wallpaper {
     static let samples: [Wallpaper] = [
         Wallpaper(id: sampleID(1), title: "Velvet Horizon", collection: "Afterglow", category: .abstract, kind: .animated, palette: .init(primary: "5B2AA8", secondary: "C0448F", accent: "F28A55"), variants: [mac5K, external4K]),
         Wallpaper(id: sampleID(2), title: "Alpine Silence", collection: "Still Earth", category: .nature, kind: .staticImage, palette: .init(primary: "152A32", secondary: "318B83", accent: "DDEBE8"), variants: [mac6K, mac5K, external4K]),
-        Wallpaper(id: sampleID(3), title: "Neon Current", collection: "Electric Dreams", category: .gaming, kind: .animated, palette: .init(primary: "071023", secondary: "155ED8", accent: "F23AAE"), variants: [mac5K, external4K, ultrawide]),
-        Wallpaper(id: sampleID(4), title: "Dune Light", collection: "Solitude", category: .minimal, kind: .staticImage, palette: .init(primary: "4A2818", secondary: "BA6836", accent: "F4BE73"), variants: [mac6K, external4K]),
-        Wallpaper(id: sampleID(5), title: "Cloud Temple", collection: "Elsewhere", category: .space, kind: .animated, palette: .init(primary: "272B65", secondary: "5E9FC7", accent: "E9E7DD"), variants: [mac5K, external4K, ultrawide]),
+        Wallpaper(id: sampleID(3), title: "Neon Current", collection: "Electric Dreams", category: .game, kind: .animated, palette: .init(primary: "071023", secondary: "155ED8", accent: "F23AAE"), variants: [mac5K, external4K, ultrawide]),
+        Wallpaper(id: sampleID(4), title: "Dune Light", collection: "Solitude", category: .abstract, kind: .staticImage, palette: .init(primary: "4A2818", secondary: "BA6836", accent: "F4BE73"), variants: [mac6K, external4K]),
+        Wallpaper(id: sampleID(5), title: "Cloud Temple", collection: "Elsewhere", category: .sciFi, kind: .animated, palette: .init(primary: "272B65", secondary: "5E9FC7", accent: "E9E7DD"), variants: [mac5K, external4K, ultrawide]),
         Wallpaper(id: sampleID(6), title: "Midnight Bloom", collection: "Botanica", category: .nature, kind: .animated, palette: .init(primary: "090B21", secondary: "5927A3", accent: "EE4E9D"), variants: [mac5K, external4K])
     ]
 }

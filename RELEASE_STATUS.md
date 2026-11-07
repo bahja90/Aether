@@ -1,4 +1,13 @@
-# Aether 0.42 product-polish candidate
+# Aether release status
+
+## Approved 0.43 curated-category test publish
+
+- Supports all 25 reference genre labels as source metadata, grouped into 13 main categories plus Unspecified for browsing/assignment. The owner's category-consolidation request supersedes the earlier exact-sidebar-parity plan; see CATEGORIES.md.
+- Preserves existing saved metadata via explicit category migration and legacy search aliases; bundled catalog uses canonical labels.
+- Personal tools remain above the long scrollable Categories section. Static/Animated filters are unchanged.
+- Six new category regression tests cover source names/count, compact-group coverage, preservation of granular styles, persistence/navigation, legacy migration and unknown-value handling.
+- Owner approved the consolidated 0.43 publish on 2026-11-07. Its release commit authorizes one macOS build. Native results must be checked in that workflow; this note does not authorize any rerun.
+- This publish does not include the subsequent recommendations for Dark-theme fixes, secondary style-tag editing, card metadata enhancements or new production artwork. Known 0.42 visual review concerns remain open.
 
 ## Published 0.42 build 21 evidence
 

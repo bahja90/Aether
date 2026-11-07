@@ -187,7 +187,7 @@ enum SidebarSection: Hashable, Identifiable {
     var title: String {
         switch self {
         case .discover: "Discover"
-        case .category(let category): category.rawValue
+        case .category(let category): category.browsingTitle
         case .favorites: "Favorites"
         case .library: "My Library"
         case .studio: "Wallpaper Studio"
@@ -218,10 +218,6 @@ private struct Sidebar: View {
         List(selection: $selection) {
             Section("Explore") {
                 Label("Discover", systemImage: "sparkles").tag(SidebarSection.discover)
-                ForEach(WallpaperCategory.allCases.filter { $0 != .other }) { category in
-                    Label(category.rawValue, systemImage: category.symbol)
-                        .tag(SidebarSection.category(category))
-                }
             }
             Section("Yours") {
                 Label("Wallpaper Packs", systemImage: "shippingbox").tag(SidebarSection.packs)
@@ -230,6 +226,12 @@ private struct Sidebar: View {
                 Label("History", systemImage: "clock.arrow.circlepath").tag(SidebarSection.history)
                 Label("Wallpaper Studio", systemImage: "slider.horizontal.3").tag(SidebarSection.studio)
                 Label("Automation", systemImage: "calendar.badge.clock").tag(SidebarSection.automation)
+            }
+            Section("Categories") {
+                ForEach(WallpaperCategory.browsingCategories) { category in
+                    Label(category.browsingTitle, systemImage: category.symbol)
+                        .tag(SidebarSection.category(category))
+                }
             }
         }
         .listStyle(.sidebar)
