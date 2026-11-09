@@ -7,10 +7,10 @@ struct OnboardingView: View {
     @State private var page = 0
 
     private let pages: [(String, String, String)] = [
-        ("sparkles", "Welcome to Aether", "Start with the included artwork or import your own image or video. Preview before applying."),
-        ("display.2", "Designed for every display", "Aether detects Retina, 4K, 5K, 6K, and ultrawide displays and remembers each assignment."),
+        ("sparkles", "Welcome to Aether Engine", "Start with the included artwork or import your own image or video. Preview before applying."),
+        ("display.2", "Designed for every display", "Aether Engine detects Retina, 4K, 5K, 6K, and ultrawide displays and remembers each assignment."),
         ("leaf", "Power-aware by design", "Animation can pause on battery, in Low Power Mode, or while another app is full screen."),
-        ("dock.rectangle", "Ready when you are", "Close the window to keep wallpapers running. Click Aether in the Dock to return. Quit Aether to stop the app.")
+        ("dock.rectangle", "Ready when you are", "Close the window to keep wallpapers running. Click Aether Engine in the Dock to return. Quit Aether Engine to stop the app.")
     ]
 
     var body: some View {
@@ -19,7 +19,7 @@ struct OnboardingView: View {
             if page == 0 {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable().scaledToFit().frame(width: 96, height: 96)
-                    .accessibilityLabel("Aether")
+                    .accessibilityLabel("Aether Engine")
             } else {
                 Image(systemName: pages[page].0)
                 .font(.system(size: 58, weight: .light))
