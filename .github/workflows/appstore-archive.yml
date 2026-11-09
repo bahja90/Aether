@@ -1,0 +1,47 @@
+name: Validate App Store Archive
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AetherEngine.xcodeproj/**'
+      - 'Packaging/AppStore*'
+      - '.github/workflows/appstore-archive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate project and property lists
+        run: |
+          plutil -lint AetherEngine.xcodeproj/project.pbxproj Packaging/AppStore-Info.plist Packaging/AppStore.entitlements
+      - name: Archive macOS application
+        run: |
+          set -o pipefail
+          xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration Release -destination 'generic/platform=macOS' -archivePath build/AetherEngine.xcarchive CODE_SIGNING_ALLOWED=NO archive | tee archive.log
+      - name: Verify archive contents
+        run: |
+          APP="build/AetherEngine.xcarchive/Products/Applications/Aether Engine.app"
+          test -x "$APP/Contents/MacOS/Aether Engine"
+          test -s "$APP/Contents/Resources/Aether.icns"
+          test -f "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
+          test -f "$APP/Contents/Resources/catalog.json"
+          test -f "$APP/Contents/Resources/Wallpapers/silent-orbit-concept.png"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = "com.bahja90.aether"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "1.0"
+          ditto -c -k --sequesterRsrc --keepParent build/AetherEngine.xcarchive build/AetherEngine-unsigned-archive.zip
+      - name: Upload archive for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: AetherEngine-unsigned-archive
+          path: build/AetherEngine-unsigned-archive.zip
+          if-no-files-found: error
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AetherEngine-archive-log
+          path: archive.log
+          if-no-files-found: ignore
