@@ -22,7 +22,7 @@ struct MenuBarView: View {
                 }
             }
             if library.wallpapers.allSatisfy({ $0.playableURL == nil }) {
-                Text("Import a wallpaper in Aether")
+                Text("Import a wallpaper in Aether Engine")
             }
         }
         Menu("Playlist") {
@@ -53,12 +53,12 @@ struct MenuBarView: View {
             engine.updatePlaybackPolicy(system: system)
         }
         .disabled(engine.assignments.isEmpty)
-        Button("Open Aether") {
+        Button("Open Aether Engine") {
             MainWindowCoordinator.shared.show()
         }
         Button("Stop All Wallpapers") { engine.removeCurrentWallpaper() }
             .disabled(engine.assignments.isEmpty)
         Divider()
-        Button("Quit Aether") { NSApp.terminate(nil) }
+        Button("Quit Aether Engine") { NSApp.terminate(nil) }
     }
 }
