@@ -15,7 +15,7 @@ struct AetherApp: App {
     @State private var statusItem: StatusItemController?
 
     var body: some Scene {
-        WindowGroup("Aether", id: "aether-main") {
+        WindowGroup("Aether Engine", id: "aether-main") {
             ContentView()
                 .environmentObject(preferences)
                 .environmentObject(library)
