@@ -20,7 +20,7 @@ jobs:
       - name: Archive macOS application
         run: |
           set -o pipefail
-          xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration Release -destination 'generic/platform=macOS' -archivePath build/AetherEngine.xcarchive CODE_SIGNING_ALLOWED=NO archive | tee archive.log
+          xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration Release -destination 'generic/platform=macOS' -archivePath build/AetherEngine.xcarchive CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="$(tr -d '[:space:]' < VERSION)" archive | tee archive.log
       - name: Verify archive contents
         run: |
           APP="build/AetherEngine.xcarchive/Products/Applications/Aether Engine.app"
@@ -30,7 +30,7 @@ jobs:
           test -f "$APP/Contents/Resources/catalog.json"
           test -f "$APP/Contents/Resources/Wallpapers/silent-orbit-concept.png"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = "com.bahja90.aether"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "1.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$(tr -d '[:space:]' < VERSION)"
           ditto -c -k --sequesterRsrc --keepParent build/AetherEngine.xcarchive build/AetherEngine-unsigned-archive.zip
       - name: Upload archive for inspection
         uses: actions/upload-artifact@v4
