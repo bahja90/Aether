@@ -57,13 +57,13 @@ struct SettingsView: View {
     private var general: some View {
         Form {
             Section("Startup") {
-                Toggle("Launch Aether at login", isOn: Binding(
+                Toggle("Launch Aether Engine at login", isOn: Binding(
                     get: { launchAtLogin.isEnabled },
                     set: { launchAtLogin.setEnabled($0) }
                 ))
-                Toggle("Restore wallpapers when Aether opens", isOn: $preferences.restoreOnLaunch)
+                Toggle("Restore wallpapers when Aether Engine opens", isOn: $preferences.restoreOnLaunch)
                 Toggle("Show menu-bar icon", isOn: $preferences.showMenuBar)
-                Text("Closing the window keeps wallpapers running. Quit Aether from its app menu to exit.")
+                Text("Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Show Onboarding Again") { completedOnboarding = false }
             }
@@ -71,7 +71,7 @@ struct SettingsView: View {
                 Picker("Theme", selection: $preferences.appearance) {
                     ForEach(AppAppearance.allCases) { appearance in Text(appearance.rawValue).tag(appearance) }
                 }
-                Text("System follows macOS Appearance automatically, including scheduled Light/Dark changes. Light and Dark override macOS for Aether’s windows.")
+                Text("System follows macOS Appearance automatically, including scheduled Light/Dark changes. Light and Dark override macOS for Aether Engine’s windows.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Use wallpaper colors in the interface", isOn: $preferences.useWallpaperColors)
                 Button("Reset Appearance and Startup Preferences…") { confirmingReset = true }
@@ -172,12 +172,12 @@ struct SettingsView: View {
 
     private var about: some View {
         Form {
-            Section("Aether") {
+            Section("Aether Engine") {
                 HStack(spacing: 14) {
                     Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit()
                         .frame(width: 56, height: 56).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Aether").font(.title2.bold())
+                        Text("Aether Engine").font(.title2.bold())
                         Text("Your desktop, reimagined.").foregroundStyle(.secondary)
                     }
                 }
@@ -190,17 +190,17 @@ struct SettingsView: View {
                 }
                 .disabled(!updates.isConfigured || updates.isChecking)
                 if let update = updates.availableUpdate {
-                    Link("Download Aether \(update.version)", destination: update.downloadURL)
+                    Link("Download Aether Engine \(update.version)", destination: update.downloadURL)
                 }
             }
             Section("Privacy") {
-                Text("Your library, preferences and diagnostics stay on this Mac. Aether has no analytics or account service. Requested update checks and pack downloads contact their respective hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
+                Text("Your library, preferences and diagnostics stay on this Mac. Aether Engine has no analytics or account service. Requested update checks and pack downloads contact their respective hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
                     .foregroundStyle(.secondary)
             }
             Section("Quick Guide") {
                 Text("⌘O  Import wallpapers\n⌘F  Search the gallery\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
                     .font(.callout).textSelection(.enabled)
-                Text("Right-click an imported wallpaper to rename it, reveal its file or move Aether’s copy to Trash. Closing the window keeps playback running; click the Dock icon to return.")
+                Text("Right-click an imported wallpaper to rename it, reveal its file or move Aether Engine’s copy to Trash. Closing the window keeps playback running; click the Dock icon to return.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -217,7 +217,7 @@ struct SettingsView: View {
         Task {
             let text = await DiagnosticsService.shared.exportText()
             let panel = NSSavePanel()
-            panel.nameFieldStringValue = "Aether-Diagnostics.txt"
+            panel.nameFieldStringValue = "Aether Engine-Diagnostics.txt"
             guard panel.runModal() == .OK, let url = panel.url else { return }
             do { try text.write(to: url, atomically: true, encoding: .utf8) }
             catch { exportError = error.localizedDescription }
