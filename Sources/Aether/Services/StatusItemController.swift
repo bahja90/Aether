@@ -30,8 +30,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private func setVisible(_ visible: Bool) {
         if visible, item == nil {
             let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-            status.button?.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: "Aether")
-            status.button?.toolTip = "Aether wallpapers"
+            status.button?.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: "Aether Engine")
+            status.button?.toolTip = "Aether Engine wallpapers"
             let menu = NSMenu(); menu.delegate = self
             status.menu = menu
             item = status
@@ -47,7 +47,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                                  action: nil, keyEquivalent: "")
         menu.addItem(summary)
         menu.addItem(.separator())
-        add("Open Aether", to: menu, action: #selector(openApp))
+        add("Open Aether Engine", to: menu, action: #selector(openApp))
         add(engine.isManuallyPaused ? "Resume Animation" : "Pause Animation", to: menu,
             action: #selector(togglePause), enabled: !engine.assignments.isEmpty)
         let wallpapers = NSMenu()
@@ -75,7 +75,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         qualityParent.submenu = quality; menu.addItem(qualityParent)
         add("Stop All Wallpapers", to: menu, action: #selector(stopAll), enabled: !engine.assignments.isEmpty)
         menu.addItem(.separator())
-        add("Quit Aether", to: menu, action: #selector(quit))
+        add("Quit Aether Engine", to: menu, action: #selector(quit))
     }
 
     @discardableResult
