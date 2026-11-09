@@ -105,7 +105,7 @@ struct ContentView: View {
                 .disabled(library.isImporting)
             }
         }
-        .alert("Aether Needs Attention", isPresented: Binding(
+        .alert("Aether Engine Needs Attention", isPresented: Binding(
             get: { library.importError != nil || library.operationError != nil },
             set: { if !$0 { library.importError = nil; library.operationError = nil } }
         )) {
