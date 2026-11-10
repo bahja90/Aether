@@ -215,28 +215,31 @@ private struct Sidebar: View {
     @EnvironmentObject private var library: WallpaperLibrary
 
     var body: some View {
-        List(selection: $selection) {
-            Section("Explore") {
-                Label("Discover", systemImage: "sparkles").tag(SidebarSection.discover)
-            }
-            Section("Yours") {
-                Label("Wallpaper Packs", systemImage: "shippingbox").tag(SidebarSection.packs)
-                Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)
-                Label("My Library", systemImage: "square.stack").tag(SidebarSection.library)
-                Label("History", systemImage: "clock.arrow.circlepath").tag(SidebarSection.history)
-                Label("Wallpaper Studio", systemImage: "slider.horizontal.3").tag(SidebarSection.studio)
-                Label("Automation", systemImage: "calendar.badge.clock").tag(SidebarSection.automation)
-            }
-            Section("Categories") {
-                ForEach(WallpaperCategory.browsingCategories) { category in
-                    Label(category.browsingTitle, systemImage: category.symbol)
-                        .tag(SidebarSection.category(category))
+        VStack(spacing: 0) {
+            List(selection: $selection) {
+                Section("Explore") {
+                    Label("Discover", systemImage: "sparkles").tag(SidebarSection.discover)
+                }
+                Section("Yours") {
+                    Label("Wallpaper Packs", systemImage: "shippingbox").tag(SidebarSection.packs)
+                    Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)
+                    Label("My Library", systemImage: "square.stack").tag(SidebarSection.library)
+                    Label("History", systemImage: "clock.arrow.circlepath").tag(SidebarSection.history)
+                    Label("Wallpaper Studio", systemImage: "slider.horizontal.3").tag(SidebarSection.studio)
+                    Label("Automation", systemImage: "calendar.badge.clock").tag(SidebarSection.automation)
+                }
+                Section("Categories") {
+                    ForEach(WallpaperCategory.browsingCategories) { category in
+                        Label(category.browsingTitle, systemImage: category.symbol)
+                            .tag(SidebarSection.category(category))
+                    }
                 }
             }
-        }
-        .listStyle(.sidebar)
-        .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 270)
-        .safeAreaInset(edge: .bottom) {
+            .listStyle(.sidebar)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            Divider()
+
             Button { library.presentImporter = true } label: {
                 Label("Import Wallpaper", systemImage: "plus")
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -244,7 +247,10 @@ private struct Sidebar: View {
             }
             .buttonStyle(.plain)
             .padding(16)
+            .background(.regularMaterial)
+            .disabled(library.isImporting)
             .accessibilityHint("Choose a local image or video")
         }
+        .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 270)
     }
 }
