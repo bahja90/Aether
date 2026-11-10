@@ -26,6 +26,7 @@ struct AetherApp: App {
                 .environmentObject(launchAtLogin)
                 .environmentObject(updates)
                 .frame(minWidth: AppLayout.minimumWindowWidth, minHeight: AppLayout.minimumWindowHeight)
+                .task { await PurchaseStore.shared.start() }
                 .task {
                     if statusItem == nil {
                         statusItem = StatusItemController(preferences: preferences, engine: engine,
