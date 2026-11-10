@@ -153,6 +153,12 @@ struct WallpaperVariant: Codable, Hashable, Identifiable {
     }
 }
 
+enum WallpaperOrigin: String, Codable {
+    case personal
+    case catalog
+    case downloadedPack
+}
+
 struct Wallpaper: Identifiable, Hashable, Codable {
     let id: UUID
     var title: String
@@ -171,6 +177,12 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var loopStart: Double?
     var loopEnd: Double?
     var importedAt: Date?
+    var contentOrigin: WallpaperOrigin?
+
+    var requiresWatermark: Bool {
+        let origin = contentOrigin ?? (sourceURL == nil ? .catalog : .personal)
+        return origin != .personal
+    }
 
     var colors: [Color] { palette.colors }
     var playableURL: URL? {
@@ -203,7 +215,8 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         palette: WallpaperPalette,
         variants: [WallpaperVariant], isFavorite: Bool = false,
         playbackRate: Float = 1, loopStart: Double? = nil,
-        loopEnd: Double? = nil, importedAt: Date? = nil
+        loopEnd: Double? = nil, importedAt: Date? = nil,
+        contentOrigin: WallpaperOrigin? = nil
     ) {
         self.id = id
         self.title = title
@@ -219,6 +232,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         self.loopStart = loopStart
         self.loopEnd = loopEnd
         self.importedAt = importedAt
+        self.contentOrigin = contentOrigin
     }
 
     func bestVariant(for display: DisplayProfile) -> WallpaperVariant? {
