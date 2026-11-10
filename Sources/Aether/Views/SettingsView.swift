@@ -56,6 +56,7 @@ struct SettingsView: View {
 
     private var general: some View {
         Form {
+            Section("Purchase") { PurchaseControls() }
             Section("Startup") {
                 Toggle("Launch Aether Engine at login", isOn: Binding(
                     get: { launchAtLogin.isEnabled },
@@ -194,7 +195,7 @@ struct SettingsView: View {
                 }
             }
             Section("Privacy") {
-                Text("Your library, preferences and diagnostics stay on this Mac. Aether Engine has no analytics or account service. Requested update checks and pack downloads contact their respective hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
+                Text("Your library, preferences and diagnostics stay on this Mac. Aether Engine has no analytics or app account service. Purchases and purchase restoration use Apple's App Store. Requested update checks and pack downloads contact their respective hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
                     .foregroundStyle(.secondary)
             }
             Section("Quick Guide") {
