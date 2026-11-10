@@ -1,0 +1,72 @@
+# Aether Engine: free app + Remove Watermark
+
+## Product and behavior
+
+The app is free. Every bundled catalog and newly downloaded wallpaper-pack item can be applied without payment, with a small noninteractive Aether Engine watermark. A single non-consumable purchase removes the watermark from all current/future catalog wallpaper playback and catalog poster exports. Personal imports remain watermark-free.
+
+Product ID (case-sensitive): `com.bahja90.aether.removeWatermark`
+Product type: **Non-Consumable**
+Reference name: **Aether Engine Remove Watermark**
+English display name: **Remove Watermark**
+English description: **Remove watermarks from all catalog wallpapers.**
+Target US base price: **USD 4.99**, one time. The app displays StoreKit's localized price.
+
+The implementation uses StoreKit 2 verified current entitlements and transaction updates. It handles pending/cancelled purchases, verification failures, refunds/revocations, explicit Restore Purchases, and product-unavailable states. The entitlement is not granted by a UserDefaults Boolean. No app account or subscription is needed.
+
+Watermarks are display overlays; source files are not modified. Exported poster frames receive a watermarked copy while locked. This is not DRM or a protected raw-download system: local media remain accessible, and previously exported files are not rewritten after a purchase. Existing imported files without provenance remain classified as personal for compatibility; newly downloaded packs persist their origin.
+
+## 1. Update your Mac's project
+
+The original Mac copy came from a ZIP and cannot use git pull unless you subsequently cloned the repository.
+
+1. Download the latest main branch ZIP from GitHub and extract it into a new folder.
+2. Open **AetherEngine.xcodeproj**, not Package.swift.
+3. Select target **AetherEngine > Signing & Capabilities**.
+4. Select **Momin Abidelrahman**, the team owning App Store Connect app 6832689357. Keep automatic signing enabled.
+5. Confirm **Bundle ID com.bahja90.aether**, **Version 0.43**, **Build 33**. Increase the build number if 33 has already been uploaded.
+6. Run the app. **Settings > General > Purchase** contains Remove Watermark and Restore Purchases.
+7. Once product setup below is complete, choose **Product > Archive > Distribute App > App Store Connect > Upload**.
+
+If you use a cloned working copy, pull main after preserving your local changes and re-check your signing team. Do not overwrite local signing edits blindly.
+
+## 2. Configure App Store Connect
+
+1. The account holder must have an active **Paid Apps Agreement** with required tax/banking information completed. Complete any legal/financial setup personally in App Store Connect.
+2. Under **Pricing and Availability**, set the app download price to **Free**.
+3. Open **In-App Purchases > +** and create a **Non-Consumable**.
+4. Enter the exact Product ID and reference name above. Do not reuse a different ID from another app.
+5. Set US base price **USD 4.99** and review availability and localized prices.
+6. Add English display name/description above. Add other localizations as desired.
+7. Supply the required review screenshot from the app's **Settings > General > Purchase** screen and review notes. Suggested notes: No app login. Apply a bundled wallpaper to see the free watermark. Open Settings > General > Purchase; buying Remove Watermark hides the overlay on all active catalog wallpapers. Personal imports stay watermark-free.
+8. Complete all required product metadata. Check the product is available in the sandbox; availability changes may take time to propagate.
+9. For the first production In-App Purchase, attach the product to the app version's review submission. TestFlight distribution does not publish the app or start charging real customers.
+
+The repository does not create or activate the real App Store Connect product or agreements.
+
+## 3. Test through TestFlight
+
+1. Upload the signed **0.43 (33)** archive and wait for Apple processing.
+2. Open **TestFlight > macOS**, select build 33, and complete any export-compliance questions based on this build's actual implementation.
+3. Add build 33 to your internal testing group, then explicitly select the team members who should receive invitations. Install Apple's TestFlight app on the Mac and accept the invitation.
+4. Install the new build from TestFlight; an old build will not gain these features automatically.
+5. TestFlight purchases use Apple's sandbox and do not incur real charges. A test purchase does not grant a production entitlement when the app later ships.
+6. For external testers, complete Test Information, What to Test, beta-review contact details and beta-review requirements before invitations/public testing.
+
+### Required acceptance checks
+
+- Without purchase: apply bundled static image, imported personal image/video, and downloaded pack. Only catalog/pack media are watermarked.
+- Apply catalog wallpapers on two monitors. Purchase once: both overlays disappear without restarting playback.
+- Confirm Apple's confirmation sheet describes a one-time purchase and shows the expected storefront price.
+- Cancel the purchase: retain the watermark and keep the app usable.
+- Test pending approval, denied/failed and unverified transactions with Xcode StoreKit testing: no premature unlock.
+- Relaunch and reinstall the sandbox app: verified entitlement restores access; Restore Purchases reports whether a purchase exists.
+- Refund/revoke a test purchase using StoreKit testing: catalog watermark returns.
+- Lose network access: wallpaper playback continues; unavailable product disables buying and offers retry. Existing verified StoreKit entitlements should remain available from Apple's local transaction history.
+- Export catalog video poster before/after purchase: only the free poster copy is marked. Source file stays unchanged.
+- Check wallpaper visibility, click-through, Dock placement, Spaces, sleep/wake and display reconnection.
+
+For local transaction simulation, create a StoreKit Configuration File in Xcode with the same Non-Consumable ID, set the price to 4.99, and select it in **Edit Scheme > Run > Options > StoreKit Configuration**. Remove that local configuration for real sandbox product-configuration verification. StoreKit configuration is not a substitute for App Store Connect setup.
+
+## Verification limits
+
+CI compiles/tests models, persisted wallpaper origin, personal/pack import behavior and watermarked poster generation, and validates an unsigned Xcode archive. Live purchase, cancellation, restore, pending and refund flows must still be exercised using Xcode StoreKit testing and Apple's TestFlight sandbox with the configured product. Native desktop watermark placement must be reviewed on a signed physical Mac.
