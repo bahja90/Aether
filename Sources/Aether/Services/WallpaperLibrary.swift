@@ -56,7 +56,7 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     @discardableResult
-    func importWallpaper(from url: URL) async -> Wallpaper? {
+    func importWallpaper(from url: URL, contentOrigin: WallpaperOrigin = .personal) async -> Wallpaper? {
         guard !isImporting else {
             importError = "An import is already in progress. Please wait for it to finish."
             return nil
@@ -107,7 +107,7 @@ final class WallpaperLibrary: ObservableObject {
                 sourceURL: destination,
                 palette: palette,
                 variants: [variant],
-                importedAt: Date()
+                importedAt: Date(), contentOrigin: contentOrigin
             )
             wallpapers.insert(item, at: 0)
             previewedWallpaper = item
