@@ -34,7 +34,7 @@ final class WallpaperPackInstaller: ObservableObject {
                 let file = try await Self.download(asset)
                 defer { try? FileManager.default.removeItem(at: file) }
                 try Task.checkCancellation()
-                guard let item = await library.importWallpaper(from: file) else {
+                guard let item = await library.importWallpaper(from: file, contentOrigin: .downloadedPack) else {
                     status = "Import failed after \(imported) files: \(library.importError ?? "unreadable media"). Successfully imported files were kept."
                     return
                 }
