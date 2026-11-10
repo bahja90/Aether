@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import Combine
 import SwiftUI
 
 struct PlaybackIssue: Equatable {
@@ -52,6 +53,9 @@ final class WallpaperEngine: ObservableObject {
     private var effectiveSceneFPS: Int { performanceMode == .efficient ? 15 : sceneFrameLimit }
 
     private var desktopWindows: [String: NSWindow] = [:]
+    private var watermarkViews: [String: WallpaperWatermarkView] = [:]
+    private var purchaseObserver: AnyCancellable?
+
     private let assignmentKey = "Aether.DisplayAssignments.v1"
     private let performanceKey = "Aether.PerformanceMode"
     private let muteKey = "Aether.Muted"
@@ -59,6 +63,9 @@ final class WallpaperEngine: ObservableObject {
     private let fullScreenKey = "Aether.PauseForFullScreen"
 
     init() {
+        purchaseObserver = PurchaseStore.shared.$isWatermarkRemoved.sink { [weak self] removed in
+            self?.watermarkViews.values.forEach { $0.isHidden = removed }
+        }
         loadAssignments()
         if let data = UserDefaults.standard.data(forKey: historyKey) {
             history = Array(((try? JSONDecoder().decode([WallpaperHistoryEntry].self, from: data)) ?? []).prefix(WallpaperHistory.limit))
@@ -185,6 +192,7 @@ final class WallpaperEngine: ObservableObject {
         } else {
             window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: scalingMode, crop: crop)
         }
+        installWatermark(for: wallpaper, in: window, screen: screen, displayID: display.id)
         if let previousWindow, crossfadeEnabled, !isSuspended,
            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
            wallpaper.kind == .staticImage {
@@ -350,10 +358,31 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private func removeWallpaper(from displayID: String, preservingAssignment: Bool) {
+        watermarkViews.removeValue(forKey: displayID)?.removeFromSuperview()
         closeRetiringWindow(on: displayID)
         if !preservingAssignment { assignments.removeValue(forKey: displayID) }
         guard let window = desktopWindows.removeValue(forKey: displayID) else { return }
         closeDesktopWindow(window)
+    }
+
+    private func installWatermark(for wallpaper: Wallpaper, in window: NSWindow, screen: NSScreen, displayID: String) {
+        watermarkViews.removeValue(forKey: displayID)
+        guard wallpaper.requiresWatermark, let content = window.contentView else { return }
+        let watermark = WallpaperWatermarkView(frame: .zero)
+        watermark.translatesAutoresizingMaskIntoConstraints = false
+        watermark.wantsLayer = true
+        watermark.isHidden = PurchaseStore.shared.isWatermarkRemoved
+        content.addSubview(watermark, positioned: .above, relativeTo: nil)
+        // Keep clear of the Dock, including a Dock on the left side.
+        let left = max(16, screen.visibleFrame.minX - screen.frame.minX + 16)
+        let bottom = max(16, screen.visibleFrame.minY - screen.frame.minY + 16)
+        NSLayoutConstraint.activate([
+            watermark.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: left),
+            watermark.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -bottom),
+            watermark.widthAnchor.constraint(equalToConstant: 220),
+            watermark.heightAnchor.constraint(equalToConstant: 36)
+        ])
+        watermarkViews[displayID] = watermark
     }
 
     private func closeRetiringWindow(on displayID: String) {
