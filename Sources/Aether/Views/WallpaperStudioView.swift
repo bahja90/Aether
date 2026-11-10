@@ -392,7 +392,9 @@ private struct WallpaperStudioEditor: View {
         generator.appliesPreferredTrackTransform = true
         do {
             let result = try await generator.image(at: CMTime(seconds: loopStart, preferredTimescale: 600))
-            let representation = NSBitmapImageRep(cgImage: result.image)
+            let poster = current.requiresWatermark && !PurchaseStore.shared.isWatermarkRemoved
+                ? try WallpaperWatermarkView.posterCopy(of: result.image) : result.image
+            let representation = NSBitmapImageRep(cgImage: poster)
             guard let data = representation.representation(using: .jpeg, properties: [.compressionFactor: 0.95]) else {
                 throw PosterFailure.encoding
             }
