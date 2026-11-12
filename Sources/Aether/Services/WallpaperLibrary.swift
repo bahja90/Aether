@@ -64,8 +64,8 @@ final class WallpaperLibrary: ObservableObject {
         defer { downloadingID = nil; downloadProgress = 0 }
         do {
             let folder = try catalogFolder()
-            let url = try await RemoteWallpaperCatalog.download(asset, to: folder) { [weak self] progress in
-                await MainActor.run { self?.downloadProgress = progress }
+            let url = try await RemoteWallpaperCatalog.download(asset, to: folder) { [self] progress in
+                await MainActor.run { self.downloadProgress = progress }
             }
             var candidate = wallpaper; candidate.sourceURL = url
             _ = try await WallpaperAssetInspector.inspect(candidate)

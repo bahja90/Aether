@@ -97,11 +97,11 @@ enum RemoteWallpaperCatalog {
         var buffer = Data(); buffer.reserveCapacity(256 * 1024)
         var count: Int64 = 0; var hash = SHA256(); var lastProgress: Int64 = 0
         for try await byte in bytes {
-            try Task.checkCancellation()
             count += 1
             guard count <= maximum else { throw Failure.integrity }
             buffer.append(byte)
             if buffer.count >= 256 * 1024 {
+                try Task.checkCancellation()
                 hash.update(data: buffer); try handle.write(contentsOf: buffer); buffer.removeAll(keepingCapacity: true)
                 if count - lastProgress >= 1024 * 1024 {
                     lastProgress = count; await progress(Double(count) / Double(maximum))
