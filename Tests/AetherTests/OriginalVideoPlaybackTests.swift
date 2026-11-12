@@ -6,6 +6,40 @@ import XCTest
 
 final class OriginalVideoPlaybackTests: XCTestCase {
     @MainActor
+    func testVideoSurfaceUsesItsOwnPlayerLayerAndExplicitGeometry() {
+        let surface = VideoSurfaceView(player: AVPlayer())
+        XCTAssertTrue(surface.layer === surface.videoLayer)
+        XCTAssertFalse(surface.isOpaque)
+        surface.setFrameSize(NSSize(width: 640, height: 360))
+        XCTAssertEqual(surface.videoLayer.bounds.width, 640)
+        XCTAssertEqual(surface.videoLayer.bounds.height, 360)
+        let playback = OriginalVideoPlayback(url: URL(fileURLWithPath: "/unavailable.mov"), loopStart: nil, loopEnd: nil)
+        defer { playback.stop() }
+        let desktop = PlayerDesktopView(playback: playback, mode: .fill,
+                                        sourceSize: CGSize(width: 1920, height: 1080), crop: .center)
+        desktop.setFrameSize(NSSize(width: 200, height: 300))
+        XCTAssertEqual(desktop.videoFrame.height, 300, accuracy: 0.001)
+        XCTAssertEqual(desktop.videoFrame.width, 300 * 16 / 9, accuracy: 0.001)
+        XCTAssertLessThan(desktop.videoFrame.minX, 0)
+    }
+
+    @MainActor
+    func testSourceFrameCanDecodeWithoutAVisibleWindow() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("occluded.mov")
+        try await makeFixture(url)
+        let playback = OriginalVideoPlayback(url: url, loopStart: nil, loopEnd: nil)
+        defer { playback.stop() }
+        var frame: CGImage?
+        try await waitUntil { frame = playback.decodedSourceFrame(); return frame != nil }
+        XCTAssertEqual(frame?.width, 320)
+        XCTAssertEqual(frame?.height, 180)
+        playback.endFrameProbe()
+        XCTAssertTrue(playback.player.currentItem?.outputs.isEmpty ?? true)
+    }
+
+    @MainActor
     func testOriginalAssetAndQueueSurviveUnrelatedUpdates() async throws {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

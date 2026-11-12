@@ -1,3 +1,10 @@
+# 0.48
+
+- Host the video renderer in a dedicated AVPlayerLayer root view shared by desktop and previews, with explicit frame updates before window layout.
+- Attach pending videos to transparent desktop windows before waiting for a frame, preserving the previous wallpaper during loading and on failure.
+- Validate a decoded source frame independently of window visibility; show that frame until the native video surface becomes ready. This avoids rejecting videos just because the wallpaper is covered by another app. No interpolation or speed adjustment is involved.
+- Include player/item state and rendering dimensions in timeout diagnostics rather than assuming every timeout is a file-format problem.
+
 # 0.47
 
 - Remove video playback speed controls and the experimental frame interpolation pipeline. Desktop videos and previews always use their original timing, including previously saved slow-motion assignments.
