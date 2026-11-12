@@ -15,7 +15,7 @@ final class WallpaperEngine: ObservableObject {
         didSet {
             UserDefaults.standard.set(isMuted, forKey: muteKey)
             desktopWindows.values.compactMap { $0.contentView as? PlayerDesktopView }
-                .forEach { $0.player.isMuted = isMuted }
+                .forEach { $0.playback.setMuted(isMuted) }
         }
     }
     @Published var pauseOnBattery = true {
@@ -197,7 +197,7 @@ final class WallpaperEngine: ObservableObject {
            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
            wallpaper.kind == .staticImage {
             // Pause the retiring renderer; at most two surfaces exist per display during the fade.
-            (previousWindow.contentView as? PlayerDesktopView)?.player.pause()
+            (previousWindow.contentView as? PlayerDesktopView)?.playback.setPlaying(false)
             (previousWindow.contentView as? MetalSceneView)?.setPlaying(false)
             retiringWindows[display.id] = previousWindow
             window.alphaValue = 0
@@ -217,7 +217,7 @@ final class WallpaperEngine: ObservableObject {
         }
         desktopWindows[display.id] = window
         if isSuspended {
-            (window.contentView as? PlayerDesktopView)?.player.pause()
+            (window.contentView as? PlayerDesktopView)?.playback.setPlaying(false)
             (window.contentView as? MetalSceneView)?.setPlaying(false)
         }
         assignments[display.id] = DisplayAssignment(
@@ -298,10 +298,8 @@ final class WallpaperEngine: ObservableObject {
     func setRate(_ rate: Float, for wallpaperID: UUID) {
         for (displayID, assignment) in assignments where assignment.wallpaperID == wallpaperID {
             (desktopWindows[displayID]?.contentView as? MetalSceneView)?.speed = rate
-            if !isSuspended {
-                (desktopWindows[displayID]?.contentView as? PlayerDesktopView)?
-                    .player.playImmediately(atRate: rate)
-            }
+            (desktopWindows[displayID]?.contentView as? PlayerDesktopView)?
+                .playback.setPlaybackRate(rate, playing: !isSuspended)
             assignments[displayID]?.playbackRate = rate
         }
         saveAssignments()
@@ -325,9 +323,9 @@ final class WallpaperEngine: ObservableObject {
             (window.contentView as? MetalSceneView)?.setPlaying(!isSuspended)
             guard let view = window.contentView as? PlayerDesktopView else { continue }
             if isSuspended {
-                view.player.pause()
+                view.playback.setPlaying(false)
             } else {
-                view.player.playImmediately(atRate: assignments[displayID]?.playbackRate ?? 1)
+                view.playback.setPlaybackRate(assignments[displayID]?.playbackRate ?? 1, playing: true)
             }
         }
         status = reason.map { "Paused for \($0)" } ?? "Playing"
@@ -421,22 +419,10 @@ final class WallpaperEngine: ObservableObject {
         mode: WallpaperScalingMode, rate: Float,
         loopStart: Double?, loopEnd: Double?, sourceSize: CGSize, crop: CropPosition
     ) {
-        let player = AVQueuePlayer()
-        player.isMuted = isMuted
-        let item = AVPlayerItem(url: url)
-        configure(item: item)
-        let looper: AVPlayerLooper
-        if let loopStart, let loopEnd, loopEnd > loopStart {
-            let range = CMTimeRange(
-                start: CMTime(seconds: loopStart, preferredTimescale: 600),
-                end: CMTime(seconds: loopEnd, preferredTimescale: 600)
-            )
-            looper = AVPlayerLooper(player: player, templateItem: item, timeRange: range)
-        } else {
-            looper = AVPlayerLooper(player: player, templateItem: item)
-        }
-        window.contentView = PlayerDesktopView(player: player, looper: looper, mode: mode, sourceSize: sourceSize, crop: crop)
-        player.playImmediately(atRate: rate)
+        let playback = SmoothVideoPlayback(url: url, rate: rate, loopStart: loopStart, loopEnd: loopEnd,
+            displayFPS: window.screen?.maximumFramesPerSecond ?? 60, muted: isMuted,
+            configureItem: { [weak self] item in self?.configure(item: item) })
+        window.contentView = PlayerDesktopView(playback: playback, mode: mode, sourceSize: sourceSize, crop: crop)
     }
 
     private func installImage(url: URL, in window: NSWindow, mode: WallpaperScalingMode) {
@@ -472,17 +458,16 @@ final class WallpaperEngine: ObservableObject {
 }
 
 private final class PlayerDesktopView: NSView {
-    let player: AVQueuePlayer
-    private let looper: AVPlayerLooper
+    let playback: SmoothVideoPlayback
+    var player: AVQueuePlayer { playback.player }
     private let playerLayer = AVPlayerLayer()
     private let mode: WallpaperScalingMode
     private let sourceSize: CGSize
     private let crop: CropPosition
 
-    init(player: AVQueuePlayer, looper: AVPlayerLooper, mode: WallpaperScalingMode, sourceSize: CGSize, crop: CropPosition) {
+    init(playback: SmoothVideoPlayback, mode: WallpaperScalingMode, sourceSize: CGSize, crop: CropPosition) {
         self.mode = mode; self.sourceSize = sourceSize; self.crop = crop
-        self.player = player
-        self.looper = looper
+        self.playback = playback
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = true
@@ -493,9 +478,11 @@ private final class PlayerDesktopView: NSView {
 
     required init?(coder: NSCoder) { nil }
     func stop() {
-        player.pause()
-        looper.disableLooping()
-        player.removeAllItems()
+        playback.stop()
+    }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let screen = window?.screen { playback.setDisplayFPS(screen.maximumFramesPerSecond) }
     }
     override func layout() {
         super.layout()
@@ -529,3 +516,4 @@ private final class ImageDesktopView: NSView {
         imageLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }
+

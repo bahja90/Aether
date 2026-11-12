@@ -110,6 +110,7 @@ private struct WallpaperStudioEditor: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
+    @State private var interpolationStatus = "Standard playback"
     @State private var report: WallpaperAssetReport?
     @State private var inspectionError: String?
     @State private var isInspecting = true
@@ -155,7 +156,10 @@ private struct WallpaperStudioEditor: View {
                     validationBadge
                 }
 
-                WallpaperMediaView(wallpaper: preview, playbackRate: current.playbackRate, scalingMode: scalingMode)
+                WallpaperMediaView(wallpaper: preview, playbackRate: current.playbackRate, scalingMode: scalingMode,
+                    onInterpolationStatus: { message in
+                        Task { @MainActor in interpolationStatus = message }
+                    })
                     .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
                     .frame(maxHeight: 420)
                     .frame(maxWidth: .infinity)
@@ -302,13 +306,15 @@ private struct WallpaperStudioEditor: View {
                 ), in: 0.25...2, step: 0.05)
 
                 if let fps = report?.estimatedFrameRate(at: current.playbackRate) {
-                    LabeledContent("Estimated motion frames", value: String(format: "%.1f per second", fps))
+                    LabeledContent("Source frames at this speed", value: String(format: "%.1f per second", fps))
                     if current.playbackRate < 1 && fps < 24 {
-                        Label("Slowing this video holds each frame longer and may look choppy. Use a higher-frame-rate source or a pre-interpolated slow-motion video.", systemImage: "info.circle")
+                        Label("Standard playback holds each source frame longer. Aether prepares an interpolated copy when this Mac and video are supported.", systemImage: "info.circle")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Text("Video speed does not create intermediate frames. Aether's still-image effects animate independently of the video source frame rate.")
+                Text(interpolationStatus)
+                    .font(.caption).foregroundStyle(.secondary)
+                Text("Smooth slow motion is prepared automatically for supported, muted SDR video loops up to 30 seconds. Preparation uses a local cache; your original file stays unchanged.")
                     .font(.caption).foregroundStyle(.secondary)
 
                 if let duration = report?.duration, duration >= 0.5 {
