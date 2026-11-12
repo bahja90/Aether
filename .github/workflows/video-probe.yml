@@ -1,0 +1,24 @@
+name: Diagnose Sakura native playback
+on:
+  push:
+    branches: [diagnose/sakura-native]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch published Sakura fixture
+        run: curl --fail --location --max-time 60 --max-filesize 300000000 https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/sakura-sanctuary-4k.mp4.mp4 -o "$RUNNER_TEMP/sakura-original.mp4"
+      - name: Compile native playback probe
+        run: swiftc -parse-as-library Sources/Aether/Services/OriginalVideoPlayback.swift Packaging/VideoPlaybackProbe.swift -o "$RUNNER_TEMP/video-probe"
+      - name: Compare actual file playback paths
+        run: '"$RUNNER_TEMP/video-probe" "$RUNNER_TEMP/sakura-original.mp4" > probe-results.txt 2>&1; cat probe-results.txt'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sakura-native-probe
+          path: probe-results.txt
+          retention-days: 7
