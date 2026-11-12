@@ -9,6 +9,21 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
+## [0.45] - 2026-11-12
+
+### Added
+
+- Automatic local slow-motion frame interpolation through VideoToolbox on supported Apple hardware with macOS 15.4 or later.
+- Share the retimed playback path between desktop windows and previews. Preserve saved speed/loop settings and original files; prepared derivatives play at 1x to avoid applying speed twice.
+- Debounce speed changes, serialize native sessions, coalesce matching requests across displays, cancel unused preparations, and retain standard playback on failure or unsupported media.
+- Bound prepared loops to 30 source seconds, SDR up to 4K, 60 fps at 4K or 120 fps at 1080p. Use display refresh rate within those limits. Keep a 1 GB local cache with a 512 MB per-copy ceiling and active-copy leases.
+- Preserve original audio playback by using standard playback when unmuted; prepared copies are silent.
+- Add timeline/invalid-input tests, actual movie reader/writer fixture tests, cancellation checks and a hardware-gated native interpolation probe.
+
+### Validation limits
+
+- Machine tests cannot establish visual quality or energy use on the owner's Mac. Motion estimation may introduce artifacts on cuts, occlusions or fast movement. TestFlight acceptance with the owner's sample is still required.
+
 ## [0.44] - 2026-11-12
 
 ### Changed

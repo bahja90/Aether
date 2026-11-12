@@ -6,10 +6,10 @@ Open **AetherEngine.xcodeproj**, not Package.swift, to archive the macOS app.
 2. Open AetherEngine.xcodeproj in Xcode.
 3. In Xcode > Settings > Accounts, sign in with the Apple account that has access to the App Store Connect app.
 4. Select the AetherEngine target > Signing & Capabilities. Choose the developer team that owns App Store Connect app 6832689357; keep automatic signing enabled.
-5. Confirm Bundle Identifier com.bahja90.aether, Version matching VERSION (currently 0.44), and Build 36 or a higher unique build number.
+5. Confirm Bundle Identifier com.bahja90.aether, Version matching VERSION (currently 0.45), and Build 37 or a higher unique build number.
 6. Select the AetherEngine scheme and My Mac. Run and verify image/video imports, wallpaper application, downloads and optional microphone effects under App Sandbox.
 7. Product > Archive. In Organizer, Distribute App > App Store Connect > Upload (or the equivalent App Store Connect distribution flow in your Xcode version).
-8. Allow Apple to process the build. Update the draft version to match VERSION (currently 0.44), then select the new 0.44 build in App Store Connect.
+8. Allow Apple to process the build. Update the draft version to match VERSION (currently 0.45), then select the new 0.45 build in App Store Connect.
 
 Use Apple Distribution signing for the Mac App Store. The separate Developer ID notarization script and downloadable ad-hoc test ZIP are for other distribution workflows.
 

@@ -8,6 +8,7 @@ struct WallpaperMediaView: View {
     var playbackRate: Float = 1
     var scalingMode: WallpaperScalingMode = .fill
     var isPlaybackEnabled = true
+    var onInterpolationStatus: ((String) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -42,6 +43,7 @@ struct WallpaperMediaView: View {
                         url: url,
                         playbackRate: reduceMotion || !preferences.animatePreviews || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
                         scalingMode: scalingMode,
+                        onInterpolationStatus: onInterpolationStatus,
                         loopStart: wallpaper.loopStart,
                         loopEnd: wallpaper.loopEnd,
                         sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
@@ -131,6 +133,7 @@ private struct LoopingVideoView: NSViewRepresentable {
     let url: URL
     let playbackRate: Float
     let scalingMode: WallpaperScalingMode
+    let onInterpolationStatus: ((String) -> Void)?
     let loopStart: Double?
     let loopEnd: Double?
     let sourceSize: CGSize
@@ -143,6 +146,8 @@ private struct LoopingVideoView: NSViewRepresentable {
             loopStart: loopStart,
             loopEnd: loopEnd
         )
+        view.playback.statusChanged = onInterpolationStatus
+        onInterpolationStatus?(view.playback.status)
         view.setScalingMode(scalingMode)
         view.setCrop(crop, sourceSize: sourceSize)
         return view
@@ -164,8 +169,7 @@ private final class LoopingPlayerView: NSView {
     private var mode: WallpaperScalingMode = .fill
     private var crop: CropPosition = .center
     private var sourceSize = CGSize(width: 16, height: 9)
-    private let player = AVQueuePlayer()
-    private var looper: AVPlayerLooper?
+    let playback: SmoothVideoPlayback
     private let playerLayer = AVPlayerLayer()
     private var currentURL: URL
     private var currentLoopStart: Double?
@@ -175,15 +179,14 @@ private final class LoopingPlayerView: NSView {
         currentURL = url
         currentLoopStart = loopStart
         currentLoopEnd = loopEnd
+        playback = SmoothVideoPlayback(url: url, rate: playbackRate, loopStart: loopStart, loopEnd: loopEnd)
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = true
-        player.isMuted = true
-        playerLayer.player = player
+        playerLayer.player = playback.player
         playerLayer.videoGravity = .resizeAspectFill
         layer?.addSublayer(playerLayer)
-        installLooper(url: url, loopStart: loopStart, loopEnd: loopEnd)
-        if playbackRate > 0 { player.playImmediately(atRate: playbackRate) }
+
     }
 
     required init?(coder: NSCoder) { nil }
@@ -209,41 +212,14 @@ private final class LoopingPlayerView: NSView {
         currentURL = url
         currentLoopStart = loopStart
         currentLoopEnd = loopEnd
-        let rate = player.rate
-        installLooper(url: url, loopStart: loopStart, loopEnd: loopEnd)
-        if rate > 0 { player.playImmediately(atRate: rate) }
+        playback.configure(url: url, loopStart: loopStart, loopEnd: loopEnd)
     }
 
-    private func installLooper(url: URL, loopStart: Double?, loopEnd: Double?) {
-        player.pause()
-        looper?.disableLooping()
-        player.removeAllItems()
-        let item = AVPlayerItem(url: url)
-        if let loopStart, let loopEnd, loopEnd > loopStart {
-            let range = CMTimeRange(
-                start: CMTime(seconds: loopStart, preferredTimescale: 600),
-                end: CMTime(seconds: loopEnd, preferredTimescale: 600)
-            )
-            looper = AVPlayerLooper(player: player, templateItem: item, timeRange: range)
-        } else {
-            looper = AVPlayerLooper(player: player, templateItem: item)
-        }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let screen = window?.screen { playback.setDisplayFPS(screen.maximumFramesPerSecond) }
     }
 
-    func setPlaybackRate(_ rate: Float) {
-        guard rate > 0 else {
-            player.pause()
-            return
-        }
-        // SwiftUI can update this view without a speed change. Avoid resetting
-        // AVPlayer's timing on each unrelated update (including buffering).
-        guard player.rate != rate else { return }
-        player.rate = rate
-    }
-
-    func stop() {
-        player.pause()
-        looper?.disableLooping()
-    }
+    func setPlaybackRate(_ rate: Float) { playback.setPlaybackRate(rate) }
+    func stop() { playback.stop() }
 }
-

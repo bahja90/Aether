@@ -1,0 +1,22 @@
+name: Validate frame interpolation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'AetherEngine.xcodeproj/**'
+      - '.github/workflows/interpolation-tests.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run model and video pipeline tests
+        run: swift test
+      - name: Validate release metadata
+        run: python3 Packaging/release-version.py --check
+      - name: Compile App Store archive
+        run: xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration Release -destination 'generic/platform=macOS' -archivePath build/AetherEngine.xcarchive CODE_SIGNING_ALLOWED=NO archive
