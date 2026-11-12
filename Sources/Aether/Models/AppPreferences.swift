@@ -24,11 +24,8 @@ final class AppPreferences: ObservableObject {
             defaults.set(newValue, forKey: "Aether.ShowMenuBar")
         }
     }
-    @Published var sceneFPS: Int { didSet {
-        let valid = Self.validFPS(sceneFPS)
-        if valid != sceneFPS { sceneFPS = valid }
-        defaults.set(valid, forKey: "Aether.SceneFPS")
-    } }
+    /// Frame pacing is automatic; users only choose animation speed.
+    let sceneFPS = 0
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -37,7 +34,7 @@ final class AppPreferences: ObservableObject {
         animatePreviews = defaults.object(forKey: "Aether.AnimatePreviews") == nil ? true : defaults.bool(forKey: "Aether.AnimatePreviews")
         restoreOnLaunch = defaults.object(forKey: "Aether.RestoreOnLaunch") == nil ? true : defaults.bool(forKey: "Aether.RestoreOnLaunch")
         menuBarVisible = defaults.object(forKey: "Aether.ShowMenuBar") == nil ? true : defaults.bool(forKey: "Aether.ShowMenuBar")
-        sceneFPS = Self.validFPS(defaults.object(forKey: "Aether.SceneFPS") as? Int ?? 0)
+        defaults.removeObject(forKey: "Aether.SceneFPS")
     }
 
     /// Zero follows each display, rather than imposing a global refresh ceiling.
@@ -56,6 +53,5 @@ final class AppPreferences: ObservableObject {
         animatePreviews = true
         restoreOnLaunch = true
         showMenuBar = true
-        sceneFPS = 0
     }
 }

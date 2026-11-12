@@ -30,14 +30,13 @@ final class AppPreferencesTests: XCTestCase {
         first.restoreOnLaunch = false
         first.showMenuBar = false
         first.useWallpaperColors = false
-        first.sceneFPS = 60
         let second = AppPreferences(defaults: defaults)
         XCTAssertEqual(second.appearance, .dark)
         XCTAssertFalse(second.animatePreviews)
         XCTAssertFalse(second.restoreOnLaunch)
         XCTAssertFalse(second.showMenuBar)
         XCTAssertFalse(second.useWallpaperColors)
-        XCTAssertEqual(second.sceneFPS, 60)
+        XCTAssertEqual(second.sceneFPS, 0)
     }
 
     func testInvalidSavedPreferencesFallBack() throws {
@@ -48,8 +47,6 @@ final class AppPreferencesTests: XCTestCase {
         defaults.set(999, forKey: "Aether.SceneFPS")
         let preferences = AppPreferences(defaults: defaults)
         XCTAssertEqual(preferences.appearance, .system)
-        XCTAssertEqual(preferences.sceneFPS, 0)
-        preferences.sceneFPS = -1
         XCTAssertEqual(preferences.sceneFPS, 0)
     }
 
@@ -67,15 +64,15 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: "Aether.DisplayAssignments.v1"), "sentinel")
     }
 
-    func testAutomaticAndHighFrameRateLimitsPersist() throws {
+    func testFrameRateIsAutomaticEvenWithAnOlderSavedLimit() throws {
         let name = "Aether.Tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         XCTAssertEqual(AppPreferences(defaults: defaults).sceneFPS, 0)
-        for limit in AppPreferences.frameRateLimits {
-            let preferences = AppPreferences(defaults: defaults)
-            preferences.sceneFPS = limit
-            XCTAssertEqual(AppPreferences(defaults: defaults).sceneFPS, limit)
+        for oldLimit in AppPreferences.frameRateLimits + [999, -1] {
+            defaults.set(oldLimit, forKey: "Aether.SceneFPS")
+            XCTAssertEqual(AppPreferences(defaults: defaults).sceneFPS, 0)
+            XCTAssertNil(defaults.object(forKey: "Aether.SceneFPS"))
         }
     }
 

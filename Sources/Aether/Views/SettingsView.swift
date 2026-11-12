@@ -97,12 +97,8 @@ struct SettingsView: View {
             AudioInputSettingsView()
             Section("Quality") {
                 Toggle("Animate previews", isOn: $preferences.animatePreviews)
-                Picker("Scene frame-rate limit", selection: $preferences.sceneFPS) {
-                    ForEach(AppPreferences.frameRateLimits, id: \.self) { fps in
-                        Text(fps == 0 ? "Auto — Match Display" : "\(fps) fps").tag(fps)
-                    }
-                }
-                Text("Auto follows each display’s refresh rate. Manual limits cannot exceed the display’s maximum. Efficient mode limits desktop scenes to 15 fps. Higher rates use more GPU power.")
+                LabeledContent("Frame rate", value: "Automatic — Match Display")
+                Text("Effects automatically follow each display’s refresh rate at any animation speed. Efficient mode limits desktop effects to 15 fps to save power.")
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Playback quality", selection: $engine.performanceMode) {
                     ForEach(PerformanceMode.allCases) { mode in
