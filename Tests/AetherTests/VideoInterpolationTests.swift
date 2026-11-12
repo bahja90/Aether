@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreImage
+import Metal
 import XCTest
 @testable import Aether
 
@@ -96,7 +97,17 @@ final class VideoInterpolationTests: XCTestCase {
         guard #available(macOS 15.4, *), NativeVideoFrameSynthesizer.isSupported else {
             throw XCTSkip("Runner has no supported VideoToolbox interpolation hardware")
         }
-        let native = try NativeVideoFrameSynthesizer(width: 320, height: 180)
+        guard let device = MTLCreateSystemDefaultDevice(),
+              !device.name.lowercased().contains("paravirtual") else {
+            throw XCTSkip("The VM does not expose the physical Apple video processing engine")
+        }
+        let native: NativeVideoFrameSynthesizer
+        do { native = try NativeVideoFrameSynthesizer(width: 320, height: 180) }
+        catch {
+            let detail = error as NSError
+            print("Native interpolation initialization on \(device.name): \(detail.domain) \(detail.code) \(detail.userInfo)")
+            throw error
+        }
         defer { native.finish() }
         // Test actual processor compatibility using its required input attributes.
         var pool: CVPixelBufferPool?

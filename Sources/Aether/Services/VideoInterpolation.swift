@@ -151,8 +151,8 @@ enum VideoInterpolationRenderer {
         output.alwaysCopiesSampleData = false
         guard reader.canAdd(output) else { throw VideoInterpolationError.media }
         reader.add(output)
-        // Include one preceding frame so non-frame-aligned loop starts can be synthesized.
-        reader.timeRange = CMTimeRange(start: .zero, end: CMTime(seconds: plan.end, preferredTimescale: 60000))
+        // Read from the beginning and retain a following reference beyond the selected
+        // loop end when one exists. Only frames inside the selected range are written.
         let writer = try AVAssetWriter(outputURL: destination, fileType: .mov)
         let bitrate = min(35_000_000, max(2_000_000, Int(Double(plan.width * plan.height * plan.fps) * 0.07)))
         guard Double(bitrate) / 8 * plan.outputDuration < Double(maximumFileBytes) * 0.9 else {
