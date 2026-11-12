@@ -7,10 +7,16 @@ struct SceneLayerEditor: View {
     @Environment(\.openSettings) private var openSettings
     private var current: Wallpaper { library.wallpaper(id: wallpaper.id) ?? wallpaper }
 
+    private var availableLayerKinds: [SceneLayerKind] {
+        SceneLayerKind.allCases.filter { kind in
+            !current.effectiveSceneLayers.contains { $0.kind == kind }
+        }
+    }
+
     var body: some View {
         GroupBox("Scene Layers · Experimental") {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Stack up to four atmospheric layers over your image. Saved automatically; apply the wallpaper to update the desktop.")
+                Text("Add each atmospheric effect once over your image. Saved automatically; apply the wallpaper to update the desktop.")
                     .font(.caption).foregroundStyle(.secondary)
                 ForEach(Array(current.effectiveSceneLayers.enumerated()), id: \.element.id) { index, layer in
                     VStack(alignment: .leading, spacing: 8) {
@@ -33,15 +39,21 @@ struct SceneLayerEditor: View {
                     .padding(10).background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
                 }
                 Menu("Add Layer") {
-                    ForEach(SceneLayerKind.allCases) { kind in
+                    ForEach(availableLayerKinds) { kind in
                         Button(kind.rawValue) {
                             var layers = current.effectiveSceneLayers
+                            guard layers.count < SceneLayer.limit,
+                                  !layers.contains(where: { $0.kind == kind }) else { return }
                             layers.append(SceneLayer(kind: kind))
                             library.setSceneLayers(layers, for: current)
                         }
                     }
                 }
-                .disabled(current.effectiveSceneLayers.count >= SceneLayer.limit)
+                .disabled(availableLayerKinds.isEmpty || current.effectiveSceneLayers.count >= SceneLayer.limit)
+                if availableLayerKinds.isEmpty {
+                    Text("All effects added. Remove a layer to add it again.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 if current.effectiveSceneLayers.contains(where: \.reactsToAudio) {
                     Button("Configure Audio Input in Settings…") { openSettings() }
                     Text("Microphone input is off by default. Enable it explicitly in Settings → Performance. System audio capture is not included.")
