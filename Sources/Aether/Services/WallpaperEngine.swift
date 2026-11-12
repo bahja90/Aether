@@ -230,7 +230,8 @@ final class WallpaperEngine: ObservableObject {
                                   wallpaper: wallpaper, displayID: display.id)
                         return
                     }
-                    if video.isReadyForDisplay {
+                    if video.isReadyForDisplay || video.prepareDecodedPoster() {
+                        video.playback.endFrameProbe()
                         self.pendingWindows.removeValue(forKey: display.id)
                         self.pendingRequests.removeValue(forKey: display.id)
                         self.pendingTasks.removeValue(forKey: display.id)
@@ -533,6 +534,11 @@ final class PlayerDesktopView: NSView {
     private let surface: VideoSurfaceView
     var isReadyForDisplay: Bool { surface.videoLayer.isReadyForDisplay }
     var videoFrame: CGRect { surface.frame }
+    func prepareDecodedPoster() -> Bool {
+        guard let image = playback.decodedSourceFrame() else { return false }
+        surface.showDecodedPoster(image)
+        return true
+    }
     var readinessDescription: String {
         let itemStatus = player.currentItem.map { String($0.status.rawValue) } ?? "none"
         return "Player=\(player.status.rawValue), item=\(itemStatus), rate=\(player.rate), surface=\(Int(surface.bounds.width))×\(Int(surface.bounds.height)), visible=\(window?.isVisible ?? false)."

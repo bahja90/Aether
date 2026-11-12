@@ -24,6 +24,22 @@ final class OriginalVideoPlaybackTests: XCTestCase {
     }
 
     @MainActor
+    func testSourceFrameCanDecodeWithoutAVisibleWindow() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("occluded.mov")
+        try await makeFixture(url)
+        let playback = OriginalVideoPlayback(url: url, loopStart: nil, loopEnd: nil)
+        defer { playback.stop() }
+        var frame: CGImage?
+        try await waitUntil { frame = playback.decodedSourceFrame(); return frame != nil }
+        XCTAssertEqual(frame?.width, 320)
+        XCTAssertEqual(frame?.height, 180)
+        playback.endFrameProbe()
+        XCTAssertTrue(playback.player.currentItem?.outputs.isEmpty ?? true)
+    }
+
+    @MainActor
     func testOriginalAssetAndQueueSurviveUnrelatedUpdates() async throws {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

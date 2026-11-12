@@ -1,11 +1,15 @@
 import AppKit
 import AVFoundation
+import CoreImage
 
 /// Plays the source frames at their recorded timing. No retiming or derived movies.
 @MainActor
 final class OriginalVideoPlayback {
     let player = AVQueuePlayer()
     private var looper: AVPlayerLooper?
+    private var probeItem: AVPlayerItem?
+    private var frameOutput: AVPlayerItemVideoOutput?
+    private let imageContext = CIContext(options: [.cacheIntermediates: false])
     private var source: URL
     private var start: Double?
     private var end: Double?
@@ -39,7 +43,33 @@ final class OriginalVideoPlayback {
 
     func setMuted(_ value: Bool) { player.isMuted = value }
 
+    /// Request one decoded source frame without depending on compositor visibility.
+    /// This is startup validation/poster extraction, never a retiming or interpolation path.
+    func decodedSourceFrame() -> CGImage? {
+        guard let item = player.currentItem else { return nil }
+        if probeItem !== item {
+            endFrameProbe()
+            let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+            item.add(output)
+            probeItem = item
+            frameOutput = output
+        }
+        guard let frameOutput,
+              let buffer = frameOutput.copyPixelBuffer(forItemTime: item.currentTime(), itemTimeForDisplay: nil) else { return nil }
+        let image = CIImage(cvPixelBuffer: buffer)
+        return imageContext.createCGImage(image, from: image.extent)
+    }
+
+    func endFrameProbe() {
+        if let item = probeItem, let output = frameOutput,
+           item.outputs.contains(where: { $0 === output }) { item.remove(output) }
+        probeItem = nil
+        frameOutput = nil
+    }
+
     func stop() {
+        endFrameProbe()
         playing = false
         player.pause()
         looper?.disableLooping()
@@ -48,6 +78,7 @@ final class OriginalVideoPlayback {
     }
 
     private func install() {
+        endFrameProbe()
         player.pause()
         looper?.disableLooping()
         player.removeAllItems()
@@ -68,6 +99,8 @@ final class OriginalVideoPlayback {
 @MainActor
 final class VideoSurfaceView: NSView {
     let videoLayer = AVPlayerLayer()
+    private var posterLayer: CALayer?
+    private var readyObservation: NSKeyValueObservation?
 
     init(player: AVPlayer) {
         super.init(frame: .zero)
@@ -78,6 +111,24 @@ final class VideoSurfaceView: NSView {
         videoLayer.videoGravity = .resize
         videoLayer.backgroundColor = NSColor.clear.cgColor
         videoLayer.isOpaque = false
+        readyObservation = videoLayer.observe(\.isReadyForDisplay, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor in
+                guard let self, self.videoLayer.isReadyForDisplay else { return }
+                self.posterLayer?.removeFromSuperlayer()
+                self.posterLayer = nil
+            }
+        }
+    }
+
+    func showDecodedPoster(_ image: CGImage) {
+        guard !videoLayer.isReadyForDisplay else { return }
+        let poster = CALayer()
+        poster.contents = image
+        poster.contentsGravity = .resize
+        poster.frame = videoLayer.bounds
+        posterLayer?.removeFromSuperlayer()
+        posterLayer = poster
+        videoLayer.addSublayer(poster)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -89,6 +140,7 @@ final class VideoSurfaceView: NSView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         videoLayer.frame = CGRect(origin: .zero, size: newSize)
+        posterLayer?.frame = videoLayer.bounds
         CATransaction.commit()
     }
 }
