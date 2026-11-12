@@ -9,6 +9,7 @@ struct WallpaperAssetReport: Equatable, Sendable {
     var fileSize: Int64
     var codec: String?
     var hasAudio: Bool
+    var nominalFrameRate: Double? = nil
     var warnings: [String]
 
     var resolution: String { "\(pixelWidth) × \(pixelHeight)" }
@@ -19,6 +20,13 @@ struct WallpaperAssetReport: Equatable, Sendable {
         ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
     }
     var isReady: Bool { warnings.isEmpty }
+
+    // An estimate for constant-rate sources, not a measured render/decode rate.
+    func estimatedFrameRate(at playbackRate: Float) -> Double? {
+        guard let nominalFrameRate, nominalFrameRate.isFinite, nominalFrameRate > 0,
+              playbackRate.isFinite, playbackRate > 0 else { return nil }
+        return nominalFrameRate * Double(playbackRate)
+    }
 }
 
 enum WallpaperAssetInspector {
@@ -52,6 +60,7 @@ enum WallpaperAssetInspector {
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {
             throw InspectionFailure.unreadableMedia
         }
+        let nominalFrameRate = try await track.load(.nominalFrameRate)
         let naturalSize = try await track.load(.naturalSize)
         let transform = try await track.load(.preferredTransform)
         let transformed = naturalSize.applying(transform)
@@ -80,6 +89,7 @@ enum WallpaperAssetInspector {
             fileSize: fileSize,
             codec: codec,
             hasAudio: !audioTracks.isEmpty,
+            nominalFrameRate: nominalFrameRate.isFinite && nominalFrameRate > 0 ? Double(nominalFrameRate) : nil,
             warnings: warnings
         )
     }
@@ -113,3 +123,4 @@ private enum InspectionFailure: LocalizedError {
         }
     }
 }
+

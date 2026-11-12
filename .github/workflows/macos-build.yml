@@ -17,11 +17,21 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Show toolchain
         run: |
           xcodebuild -version
           swift --version
+
+      - name: Verify release version consistency
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 Packaging/release-version.py --check --previous "$(git show HEAD^:VERSION | tr -d '[:space:]')"
+          else
+            python3 Packaging/release-version.py --check
+          fi
 
       - name: Read version
         run: |
@@ -96,3 +106,4 @@ jobs:
           path: build/Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64.zip
           if-no-files-found: error
           retention-days: 14
+

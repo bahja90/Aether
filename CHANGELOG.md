@@ -9,6 +9,19 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Signed distribution, notarization, and production update hosting
 - Accounts, payments, cloud sync, and an online premium catalog
 
+## [0.44] - 2026-11-12
+
+### Changed
+
+- Advance marketing version and Xcode archive build together: 0.44 (36). Add a release-version command and CI consistency checks.
+- Wallpaper Studio reports the source video's nominal frame rate and estimated motion frames at the selected speed, with guidance for low-cadence slow motion. These are estimates, not measured display performance.
+- Avoid redundant preview player rate writes on unrelated SwiftUI updates.
+
+### Limitations
+
+- Video playback does not synthesize intermediate frames. Arbitrary-speed motion interpolation is not implemented; a source clip is needed to distinguish source cadence from decoding stalls.
+- The owner's new per-category still-image collection has not been supplied or integrated yet.
+
 ## [0.43] - 2026-11-07
 
 ### Verified build evidence
@@ -259,3 +272,4 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Local static image and animated video importing
 - Seamless animated playback and speed controls
 - Initial desktop wallpaper window engine
+

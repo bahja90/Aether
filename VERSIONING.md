@@ -1,25 +1,18 @@
 # Versioning policy
 
-Aether uses a simple owner-defined development sequence.
+Every user-facing app update advances the product version: 0.43 → 0.44 → 0.45.
+The build number also increases because Apple requires it to identify uploaded binaries.
+A retry of the same release may increase only its build; a new feature/fix update must advance the product version too.
 
-- `0.3` — Core Complete baseline
-- `0.31` — first approved update after `0.3`
-- `0.32`, `0.33`, and so on — subsequent approved publishes
-- `1.0` — first production-ready, signed, and notarized release
+Before each release batch, run:
 
-The version is treated as a sequence label rather than conventional semantic versioning. After `0.39`, continue with `0.40`; do not shorten it to `0.4`, because `0.4` would be interpreted as an earlier sequence value by standard version comparison.
+```sh
+python3 Packaging/release-version.py --next
+python3 Packaging/release-version.py --check
+```
 
-The root `VERSION` file is the single source of truth for the marketing version. GitHub Actions uses its unique workflow run number as `CFBundleVersion`, so every compiled artifact has a monotonically increasing build identifier.
+The release command advances VERSION, both Xcode marketing versions, both Xcode build numbers and the packaged Info.plist together. Never use floating-point arithmetic for version labels: after 0.49 comes 0.50. VERSION is the marketing-version source of truth. CI rejects inconsistent release metadata. SwiftPM CI artifacts retain a unique workflow-run build identifier; Xcode archives use CURRENT_PROJECT_VERSION.
 
-Release tags mirror the product version, such as `v0.3`, `v0.31`, and `v1.0`. Tags are created only after a successful build and approval.
+Update CHANGELOG.md and the App Store Connect version field to the same product version before selecting the new uploaded build. Existing uploaded binaries cannot be relabeled. TestFlight groups need the new version/build assigned or automatic distribution enabled.
 
-Every approved feature batch must:
-
-1. Update `VERSION` when the product version changes.
-2. Update `CHANGELOG.md` before the consolidated commit.
-3. Produce an artifact named with version, build, and architecture.
-4. Display both marketing version and build number in Aether Settings.
-
-## Build authorization
-
-Normal repository pushes do not compile the app. After the owner approves a publish, the consolidated release commit includes `[release-build]` in its message. That marker authorizes exactly one GitHub Actions artifact build for that publish. Manual workflow dispatch remains available for an explicitly approved rerun.
+Release tags mirror the product version and are created only after successful validation. Each approved release commit includes [release-build] to authorize one macOS artifact workflow. Normal source-only pushes do not compile the app; manual dispatch can rerun validation.

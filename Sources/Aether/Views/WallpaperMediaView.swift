@@ -235,9 +235,9 @@ private final class LoopingPlayerView: NSView {
             player.pause()
             return
         }
-        if player.timeControlStatus != .playing {
-            player.play()
-        }
+        // SwiftUI can update this view without a speed change. Avoid resetting
+        // AVPlayer's timing on each unrelated update (including buffering).
+        guard player.rate != rate else { return }
         player.rate = rate
     }
 
@@ -246,3 +246,4 @@ private final class LoopingPlayerView: NSView {
         looper?.disableLooping()
     }
 }
+

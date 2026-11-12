@@ -262,6 +262,9 @@ private struct WallpaperStudioEditor: View {
                     if let duration = report.durationLabel {
                         LabeledContent("Duration", value: duration)
                     }
+                    if let fps = report.nominalFrameRate {
+                        LabeledContent("Source frame rate", value: String(format: "%.2f fps", fps))
+                    }
                     if let codec = report.codec {
                         LabeledContent("Format", value: codec)
                     }
@@ -297,6 +300,16 @@ private struct WallpaperStudioEditor: View {
                         engine.setRate(rate, for: current.id)
                     }
                 ), in: 0.25...2, step: 0.05)
+
+                if let fps = report?.estimatedFrameRate(at: current.playbackRate) {
+                    LabeledContent("Estimated motion frames", value: String(format: "%.1f per second", fps))
+                    if current.playbackRate < 1 && fps < 24 {
+                        Label("Slowing this video holds each frame longer and may look choppy. Use a higher-frame-rate source or a pre-interpolated slow-motion video.", systemImage: "info.circle")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Text("Video speed does not create intermediate frames. Aether's still-image effects animate independently of the video source frame rate.")
+                    .font(.caption).foregroundStyle(.secondary)
 
                 if let duration = report?.duration, duration >= 0.5 {
                     LabeledContent("Loop start", value: timeLabel(loopStart))
@@ -413,3 +426,4 @@ private enum PosterFailure: LocalizedError {
     case encoding
     var errorDescription: String? { "Aether could not encode the poster frame." }
 }
+

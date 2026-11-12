@@ -5,6 +5,8 @@ on:
     paths:
       - 'AetherEngine.xcodeproj/**'
       - 'Packaging/AppStore*'
+      - 'Packaging/release-version.py'
+      - 'VERSION'
       - '.github/workflows/appstore-archive.yml'
   workflow_dispatch:
 permissions:
@@ -14,6 +16,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Verify release version consistency
+        run: python3 Packaging/release-version.py --check
       - name: Validate project and property lists
         run: |
           plutil -lint AetherEngine.xcodeproj/project.pbxproj Packaging/AppStore-Info.plist Packaging/AppStore.entitlements
@@ -45,3 +49,4 @@ jobs:
           name: AetherEngine-archive-log
           path: archive.log
           if-no-files-found: ignore
+
