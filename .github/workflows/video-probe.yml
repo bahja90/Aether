@@ -7,18 +7,25 @@ permissions:
 jobs:
   probe:
     runs-on: macos-15
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Fetch published Sakura fixture
         run: curl --fail --location --max-time 60 --max-filesize 300000000 https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/sakura-sanctuary-4k.mp4.mp4 -o "$RUNNER_TEMP/sakura-original.mp4"
       - name: Compile native playback probe
         run: swiftc -parse-as-library Sources/Aether/Services/OriginalVideoPlayback.swift Packaging/VideoPlaybackProbe.swift -o "$RUNNER_TEMP/video-probe"
-      - name: Compare actual file playback paths
-        run: '"$RUNNER_TEMP/video-probe" "$RUNNER_TEMP/sakura-original.mp4" > probe-results.txt 2>&1; cat probe-results.txt'
+      - name: Prepare compatibility variants
+        run: |
+          if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
+          ffmpeg -y -v error -i "$RUNNER_TEMP/sakura-original.mp4" -map 0:v:0 -c:v copy -tag:v hvc1 -movflags +faststart "$RUNNER_TEMP/sakura-hvc1.mp4"
+          ffmpeg -y -v error -i "$RUNNER_TEMP/sakura-original.mp4" -map 0:v:0 -vf 'scale=in_range=full:out_range=tv,format=yuv420p' -c:v libx264 -preset fast -crf 18 -profile:v high -level:v 5.1 -tag:v avc1 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart -an "$RUNNER_TEMP/sakura-h264.mp4"
+      - name: Test lossless HEVC remux
+        run: '"$RUNNER_TEMP/video-probe" "$RUNNER_TEMP/sakura-hvc1.mp4" --no-export > hvc1-results.txt 2>&1; cat hvc1-results.txt'
+      - name: Test H264 compatibility encoding
+        run: '"$RUNNER_TEMP/video-probe" "$RUNNER_TEMP/sakura-h264.mp4" --no-export > h264-results.txt 2>&1; cat h264-results.txt'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sakura-native-probe
-          path: probe-results.txt
+          name: sakura-compatibility-probes
+          path: '*-results.txt'
           retention-days: 7

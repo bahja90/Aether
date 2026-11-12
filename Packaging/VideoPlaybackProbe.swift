@@ -25,7 +25,7 @@ struct VideoPlaybackProbe {
         await original("original-unlimited", source, limited: false)
         await plain("plain-player", source)
         let converted = source.deletingLastPathComponent().appendingPathComponent("sakura-native-h264.mp4")
-        if let exporter = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1920x1080) {
+        if !CommandLine.arguments.contains("--no-export"), let exporter = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1920x1080) {
             exporter.outputURL = converted
             exporter.outputFileType = .mp4
             await exporter.export()
