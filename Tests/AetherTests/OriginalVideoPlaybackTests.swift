@@ -14,6 +14,7 @@ final class OriginalVideoPlaybackTests: XCTestCase {
         let originalBytes = try Data(contentsOf: source)
         let playback = OriginalVideoPlayback(url: source, loopStart: nil, loopEnd: nil)
         defer { playback.stop() }
+        try await waitUntil { playback.player.currentItem != nil }
         let item = try XCTUnwrap(playback.player.currentItem)
         XCTAssertEqual((item.asset as? AVURLAsset)?.url, source)
         playback.configure(url: source, loopStart: nil, loopEnd: nil)
