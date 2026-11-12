@@ -71,6 +71,10 @@ final class OriginalVideoPlaybackTests: XCTestCase {
         movie.contentOrigin = .personal
         XCTAssertTrue(engine.apply(movie, to: display, scalingMode: .fill, displayManager: displays))
         XCTAssertEqual(engine.assignments[display.id]?.wallpaperID, still.id)
+        // Repeated automation/Apply requests must not restart a decoder that is warming up.
+        for _ in 0..<5 {
+            XCTAssertTrue(engine.apply(movie, to: display, scalingMode: .fill, displayManager: displays))
+        }
         try await waitUntil { engine.assignments[display.id]?.wallpaperID == movie.id }
         XCTAssertEqual(engine.assignments[display.id]?.playbackRate, 1)
         XCTAssertNil(engine.playbackIssue)

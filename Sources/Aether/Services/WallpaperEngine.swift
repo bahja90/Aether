@@ -54,7 +54,15 @@ final class WallpaperEngine: ObservableObject {
 
     private var desktopWindows: [String: NSWindow] = [:]
     private var pendingWindows: [String: NSWindow] = [:]
-    private var pendingWallpapers: [String: UUID] = [:]
+    private struct PendingVideoRequest: Equatable {
+        let wallpaperID: UUID
+        let url: URL
+        let mode: WallpaperScalingMode
+        let crop: CropPosition
+        let loopStart: Double?
+        let loopEnd: Double?
+    }
+    private var pendingRequests: [String: PendingVideoRequest] = [:]
     private var pendingTasks: [String: Task<Void, Never>] = [:]
     private var watermarkViews: [String: WallpaperWatermarkView] = [:]
     private var purchaseObserver: AnyCancellable?
@@ -171,6 +179,10 @@ final class WallpaperEngine: ObservableObject {
 
         let savedCrop = assignments[display.id].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil }
         let crop = cropPosition ?? savedCrop ?? .center
+        let request = PendingVideoRequest(wallpaperID: wallpaper.id, url: url, mode: scalingMode,
+                                          crop: crop, loopStart: wallpaper.loopStart, loopEnd: wallpaper.loopEnd)
+        // Automation may repeat a request while a decoder is warming up. Do not starve it.
+        if pendingRequests[display.id] == request { return true }
         cancelPendingWallpaper(on: display.id)
         let window = makeDesktopWindow(for: screen)
         if wallpaper.usesScene,
@@ -198,7 +210,7 @@ final class WallpaperEngine: ObservableObject {
             video.playback.setMuted(true)
             window.contentView?.layoutSubtreeIfNeeded()
             pendingWindows[display.id] = window
-            pendingWallpapers[display.id] = wallpaper.id
+            pendingRequests[display.id] = request
             status = "Preparing video on \(display.name)…"
             pendingTasks[display.id] = Task { [weak self, weak window, weak video] in
                 for _ in 0..<400 {
@@ -212,7 +224,7 @@ final class WallpaperEngine: ObservableObject {
                     }
                     if video.isReadyForDisplay {
                         self.pendingWindows.removeValue(forKey: display.id)
-                        self.pendingWallpapers.removeValue(forKey: display.id)
+                        self.pendingRequests.removeValue(forKey: display.id)
                         self.pendingTasks.removeValue(forKey: display.id)
                         video.playback.setMuted(self.isMuted)
                         self.finishApply(wallpaper, window: window, screen: screen, display: display,
@@ -236,7 +248,7 @@ final class WallpaperEngine: ObservableObject {
 
     private func cancelPendingWallpaper(on displayID: String) {
         pendingTasks.removeValue(forKey: displayID)?.cancel()
-        pendingWallpapers.removeValue(forKey: displayID)
+        pendingRequests.removeValue(forKey: displayID)
         if let window = pendingWindows.removeValue(forKey: displayID) { closeDesktopWindow(window) }
     }
 
@@ -392,7 +404,7 @@ final class WallpaperEngine: ObservableObject {
 
     func removeAssignments(for wallpaperID: UUID) {
         let displayIDs = Set(assignments.values.filter { $0.wallpaperID == wallpaperID }.map(\.displayID))
-            .union(pendingWallpapers.filter { $0.value == wallpaperID }.map(\.key))
+            .union(pendingRequests.filter { $0.value.wallpaperID == wallpaperID }.map(\.key))
         for displayID in displayIDs {
             removeWallpaper(from: displayID, preservingAssignment: false)
         }
@@ -559,3 +571,5 @@ private final class ImageDesktopView: NSView {
         imageLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }
+
+
