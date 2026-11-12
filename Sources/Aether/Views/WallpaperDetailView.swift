@@ -26,7 +26,7 @@ struct WallpaperDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ZStack(alignment: .topTrailing) {
-                    WallpaperMediaView(wallpaper: preview, playbackRate: current.playbackRate, scalingMode: scalingMode)
+                    WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
                         .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
                         .frame(maxHeight: 320)
                         .frame(maxWidth: .infinity)
@@ -117,39 +117,6 @@ struct WallpaperDetailView: View {
                 if current.kind == .staticImage, current.playableURL != nil {
                     SceneLayerEditor(wallpaper: current)
 
-                }
-
-                if current.kind == .animated || current.usesScene {
-                    GroupBox("Motion") {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Label("Playback speed", systemImage: "speedometer")
-                                Spacer()
-                                Text(String(format: "%.2f×", current.playbackRate)).monospacedDigit()
-                            }
-                            Slider(value: Binding(
-                                get: { Double(current.playbackRate) },
-                                set: { value in
-                                    let rate = Float(value)
-                                    library.setPlaybackRate(rate, for: current)
-                                    engine.setRate(rate, for: current.id)
-                                }
-                            ), in: 0.25...2, step: 0.05)
-                            HStack {
-                                Text("0.25×")
-                                Spacer()
-                                Button("Reset to 1×") {
-                                    library.setPlaybackRate(1, for: current)
-                                    engine.setRate(1, for: current.id)
-                                }
-                                Spacer()
-                                Text("2×")
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        }
-                        .padding(.top, 4)
-                    }
                 }
 
                 if current.sourceURL != nil {
@@ -261,4 +228,3 @@ struct WallpaperDetailView: View {
         scalingMode = assignment.scalingMode
     }
 }
-

@@ -43,6 +43,9 @@ jobs:
       - name: Run model tests
         run: swift test
 
+      - name: Compile App Store archive
+        run: xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration Release -destination 'generic/platform=macOS' -archivePath build/AetherEngine.xcarchive CODE_SIGNING_ALLOWED=NO archive
+
       - name: Build Apple Silicon release
         run: swift build --configuration release --arch arm64
 
@@ -106,5 +109,3 @@ jobs:
           path: build/Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64.zip
           if-no-files-found: error
           retention-days: 14
-
-

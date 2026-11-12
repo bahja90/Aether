@@ -5,10 +5,8 @@ import SwiftUI
 struct WallpaperMediaView: View {
     @EnvironmentObject private var preferences: AppPreferences
     let wallpaper: Wallpaper
-    var playbackRate: Float = 1
     var scalingMode: WallpaperScalingMode = .fill
     var isPlaybackEnabled = true
-    var onInterpolationStatus: ((String) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -30,7 +28,7 @@ struct WallpaperMediaView: View {
             if let url = mediaURL {
                 if wallpaper.usesScene {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
-                                 mode: scalingMode, speed: playbackRate,
+                                 mode: scalingMode, speed: 1,
                                  playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,
                                  fps: preferences.sceneFPS, crop: wallpaper.cropPosition ?? .center,
                                  layers: wallpaper.effectiveSceneLayers)
@@ -41,9 +39,7 @@ struct WallpaperMediaView: View {
                     } else {
                     LoopingVideoView(
                         url: url,
-                        playbackRate: reduceMotion || !preferences.animatePreviews || !isPlaybackEnabled || scenePhase != .active ? 0 : playbackRate,
                         scalingMode: scalingMode,
-                        onInterpolationStatus: onInterpolationStatus,
                         loopStart: wallpaper.loopStart,
                         loopEnd: wallpaper.loopEnd,
                         sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
@@ -133,9 +129,7 @@ private struct ScenePreview: NSViewRepresentable {
 
 private struct LoopingVideoView: NSViewRepresentable {
     let url: URL
-    let playbackRate: Float
     let scalingMode: WallpaperScalingMode
-    let onInterpolationStatus: ((String) -> Void)?
     let loopStart: Double?
     let loopEnd: Double?
     let sourceSize: CGSize
@@ -144,12 +138,9 @@ private struct LoopingVideoView: NSViewRepresentable {
     func makeNSView(context: Context) -> LoopingPlayerView {
         let view = LoopingPlayerView(
             url: url,
-            playbackRate: playbackRate,
             loopStart: loopStart,
             loopEnd: loopEnd
         )
-        view.playback.statusChanged = onInterpolationStatus
-        onInterpolationStatus?(view.playback.status)
         view.setScalingMode(scalingMode)
         view.setCrop(crop, sourceSize: sourceSize)
         return view
@@ -159,7 +150,6 @@ private struct LoopingVideoView: NSViewRepresentable {
         view.setScalingMode(scalingMode)
         view.setCrop(crop, sourceSize: sourceSize)
         view.configureIfNeeded(url: url, loopStart: loopStart, loopEnd: loopEnd)
-        view.setPlaybackRate(playbackRate)
     }
 
     static func dismantleNSView(_ view: LoopingPlayerView, coordinator: ()) {
@@ -171,17 +161,17 @@ private final class LoopingPlayerView: NSView {
     private var mode: WallpaperScalingMode = .fill
     private var crop: CropPosition = .center
     private var sourceSize = CGSize(width: 16, height: 9)
-    let playback: SmoothVideoPlayback
+    let playback: OriginalVideoPlayback
     private let playerLayer = AVPlayerLayer()
     private var currentURL: URL
     private var currentLoopStart: Double?
     private var currentLoopEnd: Double?
 
-    init(url: URL, playbackRate: Float, loopStart: Double?, loopEnd: Double?) {
+    init(url: URL, loopStart: Double?, loopEnd: Double?) {
         currentURL = url
         currentLoopStart = loopStart
         currentLoopEnd = loopEnd
-        playback = SmoothVideoPlayback(url: url, rate: playbackRate, loopStart: loopStart, loopEnd: loopEnd)
+        playback = OriginalVideoPlayback(url: url, loopStart: loopStart, loopEnd: loopEnd)
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = true
@@ -217,12 +207,6 @@ private final class LoopingPlayerView: NSView {
         playback.configure(url: url, loopStart: loopStart, loopEnd: loopEnd)
     }
 
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        if let screen = window?.screen { playback.setDisplayFPS(screen.maximumFramesPerSecond) }
-    }
-
-    func setPlaybackRate(_ rate: Float) { playback.setPlaybackRate(rate) }
     func stop() { playback.stop() }
 }
 

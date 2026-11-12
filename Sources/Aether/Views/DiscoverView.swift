@@ -216,7 +216,7 @@ private struct FeaturedCard: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            WallpaperMediaView(wallpaper: wallpaper, playbackRate: wallpaper.playbackRate)
+            WallpaperMediaView(wallpaper: wallpaper)
             LinearGradient(colors: [.black.opacity(0.72), .clear], startPoint: .bottomLeading, endPoint: .topTrailing)
             VStack(alignment: .leading, spacing: 8) {
                 Text("FEATURED COLLECTION").font(.caption.bold()).tracking(1.4)
@@ -252,7 +252,7 @@ struct WallpaperCard: View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .topTrailing) {
                 WallpaperMediaView(
-                    wallpaper: wallpaper, playbackRate: wallpaper.playbackRate,
+                    wallpaper: wallpaper,
                     isPlaybackEnabled: library.previewedWallpaper?.id == wallpaper.id
                 )
                     .aspectRatio(16 / 10, contentMode: .fit)
@@ -282,4 +282,3 @@ struct WallpaperCard: View {
         .contentShape(Rectangle())
     }
 }
-

@@ -1,3 +1,10 @@
+# 0.47
+
+- Remove video playback speed controls and the experimental frame interpolation pipeline. Desktop videos and previews always use their original timing, including previously saved slow-motion assignments.
+- Keep the current wallpaper until a replacement video has a decoded frame ready. Failed or timed-out replacements show a recovery error rather than hiding the desktop with a black surface.
+- Cancel superseded video applications and pending windows on Stop, display removal, or deleting the wallpaper. Keep trimming, looping, pause policies and audio controls.
+- Compile the App Store Xcode archive as part of release validation.
+
 # 0.46
 
 - Replaced bundled concepts with the R2 collection: 16 high-resolution stills and Sakura Sanctuary video.
@@ -293,5 +300,3 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Local static image and animated video importing
 - Seamless animated playback and speed controls
 - Initial desktop wallpaper window engine
-
-
