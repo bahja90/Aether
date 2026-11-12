@@ -1,3 +1,4 @@
+import AppKit
 import AVFoundation
 
 /// Plays the source frames at their recorded timing. No retiming or derived movies.
@@ -60,5 +61,34 @@ final class OriginalVideoPlayback {
             looper = AVPlayerLooper(player: player, templateItem: item)
         }
         if playing { player.playImmediately(atRate: 1) }
+    }
+}
+
+/// A layer-hosting view: AppKit must not cache a blank backing store over AVPlayer's content.
+@MainActor
+final class VideoSurfaceView: NSView {
+    let videoLayer = AVPlayerLayer()
+
+    init(player: AVPlayer) {
+        super.init(frame: .zero)
+        // Assign the root first to select layer-hosting, rather than layer-backed, drawing.
+        layer = videoLayer
+        wantsLayer = true
+        videoLayer.player = player
+        videoLayer.videoGravity = .resize
+        videoLayer.backgroundColor = NSColor.clear.cgColor
+        videoLayer.isOpaque = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+    override var isOpaque: Bool { false }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        // Submit explicit geometry even before Auto Layout or a visible window's first layout pass.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        videoLayer.frame = CGRect(origin: .zero, size: newSize)
+        CATransaction.commit()
     }
 }

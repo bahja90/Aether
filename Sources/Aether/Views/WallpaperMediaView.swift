@@ -162,7 +162,7 @@ private final class LoopingPlayerView: NSView {
     private var crop: CropPosition = .center
     private var sourceSize = CGSize(width: 16, height: 9)
     let playback: OriginalVideoPlayback
-    private let playerLayer = AVPlayerLayer()
+    private let surface: VideoSurfaceView
     private var currentURL: URL
     private var currentLoopStart: Double?
     private var currentLoopEnd: Double?
@@ -172,27 +172,32 @@ private final class LoopingPlayerView: NSView {
         currentLoopStart = loopStart
         currentLoopEnd = loopEnd
         playback = OriginalVideoPlayback(url: url, loopStart: loopStart, loopEnd: loopEnd)
+        surface = VideoSurfaceView(player: playback.player)
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = true
-        playerLayer.player = playback.player
-        playerLayer.videoGravity = .resizeAspectFill
-        layer?.addSublayer(playerLayer)
+        addSubview(surface)
 
     }
 
     required init?(coder: NSCoder) { nil }
 
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        layoutVideo()
+    }
     override func layout() {
         super.layout()
+        layoutVideo()
+    }
+    private func layoutVideo() {
         let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
-        playerLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
+        surface.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 
     func setScalingMode(_ mode: WallpaperScalingMode) {
         self.mode = mode
         needsLayout = true
-        playerLayer.videoGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
     }
 
     func setCrop(_ position: CropPosition, sourceSize: CGSize) {

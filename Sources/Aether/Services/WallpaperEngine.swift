@@ -205,10 +205,18 @@ final class WallpaperEngine: ObservableObject {
             window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: scalingMode, crop: crop)
         }
         if let video = window.contentView as? PlayerDesktopView {
-            // Never put an opaque, undecoded video surface over a working wallpaper.
-            // The candidate stays hidden and muted until a real frame is available.
+            // A transparent on-screen candidate lets WindowServer attach the video surface.
+            // Its empty player layer shows the previous wallpaper through it until decoding starts.
             video.playback.setMuted(true)
-            window.contentView?.layoutSubtreeIfNeeded()
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            video.frame = CGRect(origin: .zero, size: screen.frame.size)
+            video.layout()
+            if let previous = desktopWindows[display.id] {
+                window.order(.above, relativeTo: previous.windowNumber)
+            } else { window.orderBack(nil) }
+            window.displayIfNeeded()
+            CATransaction.flush()
             pendingWindows[display.id] = window
             pendingRequests[display.id] = request
             status = "Preparing video on \(display.name)…"
@@ -235,9 +243,11 @@ final class WallpaperEngine: ObservableObject {
                     catch { return }
                 }
                 guard let self, let window, self.pendingWindows[display.id] === window else { return }
+                let detail = video?.readinessDescription ?? "Video view unavailable"
                 self.cancelPendingWallpaper(on: display.id)
-                self.fail("No video frame became available. The previous wallpaper was kept. Try another video format.",
+                self.fail("Video did not become ready. The previous wallpaper was kept. Export diagnostics from Settings for details.",
                           wallpaper: wallpaper, displayID: display.id)
+                Task { await DiagnosticsService.shared.record("Video readiness timeout: " + detail) }
             }
         } else {
             finishApply(wallpaper, window: window, screen: screen, display: display,
@@ -255,6 +265,8 @@ final class WallpaperEngine: ObservableObject {
     private func finishApply(_ wallpaper: Wallpaper, window: NSWindow, screen: NSScreen,
                              display: DisplayProfile, scalingMode: WallpaperScalingMode,
                              crop: CropPosition, recordHistory: Bool) {
+        window.isOpaque = true
+        window.backgroundColor = .black
         let previousAssignment = assignments[display.id]
         closeRetiringWindow(on: display.id)
         let previousWindow = desktopWindows[display.id]
@@ -478,7 +490,7 @@ final class WallpaperEngine: ObservableObject {
         loopStart: Double?, loopEnd: Double?, sourceSize: CGSize, crop: CropPosition
     ) {
         let playback = OriginalVideoPlayback(url: url, loopStart: loopStart, loopEnd: loopEnd,
-            muted: isMuted,
+            muted: true,
             configureItem: { [weak self] item in self?.configure(item: item) })
         window.contentView = PlayerDesktopView(playback: playback, mode: mode, sourceSize: sourceSize, crop: crop)
     }
@@ -515,11 +527,16 @@ final class WallpaperEngine: ObservableObject {
     }
 }
 
-private final class PlayerDesktopView: NSView {
+final class PlayerDesktopView: NSView {
     let playback: OriginalVideoPlayback
     var player: AVQueuePlayer { playback.player }
-    private let playerLayer = AVPlayerLayer()
-    var isReadyForDisplay: Bool { playerLayer.isReadyForDisplay }
+    private let surface: VideoSurfaceView
+    var isReadyForDisplay: Bool { surface.videoLayer.isReadyForDisplay }
+    var videoFrame: CGRect { surface.frame }
+    var readinessDescription: String {
+        let itemStatus = player.currentItem.map { String($0.status.rawValue) } ?? "none"
+        return "Player=\(player.status.rawValue), item=\(itemStatus), rate=\(player.rate), surface=\(Int(surface.bounds.width))×\(Int(surface.bounds.height)), visible=\(window?.isVisible ?? false)."
+    }
     private let mode: WallpaperScalingMode
     private let sourceSize: CGSize
     private let crop: CropPosition
@@ -527,22 +544,29 @@ private final class PlayerDesktopView: NSView {
     init(playback: OriginalVideoPlayback, mode: WallpaperScalingMode, sourceSize: CGSize, crop: CropPosition) {
         self.mode = mode; self.sourceSize = sourceSize; self.crop = crop
         self.playback = playback
+        surface = VideoSurfaceView(player: playback.player)
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = true
-        playerLayer.player = player
-        playerLayer.videoGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
-        layer?.addSublayer(playerLayer)
+        layer?.backgroundColor = NSColor.clear.cgColor
+        addSubview(surface)
     }
 
     required init?(coder: NSCoder) { nil }
     func stop() {
         playback.stop()
     }
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        layoutVideo()
+    }
     override func layout() {
         super.layout()
+        layoutVideo()
+    }
+    private func layoutVideo() {
         let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
-        playerLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
+        surface.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }
 
@@ -571,5 +595,3 @@ private final class ImageDesktopView: NSView {
         imageLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }
-
-
