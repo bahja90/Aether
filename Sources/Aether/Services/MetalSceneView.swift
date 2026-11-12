@@ -13,15 +13,19 @@ final class MetalSceneView: MTKView {
         center.removeObserver(self, name: NSWindow.didChangeScreenNotification, object: nil)
         center.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
         if let window {
-            center.addObserver(self, selector: #selector(refreshFrameRate),
+            center.addObserver(self, selector: #selector(screenDidChange(_:)),
                                name: NSWindow.didChangeScreenNotification, object: window)
-            center.addObserver(self, selector: #selector(refreshFrameRate),
+            center.addObserver(self, selector: #selector(screenDidChange(_:)),
                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
         }
         refreshFrameRate()
     }
 
-    @objc private func refreshFrameRate() {
+    @objc private func screenDidChange(_ notification: Notification) {
+        refreshFrameRate()
+    }
+
+    private func refreshFrameRate() {
         let maximum = window?.screen?.maximumFramesPerSecond ?? 60
         preferredFramesPerSecond = AppPreferences.sceneFrameRate(limit: frameRateLimit, displayMaximum: maximum)
     }
