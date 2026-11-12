@@ -115,23 +115,7 @@ struct WallpaperDetailView: View {
 
                 if current.kind == .staticImage, current.playableURL != nil {
                     SceneLayerEditor(wallpaper: current)
-                    GroupBox("Single-Effect Preset · Beta") {
-                        VStack(alignment: .leading, spacing: 6) {
-                        Text("Choosing a preset replaces custom scene layers.").font(.caption).foregroundStyle(.secondary)
-                        Picker("Atmosphere", selection: Binding(
-                            get: { current.sceneEffect ?? .none },
-                            set: { effect in
-                                library.setSceneEffect(effect, for: current)
-                                refreshAppliedScene()
-                            }
-                        )) {
-                            ForEach(SceneEffect.allCases) { effect in
-                                Text(effect.rawValue).tag(effect)
-                            }
-                        }
-                        .padding(.top, 4)
-                        }
-                    }
+
                 }
 
                 if current.kind == .animated || current.usesScene {
@@ -239,13 +223,6 @@ struct WallpaperDetailView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("The imported file moves to Trash. The bundled catalog and your original source file are unchanged.")
-        }
-    }
-
-    private func refreshAppliedScene() {
-        for assignment in Array(engine.assignments.values) where assignment.wallpaperID == current.id {
-            guard let display = displays.displays.first(where: { $0.id == assignment.displayID }) else { continue }
-            engine.apply(current, to: display, scalingMode: assignment.scalingMode, displayManager: displays)
         }
     }
 
