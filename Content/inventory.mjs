@@ -24,7 +24,7 @@ else {
 if (manifest.version !== 3 || !Array.isArray(manifest.wallpapers) || manifest.wallpapers.length > 1000) throw new Error('Unsupported catalog');
 const ids = new Set();
 for (const item of manifest.wallpapers) {
-  if (ids.has(item.id) || !item.id || !item.remoteAsset || !item.variants?.length) throw new Error('Invalid or duplicate catalog item');
+  if (ids.has(item.id) || !/^[0-9a-f-]{36}$/i.test(item.id) || !item.remoteAsset || !item.variants?.length || typeof item.title !== 'string' || item.title.length > 200 || typeof item.category !== 'string') throw new Error('Invalid or duplicate catalog item');
   ids.add(item.id);
   for (const url of [item.remoteAsset.url, item.remoteAsset.thumbnailURL]) {
     const parsed = new URL(url);
@@ -78,6 +78,7 @@ for (const item of rows) {
   ]);
 }
 const last = Math.max(1, rows.length) + 8;
+const literalText = matrix => matrix.map(row => row.map(value => typeof value === 'string' && value.startsWith('=') ? "'" + value : value));
 function base(sheet, endColumn, widths) {
   sheet.showGridLines = false;
   sheet.tabColor = '#514174';
@@ -109,7 +110,7 @@ inventory.getRange('B5').setNumberFormat('yyyy-mm-dd hh:mm "Berlin"');
 inventory.getRange('D5').values = [['Master copy checked hourly for changes to the R2 catalog.']];
 inventory.getRange('A6').values = [['Keep catalog.json updated when adding or removing wallpapers. Downloaded Excel files are snapshots.']];
 inventory.getRange('A8:K8').values = [['Name', 'Category', 'Created with', 'Type', 'Resolution (px)', 'Size (MB)', 'FPS', 'Duration (s)', 'Format', 'Collection', 'Notes']];
-if (mainRows.length) inventory.getRange(`A9:K${last}`).values = mainRows;
+if (mainRows.length) inventory.getRange(`A9:K${last}`).values = literalText(mainRows);
 inventory.getRange(`F9:H${last}`).format.horizontalAlignment = 'right';
 inventory.getRange(`F9:F${last}`).setNumberFormat('#,##0.00');
 inventory.getRange(`G9:H${last}`).setNumberFormat('0.##');
@@ -121,7 +122,7 @@ sources.getRange('B5').values = [[sourceURL]];
 sources.getRange('A6').values = [['Creation platforms come from the supplied Adobe Firefly workflow. Exact generation models and license evidence were not supplied.']];
 sources.getRange('A7').values = [['Edit creation records in Sources. They stay linked by content ID when the R2 catalog refreshes.']];
 sources.getRange('A8:P8').values = [['Content ID', 'Name', 'Creator', 'Creation platform', 'Generation model', 'Processing', 'Platform evidence', 'License evidence', 'R2 object key', 'Download URL', 'Preview URL', 'SHA-256', 'Width (px)', 'Height (px)', 'Size (bytes)', 'Codec']];
-if (sourceRows.length) sources.getRange(`A9:P${last}`).values = sourceRows;
+if (sourceRows.length) sources.getRange(`A9:P${last}`).values = literalText(sourceRows);
 sources.getRange(`M9:O${last}`).format.horizontalAlignment = 'right';
 sources.getRange(`M9:O${last}`).setNumberFormat('#,##0');
 for (const [sheet, end, name] of [[inventory, 'K', 'AetherInventory'], [sources, 'P', 'AetherSources']]) {
