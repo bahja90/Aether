@@ -62,7 +62,7 @@ final class RemoteCatalogTests: XCTestCase {
         XCTAssertEqual(restored.sourceURL, source)
         XCTAssertTrue(restored.requiresWatermark)
         XCTAssertTrue(restored.isFavorite)
-        XCTAssertEqual(restored.playbackRate, 0.5)
+        XCTAssertEqual(restored.playbackRate, 1, "Legacy slow-motion settings must migrate to original speed")
         XCTAssertNotNil(library.wallpaper(id: personal.id))
         XCTAssertFalse(library.wallpapers.contains { $0.previewResource != nil })
     }

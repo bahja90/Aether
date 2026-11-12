@@ -109,7 +109,7 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Motion Timing") {
-                Text("Animation speed is independent of frame rate. Videos retain their source frames and selected playback speed; a higher refresh rate does not generate extra video frames.")
+                Text("Videos play at their original speed and frame rate. Frame interpolation and video speed adjustment are currently unavailable.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Automatic Pausing") {

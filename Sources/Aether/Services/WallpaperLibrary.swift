@@ -44,7 +44,7 @@ final class WallpaperLibrary: ObservableObject {
             guard let old = previous[item.id] else { return item }
             var item = item
             item.isFavorite = old.isFavorite
-            item.playbackRate = old.playbackRate
+            item.playbackRate = 1
             item.sceneEffect = old.sceneEffect; item.sceneLayers = old.sceneLayers
             item.cropPosition = old.cropPosition; item.loopStart = old.loopStart; item.loopEnd = old.loopEnd
             if old.remoteAsset?.sha256 == item.remoteAsset?.sha256,
@@ -200,11 +200,6 @@ final class WallpaperLibrary: ObservableObject {
         update(id: wallpaper.id) { $0.isFavorite.toggle() }
     }
 
-    func setPlaybackRate(_ rate: Float, for wallpaper: Wallpaper) {
-        guard rate.isFinite, (0.25...2).contains(rate) else { return }
-        update(id: wallpaper.id) { $0.playbackRate = rate }
-    }
-
     func setSceneEffect(_ effect: SceneEffect, for wallpaper: Wallpaper) {
         update(id: wallpaper.id) { $0.sceneEffect = effect; $0.sceneLayers = nil }
     }
@@ -297,13 +292,13 @@ final class WallpaperLibrary: ObservableObject {
             samples[index].sceneEffect = state.sceneEffects?[samples[index].id.uuidString]
             samples[index].sceneLayers = state.sceneLayers?[samples[index].id.uuidString]
             samples[index].isFavorite = state.favoriteIDs.contains(samples[index].id)
-            samples[index].playbackRate = state.playbackRates[samples[index].id.uuidString] ?? 1
+            samples[index].playbackRate = 1
         }
         let imported = state.imported.filter { item in
             guard let url = item.sourceURL else { return false }
             return FileManager.default.fileExists(atPath: url.path)
         }
-        wallpapers = imported + samples.filter { sample in !imported.contains(where: { $0.id == sample.id }) }
+        wallpapers = imported.map { item in var normal = item; normal.playbackRate = 1; return normal } + samples.filter { sample in !imported.contains(where: { $0.id == sample.id }) }
         mergeCatalog(samples)
     }
 
@@ -468,4 +463,3 @@ private enum ImportFailure: LocalizedError {
         }
     }
 }
-

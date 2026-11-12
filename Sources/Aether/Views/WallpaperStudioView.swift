@@ -110,7 +110,6 @@ private struct WallpaperStudioEditor: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
-    @State private var interpolationStatus = "Standard playback"
     @State private var report: WallpaperAssetReport?
     @State private var inspectionError: String?
     @State private var isInspecting = true
@@ -156,10 +155,7 @@ private struct WallpaperStudioEditor: View {
                     validationBadge
                 }
 
-                WallpaperMediaView(wallpaper: preview, playbackRate: current.playbackRate, scalingMode: scalingMode,
-                    onInterpolationStatus: { message in
-                        Task { @MainActor in interpolationStatus = message }
-                    })
+                WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
                     .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
                     .frame(maxHeight: 420)
                     .frame(maxWidth: .infinity)
@@ -293,30 +289,8 @@ private struct WallpaperStudioEditor: View {
     }
 
     private var motionPanel: some View {
-        GroupBox("Loop and Motion") {
+        GroupBox("Video Loop") {
             VStack(alignment: .leading, spacing: 14) {
-                LabeledContent("Playback speed", value: String(format: "%.2f×", current.playbackRate))
-                Slider(value: Binding(
-                    get: { Double(current.playbackRate) },
-                    set: {
-                        let rate = Float($0)
-                        library.setPlaybackRate(rate, for: current)
-                        engine.setRate(rate, for: current.id)
-                    }
-                ), in: 0.25...2, step: 0.05)
-
-                if let fps = report?.estimatedFrameRate(at: current.playbackRate) {
-                    LabeledContent("Source frames at this speed", value: String(format: "%.1f per second", fps))
-                    if current.playbackRate < 1 && fps < 24 {
-                        Label("Standard playback holds each source frame longer. Aether prepares an interpolated copy when this Mac and video are supported.", systemImage: "info.circle")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Text(interpolationStatus)
-                    .font(.caption).foregroundStyle(.secondary)
-                Text("Smooth slow motion is prepared automatically for supported, muted SDR video loops up to 30 seconds. Preparation uses a local cache; your original file stays unchanged.")
-                    .font(.caption).foregroundStyle(.secondary)
-
                 if let duration = report?.duration, duration >= 0.5 {
                     LabeledContent("Loop start", value: timeLabel(loopStart))
                     Slider(value: $loopStart, in: 0...max(0, min(loopEnd - 0.25, duration - 0.25)), step: 0.05)
@@ -432,4 +406,3 @@ private enum PosterFailure: LocalizedError {
     case encoding
     var errorDescription: String? { "Aether could not encode the poster frame." }
 }
-

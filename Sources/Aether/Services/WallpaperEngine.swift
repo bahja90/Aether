@@ -53,6 +53,17 @@ final class WallpaperEngine: ObservableObject {
     private var effectiveSceneFPS: Int { performanceMode == .efficient ? 15 : sceneFrameLimit }
 
     private var desktopWindows: [String: NSWindow] = [:]
+    private var pendingWindows: [String: NSWindow] = [:]
+    private struct PendingVideoRequest: Equatable {
+        let wallpaperID: UUID
+        let url: URL
+        let mode: WallpaperScalingMode
+        let crop: CropPosition
+        let loopStart: Double?
+        let loopEnd: Double?
+    }
+    private var pendingRequests: [String: PendingVideoRequest] = [:]
+    private var pendingTasks: [String: Task<Void, Never>] = [:]
     private var watermarkViews: [String: WallpaperWatermarkView] = [:]
     private var purchaseObserver: AnyCancellable?
 
@@ -168,13 +179,15 @@ final class WallpaperEngine: ObservableObject {
 
         let savedCrop = assignments[display.id].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil }
         let crop = cropPosition ?? savedCrop ?? .center
-        let previousAssignment = assignments[display.id]
-        closeRetiringWindow(on: display.id)
-        let previousWindow = desktopWindows[display.id]
+        let request = PendingVideoRequest(wallpaperID: wallpaper.id, url: url, mode: scalingMode,
+                                          crop: crop, loopStart: wallpaper.loopStart, loopEnd: wallpaper.loopEnd)
+        // Automation may repeat a request while a decoder is warming up. Do not starve it.
+        if pendingRequests[display.id] == request { return true }
+        cancelPendingWallpaper(on: display.id)
         let window = makeDesktopWindow(for: screen)
         if wallpaper.usesScene,
            let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode) {
-            scene.speed = wallpaper.playbackRate
+            scene.speed = 1
             scene.crop = crop
             scene.layers = wallpaper.effectiveSceneLayers
             scene.frameRateLimit = effectiveSceneFPS
@@ -184,7 +197,6 @@ final class WallpaperEngine: ObservableObject {
                 url: url,
                 in: window,
                 mode: scalingMode,
-                rate: wallpaper.playbackRate,
                 loopStart: wallpaper.loopStart,
                 loopEnd: wallpaper.loopEnd,
                 sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: crop
@@ -192,6 +204,60 @@ final class WallpaperEngine: ObservableObject {
         } else {
             window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: scalingMode, crop: crop)
         }
+        if let video = window.contentView as? PlayerDesktopView {
+            // Never put an opaque, undecoded video surface over a working wallpaper.
+            // The candidate stays hidden and muted until a real frame is available.
+            video.playback.setMuted(true)
+            window.contentView?.layoutSubtreeIfNeeded()
+            pendingWindows[display.id] = window
+            pendingRequests[display.id] = request
+            status = "Preparing video on \(display.name)…"
+            pendingTasks[display.id] = Task { [weak self, weak window, weak video] in
+                for _ in 0..<400 {
+                    guard !Task.isCancelled, let self, let window, let video,
+                          self.pendingWindows[display.id] === window else { return }
+                    if video.player.currentItem?.status == .failed || video.player.status == .failed {
+                        self.cancelPendingWallpaper(on: display.id)
+                        self.fail("This video could not be decoded. The previous wallpaper was kept.",
+                                  wallpaper: wallpaper, displayID: display.id)
+                        return
+                    }
+                    if video.isReadyForDisplay {
+                        self.pendingWindows.removeValue(forKey: display.id)
+                        self.pendingRequests.removeValue(forKey: display.id)
+                        self.pendingTasks.removeValue(forKey: display.id)
+                        video.playback.setMuted(self.isMuted)
+                        self.finishApply(wallpaper, window: window, screen: screen, display: display,
+                                         scalingMode: scalingMode, crop: crop, recordHistory: recordHistory)
+                        return
+                    }
+                    do { try await Task.sleep(nanoseconds: 50_000_000) }
+                    catch { return }
+                }
+                guard let self, let window, self.pendingWindows[display.id] === window else { return }
+                self.cancelPendingWallpaper(on: display.id)
+                self.fail("No video frame became available. The previous wallpaper was kept. Try another video format.",
+                          wallpaper: wallpaper, displayID: display.id)
+            }
+        } else {
+            finishApply(wallpaper, window: window, screen: screen, display: display,
+                        scalingMode: scalingMode, crop: crop, recordHistory: recordHistory)
+        }
+        return true
+    }
+
+    private func cancelPendingWallpaper(on displayID: String) {
+        pendingTasks.removeValue(forKey: displayID)?.cancel()
+        pendingRequests.removeValue(forKey: displayID)
+        if let window = pendingWindows.removeValue(forKey: displayID) { closeDesktopWindow(window) }
+    }
+
+    private func finishApply(_ wallpaper: Wallpaper, window: NSWindow, screen: NSScreen,
+                             display: DisplayProfile, scalingMode: WallpaperScalingMode,
+                             crop: CropPosition, recordHistory: Bool) {
+        let previousAssignment = assignments[display.id]
+        closeRetiringWindow(on: display.id)
+        let previousWindow = desktopWindows[display.id]
         installWatermark(for: wallpaper, in: window, screen: screen, displayID: display.id)
         if let previousWindow, crossfadeEnabled, !isSuspended,
            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
@@ -212,8 +278,10 @@ final class WallpaperEngine: ObservableObject {
                 }
             }
         } else {
-            if let previousWindow { closeDesktopWindow(previousWindow) }
-            window.orderBack(nil)
+            if let previousWindow {
+                window.order(.above, relativeTo: previousWindow.windowNumber)
+                closeDesktopWindow(previousWindow)
+            } else { window.orderBack(nil) }
         }
         desktopWindows[display.id] = window
         if isSuspended {
@@ -224,7 +292,7 @@ final class WallpaperEngine: ObservableObject {
             displayID: display.id,
             wallpaperID: wallpaper.id,
             scalingMode: scalingMode,
-            playbackRate: wallpaper.playbackRate,
+            playbackRate: 1,
             cropPosition: crop
         )
         activeWallpaper = wallpaper
@@ -237,7 +305,7 @@ final class WallpaperEngine: ObservableObject {
         status = "Applied to \(display.name)"
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
         Task { await DiagnosticsService.shared.record("Applied \(wallpaper.title) to \(display.name) using \(scalingMode.rawValue)") }
-        return true
+
     }
 
     func restore(_ entry: WallpaperHistoryEntry, library: WallpaperLibrary, displayManager: DisplayManager) {
@@ -246,7 +314,7 @@ final class WallpaperEngine: ObservableObject {
             status = "History item unavailable: reconnect its display or restore its media file."
             return
         }
-        wallpaper.playbackRate = entry.assignment.playbackRate
+        wallpaper.playbackRate = 1
         if apply(wallpaper, to: display, scalingMode: entry.assignment.scalingMode,
                  displayManager: displayManager, cropPosition: entry.assignment.cropPosition) {
             history.removeAll { $0.id == entry.id }
@@ -269,7 +337,7 @@ final class WallpaperEngine: ObservableObject {
                 status = "Saved wallpaper unavailable"
                 continue
             }
-            wallpaper.playbackRate = assignment.playbackRate
+            wallpaper.playbackRate = 1
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
     }
@@ -282,27 +350,17 @@ final class WallpaperEngine: ObservableObject {
                 window.orderBack(nil)
             }
         }
-        for displayID in Array(desktopWindows.keys) where !connected.contains(displayID) {
+        for displayID in Set(desktopWindows.keys).union(pendingWindows.keys) where !connected.contains(displayID) {
             removeWallpaper(from: displayID, preservingAssignment: true)
         }
         for assignment in Array(assignments.values)
-        where connected.contains(assignment.displayID) && desktopWindows[assignment.displayID] == nil {
+        where connected.contains(assignment.displayID) && desktopWindows[assignment.displayID] == nil && pendingWindows[assignment.displayID] == nil {
             guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }),
                   var wallpaper = library.wallpaper(id: assignment.wallpaperID),
                   wallpaper.playableURL != nil else { continue }
-            wallpaper.playbackRate = assignment.playbackRate
+            wallpaper.playbackRate = 1
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
-    }
-
-    func setRate(_ rate: Float, for wallpaperID: UUID) {
-        for (displayID, assignment) in assignments where assignment.wallpaperID == wallpaperID {
-            (desktopWindows[displayID]?.contentView as? MetalSceneView)?.speed = rate
-            (desktopWindows[displayID]?.contentView as? PlayerDesktopView)?
-                .playback.setPlaybackRate(rate, playing: !isSuspended)
-            assignments[displayID]?.playbackRate = rate
-        }
-        saveAssignments()
     }
 
     func updatePlaybackPolicy(system: SystemStateMonitor) {
@@ -319,13 +377,13 @@ final class WallpaperEngine: ObservableObject {
         suspensionReason = reason
         isSuspended = reason != nil
         if isSuspended { AudioReactiveMonitor.shared.stop() }
-        for (displayID, window) in desktopWindows {
+        for window in desktopWindows.values {
             (window.contentView as? MetalSceneView)?.setPlaying(!isSuspended)
             guard let view = window.contentView as? PlayerDesktopView else { continue }
             if isSuspended {
                 view.playback.setPlaying(false)
             } else {
-                view.playback.setPlaybackRate(assignments[displayID]?.playbackRate ?? 1, playing: true)
+                view.playback.setPlaying(true)
             }
         }
         status = reason.map { "Paused for \($0)" } ?? "Playing"
@@ -334,7 +392,7 @@ final class WallpaperEngine: ObservableObject {
 
     func removeCurrentWallpaper() {
         AudioReactiveMonitor.shared.stop()
-        for displayID in Array(desktopWindows.keys) {
+        for displayID in Set(desktopWindows.keys).union(pendingWindows.keys) {
             removeWallpaper(from: displayID, preservingAssignment: false)
         }
         assignments.removeAll()
@@ -345,9 +403,8 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func removeAssignments(for wallpaperID: UUID) {
-        let displayIDs = assignments.values
-            .filter { $0.wallpaperID == wallpaperID }
-            .map(\.displayID)
+        let displayIDs = Set(assignments.values.filter { $0.wallpaperID == wallpaperID }.map(\.displayID))
+            .union(pendingRequests.filter { $0.value.wallpaperID == wallpaperID }.map(\.key))
         for displayID in displayIDs {
             removeWallpaper(from: displayID, preservingAssignment: false)
         }
@@ -356,6 +413,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private func removeWallpaper(from displayID: String, preservingAssignment: Bool) {
+        cancelPendingWallpaper(on: displayID)
         watermarkViews.removeValue(forKey: displayID)?.removeFromSuperview()
         closeRetiringWindow(on: displayID)
         if !preservingAssignment { assignments.removeValue(forKey: displayID) }
@@ -416,11 +474,11 @@ final class WallpaperEngine: ObservableObject {
 
     private func installVideo(
         url: URL, in window: NSWindow,
-        mode: WallpaperScalingMode, rate: Float,
+        mode: WallpaperScalingMode,
         loopStart: Double?, loopEnd: Double?, sourceSize: CGSize, crop: CropPosition
     ) {
-        let playback = SmoothVideoPlayback(url: url, rate: rate, loopStart: loopStart, loopEnd: loopEnd,
-            displayFPS: window.screen?.maximumFramesPerSecond ?? 60, muted: isMuted,
+        let playback = OriginalVideoPlayback(url: url, loopStart: loopStart, loopEnd: loopEnd,
+            muted: isMuted,
             configureItem: { [weak self] item in self?.configure(item: item) })
         window.contentView = PlayerDesktopView(playback: playback, mode: mode, sourceSize: sourceSize, crop: crop)
     }
@@ -458,14 +516,15 @@ final class WallpaperEngine: ObservableObject {
 }
 
 private final class PlayerDesktopView: NSView {
-    let playback: SmoothVideoPlayback
+    let playback: OriginalVideoPlayback
     var player: AVQueuePlayer { playback.player }
     private let playerLayer = AVPlayerLayer()
+    var isReadyForDisplay: Bool { playerLayer.isReadyForDisplay }
     private let mode: WallpaperScalingMode
     private let sourceSize: CGSize
     private let crop: CropPosition
 
-    init(playback: SmoothVideoPlayback, mode: WallpaperScalingMode, sourceSize: CGSize, crop: CropPosition) {
+    init(playback: OriginalVideoPlayback, mode: WallpaperScalingMode, sourceSize: CGSize, crop: CropPosition) {
         self.mode = mode; self.sourceSize = sourceSize; self.crop = crop
         self.playback = playback
         super.init(frame: .zero)
@@ -479,10 +538,6 @@ private final class PlayerDesktopView: NSView {
     required init?(coder: NSCoder) { nil }
     func stop() {
         playback.stop()
-    }
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        if let screen = window?.screen { playback.setDisplayFPS(screen.maximumFramesPerSecond) }
     }
     override func layout() {
         super.layout()
@@ -516,4 +571,5 @@ private final class ImageDesktopView: NSView {
         imageLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }
+
 
