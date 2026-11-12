@@ -35,7 +35,7 @@ final class SmoothVideoPlayback {
         guard source != url || start != loopStart || end != loopEnd else { return }
         cancelPreparation(releasePrepared: true)
         source = url; start = loopStart; end = loopEnd
-        install(url: source, smooth: false)
+        install(url: source, smooth: false, position: loopStart ?? 0)
         schedulePreparation()
     }
 
@@ -46,10 +46,11 @@ final class SmoothVideoPlayback {
         let bounded = min(max(rate, 0.25), 2)
         if bounded != requestedRate {
             // Prepared videos have speed baked in. Never apply the user's rate a second time.
+            let position = sourcePosition
             cancelPreparation(releasePrepared: true)
             requestedRate = bounded
             playing = nowPlaying
-            install(url: source, smooth: false)
+            install(url: source, smooth: false, position: position)
             schedulePreparation()
         } else { setPlaying(nowPlaying) }
     }
@@ -153,10 +154,14 @@ final class SmoothVideoPlayback {
         }
     }
 
-    private func install(url: URL, smooth: Bool) {
-        let sourcePosition = prepared
-            ? (start ?? 0) + player.currentTime().seconds * Double(requestedRate)
-            : player.currentTime().seconds
+    private var sourcePosition: Double {
+        let time = player.currentTime().seconds
+        guard time.isFinite else { return start ?? 0 }
+        return prepared ? (start ?? 0) + time * Double(requestedRate) : time
+    }
+
+    private func install(url: URL, smooth: Bool, position: Double? = nil) {
+        let currentSourcePosition = position ?? sourcePosition
         prepared = smooth
         player.pause(); looper?.disableLooping(); player.removeAllItems()
         let item = AVPlayerItem(url: url)
@@ -166,11 +171,11 @@ final class SmoothVideoPlayback {
                 timeRange: CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 60000),
                     end: CMTime(seconds: end, preferredTimescale: 60000)))
         } else { looper = AVPlayerLooper(player: player, templateItem: item) }
-        if smooth {
-            let position = max(0, (sourcePosition - (start ?? 0)) / Double(requestedRate))
-            if position.isFinite {
-                player.seek(to: CMTime(seconds: position, preferredTimescale: 60000), toleranceBefore: .zero, toleranceAfter: .zero)
-            }
+        let seekTime = smooth ? max(0, (currentSourcePosition - (start ?? 0)) / Double(requestedRate))
+            : max(start ?? 0, currentSourcePosition)
+        let safeTime = !smooth && end.map({ seekTime >= $0 }) == true ? (start ?? 0) : seekTime
+        if safeTime.isFinite, safeTime > 0 {
+            player.seek(to: CMTime(seconds: safeTime, preferredTimescale: 60000), toleranceBefore: .zero, toleranceAfter: .zero)
         }
         itemObservation = player.currentItem?.observe(\.status, options: [.new]) { [weak self] item, _ in
             guard item.status == .failed else { return }

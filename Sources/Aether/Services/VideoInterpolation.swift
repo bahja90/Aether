@@ -357,8 +357,8 @@ actor VideoInterpolationCache {
         let files = (try? FileManager.default.contentsOfDirectory(at: root,
             includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey])) ?? []
         for file in files where file.lastPathComponent.contains(".partial.") {
-            if let date = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
-               date < Date().addingTimeInterval(-86400) { try? FileManager.default.removeItem(at: file) }
+            let key = String(file.lastPathComponent.prefix(64))
+            if !pending.contains(key) { try? FileManager.default.removeItem(at: file) }
         }
         var entries: [(URL, Int64, Date)] = files.compactMap { url in
             guard url.pathExtension == "mov", !url.lastPathComponent.contains(".partial."),
