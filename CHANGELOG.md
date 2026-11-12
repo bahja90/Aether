@@ -1,3 +1,9 @@
+# 0.46
+
+- Replaced bundled concepts with the R2 collection: 16 high-resolution stills and Sakura Sanctuary video.
+- Added catalog refresh, small thumbnail previews, verified downloads with progress/cancellation, and offline playback.
+- Preserved personal imports, favorites, scene edits and catalog purchase rules.
+
 # Changelog
 
 All notable Aether changes are recorded here. Development releases follow the owner-defined sequence in `VERSIONING.md`.
@@ -287,4 +293,5 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Local static image and animated video importing
 - Seamless animated playback and speed controls
 - Initial desktop wallpaper window engine
+
 

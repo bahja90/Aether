@@ -5,6 +5,13 @@ import AVFoundation
 /// Bound gallery decoding to preview dimensions, rather than retaining full 6K images.
 @MainActor
 enum PreviewImageCache {
+    private static let remoteImages = NSCache<NSURL, NSImage>()
+    static func remoteThumbnail(for url: URL) -> NSImage? { remoteImages.object(forKey: url as NSURL) }
+    static func storeRemoteThumbnail(_ image: NSImage, for url: URL) {
+        remoteImages.countLimit = 100
+        remoteImages.setObject(image, forKey: url as NSURL)
+    }
+
     private static let images: NSCache<NSURL, NSImage> = {
         let cache = NSCache<NSURL, NSImage>()
         cache.totalCostLimit = 64 * 1024 * 1024
@@ -44,3 +51,4 @@ enum PreviewImageCache {
         } catch { return nil }
     }
 }
+

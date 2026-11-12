@@ -178,6 +178,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var loopEnd: Double?
     var importedAt: Date?
     var contentOrigin: WallpaperOrigin?
+    var remoteAsset: RemoteWallpaperAsset?
 
     var requiresWatermark: Bool {
         let origin = contentOrigin ?? (sourceURL == nil ? .catalog : .personal)
@@ -216,7 +217,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         variants: [WallpaperVariant], isFavorite: Bool = false,
         playbackRate: Float = 1, loopStart: Double? = nil,
         loopEnd: Double? = nil, importedAt: Date? = nil,
-        contentOrigin: WallpaperOrigin? = nil
+        contentOrigin: WallpaperOrigin? = nil, remoteAsset: RemoteWallpaperAsset? = nil
     ) {
         self.id = id
         self.title = title
@@ -233,6 +234,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         self.loopEnd = loopEnd
         self.importedAt = importedAt
         self.contentOrigin = contentOrigin
+        self.remoteAsset = remoteAsset
     }
 
     func bestVariant(for display: DisplayProfile) -> WallpaperVariant? {
@@ -289,3 +291,4 @@ extension Color {
         )
     }
 }
+

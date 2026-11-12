@@ -32,7 +32,7 @@ enum LayoutCaptureRunner {
                 NSApp.terminate(nil)
                 return
             }
-            if let source = AppResources.url(forResource: "silent-orbit-concept", withExtension: "png", subdirectory: "Wallpapers") {
+            if let first = library.wallpapers.first, let item = await library.downloadWallpaper(first), let source = item.sourceURL {
                 _ = await library.importWallpaper(from: source)
             }
             let video = fixtureDirectory.appendingPathComponent("Layout-Video.mp4")
@@ -97,10 +97,10 @@ enum LayoutCaptureRunner {
         try saveStoreShot(window.contentView, to: folder.appendingPathComponent("01-discover.png"),
             title: "Your desktop. Your atmosphere.", subtitle: "Images, videos and a space that feels like yours.")
 
-        guard let source = AppResources.url(forResource: "silent-orbit-concept",
-            withExtension: "png", subdirectory: "Wallpapers"),
+        guard let first = library.wallpapers.first,
+              let item = await library.downloadWallpaper(first), let source = item.sourceURL,
               let imported = await library.importWallpaper(from: source) else { throw CaptureFailure.bitmap }
-        library.rename(imported, to: "Silent Orbit")
+        library.rename(imported, to: item.title)
         library.selection = nil
         show(.studio)
         try await Task.sleep(for: .seconds(2))
@@ -125,7 +125,7 @@ enum LayoutCaptureRunner {
         let report: [String: Any] = [
             "files": ["01-discover.png", "02-studio.png", "03-purchase-review.png"],
             "dimensions": "1280x800",
-            "source": "Actual native SwiftUI views from this commit; original bundled artwork only.",
+            "source": "Actual native SwiftUI views from this commit; original R2 artwork only.",
             "purchaseState": PurchaseStore.shared.product == nil ? "Product unavailable on runner; no simulated price or entitlement." : "Real StoreKit product loaded.",
             "note": "Human visual review required before upload. No UI, prices or purchase states are composited."
         ]
@@ -209,3 +209,4 @@ enum LayoutCaptureRunner {
 }
 
 private enum CaptureFailure: Error { case windowMissing, bitmap, video }
+

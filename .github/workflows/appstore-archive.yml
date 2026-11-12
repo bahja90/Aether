@@ -32,7 +32,7 @@ jobs:
           test -s "$APP/Contents/Resources/Aether.icns"
           test -f "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
           test -f "$APP/Contents/Resources/catalog.json"
-          test -f "$APP/Contents/Resources/Wallpapers/silent-orbit-concept.png"
+          python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); assert c["version"] == 3 and len(c["wallpapers"]) == 17 and all("remoteAsset" in w and "previewResource" not in w for w in c["wallpapers"])' "$APP/Contents/Resources/catalog.json"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = "com.bahja90.aether"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$(tr -d '[:space:]' < VERSION)"
           ditto -c -k --sequesterRsrc --keepParent build/AetherEngine.xcarchive build/AetherEngine-unsigned-archive.zip
@@ -49,4 +49,5 @@ jobs:
           name: AetherEngine-archive-log
           path: archive.log
           if-no-files-found: ignore
+
 

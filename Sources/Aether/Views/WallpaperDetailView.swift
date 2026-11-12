@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WallpaperDetailView: View {
     let wallpaper: Wallpaper
+    @State private var downloadTask: Task<Void, Never>?
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
@@ -164,14 +165,40 @@ struct WallpaperDetailView: View {
 
                 Button {
                     guard let display = selectedDisplay else { return }
-                    engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                    if current.playableURL != nil {
+                        engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                    } else {
+                        let item = current
+                        downloadTask = Task {
+                            if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
+                                engine.apply(downloaded, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                            }
+                            downloadTask = nil
+                        }
+                    }
                 } label: {
-                    Text("Apply Wallpaper")
+                    Text(current.playableURL != nil ? "Apply Wallpaper" : "Download & Apply")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(current.playableURL == nil || selectedDisplay == nil)
+                .disabled((current.playableURL == nil && current.remoteAsset == nil) || selectedDisplay == nil || library.downloadingID != nil)
+
+                if library.downloadingID == current.id {
+                    ProgressView(value: library.downloadProgress)
+                    HStack {
+                        Text("Downloading \(Int(library.downloadProgress * 100))%")
+                        Spacer()
+                        Button("Cancel") { downloadTask?.cancel() }
+                    }.font(.caption)
+                } else if current.playableURL == nil, let asset = current.remoteAsset {
+                    Text("\(ByteCountFormatter.string(fromByteCount: asset.byteCount, countStyle: .file)) download · Saved for offline playback")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if current.kind == .animated {
+                        Text("Poster preview · Download to play the animation")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
 
                 if current.previewResource != nil, let variant = current.variants.first {
                     Text("Concept artwork · \(variant.pixelWidth) × \(variant.pixelHeight). May appear soft on higher-resolution displays.")
@@ -222,7 +249,7 @@ struct WallpaperDetailView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("The imported file moves to Trash. The bundled catalog and your original source file are unchanged.")
+            Text(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The downloaded copy moves to Trash. You can download it again from R2.")
         }
     }
 
@@ -234,3 +261,4 @@ struct WallpaperDetailView: View {
         scalingMode = assignment.scalingMode
     }
 }
+

@@ -18,25 +18,16 @@ final class SceneTests: XCTestCase {
         XCTAssertFalse(item.usesScene)
     }
 
-    func testBundledConceptCanResolveForDirectApplication() throws {
-        let url = try XCTUnwrap(AppResources.url(forResource: "catalog", withExtension: "json"))
-        let catalog = try JSONDecoder().decode(CatalogManifest.self, from: Data(contentsOf: url))
-        for item in catalog.wallpapers where item.previewResource != nil {
-            let media = try XCTUnwrap(item.playableURL)
-            XCTAssertTrue(FileManager.default.isReadableFile(atPath: media.path))
-            XCTAssertNotNil(NSImage(contentsOf: media))
-            XCTAssertNil(item.sourceURL, "Bundled artwork must not become a deletable import")
-        }
-    }
-
     @MainActor
     func testMetalPipelinesAndTexturesInitializeWhenGPUAvailable() throws {
         guard MTLCreateSystemDefaultDevice() != nil else {
             throw XCTSkip("No Metal device on this runner; physical Mac verification required")
         }
-        let url = try XCTUnwrap(AppResources.url(
-            forResource: "silent-orbit-concept", withExtension: "png", subdirectory: "Wallpapers"
-        ))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
+        let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 32, pixelsHigh: 32,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
         for effect in [SceneEffect.fog, .embers] {
             let view = try MetalSceneView(url: url, effect: effect, mode: .fit)
             view.setPlaying(false)
@@ -72,3 +63,4 @@ final class SceneTests: XCTestCase {
         XCTAssertEqual(SceneFrameTiming.animationStep(elapsed: 5, speed: 2), 0.2, accuracy: 0.00001)
     }
 }
+
