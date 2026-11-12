@@ -49,19 +49,34 @@ final class VideoInterpolationTests: XCTestCase {
         let asset = AVURLAsset(url: destination)
         let duration = try await asset.load(.duration).seconds
         XCTAssertEqual(duration, 1, accuracy: 1.0 / 24)
-        let track = try XCTUnwrap(try await asset.loadTracks(withMediaType: .video).first)
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
         reader.add(output)
         XCTAssertTrue(reader.startReading())
         var times: [Double] = []
-        while let sample = output.copyNextSampleBuffer() { times.append(CMSampleBufferGetPresentationTimeStamp(sample).seconds) }
+        var middleColor: (blue: UInt8, red: UInt8)?
+        while let sample = output.copyNextSampleBuffer() {
+            if times.count == 6, let buffer = CMSampleBufferGetImageBuffer(sample) {
+                CVPixelBufferLockBaseAddress(buffer, .readOnly)
+                if let base = CVPixelBufferGetBaseAddress(buffer) {
+                    let bytes = base.assumingMemoryBound(to: UInt8.self)
+                    middleColor = (bytes[0], bytes[2])
+                }
+                CVPixelBufferUnlockBaseAddress(buffer, .readOnly)
+            }
+            times.append(CMSampleBufferGetPresentationTimeStamp(sample).seconds)
+        }
+        let color = try XCTUnwrap(middleColor)
+        XCTAssertGreaterThan(color.blue, 20)
+        XCTAssertGreaterThan(color.red, 20, "The middle frame must contain synthesized transition content")
         XCTAssertEqual(times.count, plan.frameCount)
         for pair in zip(times, times.dropFirst()) { XCTAssertEqual(pair.1 - pair.0, 1.0 / 24, accuracy: 0.0001) }
         XCTAssertTrue(backend.finished)
     }
 
-    func testCancellationRemovesPartialOutput() async throws {
+    func testCancelledRequestDoesNotCreateOutput() async throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mov")
         let plan = try XCTUnwrap(VideoInterpolationPlan.make(duration: 1, sourceFPS: 24, speed: 0.5,
             start: nil, end: nil, width: 320, height: 180, displayFPS: 60))

@@ -286,8 +286,11 @@ actor VideoInterpolationCache {
         let fps = try await track.load(.nominalFrameRate)
         let duration = try await asset.load(.duration).seconds
         let descriptions = try await track.load(.formatDescriptions)
-        // Do not silently convert HDR / >8-bit media to SDR in the first implementation.
+        // Do not silently convert HDR or discard alpha in the first implementation.
         for description in descriptions {
+            let codec = CMFormatDescriptionGetMediaSubType(description)
+            if [kCMVideoCodecType_HEVCWithAlpha, kCMVideoCodecType_AppleProRes4444,
+                kCMVideoCodecType_AppleProRes4444XQ].contains(codec) { throw VideoInterpolationError.unsupported }
             let transfer = CMFormatDescriptionGetExtension(description, extensionKey: kCMFormatDescriptionExtension_TransferFunction) as? String
             if transfer == (kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ as String) ||
                 transfer == (kCVImageBufferTransferFunction_ITU_R_2100_HLG as String) { throw VideoInterpolationError.unsupported }

@@ -306,7 +306,7 @@ private struct WallpaperStudioEditor: View {
                 ), in: 0.25...2, step: 0.05)
 
                 if let fps = report?.estimatedFrameRate(at: current.playbackRate) {
-                    LabeledContent("Estimated motion frames", value: String(format: "%.1f per second", fps))
+                    LabeledContent("Source frames at this speed", value: String(format: "%.1f per second", fps))
                     if current.playbackRate < 1 && fps < 24 {
                         Label("Standard playback holds each source frame longer. Aether prepares an interpolated copy when this Mac and video are supported.", systemImage: "info.circle")
                             .font(.caption).foregroundStyle(.secondary)
