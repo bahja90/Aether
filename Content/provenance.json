@@ -147,6 +147,11 @@
       "fps": 24,
       "durationSeconds": 8,
       "codec": "H.264"
+    },
+    "5186c16235addab4934bad157a817c162ace9defa9488662f7b28bb7a3bd269e": {
+      "fps": 24,
+      "durationSeconds": 8,
+      "codec": "HEVC (hvc1)"
     }
   }
 }
