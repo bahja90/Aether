@@ -7,18 +7,10 @@ final class WallpaperModelTests: XCTestCase {
         let data = try Data(contentsOf: url)
         let catalog = try JSONDecoder().decode(CatalogManifest.self, from: data)
         XCTAssertFalse(catalog.wallpapers.isEmpty)
-        let concepts = catalog.wallpapers.filter { $0.previewResource != nil }
-        XCTAssertEqual(concepts.count, 5)
-        for wallpaper in concepts {
-            let resource = try XCTUnwrap(wallpaper.previewResource)
-            let resourceURL = URL(fileURLWithPath: resource)
-            let directory = (resource as NSString).deletingLastPathComponent
-            XCTAssertNotNil(AppResources.url(
-                forResource: resourceURL.deletingPathExtension().lastPathComponent,
-                withExtension: resourceURL.pathExtension,
-                subdirectory: directory == "." ? nil : directory
-            ))
-        }
+        XCTAssertEqual(catalog.wallpapers.count, 17)
+        XCTAssertEqual(catalog.wallpapers.filter { $0.kind == .animated }.count, 1)
+        XCTAssertTrue(catalog.wallpapers.allSatisfy { $0.previewResource == nil && $0.sourceURL == nil })
+        try RemoteWallpaperCatalog.validate(catalog)
     }
 
     func testDisplayClassification() {
@@ -76,3 +68,4 @@ final class WallpaperModelTests: XCTestCase {
         XCTAssertEqual(decoded.loopEnd, 9.5)
     }
 }
+

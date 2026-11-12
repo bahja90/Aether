@@ -63,7 +63,7 @@ jobs:
           cp "$RESOURCE_BUNDLE/catalog.json" build/Aether.app/Contents/Resources/catalog.json
           cp "$RESOURCE_BUNDLE/PrivacyInfo.xcprivacy" build/Aether.app/Contents/Resources/PrivacyInfo.xcprivacy
           CONCEPT_COUNT="$(find "$RESOURCE_BUNDLE" -type f -name '*concept.png' | wc -l | tr -d '[:space:]')"
-          test "$CONCEPT_COUNT" = "5"
+          test "$CONCEPT_COUNT" = "0"
           test -f build/Aether.app/Contents/Resources/catalog.json
           test -f build/Aether.app/Contents/Resources/PrivacyInfo.xcprivacy
           codesign --force --deep --entitlements Packaging/Aether.entitlements --sign - build/Aether.app
@@ -106,4 +106,5 @@ jobs:
           path: build/Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64.zip
           if-no-files-found: error
           retention-days: 14
+
 

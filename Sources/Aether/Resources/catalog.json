@@ -1,162 +1,498 @@
 {
-  "version": 2,
+  "version": 3,
   "wallpapers": [
     {
-      "id": "01C00000-0000-0000-0000-000000000001",
-      "title": "Eclipse of the Silent Blade",
-      "collection": "Shadows of Jianghu · Concept Preview",
+      "id": "9E102661-4420-58D3-881D-4FB2E3C78AA9",
+      "title": "Violet Current",
+      "collection": "Aether Originals",
+      "category": "Abstract",
+      "kind": "Static",
+      "palette": {
+        "primary": "261E46",
+        "secondary": "261E46",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "3E6FD2AE-F335-59C1-9498-A0616AD1C856",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/violet-current.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/violet-current-preview.jpg",
+        "sha256": "cfc4ee300a1db041a3166b11b23354b066bcaeae5481f4d563914e58e214950e",
+        "byteCount": 18816908
+      }
+    },
+    {
+      "id": "4A75AD70-47B1-505D-A5DF-92A4D1FE5046",
+      "title": "Luminous Depths",
+      "collection": "Aether Originals",
+      "category": "Animal",
+      "kind": "Static",
+      "palette": {
+        "primary": "143D5A",
+        "secondary": "143D5A",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "DE815FF9-9C51-5D58-8562-192388EC0651",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/luminous-depths.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/luminous-depths-preview.jpg",
+        "sha256": "29af575e4cd62392634ded41ce62a5ecd8ae3656ca95a51c153e4d9ef0d81102",
+        "byteCount": 19795955
+      }
+    },
+    {
+      "id": "73F43106-6291-5B86-B6CE-D54ABDBE6F1D",
+      "title": "Golden Atrium",
+      "collection": "Aether Originals",
+      "category": "CGI",
+      "kind": "Static",
+      "palette": {
+        "primary": "796553",
+        "secondary": "796553",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "B245A676-3938-5233-AF4E-CF010F48D06E",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/golden-atrium.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/golden-atrium-preview.jpg",
+        "sha256": "f7fa6fd8e650533b7a34cfbc0ec4d4ebd1847c6080235237f1405717b364f2f4",
+        "byteCount": 20489240
+      }
+    },
+    {
+      "id": "60840DA7-6A99-5E9F-825E-BF0362A45D0C",
+      "title": "Midnight Velocity",
+      "collection": "Aether Originals",
+      "category": "Vehicle",
+      "kind": "Static",
+      "palette": {
+        "primary": "3D383C",
+        "secondary": "3D383C",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "EBE4253B-0DE9-5B81-8627-B6ABC46D3C13",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/midnight-velocity.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/midnight-velocity-preview.jpg",
+        "sha256": "5bd4e87f105ba6fd08d416cce9d4c9bcc71874d044de6b99d400614e123c4798",
+        "byteCount": 19530483
+      }
+    },
+    {
+      "id": "403EE4CA-956B-57AD-858E-1E1DF5FED84D",
+      "title": "Alpine Reflection",
+      "collection": "Aether Originals",
+      "category": "Nature",
+      "kind": "Static",
+      "palette": {
+        "primary": "837967",
+        "secondary": "837967",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "624AF9E9-FE9C-5552-BE97-5BE0A7F9846C",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/alpine-reflection.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/alpine-reflection-preview.jpg",
+        "sha256": "b6e03c23dcf6d9ba12fb1ef836bbd9ddadd782c54a22f632b57fed09f3491464",
+        "byteCount": 25593626
+      }
+    },
+    {
+      "id": "D1C5BFFE-7B40-5D14-8855-FDC221B69682",
+      "title": "Above the Horizon",
+      "collection": "Aether Originals",
+      "category": "Vehicle",
+      "kind": "Static",
+      "palette": {
+        "primary": "91745D",
+        "secondary": "91745D",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "6DA12327-9807-5B6D-AFF8-08657F431ED3",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/above-the-horizon.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/above-the-horizon-preview.jpg",
+        "sha256": "4a9bd8530f6edbb522af71625a700fa6976a916c3b5b807f7d8d86e15a1b0344",
+        "byteCount": 18207638
+      }
+    },
+    {
+      "id": "C87435D4-7945-5229-8DFB-0B6AE62F2D14",
+      "title": "Guardian of the Peaks",
+      "collection": "Aether Originals",
+      "category": "Animal",
+      "kind": "Static",
+      "palette": {
+        "primary": "8A8B96",
+        "secondary": "8A8B96",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "5EB95FA3-94B5-585A-AF3C-B868BA749F1F",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/guardian-of-the-peaks.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/guardian-of-the-peaks-preview.jpg",
+        "sha256": "e93d3d4707e87e92130d11aa604d27fc352c73f29d6c7579fe70257a1380cdab",
+        "byteCount": 22375373
+      }
+    },
+    {
+      "id": "DBDC6C1A-40D1-5B2A-81C4-4D61E1CFBA69",
+      "title": "The Forsaken Kingdom",
+      "collection": "Aether Originals",
       "category": "Game",
       "kind": "Static",
-      "sourceURL": null,
-      "previewResource": "Wallpapers/eclipse-silent-blade-concept.png",
-      "palette": { "primary": "11181D", "secondary": "5D2520", "accent": "E7A15A" },
+      "palette": {
+        "primary": "585145",
+        "secondary": "585145",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01D00000-0000-0000-0000-000000000001", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+        {
+          "id": "DA5BDE33-1F25-5B25-B92A-2007F773D1DE",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-forsaken-kingdom.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-forsaken-kingdom-preview.jpg",
+        "sha256": "657b5c42b95f4daf6f9963daaeaab482a5e8ee403358fd891dc7b1284c44c8a7",
+        "byteCount": 19820401
+      }
     },
     {
-      "id": "01C00000-0000-0000-0000-000000000002",
-      "title": "Emerald Sanctuary",
-      "collection": "Wild Horizons · Concept Preview",
-      "category": "Nature",
+      "id": "B9B6C885-8087-5C12-8A54-3552B9FC0544",
+      "title": "Obsidian Dunes",
+      "collection": "Aether Originals",
+      "category": "Abstract",
       "kind": "Static",
-      "sourceURL": null,
-      "previewResource": "Wallpapers/emerald-sanctuary-concept.png",
-      "palette": { "primary": "0B2521", "secondary": "176A61", "accent": "E4B46A" },
+      "palette": {
+        "primary": "28252C",
+        "secondary": "28252C",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01D00000-0000-0000-0000-000000000002", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+        {
+          "id": "A20FBE27-5846-589A-A3B8-4D02D4033027",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/obsidian-dunes.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/obsidian-dunes-preview.jpg",
+        "sha256": "f2853007a8cffc6d845daf062d14ba60411cbdbae9622d472d73218f55775b65",
+        "byteCount": 16632576
+      }
     },
     {
-      "id": "01C00000-0000-0000-0000-000000000003",
-      "title": "Silent Orbit",
-      "collection": "Celestial Frontiers · Concept Preview",
+      "id": "D7A44485-2C35-52FF-9E7E-B5FDD3E0F93F",
+      "title": "Citadel of the Dawn",
+      "collection": "Aether Originals",
+      "category": "Fantasy",
+      "kind": "Static",
+      "palette": {
+        "primary": "8F7962",
+        "secondary": "8F7962",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "7FFA3EBC-9799-5478-B413-561A4CC63D4F",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/citadel-of-the-dawn.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/citadel-of-the-dawn-preview.jpg",
+        "sha256": "f63063e93e991302cb50b6140eb696b0816eb8213b5939bf24049fe97bc5deb0",
+        "byteCount": 22196595
+      }
+    },
+    {
+      "id": "8E93B2C6-E0D3-53E0-9E19-DEDDB7E05418",
+      "title": "Neon Afterglow",
+      "collection": "Aether Originals",
+      "category": "Cyberpunk",
+      "kind": "Static",
+      "palette": {
+        "primary": "2B4865",
+        "secondary": "2B4865",
+        "accent": "80B6C4"
+      },
+      "variants": [
+        {
+          "id": "5B6A8198-6CC3-55F6-B3A2-76BCACD313C4",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
+      ],
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/neon-afterglow.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/neon-afterglow-preview.jpg",
+        "sha256": "6c509730d81fc62ba16d9b89177fe29f7c0a746a51428b6c3f977c0a7a9e5b06",
+        "byteCount": 22125024
+      }
+    },
+    {
+      "id": "30F8051E-5152-5C3B-9ED3-B2B241DEBA27",
+      "title": "Celestial Passage",
+      "collection": "Aether Originals",
       "category": "Sci-Fi",
       "kind": "Static",
-      "sourceURL": null,
-      "previewResource": "Wallpapers/silent-orbit-concept.png",
-      "palette": { "primary": "060B20", "secondary": "3F2E82", "accent": "5DE1DC" },
+      "palette": {
+        "primary": "49405E",
+        "secondary": "49405E",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01D00000-0000-0000-0000-000000000003", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+        {
+          "id": "7C29BF88-11B5-5BE3-BA45-02DDADF0C7B4",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/celestial-passage.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/celestial-passage-preview.jpg",
+        "sha256": "7cc8daeec03285d61ded0c47c048a50a21b15861c8e496facb9d193d3e4e49d7",
+        "byteCount": 20488137
+      }
     },
     {
-      "id": "01C00000-0000-0000-0000-000000000004",
-      "title": "Chromatic Tides",
-      "collection": "Luminous Forms · Concept Preview",
-      "category": "Abstract",
+      "id": "83AE5FF6-51B9-521B-97FA-F7D0CF307748",
+      "title": "Eclipse of the Fallen",
+      "collection": "Aether Originals",
+      "category": "Medieval",
       "kind": "Static",
-      "sourceURL": null,
-      "previewResource": "Wallpapers/chromatic-tides-concept.png",
-      "palette": { "primary": "0B1230", "secondary": "45249A", "accent": "F08A70" },
+      "palette": {
+        "primary": "4B4542",
+        "secondary": "4B4542",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01D00000-0000-0000-0000-000000000004", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+        {
+          "id": "EC6E567D-1AF3-52E1-8522-2CE39C6EC3D5",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/eclipse-of-the-fallen.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/eclipse-of-the-fallen-preview.jpg",
+        "sha256": "08423eb9de5e2f51d2e2bb5a8bf2b8701576372bc1285c538043edd516602e2d",
+        "byteCount": 19257120
+      }
     },
     {
-      "id": "01C00000-0000-0000-0000-000000000005",
-      "title": "Stillpoint",
-      "collection": "Quiet Geometry · Concept Preview",
-      "category": "Abstract",
+      "id": "768E4BB8-CFD0-538C-BC31-F09CCE72CD8C",
+      "title": "Quantum Nexus",
+      "collection": "Aether Originals",
+      "category": "Technology",
       "kind": "Static",
-      "sourceURL": null,
-      "previewResource": "Wallpapers/stillpoint-concept.png",
-      "palette": { "primary": "504A49", "secondary": "C39A7D", "accent": "F0B66E" },
+      "palette": {
+        "primary": "4A4F53",
+        "secondary": "4A4F53",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01D00000-0000-0000-0000-000000000005", "pixelWidth": 1672, "pixelHeight": 941, "label": "Concept Preview" }
+        {
+          "id": "8AE380E4-7ED8-56AE-9758-02771C211EDF",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/quantum-nexus.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/quantum-nexus-preview.jpg",
+        "sha256": "1157f72f99a40fe2e0cf5a20c750f17778e06405a950e953e59d7abbf854ce38",
+        "byteCount": 23724011
+      }
     },
     {
-      "id": "01A00000-0000-0000-0000-000000000001",
-      "title": "Velvet Horizon",
-      "collection": "Afterglow",
-      "category": "Abstract",
-      "kind": "Animated",
-      "sourceURL": null,
-      "palette": { "primary": "5B2AA8", "secondary": "C0448F", "accent": "F28A55" },
-      "variants": [
-        { "id": "01B00000-0000-0000-0000-000000000001", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
-        { "id": "01B00000-0000-0000-0000-000000000002", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
-      ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
-    },
-    {
-      "id": "01A00000-0000-0000-0000-000000000002",
-      "title": "Alpine Silence",
-      "collection": "Still Earth",
-      "category": "Nature",
+      "id": "E6574022-3907-5CF6-9795-9D68B6CBB6F8",
+      "title": "Moonlit Sanctuary",
+      "collection": "Aether Originals",
+      "category": "Relaxing",
       "kind": "Static",
-      "sourceURL": null,
-      "palette": { "primary": "152A32", "secondary": "318B83", "accent": "DDEBE8" },
+      "palette": {
+        "primary": "434556",
+        "secondary": "434556",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01B00000-0000-0000-0000-000000000003", "pixelWidth": 6016, "pixelHeight": 3384, "label": "6K" },
-        { "id": "01B00000-0000-0000-0000-000000000004", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
-        { "id": "01B00000-0000-0000-0000-000000000005", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
+        {
+          "id": "6D0E5606-604A-5B4F-BEF0-312867F4840E",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/moonlit-sanctuary.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/moonlit-sanctuary-preview.jpg",
+        "sha256": "f5bbc4d0edccbdfb286fa2d3c8195d87cb57883ece0ef144263e6f9d6350a245",
+        "byteCount": 25064685
+      }
     },
     {
-      "id": "01A00000-0000-0000-0000-000000000003",
-      "title": "Neon Current",
-      "collection": "Electric Dreams",
+      "id": "7FC58BD4-6AD4-5310-B29A-89E5F6804FC4",
+      "title": "Ashbound Champion",
+      "collection": "Aether Originals",
       "category": "Game",
-      "kind": "Animated",
-      "sourceURL": null,
-      "palette": { "primary": "071023", "secondary": "155ED8", "accent": "F23AAE" },
-      "variants": [
-        { "id": "01B00000-0000-0000-0000-000000000006", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
-        { "id": "01B00000-0000-0000-0000-000000000007", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" },
-        { "id": "01B00000-0000-0000-0000-000000000008", "pixelWidth": 5120, "pixelHeight": 2160, "label": "5K Ultrawide" }
-      ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
-    },
-    {
-      "id": "01A00000-0000-0000-0000-000000000004",
-      "title": "Dune Light",
-      "collection": "Solitude",
-      "category": "Abstract",
       "kind": "Static",
-      "sourceURL": null,
-      "palette": { "primary": "4A2818", "secondary": "BA6836", "accent": "F4BE73" },
+      "palette": {
+        "primary": "514F56",
+        "secondary": "514F56",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01B00000-0000-0000-0000-000000000009", "pixelWidth": 6016, "pixelHeight": 3384, "label": "6K" },
-        { "id": "01B00000-0000-0000-0000-000000000010", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
+        {
+          "id": "A8700D85-9697-534F-8465-A9D96102389B",
+          "pixelWidth": 5504,
+          "pixelHeight": 3072,
+          "label": "5504 \u00d7 3072"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/ashbound-champion.png",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/ashbound-champion-preview.jpg",
+        "sha256": "cd724a5ff513967583817b599ac3ab406d5276c3fbcb7124c88096365ee399e0",
+        "byteCount": 19771647
+      }
     },
     {
-      "id": "01A00000-0000-0000-0000-000000000005",
-      "title": "Cloud Temple",
-      "collection": "Elsewhere",
-      "category": "Sci-Fi",
+      "id": "C144B119-02C4-5AAD-9780-A274C6923E53",
+      "title": "Sakura Sanctuary",
+      "collection": "Aether Originals",
+      "category": "Relaxing",
       "kind": "Animated",
-      "sourceURL": null,
-      "palette": { "primary": "272B65", "secondary": "5E9FC7", "accent": "E9E7DD" },
+      "palette": {
+        "primary": "676674",
+        "secondary": "676674",
+        "accent": "80B6C4"
+      },
       "variants": [
-        { "id": "01B00000-0000-0000-0000-000000000011", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
-        { "id": "01B00000-0000-0000-0000-000000000012", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" },
-        { "id": "01B00000-0000-0000-0000-000000000013", "pixelWidth": 5120, "pixelHeight": 2160, "label": "5K Ultrawide" }
+        {
+          "id": "595FB313-0B62-52A4-BE11-57165C3FD65C",
+          "pixelWidth": 3840,
+          "pixelHeight": 2160,
+          "label": "3840 \u00d7 2160"
+        }
       ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
-    },
-    {
-      "id": "01A00000-0000-0000-0000-000000000006",
-      "title": "Midnight Bloom",
-      "collection": "Botanica",
-      "category": "Nature",
-      "kind": "Animated",
-      "sourceURL": null,
-      "palette": { "primary": "090B21", "secondary": "5927A3", "accent": "EE4E9D" },
-      "variants": [
-        { "id": "01B00000-0000-0000-0000-000000000014", "pixelWidth": 5120, "pixelHeight": 2880, "label": "5K" },
-        { "id": "01B00000-0000-0000-0000-000000000015", "pixelWidth": 3840, "pixelHeight": 2160, "label": "4K" }
-      ],
-      "isFavorite": false, "playbackRate": 1, "importedAt": null
+      "isFavorite": false,
+      "playbackRate": 1,
+      "contentOrigin": "catalog",
+      "remoteAsset": {
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/sakura-sanctuary-4k.mp4.mp4",
+        "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/sakura-sanctuary-4k-preview.jpg",
+        "sha256": "500ee55895d94f7befb5394ef5dc0050ad8b8ce1aa05257a60add088c8943f70",
+        "byteCount": 248496849
+      }
     }
   ]
 }

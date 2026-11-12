@@ -60,6 +60,8 @@ struct WallpaperMediaView: View {
                 } else {
                     placeholder
                 }
+            } else if let asset = wallpaper.remoteAsset {
+                RemoteWallpaperThumbnail(url: asset.thumbnailURL, mode: scalingMode, colors: wallpaper.colors)
             } else {
                 placeholder
             }
@@ -222,4 +224,32 @@ private final class LoopingPlayerView: NSView {
 
     func setPlaybackRate(_ rate: Float) { playback.setPlaybackRate(rate) }
     func stop() { playback.stop() }
+}
+
+
+
+private struct RemoteWallpaperThumbnail: View {
+    let url: URL
+    let mode: WallpaperScalingMode
+    let colors: [Color]
+    @State private var image: NSImage?
+    var body: some View {
+        GeometryReader { geometry in
+            if let image {
+                let rect = CropLayout.frame(source: image.size, container: geometry.size, mode: mode, position: .center)
+                Image(nsImage: image).resizable().frame(width: rect.width, height: rect.height)
+                    .position(x: rect.midX, y: rect.midY)
+            } else {
+                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
+        .clipped()
+        .task(id: url) {
+            if let cached = PreviewImageCache.remoteThumbnail(for: url) { image = cached; return }
+            guard let data = try? await RemoteWallpaperCatalog.thumbnail(url), !Task.isCancelled,
+                  let decoded = NSImage(data: data) else { return }
+            PreviewImageCache.storeRemoteThumbnail(decoded, for: url)
+            image = decoded
+        }
+    }
 }

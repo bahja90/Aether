@@ -126,6 +126,7 @@ struct ContentView: View {
             automation.start(library: library, engine: engine, displayManager: displays)
             automation.tick(library: library, engine: engine, displayManager: displays)
         }
+        .task { await library.refreshCatalog() }
         .onChange(of: displays.displays) { _, _ in
             engine.reconcileDisplays(library: library, displayManager: displays)
         }
@@ -254,3 +255,4 @@ private struct Sidebar: View {
         .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 270)
     }
 }
+

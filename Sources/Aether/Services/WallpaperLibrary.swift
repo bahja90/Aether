@@ -15,6 +15,74 @@ final class WallpaperLibrary: ObservableObject {
     @Published private(set) var importingName: String?
     @Published var operationError: String?
 
+    @Published private(set) var isRefreshingCatalog = false
+    @Published private(set) var catalogStatus = "R2 wallpaper library"
+    @Published private(set) var downloadingID: UUID?
+    @Published private(set) var downloadProgress: Double = 0
+
+    private var catalogCacheURL: URL { stateURL.deletingLastPathComponent().appendingPathComponent("Catalog-cache.json") }
+
+    func refreshCatalog() async {
+        guard !isRefreshingCatalog else { return }
+        isRefreshingCatalog = true
+        defer { isRefreshingCatalog = false }
+        do {
+            let (manifest, data) = try await RemoteWallpaperCatalog.fetch()
+            try data.write(to: catalogCacheURL, options: .atomic)
+            mergeCatalog(manifest.wallpapers)
+            catalogStatus = "R2 · \(manifest.wallpapers.count) wallpapers · Up to date"
+            save()
+        } catch is CancellationError { }
+        catch { catalogStatus = "Offline catalog · Downloaded wallpapers still work. Refresh to retry." }
+    }
+
+    /// Keep personal media and local edits, but never retain removed catalog entries in Discover.
+    private func mergeCatalog(_ catalog: [Wallpaper]) {
+        let previous = Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id, $0) })
+        let personal = wallpapers.filter { $0.remoteAsset == nil && $0.sourceURL != nil }
+        let merged = catalog.map { item -> Wallpaper in
+            guard let old = previous[item.id] else { return item }
+            var item = item
+            item.isFavorite = old.isFavorite
+            item.playbackRate = old.playbackRate
+            item.sceneEffect = old.sceneEffect; item.sceneLayers = old.sceneLayers
+            item.cropPosition = old.cropPosition; item.loopStart = old.loopStart; item.loopEnd = old.loopEnd
+            if old.remoteAsset?.sha256 == item.remoteAsset?.sha256,
+               let url = old.sourceURL, FileManager.default.fileExists(atPath: url.path) { item.sourceURL = url }
+            return item
+        }
+        wallpapers = personal + merged
+        if let id = selection?.id { selection = wallpaper(id: id) }
+        if let id = previewedWallpaper?.id { previewedWallpaper = wallpaper(id: id) ?? wallpapers.first }
+    }
+
+    @discardableResult
+    func downloadWallpaper(_ wallpaper: Wallpaper) async -> Wallpaper? {
+        guard let asset = wallpaper.remoteAsset else { return wallpaper }
+        guard downloadingID == nil else { return nil }
+        downloadingID = wallpaper.id; downloadProgress = 0
+        defer { downloadingID = nil; downloadProgress = 0 }
+        do {
+            let folder = try catalogFolder()
+            let url = try await RemoteWallpaperCatalog.download(asset, to: folder) { [weak self] progress in
+                await MainActor.run { self?.downloadProgress = progress }
+            }
+            var candidate = wallpaper; candidate.sourceURL = url
+            _ = try await WallpaperAssetInspector.inspect(candidate)
+            try Task.checkCancellation()
+            guard let current = self.wallpaper(id: wallpaper.id), current.remoteAsset == asset else { return nil }
+            update(id: wallpaper.id) { $0.sourceURL = url; $0.contentOrigin = .catalog }
+            return self.wallpaper(id: wallpaper.id)
+        } catch is CancellationError { return nil }
+        catch { operationError = error.localizedDescription; return nil }
+    }
+
+    private func catalogFolder() throws -> URL {
+        let folder = stateURL.deletingLastPathComponent().appendingPathComponent("CatalogMedia", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
     private let supportedVideoExtensions = ["mp4", "mov", "m4v", "hevc"]
     private let supportedImageExtensions = ["jpg", "jpeg", "png", "heic", "tiff", "webp"]
     private let stateURL: URL
@@ -170,13 +238,17 @@ final class WallpaperLibrary: ObservableObject {
     func delete(_ wallpaper: Wallpaper) throws {
         guard wallpaper.sourceURL != nil else { return }
         if let url = wallpaper.sourceURL, FileManager.default.fileExists(atPath: url.path) {
-            guard url.resolvingSymlinksInPath().deletingLastPathComponent()
-                == (try wallpaperFolder()).resolvingSymlinksInPath() else {
+            let owner = try wallpaper.remoteAsset == nil ? wallpaperFolder() : catalogFolder()
+            guard url.resolvingSymlinksInPath().deletingLastPathComponent() == owner.resolvingSymlinksInPath() else {
                 throw ImportFailure.notLibraryOwned
             }
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
         }
-        wallpapers.removeAll { $0.id == wallpaper.id }
+        if wallpaper.remoteAsset != nil {
+            update(id: wallpaper.id) { $0.sourceURL = nil }
+        } else {
+            wallpapers.removeAll { $0.id == wallpaper.id }
+        }
         if selection?.id == wallpaper.id { selection = nil }
         if previewedWallpaper?.id == wallpaper.id { previewedWallpaper = wallpapers.first }
         save()
@@ -231,15 +303,18 @@ final class WallpaperLibrary: ObservableObject {
             guard let url = item.sourceURL else { return false }
             return FileManager.default.fileExists(atPath: url.path)
         }
-        wallpapers = imported + samples
+        wallpapers = imported + samples.filter { sample in !imported.contains(where: { $0.id == sample.id }) }
+        mergeCatalog(samples)
     }
 
     private func bundledCatalog() -> [Wallpaper] {
-        guard let url = AppResources.url(forResource: "catalog", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let manifest = try? JSONDecoder().decode(CatalogManifest.self, from: data),
-              !manifest.wallpapers.isEmpty else { return Wallpaper.samples }
-        return manifest.wallpapers
+        let bundled = AppResources.url(forResource: "catalog", withExtension: "json")
+        for url in [catalogCacheURL, bundled].compactMap({ $0 }) {
+            if let data = try? Data(contentsOf: url),
+               let manifest = try? JSONDecoder().decode(CatalogManifest.self, from: data),
+               (try? RemoteWallpaperCatalog.validate(manifest)) != nil { return manifest.wallpapers }
+        }
+        return []
     }
 
     private func discoverExistingImports() -> [Wallpaper] {
@@ -393,3 +468,4 @@ private enum ImportFailure: LocalizedError {
         }
     }
 }
+

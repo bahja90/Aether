@@ -22,7 +22,7 @@ struct DiscoverView: View {
 
     private var wallpapers: [Wallpaper] {
         let filtered = library.filtered.filter { wallpaper in
-            guard wallpaper.playableURL != nil else { return false }
+            guard wallpaper.playableURL != nil || wallpaper.remoteAsset != nil else { return false }
             let sectionMatches: Bool
             switch section {
             case .discover:
@@ -53,6 +53,16 @@ struct DiscoverView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
+                if section == .discover {
+                    HStack {
+                        Text(library.catalogStatus).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button { Task { await library.refreshCatalog() } } label: {
+                            Label("Refresh Library", systemImage: "arrow.clockwise")
+                        }
+                        .disabled(library.isRefreshingCatalog)
+                    }
+                }
                 if section == .discover, let featured = wallpapers.first {
                     FeaturedCard(wallpaper: featured)
                 }
@@ -272,3 +282,4 @@ struct WallpaperCard: View {
         .contentShape(Rectangle())
     }
 }
+
