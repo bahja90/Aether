@@ -38,7 +38,8 @@ final class DisplayManager: ObservableObject {
                 pixelWidth: pixels.width,
                 pixelHeight: pixels.height,
                 scaleFactor: screen.backingScaleFactor,
-                isMain: screen == NSScreen.main
+                isMain: screen == NSScreen.main,
+                maximumFramesPerSecond: screen.maximumFramesPerSecond
             )
         }
         .sorted { lhs, rhs in lhs.isMain && !rhs.isMain }

@@ -48,9 +48,9 @@ final class AppPreferencesTests: XCTestCase {
         defaults.set(999, forKey: "Aether.SceneFPS")
         let preferences = AppPreferences(defaults: defaults)
         XCTAssertEqual(preferences.appearance, .system)
-        XCTAssertEqual(preferences.sceneFPS, 30)
+        XCTAssertEqual(preferences.sceneFPS, 0)
         preferences.sceneFPS = -1
-        XCTAssertEqual(preferences.sceneFPS, 30)
+        XCTAssertEqual(preferences.sceneFPS, 0)
     }
 
     func testInterfaceResetPreservesOtherData() throws {
@@ -65,5 +65,30 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertEqual(preferences.appearance, .system)
         XCTAssertTrue(preferences.showMenuBar)
         XCTAssertEqual(defaults.string(forKey: "Aether.DisplayAssignments.v1"), "sentinel")
+    }
+
+    func testAutomaticAndHighFrameRateLimitsPersist() throws {
+        let name = "Aether.Tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertEqual(AppPreferences(defaults: defaults).sceneFPS, 0)
+        for limit in AppPreferences.frameRateLimits {
+            let preferences = AppPreferences(defaults: defaults)
+            preferences.sceneFPS = limit
+            XCTAssertEqual(AppPreferences(defaults: defaults).sceneFPS, limit)
+        }
+    }
+
+    func testFrameRateFollowsEachDisplayAndClampsManualLimits() {
+        for refresh in [15, 24, 30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 360, 480, 500] {
+            XCTAssertEqual(AppPreferences.sceneFrameRate(limit: 0, displayMaximum: refresh), refresh)
+            for limit in AppPreferences.frameRateLimits where limit > 0 {
+                XCTAssertEqual(AppPreferences.sceneFrameRate(limit: limit, displayMaximum: refresh), min(limit, refresh))
+            }
+        }
+        // One global preference must resolve independently on mixed-refresh screens.
+        XCTAssertEqual(AppPreferences.sceneFrameRate(limit: 144, displayMaximum: 60), 60)
+        XCTAssertEqual(AppPreferences.sceneFrameRate(limit: 144, displayMaximum: 240), 144)
+        XCTAssertEqual(AppPreferences.sceneFrameRate(limit: 0, displayMaximum: 0), 60)
     }
 }

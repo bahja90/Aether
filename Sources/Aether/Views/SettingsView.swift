@@ -98,9 +98,11 @@ struct SettingsView: View {
             Section("Quality") {
                 Toggle("Animate previews", isOn: $preferences.animatePreviews)
                 Picker("Scene frame-rate limit", selection: $preferences.sceneFPS) {
-                    ForEach([15, 30, 60], id: \.self) { fps in Text("\(fps) fps").tag(fps) }
+                    ForEach(AppPreferences.frameRateLimits, id: \.self) { fps in
+                        Text(fps == 0 ? "Auto — Match Display" : "\(fps) fps").tag(fps)
+                    }
                 }
-                Text("Efficient mode limits desktop scenes to 15 fps. Higher limits can increase GPU and battery use.")
+                Text("Auto follows each display’s refresh rate. Manual limits cannot exceed the display’s maximum. Efficient mode limits desktop scenes to 15 fps. Higher rates use more GPU power.")
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Playback quality", selection: $engine.performanceMode) {
                     ForEach(PerformanceMode.allCases) { mode in
@@ -108,6 +110,10 @@ struct SettingsView: View {
                     }
                 }
                 Text(engine.performanceMode.description)
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Motion Timing") {
+                Text("Animation speed is independent of frame rate. Videos retain their source frames and selected playback speed; a higher refresh rate does not generate extra video frames.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Automatic Pausing") {
@@ -154,6 +160,9 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(display.name).font(.headline)
                         Text(display.resolutionLabel).foregroundStyle(.secondary)
+                        if let fps = display.maximumFramesPerSecond {
+                            Text("Up to \(fps) Hz").font(.caption)
+                        }
                         if let assignment = engine.assignments[display.id] {
                             Text(library.wallpaper(id: assignment.wallpaperID)?.title ?? "Unavailable wallpaper")
                             Text("Presentation: \(assignment.scalingMode.rawValue)").font(.caption)

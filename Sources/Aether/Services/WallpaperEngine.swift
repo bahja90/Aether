@@ -31,7 +31,7 @@ final class WallpaperEngine: ObservableObject {
                 .flatMap { $0.player.items() }
                 .forEach(configure)
             desktopWindows.values.compactMap { $0.contentView as? MetalSceneView }
-                .forEach { $0.preferredFramesPerSecond = effectiveSceneFPS }
+                .forEach { $0.frameRateLimit = effectiveSceneFPS }
         }
     }
     @Published private(set) var assignments: [String: DisplayAssignment] = [:]
@@ -47,7 +47,7 @@ final class WallpaperEngine: ObservableObject {
     }
     private var retiringWindows: [String: NSWindow] = [:]
     private let historyKey = "Aether.WallpaperHistory.v1"
-    private var sceneFrameLimit = 30
+    private var sceneFrameLimit = 0
     private var failureObserver: NSObjectProtocol?
     private var didPrepareSession = false
     private var effectiveSceneFPS: Int { performanceMode == .efficient ? 15 : sceneFrameLimit }
@@ -99,9 +99,9 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func setSceneFrameLimit(_ fps: Int) {
-        sceneFrameLimit = [15, 30, 60].contains(fps) ? fps : 30
+        sceneFrameLimit = AppPreferences.validFPS(fps)
         for view in desktopWindows.values.compactMap({ $0.contentView as? MetalSceneView }) {
-            view.preferredFramesPerSecond = effectiveSceneFPS
+            view.frameRateLimit = effectiveSceneFPS
         }
     }
 
@@ -177,7 +177,7 @@ final class WallpaperEngine: ObservableObject {
             scene.speed = wallpaper.playbackRate
             scene.crop = crop
             scene.layers = wallpaper.effectiveSceneLayers
-            scene.preferredFramesPerSecond = effectiveSceneFPS
+            scene.frameRateLimit = effectiveSceneFPS
             window.contentView = scene
         } else if wallpaper.kind == .animated {
             installVideo(

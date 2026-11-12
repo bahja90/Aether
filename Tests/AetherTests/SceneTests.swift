@@ -52,4 +52,23 @@ final class SceneTests: XCTestCase {
             lowPower: false, battery: false, fullScreen: false, reduceMotion: true
         ), "Reduce Motion")
     }
+
+    func testAnimationSpeedDoesNotDependOnFrameRate() {
+        for fps in [15, 24, 30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 360, 480] {
+            for speed in [Float(0.25), 0.5, 1, 1.5, 2] {
+                var time: Float = 0
+                for _ in 0..<fps {
+                    time += SceneFrameTiming.animationStep(elapsed: 1.0 / Double(fps), speed: speed)
+                }
+                XCTAssertEqual(time, speed, accuracy: 0.0001, "\(fps) fps at \(speed)×")
+            }
+        }
+    }
+
+    func testAnimationClockRejectsInvalidInputAndBoundsStalls() {
+        XCTAssertEqual(SceneFrameTiming.animationStep(elapsed: -1, speed: 1), 0)
+        XCTAssertEqual(SceneFrameTiming.animationStep(elapsed: .nan, speed: 1), 0)
+        XCTAssertEqual(SceneFrameTiming.animationStep(elapsed: 1, speed: .infinity), 0)
+        XCTAssertEqual(SceneFrameTiming.animationStep(elapsed: 5, speed: 2), 0.2, accuracy: 0.00001)
+    }
 }

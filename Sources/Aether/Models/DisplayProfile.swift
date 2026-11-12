@@ -7,6 +7,7 @@ struct DisplayProfile: Identifiable, Hashable, Codable {
     let pixelHeight: Int
     let scaleFactor: Double
     let isMain: Bool
+    var maximumFramesPerSecond: Int? = nil
     var isPortrait: Bool { pixelHeight > pixelWidth }
 
     static func orientedPixels(width: Int, height: Int, portrait: Bool) -> (width: Int, height: Int) {

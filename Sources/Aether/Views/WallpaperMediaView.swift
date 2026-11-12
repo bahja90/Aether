@@ -119,7 +119,7 @@ private struct ScenePreview: NSViewRepresentable {
         view.speed = speed
         view.crop = crop
         view.layers = layers
-        view.preferredFramesPerSecond = fps
+        view.frameRateLimit = fps
         view.setPlaying(playing)
     }
     static func dismantleNSView(_ nsView: NSView, coordinator: ()) {

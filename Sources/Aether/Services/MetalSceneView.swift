@@ -5,6 +5,28 @@ import MetalKit
 /// Time advances only while playing; no catch-up jump after a pause.
 final class MetalSceneView: MTKView {
     private var sceneRenderer: SceneRenderer?
+    var frameRateLimit = 0 { didSet { refreshFrameRate() } }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        let center = NotificationCenter.default
+        center.removeObserver(self, name: NSWindow.didChangeScreenNotification, object: nil)
+        center.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        if let window {
+            center.addObserver(self, selector: #selector(refreshFrameRate),
+                               name: NSWindow.didChangeScreenNotification, object: window)
+            center.addObserver(self, selector: #selector(refreshFrameRate),
+                               name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        }
+        refreshFrameRate()
+    }
+
+    @objc private func refreshFrameRate() {
+        let maximum = window?.screen?.maximumFramesPerSecond ?? 60
+        preferredFramesPerSecond = AppPreferences.sceneFrameRate(limit: frameRateLimit, displayMaximum: maximum)
+    }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
     var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop } }
     var layers: [SceneLayer] = [] { didSet { sceneRenderer?.layers = layers } }
     var speed: Float = 1 {
@@ -16,7 +38,7 @@ final class MetalSceneView: MTKView {
         super.init(frame: .zero, device: device)
         colorPixelFormat = .bgra8Unorm
         framebufferOnly = true
-        preferredFramesPerSecond = 30
+        refreshFrameRate()
         enableSetNeedsDisplay = false
         let renderer = try SceneRenderer(device: device, url: url, effect: effect, mode: mode)
         sceneRenderer = renderer
@@ -72,7 +94,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
               let command = queue.makeCommandBuffer(),
               let encoder = command.makeRenderCommandEncoder(descriptor: descriptor) else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        if let lastFrame { time += Float(min(now - lastFrame, 0.1)) * speed }
+        if let lastFrame { time += SceneFrameTiming.animationStep(elapsed: now - lastFrame, speed: speed) }
         lastFrame = now
         let activeLayers = Array((layers ?? (effect == .fog ? [SceneLayer(kind: .fog, intensity: 1)] :
             effect == .embers ? [SceneLayer(kind: .embers, intensity: 1)] : [])).filter(\.isEnabled).prefix(SceneLayer.limit))
@@ -147,4 +169,13 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         return float4(clamp(color,0.0,1.0),1);
     }
     """
+}
+
+/// Animation speed is based on elapsed seconds, never the number of rendered frames.
+enum SceneFrameTiming {
+    static func animationStep(elapsed: TimeInterval, speed: Float) -> Float {
+        guard elapsed.isFinite, speed.isFinite else { return 0 }
+        // Avoid a large visual jump after stalls; pausing separately resets the clock.
+        return Float(min(max(elapsed, 0), 0.1)) * max(speed, 0)
+    }
 }

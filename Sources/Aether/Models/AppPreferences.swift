@@ -37,10 +37,18 @@ final class AppPreferences: ObservableObject {
         animatePreviews = defaults.object(forKey: "Aether.AnimatePreviews") == nil ? true : defaults.bool(forKey: "Aether.AnimatePreviews")
         restoreOnLaunch = defaults.object(forKey: "Aether.RestoreOnLaunch") == nil ? true : defaults.bool(forKey: "Aether.RestoreOnLaunch")
         menuBarVisible = defaults.object(forKey: "Aether.ShowMenuBar") == nil ? true : defaults.bool(forKey: "Aether.ShowMenuBar")
-        sceneFPS = Self.validFPS(defaults.object(forKey: "Aether.SceneFPS") as? Int ?? 30)
+        sceneFPS = Self.validFPS(defaults.object(forKey: "Aether.SceneFPS") as? Int ?? 0)
     }
 
-    static func validFPS(_ value: Int) -> Int { [15, 30, 60].contains(value) ? value : 30 }
+    /// Zero follows each display, rather than imposing a global refresh ceiling.
+    static let frameRateLimits = [0, 15, 24, 30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 360, 480]
+    static func validFPS(_ value: Int) -> Int { frameRateLimits.contains(value) ? value : 0 }
+
+    static func sceneFrameRate(limit: Int, displayMaximum: Int) -> Int {
+        let maximum = displayMaximum > 0 ? displayMaximum : 60
+        let limit = validFPS(limit)
+        return limit == 0 ? maximum : min(limit, maximum)
+    }
 
     func resetInterfacePreferences() {
         appearance = .system
@@ -48,6 +56,6 @@ final class AppPreferences: ObservableObject {
         animatePreviews = true
         restoreOnLaunch = true
         showMenuBar = true
-        sceneFPS = 30
+        sceneFPS = 0
     }
 }
