@@ -14,6 +14,7 @@ enum LayoutCaptureRunner {
     private static var started = false
 
     static func run(library: WallpaperLibrary, preferences: AppPreferences,
+                    engine: WallpaperEngine, displays: DisplayManager, system: SystemStateMonitor,
                     show: (SidebarSection) -> Void) async {
         guard !started, let fixtureDirectory = storageDirectory,
               let path = ProcessInfo.processInfo.environment["AETHER_LAYOUT_CAPTURE_DIRECTORY"] else { return }
@@ -25,6 +26,12 @@ enum LayoutCaptureRunner {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try await Task.sleep(for: .milliseconds(700))
             guard let window = MainWindowCoordinator.shared.registeredWindow else { throw CaptureFailure.windowMissing }
+            if ProcessInfo.processInfo.environment["AETHER_STORE_SCREENSHOTS"] == "YES" {
+                try await captureStoreScreenshots(window: window, folder: folder, library: library,
+                    preferences: preferences, engine: engine, displays: displays, system: system, show: show)
+                NSApp.terminate(nil)
+                return
+            }
             if let source = AppResources.url(forResource: "silent-orbit-concept", withExtension: "png", subdirectory: "Wallpapers") {
                 _ = await library.importWallpaper(from: source)
             }
@@ -69,6 +76,95 @@ enum LayoutCaptureRunner {
             try? data.write(to: folder.appendingPathComponent("failure.json"), options: .atomic)
         }
         NSApp.terminate(nil)
+    }
+
+
+    /// Capture real SwiftUI views, with public sample artwork and no synthetic purchase state.
+    private static func captureStoreScreenshots(window: NSWindow, folder: URL,
+        library: WallpaperLibrary, preferences: AppPreferences, engine: WallpaperEngine,
+        displays: DisplayManager, system: SystemStateMonitor, show: (SidebarSection) -> Void) async throws {
+        preferences.appearance = .light
+        preferences.useWallpaperColors = false
+        preferences.animatePreviews = false
+        NSApp.appearance = NSAppearance(named: .aqua)
+        window.setContentSize(CGSize(width: 1280, height: 640))
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        library.selection = nil
+        library.previewedWallpaper = library.wallpapers.first
+        show(.discover)
+        try await Task.sleep(for: .seconds(2))
+        try saveStoreShot(window.contentView, to: folder.appendingPathComponent("01-discover.png"),
+            title: "Your desktop. Your atmosphere.", subtitle: "Images, videos and a space that feels like yours.")
+
+        guard let source = AppResources.url(forResource: "silent-orbit-concept",
+            withExtension: "png", subdirectory: "Wallpapers"),
+              let imported = await library.importWallpaper(from: source) else { throw CaptureFailure.bitmap }
+        library.rename(imported, to: "Silent Orbit")
+        library.selection = nil
+        show(.studio)
+        try await Task.sleep(for: .seconds(2))
+        try saveStoreShot(window.contentView, to: folder.appendingPathComponent("02-studio.png"),
+            title: "Make it fit your world.", subtitle: "Inspect your media, choose a display and fine-tune the crop.")
+
+        let settings = SettingsView()
+            .environmentObject(preferences).environmentObject(engine).environmentObject(displays)
+            .environmentObject(library).environmentObject(system)
+            .environmentObject(LaunchAtLoginManager()).environmentObject(UpdateService())
+        let host = NSHostingView(rootView: settings)
+        host.frame = NSRect(x: 0, y: 0, width: 680, height: 520)
+        let settingsWindow = NSWindow(contentRect: host.frame, styleMask: [.titled, .closable],
+                                      backing: .buffered, defer: false)
+        settingsWindow.title = "Aether Engine Settings"
+        settingsWindow.contentView = host
+        settingsWindow.makeKeyAndOrderFront(nil)
+        try await Task.sleep(for: .seconds(5))
+        try saveStoreShot(host, to: folder.appendingPathComponent("03-purchase-review.png"),
+            title: "Remove Watermark", subtitle: "Aether Engine → Settings → General → Purchase")
+        settingsWindow.orderOut(nil)
+        let report: [String: Any] = [
+            "files": ["01-discover.png", "02-studio.png", "03-purchase-review.png"],
+            "dimensions": "1280x800",
+            "source": "Actual native SwiftUI views from this commit; original bundled artwork only.",
+            "purchaseState": PurchaseStore.shared.product == nil ? "Product unavailable on runner; no simulated price or entitlement." : "Real StoreKit product loaded.",
+            "note": "Human visual review required before upload. No UI, prices or purchase states are composited."
+        ]
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted])
+            .write(to: folder.appendingPathComponent("store-complete.json"), options: .atomic)
+    }
+
+    private static func saveStoreShot(_ view: NSView?, to url: URL, title: String, subtitle: String) throws {
+        guard let view else { throw CaptureFailure.windowMissing }
+        scroll(view, toBottom: false)
+        view.layoutSubtreeIfNeeded()
+        guard let capture = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw CaptureFailure.bitmap }
+        view.cacheDisplay(in: view.bounds, to: capture)
+        guard let cgImage = capture.cgImage,
+              let canvas = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1280, pixelsHigh: 800,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+              let context = NSGraphicsContext(bitmapImageRep: canvas) else { throw CaptureFailure.bitmap }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        NSColor(calibratedRed: 0.95, green: 0.96, blue: 0.94, alpha: 1).setFill()
+        NSRect(x: 0, y: 0, width: 1280, height: 800).fill()
+        let titleStyle: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 34, weight: .semibold),
+            .foregroundColor: NSColor(calibratedRed: 0.07, green: 0.17, blue: 0.16, alpha: 1)
+        ]
+        (title as NSString).draw(at: NSPoint(x: 32, y: 738), withAttributes: titleStyle)
+        (subtitle as NSString).draw(at: NSPoint(x: 34, y: 704), withAttributes: [
+            .font: NSFont.systemFont(ofSize: 16),
+            .foregroundColor: NSColor.secondaryLabelColor
+        ])
+        let image = NSImage(cgImage: cgImage, size: view.bounds.size)
+        let scale = min(1216 / view.bounds.width, 664 / view.bounds.height)
+        let size = CGSize(width: view.bounds.width * scale, height: view.bounds.height * scale)
+        image.draw(in: NSRect(x: (1280 - size.width) / 2, y: 24, width: size.width, height: size.height),
+                   from: .zero, operation: .sourceOver, fraction: 1)
+        NSGraphicsContext.restoreGraphicsState()
+        guard let png = canvas.representation(using: .png, properties: [:]) else { throw CaptureFailure.bitmap }
+        try png.write(to: url, options: .atomic)
     }
 
     private static func scroll(_ view: NSView, toBottom: Bool) {

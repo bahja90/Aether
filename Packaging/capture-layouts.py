@@ -19,6 +19,13 @@ with tempfile.TemporaryDirectory(prefix="aether-layout-fixtures-") as fixtures:
         str(binary), "-Aether.CompletedOnboarding", "YES", "-Aether.RestoreOnLaunch", "NO",
         "-Aether.ShowMenuBar", "NO", "-Aether.AnimatePreviews", "NO",
     ], env=environment, timeout=150, check=True)
+if os.environ.get("AETHER_STORE_SCREENSHOTS") == "YES":
+    report = json.loads((output / "store-complete.json").read_text())
+    assert len(report["files"]) == 3
+    for name in report["files"]:
+        assert (output / name).stat().st_size > 1000
+    print(json.dumps(report, indent=2))
+    raise SystemExit(0)
 report_path = output / "complete.json"
 if not report_path.exists():
     failure = output / "failure.json"

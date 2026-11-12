@@ -77,6 +77,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Capture clean App Store screenshots
+        run: AETHER_STORE_SCREENSHOTS=YES python3 Packaging/capture-layouts.py build/Aether.app/Contents/MacOS/Aether build/store-screenshots
+
+      - name: Upload App Store screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aether-App-Store-Screenshots
+          path: build/store-screenshots
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Upload compiled app
         uses: actions/upload-artifact@v4
         with:

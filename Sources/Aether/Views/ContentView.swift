@@ -133,7 +133,7 @@ struct ContentView: View {
         .background(WindowAppearance(appearance: preferences.appearance))
         .background(MainWindowRegistration { openWindow(id: "aether-main") })
         .task {
-            await LayoutCaptureRunner.run(library: library, preferences: preferences) { section = $0 }
+            await LayoutCaptureRunner.run(library: library, preferences: preferences, engine: engine, displays: displays, system: system) { section = $0 }
         }
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
