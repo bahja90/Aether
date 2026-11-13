@@ -1,3 +1,12 @@
+# 0.50
+
+- Tag all 49 published wallpapers; keep catalog tags, categories and titles read-only while personal imports remain editable.
+- Add New Arrivals and persistent viewed badges, favorites-driven rotation, display-targeted playlists and separate day/night collections.
+- Remember monitors with persistent display UUIDs and migrate older assignments; refresh crop controls when switching wallpapers.
+- Add reviewed problem reports, accessible gallery keyboard controls, support-purchase disclosure and visible Restore Purchases in the footer.
+- Explain the first download/apply flow and optional support purchase during onboarding. Preserve the last working catalog on invalid updates.
+- Advance the app version and archive build together to 0.50 (42).
+
 # 0.48
 
 - Host the video renderer in a dedicated AVPlayerLayer root view shared by desktop and previews, with explicit frame updates before window layout.
@@ -307,3 +316,4 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Local static image and animated video importing
 - Seamless animated playback and speed controls
 - Initial desktop wallpaper window engine
+

@@ -215,6 +215,7 @@ struct WallpaperDetailView: View {
             loadDisplayCrop()
         }
         .onChange(of: displayID) { _, _ in loadDisplayCrop() }
+        .onChange(of: wallpaper.id) { _, _ in loadDisplayCrop() }
         .onChange(of: displays.displays) { _, available in
             if !available.contains(where: { $0.id == displayID }) {
                 displayID = available.first?.id ?? ""

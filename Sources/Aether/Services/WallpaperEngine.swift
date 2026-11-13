@@ -325,7 +325,7 @@ final class WallpaperEngine: ObservableObject {
 
     func restore(_ entry: WallpaperHistoryEntry, library: WallpaperLibrary, displayManager: DisplayManager) {
         guard var wallpaper = library.wallpaper(id: entry.assignment.wallpaperID),
-              let display = displayManager.displays.first(where: { $0.id == entry.assignment.displayID }) else {
+              let display = displayManager.profile(for: entry.assignment.displayID) else {
             status = "History item unavailable: reconnect its display or restore its media file."
             return
         }
