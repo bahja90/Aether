@@ -25,7 +25,7 @@ struct DiscoverView: View {
             guard wallpaper.playableURL != nil || wallpaper.remoteAsset != nil else { return false }
             let sectionMatches: Bool
             switch section {
-            case .discover:
+            case .discover, .newContent:
                 sectionMatches = true
             case .category(let category):
                 sectionMatches = category.includes(wallpaper.category)
@@ -46,6 +46,10 @@ struct DiscoverView: View {
             }
             return sectionMatches && kindMatches
         }
+        if section == .newContent {
+            let ids = Set(filtered.filter { $0.remoteAsset != nil }.map(\.id))
+            return library.recentCatalog.filter { ids.contains($0.id) }
+        }
         return section == .library ? (LibrarySort(rawValue: librarySort) ?? .newest).sorted(filtered) : filtered
     }
 
@@ -65,6 +69,10 @@ struct DiscoverView: View {
                 }
                 if section == .discover, let featured = wallpapers.first {
                     FeaturedCard(wallpaper: featured)
+                }
+                if section == .newContent {
+                    Text("Latest additions seen by this Mac, newest first. New badges disappear after you open a wallpaper.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 filterHeader
                 if section == .library {
@@ -273,6 +281,10 @@ struct WallpaperCard: View {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                         .accessibilityLabel("Assigned to a display")
                 }
+                if library.isNew(wallpaper) {
+                    Text("New").font(.caption.bold()).foregroundStyle(Color.accentColor)
+                        .accessibilityLabel("Not viewed yet")
+                }
                 if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
             }
             Text("By \(wallpaper.displayAuthor)").font(.caption).foregroundStyle(.secondary)
@@ -285,6 +297,9 @@ struct WallpaperCard: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { library.select(wallpaper) }
+        .focusable()
+        .onKeyPress(.return) { library.select(wallpaper); return .handled }
+        .onKeyPress(.space) { library.select(wallpaper); return .handled }
         .accessibilityAction(named: "Show Details") { library.select(wallpaper) }
     }
 }

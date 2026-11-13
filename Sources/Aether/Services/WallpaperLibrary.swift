@@ -20,6 +20,27 @@ final class WallpaperLibrary: ObservableObject {
     @Published private(set) var downloadingID: UUID?
     @Published private(set) var downloadProgress: Double = 0
 
+    @Published private(set) var viewedCatalogIDs: Set<UUID> = []
+    @Published private(set) var firstSeenCatalogDates: [String: Date] = [:]
+
+    func isNew(_ wallpaper: Wallpaper) -> Bool {
+        wallpaper.remoteAsset != nil && !viewedCatalogIDs.contains(wallpaper.id)
+    }
+
+    var recentCatalog: [Wallpaper] {
+        wallpapers.filter { $0.remoteAsset != nil }.sorted {
+            let left = firstSeenCatalogDates[$0.id.uuidString] ?? .distantPast
+            let right = firstSeenCatalogDates[$1.id.uuidString] ?? .distantPast
+            return left == right ? $0.title.localizedStandardCompare($1.title) == .orderedAscending : left > right
+        }
+    }
+
+    private func registerCatalogEntries(now: Date = Date()) {
+        for item in wallpapers where item.remoteAsset != nil && firstSeenCatalogDates[item.id.uuidString] == nil {
+            firstSeenCatalogDates[item.id.uuidString] = now
+        }
+    }
+
     private var protectedCache: ProtectedCatalogCache { ProtectedCatalogCache(root: stateURL.deletingLastPathComponent()) }
 
     private var catalogCacheURL: URL { stateURL.deletingLastPathComponent().appendingPathComponent("Catalog-cache.json") }
@@ -29,20 +50,48 @@ final class WallpaperLibrary: ObservableObject {
         isRefreshingCatalog = true
         defer { isRefreshingCatalog = false }
         do {
-            let (manifest, data) = try await RemoteWallpaperCatalog.fetch()
-            try data.write(to: catalogCacheURL, options: .atomic)
-            mergeCatalog(manifest.wallpapers)
-            catalogStatus = "R2 · \(manifest.wallpapers.count) wallpapers · Up to date"
-            save()
+            let (_, data) = try await RemoteWallpaperCatalog.fetch()
+            try acceptCatalog(data)
         } catch is CancellationError { }
-        catch { catalogStatus = "Offline catalog · Downloaded wallpapers still work. Refresh to retry." }
+        catch {
+            catalogStatus = "Catalog unavailable · Previous library kept. Downloaded wallpapers still work."
+        }
+    }
+
+    /// Validate completely before changing either the on-disk cache or visible library.
+    func acceptCatalog(_ data: Data) throws {
+        let manifest = try RemoteWallpaperCatalog.decode(data)
+        let personalIDs = Set(wallpapers.filter { $0.remoteAsset == nil && $0.sourceURL != nil }.map(\.id))
+        guard !manifest.wallpapers.contains(where: { personalIDs.contains($0.id) }) else {
+            throw RemoteWallpaperCatalog.Failure.invalidCatalog
+        }
+        try data.write(to: catalogCacheURL, options: .atomic)
+        mergeCatalog(manifest.wallpapers)
+        catalogStatus = "R2 · \(manifest.wallpapers.count) wallpapers · Up to date"
+        registerCatalogEntries()
+        save()
+    }
+
+    /// Publisher tags bundled in this release fill legacy tagless manifests only for identical assets.
+    private func publisherMetadata(_ items: [Wallpaper]) -> [Wallpaper] {
+        guard let url = AppResources.url(forResource: "catalog", withExtension: "json"),
+              let data = try? Data(contentsOf: url), let bundled = try? RemoteWallpaperCatalog.decode(data) else { return items }
+        let known = Dictionary(uniqueKeysWithValues: bundled.wallpapers.map { ($0.id, $0) })
+        return items.map { item in
+            var result = item
+            if result.tags == nil, let original = known[item.id],
+               original.remoteAsset?.sha256 == item.remoteAsset?.sha256 {
+                result.tags = original.tags
+            }
+            return result
+        }
     }
 
     /// Keep personal media and local edits, but never retain removed catalog entries in Discover.
     private func mergeCatalog(_ catalog: [Wallpaper]) {
         let previous = Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id, $0) })
         let personal = wallpapers.filter { $0.remoteAsset == nil && $0.sourceURL != nil }
-        let merged = catalog.map { item -> Wallpaper in
+        let merged = publisherMetadata(catalog).map { item -> Wallpaper in
             guard let old = previous[item.id] else { return item }
             var item = item
             item.isFavorite = old.isFavorite
@@ -114,6 +163,8 @@ final class WallpaperLibrary: ObservableObject {
         do { try protectedCache.beginSession() }
         catch { operationError = "Protected playback storage could not be prepared: \(error.localizedDescription)" }
         load()
+        registerCatalogEntries()
+        save()
         previewedWallpaper = wallpapers.first
     }
 
@@ -259,7 +310,7 @@ final class WallpaperLibrary: ObservableObject {
     func rename(_ wallpaper: Wallpaper, to name: String) {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
-        update(id: wallpaper.id) { $0.title = clean }
+        update(id: wallpaper.id) { if $0.canEditMetadata { $0.title = String(clean.prefix(200)) } }
     }
 
     func delete(_ wallpaper: Wallpaper) throws {
@@ -290,6 +341,7 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     func select(_ wallpaper: Wallpaper) {
+        if wallpaper.remoteAsset != nil { viewedCatalogIDs.insert(wallpaper.id); save() }
         previewedWallpaper = wallpaper
         selection = wallpaper
     }
@@ -327,6 +379,8 @@ final class WallpaperLibrary: ObservableObject {
             if canSaveState { save() }
             return
         }
+        viewedCatalogIDs = state.viewedCatalogIDs ?? []
+        firstSeenCatalogDates = state.firstSeenCatalogDates ?? [:]
         for index in samples.indices {
             samples[index].sceneEffect = state.sceneEffects?[samples[index].id.uuidString]
             samples[index].sceneLayers = state.sceneLayers?[samples[index].id.uuidString]
@@ -363,8 +417,7 @@ final class WallpaperLibrary: ObservableObject {
         let bundled = AppResources.url(forResource: "catalog", withExtension: "json")
         for url in [catalogCacheURL, bundled].compactMap({ $0 }) {
             if let data = try? Data(contentsOf: url),
-               let manifest = try? JSONDecoder().decode(CatalogManifest.self, from: data),
-               (try? RemoteWallpaperCatalog.validate(manifest)) != nil { return manifest.wallpapers }
+               let manifest = try? RemoteWallpaperCatalog.decode(data) { return publisherMetadata(manifest.wallpapers) }
         }
         return []
     }
@@ -407,6 +460,8 @@ final class WallpaperLibrary: ObservableObject {
         guard canSaveState else { return }
         let state = LibraryState(
             imported: wallpapers.filter { $0.sourceURL != nil },
+            viewedCatalogIDs: viewedCatalogIDs,
+            firstSeenCatalogDates: firstSeenCatalogDates,
             tagsByID: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.displayTags) }),
             favoriteIDs: Set(wallpapers.filter(\.isFavorite).map(\.id)),
             playbackRates: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.playbackRate) }),
@@ -505,6 +560,8 @@ final class WallpaperLibrary: ObservableObject {
 
 private struct LibraryState: Codable {
     var imported: [Wallpaper]
+    var viewedCatalogIDs: Set<UUID>?
+    var firstSeenCatalogDates: [String: Date]?
     var tagsByID: [String: [String]]?
     var favoriteIDs: Set<UUID>
     var playbackRates: [String: Float]

@@ -31,7 +31,7 @@ struct AutomationView: View {
                         ContentUnavailableView(
                             "No Playlists",
                             systemImage: "rectangle.stack.badge.plus",
-                            description: Text("Create a playlist from imported wallpapers.")
+                            description: Text("Create a playlist from downloaded wallpapers or your favorites.")
                         )
                         .frame(maxWidth: .infinity, minHeight: 150)
                     } else {
@@ -103,9 +103,11 @@ private struct DayNightEditor: View {
                 Text("Choose a display").tag(Optional<String>.none)
                 ForEach(displays.displays) { display in Text(display.name).tag(Optional(display.id)) }
             }
-            wallpaperPicker("Day wallpaper", selection: $profile.dayWallpaperID)
+            playlistPicker("Day collection", selection: $profile.dayPlaylistID)
+            if profile.dayPlaylistID == nil { wallpaperPicker("Day wallpaper", selection: $profile.dayWallpaperID) }
             DatePicker("Day starts", selection: timeBinding(day: true), displayedComponents: .hourAndMinute)
-            wallpaperPicker("Night wallpaper", selection: $profile.nightWallpaperID)
+            playlistPicker("Night collection", selection: $profile.nightPlaylistID)
+            if profile.nightPlaylistID == nil { wallpaperPicker("Night wallpaper", selection: $profile.nightWallpaperID) }
             DatePicker("Night starts", selection: timeBinding(day: false), displayedComponents: .hourAndMinute)
             Text("Uses this Mac’s local clock, including timezone changes. Evaluated within 30 seconds while Aether is running; a sleeping Mac catches up after waking.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -122,6 +124,13 @@ private struct DayNightEditor: View {
             }
         }
         .padding(24).frame(width: 500)
+    }
+
+    private func playlistPicker(_ label: String, selection: Binding<UUID?>) -> some View {
+        Picker(label, selection: selection) {
+            Text("Single wallpaper").tag(Optional<UUID>.none)
+            ForEach(automation.playlists) { playlist in Text(playlist.name).tag(Optional(playlist.id)) }
+        }
     }
 
     private func wallpaperPicker(_ label: String, selection: Binding<UUID?>) -> some View {
@@ -157,7 +166,7 @@ private struct PlaylistRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(playlist.name).font(.headline).lineLimit(1).truncationMode(.middle)
                     .help(playlist.name)
-                Text("\(playlist.wallpaperIDs.count) wallpapers · every \(playlist.intervalMinutes) min")
+                Text(playlist.usesFavorites == true ? "Favorites · every \(playlist.intervalMinutes) min" : "\(playlist.wallpaperIDs.count) wallpapers · every \(playlist.intervalMinutes) min")
                     .font(.caption).foregroundStyle(.secondary)
             }
             }
@@ -185,6 +194,7 @@ private struct PlaylistRow: View {
                 Button("Delete Playlist", role: .destructive) { automation.deletePlaylist(playlist) }
             } label: { Image(systemName: "ellipsis.circle") }
             .menuStyle(.borderlessButton)
+            .accessibilityLabel("Playlist actions for \(playlist.name)")
             }
         }
         .padding(.vertical, 12)
@@ -213,6 +223,7 @@ private struct ScheduleRow: View {
                 Image(systemName: "trash")
             }
             .buttonStyle(.borderless)
+            .accessibilityLabel("Delete schedule \(schedule.name)")
         }
         .padding(.vertical, 12)
     }
@@ -226,6 +237,9 @@ private struct PlaylistEditorView: View {
     @State private var selected = Set<UUID>()
     @State private var interval = 30
     @State private var shuffles = true
+    @State private var usesFavorites = false
+    @State private var displayID: String?
+    @EnvironmentObject private var displays: DisplayManager
 
     private var imported: [Wallpaper] { library.wallpapers.filter { $0.playableURL != nil } }
 
@@ -238,13 +252,21 @@ private struct PlaylistEditorView: View {
                 Spacer()
                 Toggle("Shuffle", isOn: $shuffles)
             }
+            Picker("Display", selection: $displayID) {
+                Text("Main display").tag(Optional<String>.none)
+                ForEach(displays.displays) { display in Text(display.name).tag(Optional(display.id)) }
+            }
+            Toggle("Rotate my favorites automatically", isOn: $usesFavorites)
+            Text("Only downloaded wallpapers rotate. Favorite additions and removals update a favorites playlist automatically.")
+                .font(.caption).foregroundStyle(.secondary)
             List(selection: $selected) {
                 ForEach(imported) { wallpaper in
                     Label(wallpaper.title, systemImage: wallpaper.kind == .animated ? "play.rectangle" : "photo")
                         .tag(wallpaper.id)
                 }
             }
-            .frame(minHeight: 240)
+            .disabled(usesFavorites)
+            .frame(minHeight: 160)
             HStack {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Spacer()
@@ -253,16 +275,16 @@ private struct PlaylistEditorView: View {
                         name: name,
                         wallpaperIDs: Array(selected),
                         intervalMinutes: interval,
-                        shuffles: shuffles
+                        shuffles: shuffles, usesFavorites: usesFavorites, displayID: displayID
                     )
                     dismiss()
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selected.isEmpty)
+                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (!usesFavorites && selected.isEmpty))
             }
         }
         .padding(24)
-        .frame(width: 520, height: 480)
+        .frame(width: 520, height: 580)
     }
 }
 
@@ -300,3 +322,4 @@ private struct ScheduleEditorView: View {
         .frame(width: 420)
     }
 }
+

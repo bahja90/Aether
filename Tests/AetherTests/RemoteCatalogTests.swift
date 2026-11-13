@@ -56,7 +56,7 @@ final class RemoteCatalogTests: XCTestCase {
         ]
         try JSONSerialization.data(withJSONObject: state).write(to: folder.appendingPathComponent("Library.json"))
         let library = WallpaperLibrary(storageDirectory: folder)
-        XCTAssertEqual(library.wallpapers.count, 18)
+        XCTAssertEqual(library.wallpapers.count, 50)
         XCTAssertEqual(library.wallpapers.filter { $0.id == downloaded.id }.count, 1)
         let restored = try XCTUnwrap(library.wallpaper(id: downloaded.id))
         XCTAssertNil(restored.sourceURL, "Never migrate or remove a source outside the owned catalog folder")
@@ -74,7 +74,7 @@ final class RemoteCatalogTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         try Data("bad JSON".utf8).write(to: folder.appendingPathComponent("Catalog-cache.json"))
         let library = WallpaperLibrary(storageDirectory: folder)
-        XCTAssertEqual(library.wallpapers.count, 17)
+        XCTAssertEqual(library.wallpapers.count, 49)
         XCTAssertTrue(library.wallpapers.allSatisfy { $0.remoteAsset != nil && $0.sourceURL == nil })
     }
 }

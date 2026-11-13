@@ -1,4 +1,5 @@
 import AppKit
+import ColorSync
 import SwiftUI
 
 @MainActor
@@ -33,22 +34,36 @@ final class DisplayManager: ObservableObject {
                 portrait: screen.frame.height > screen.frame.width
             )
             return DisplayProfile(
-                id: number.stringValue,
+                id: Self.persistentID(for: number),
                 name: screen.localizedName,
                 pixelWidth: pixels.width,
                 pixelHeight: pixels.height,
                 scaleFactor: screen.backingScaleFactor,
                 isMain: screen == NSScreen.main,
-                maximumFramesPerSecond: screen.maximumFramesPerSecond
+                maximumFramesPerSecond: screen.maximumFramesPerSecond,
+                legacyID: number.stringValue
             )
         }
         .sorted { lhs, rhs in lhs.isMain && !rhs.isMain }
     }
 
+    private static func persistentID(for number: NSNumber) -> String {
+        guard let uuid = CGDisplayCreateUUIDFromDisplayID(CGDirectDisplayID(number.uint32Value))?.takeRetainedValue() else {
+            return number.stringValue
+        }
+        return CFUUIDCreateString(nil, uuid) as String
+    }
+
+    func profile(for id: String) -> DisplayProfile? {
+        displays.first { $0.id == id || $0.legacyID == id }
+    }
+
     func screen(for displayID: String) -> NSScreen? {
         NSScreen.screens.first { screen in
             let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
-            return number?.stringValue == displayID
+            guard let number else { return false }
+            return Self.persistentID(for: number) == displayID || number.stringValue == displayID
         }
     }
 }
+

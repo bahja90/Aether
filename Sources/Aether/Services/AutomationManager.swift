@@ -9,6 +9,7 @@ final class AutomationManager: ObservableObject {
     @Published private(set) var nextRotationDate: Date?
     @Published private(set) var dayNight = DayNightProfile()
     @Published private(set) var dayNightStatus = "Disabled"
+    private var nextDayNightRotation: Date?
     private var lastDayNightPhase: String?
     private var scheduler: Timer?
 
@@ -48,14 +49,14 @@ final class AutomationManager: ObservableObject {
         load()
     }
 
-    func createPlaylist(name: String, wallpaperIDs: [UUID], intervalMinutes: Int, shuffles: Bool) {
+    func createPlaylist(name: String, wallpaperIDs: [UUID], intervalMinutes: Int, shuffles: Bool, usesFavorites: Bool = false, displayID: String? = nil) {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty, !wallpaperIDs.isEmpty else { return }
+        guard !clean.isEmpty, usesFavorites || !wallpaperIDs.isEmpty else { return }
         playlists.append(.init(
             name: clean,
             wallpaperIDs: wallpaperIDs,
             intervalMinutes: max(1, intervalMinutes),
-            shuffles: shuffles
+            shuffles: shuffles, usesFavorites: usesFavorites, displayID: displayID
         ))
         save()
     }
@@ -68,6 +69,9 @@ final class AutomationManager: ObservableObject {
     }
 
     func deletePlaylist(_ playlist: WallpaperPlaylist) {
+        if dayNight.dayPlaylistID == playlist.id { dayNight.dayPlaylistID = nil }
+        if dayNight.nightPlaylistID == playlist.id { dayNight.nightPlaylistID = nil }
+        lastDayNightPhase = nil
         playlists.removeAll { $0.id == playlist.id }
         schedules.removeAll { $0.playlistID == playlist.id }
         if activePlaylistID == playlist.id {
@@ -119,6 +123,7 @@ final class AutomationManager: ObservableObject {
         displayManager: DisplayManager,
         now: Date = Date()
     ) {
+        migrateDisplayIDs(displayManager)
         evaluateSchedules(at: now)
         if activePlaylistID == nil {
             evaluateDayNight(now: now, library: library, engine: engine, displays: displayManager)
@@ -133,6 +138,19 @@ final class AutomationManager: ObservableObject {
         applyNext(in: playlist, library: library, engine: engine, displayManager: displayManager)
     }
 
+    private func migrateDisplayIDs(_ displays: DisplayManager) {
+        var changed = false
+        if let id = dayNight.displayID, let display = displays.profile(for: id), id != display.id {
+            dayNight.displayID = display.id; changed = true
+        }
+        for index in playlists.indices {
+            if let id = playlists[index].displayID, let display = displays.profile(for: id), id != display.id {
+                playlists[index].displayID = display.id; changed = true
+            }
+        }
+        if changed { save() }
+    }
+
     private func evaluateDayNight(now: Date, library: WallpaperLibrary, engine: WallpaperEngine, displays: DisplayManager) {
         guard dayNight.isEnabled else { dayNightStatus = "Disabled"; return }
         guard dayNight.isValid, let id = dayNight.displayID else {
@@ -143,14 +161,29 @@ final class AutomationManager: ObservableObject {
         }
         let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
         let day = dayNight.isDay(at: (parts.hour ?? 0) * 60 + (parts.minute ?? 0))
-        guard let wallpaperID = day ? dayNight.dayWallpaperID : dayNight.nightWallpaperID,
-              let wallpaper = library.wallpaper(id: wallpaperID), wallpaper.playableURL != nil else {
-            dayNightStatus = "Selected wallpaper unavailable"; return
-        }
-        let key = "\(id)-\(day)-\(wallpaperID)"
-        if lastDayNightPhase != key {
-            engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays)
-            if engine.assignments[id]?.wallpaperID == wallpaperID, engine.isRendering(on: id) {
+        let playlistID = day ? dayNight.dayPlaylistID : dayNight.nightPlaylistID
+        let wallpaperID = day ? dayNight.dayWallpaperID : dayNight.nightWallpaperID
+        let key = "\(id)-\(day)-\(playlistID?.uuidString ?? wallpaperID?.uuidString ?? "none")"
+        let phaseChanged = lastDayNightPhase != key
+        if let playlistID {
+            guard let playlist = playlists.first(where: { $0.id == playlistID }) else {
+                dayNightStatus = "Selected playlist unavailable"; return
+            }
+            guard phaseChanged || now >= (nextDayNightRotation ?? .distantPast) else { return }
+            let candidates = playlist.availableWallpapers(in: library.wallpapers)
+            guard let wallpaper = nextWallpaper(in: playlist, available: candidates,
+                                                excluding: engine.assignments[id]?.wallpaperID) else {
+                dayNightStatus = "Download a wallpaper in the selected playlist first"; return
+            }
+            if engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays) {
+                lastDayNightPhase = key
+                nextDayNightRotation = now.addingTimeInterval(TimeInterval(max(1, playlist.intervalMinutes) * 60))
+            }
+        } else {
+            guard let wallpaperID, let wallpaper = library.wallpaper(id: wallpaperID), wallpaper.playableURL != nil else {
+                dayNightStatus = "Selected wallpaper unavailable — download it first"; return
+            }
+            if phaseChanged, engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays) {
                 lastDayNightPhase = key
             }
         }
@@ -184,22 +217,30 @@ final class AutomationManager: ObservableObject {
         engine: WallpaperEngine,
         displayManager: DisplayManager
     ) {
-        let available = playlist.wallpaperIDs.compactMap { library.wallpaper(id: $0) }.filter { $0.playableURL != nil }
-        guard !available.isEmpty, let display = displayManager.displays.first else {
+        let available = playlist.availableWallpapers(in: library.wallpapers)
+        let target: DisplayProfile?
+        if let id = playlist.displayID { target = displayManager.profile(for: id) }
+        else { target = displayManager.displays.first }
+        guard let display = target,
+              let wallpaper = nextWallpaper(in: playlist, available: available,
+                                             excluding: engine.assignments[display.id]?.wallpaperID) else {
             nextRotationDate = Date().addingTimeInterval(60)
             return
-        }
-        let wallpaper: Wallpaper
-        if playlist.shuffles {
-            wallpaper = available.randomElement() ?? available[0]
-        } else {
-            let index = playlistIndexes[playlist.id, default: 0] % available.count
-            wallpaper = available[index]
-            playlistIndexes[playlist.id] = index + 1
         }
         engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displayManager)
         nextRotationDate = Date().addingTimeInterval(TimeInterval(max(1, playlist.intervalMinutes) * 60))
         save()
+    }
+
+    private func nextWallpaper(in playlist: WallpaperPlaylist, available: [Wallpaper], excluding currentID: UUID?) -> Wallpaper? {
+        guard !available.isEmpty else { return nil }
+        if playlist.shuffles {
+            let alternatives = available.filter { $0.id != currentID }
+            return (alternatives.isEmpty ? available : alternatives).randomElement()
+        }
+        let index = playlistIndexes[playlist.id, default: 0] % available.count
+        playlistIndexes[playlist.id] = index + 1
+        return available[index]
     }
 
     private func scheduleNextRotation(for playlist: WallpaperPlaylist) {
@@ -239,3 +280,4 @@ private extension DateFormatter {
         return formatter
     }()
 }
+

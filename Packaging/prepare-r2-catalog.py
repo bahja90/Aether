@@ -13,6 +13,12 @@ a.output.mkdir(parents=True, exist_ok=True)
 manifest = json.loads(a.metadata.read_text())
 from urllib.parse import urlparse, unquote
 for item in manifest['wallpapers']:
+    tags = item.get('tags', [])
+    if (not isinstance(tags, list) or not 1 <= len(tags) <= 5
+            or not all(isinstance(t, str) and t.strip() == t and 1 <= len(t) <= 40 for t in tags)
+            or len({t.casefold() for t in tags}) != len(tags)):
+        raise SystemExit(f"{item.get('title', 'Wallpaper')}: provide 1–5 distinct tags before publishing")
+for item in manifest['wallpapers']:
     remote = item['remoteAsset']
     url = remote['url']; name = Path(unquote(urlparse(url).path)).name
     source = a.assets_folder / name
@@ -34,3 +40,4 @@ for item in manifest['wallpapers']:
 manifest['version'] = 3
 (a.output / 'catalog.json').write_text(json.dumps(manifest, indent=2) + '\n')
 print(f"Prepared {len(manifest['wallpapers'])} catalog entries. Upload previews first, catalog.json last.")
+

@@ -38,13 +38,18 @@ enum RemoteWallpaperCatalog {
         }
     }
 
+    static func decode(_ data: Data) throws -> CatalogManifest {
+        guard !data.isEmpty, data.count <= 2 * 1024 * 1024 else { throw Failure.invalidCatalog }
+        let manifest = try JSONDecoder().decode(CatalogManifest.self, from: data)
+        try validate(manifest)
+        return manifest
+    }
+
     static func fetch() async throws -> (CatalogManifest, Data) {
         let file = try await transfer(manifestURL, maximum: 2 * 1024 * 1024)
         defer { try? FileManager.default.removeItem(at: file) }
         let data = try Data(contentsOf: file)
-        let manifest = try JSONDecoder().decode(CatalogManifest.self, from: data)
-        try validate(manifest)
-        return (manifest, data)
+        return (try decode(data), data)
     }
 
     static func thumbnail(_ url: URL) async throws -> Data {

@@ -9,6 +9,7 @@ struct WallpaperDownloadButton: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var task: Task<Void, Never>?
     private var current: Wallpaper { library.wallpaper(id: wallpaper.id) ?? wallpaper }
     private var downloading: Bool { library.downloadingID == wallpaper.id }
@@ -32,7 +33,7 @@ struct WallpaperDownloadButton: View {
                         .progressViewStyle(.circular).controlSize(.small)
                 } else {
                     Image(systemName: ready ? "play.fill" : "arrow.down")
-                        .contentTransition(.symbolEffect(.replace))
+                        .contentTransition(.identity)
                 }
             }
             .frame(width: 30, height: 30)
@@ -42,7 +43,7 @@ struct WallpaperDownloadButton: View {
         .disabled(downloading || (!ready && library.downloadingID != nil) || (ready && targetDisplay == nil))
         .help(ready ? "Downloaded · Apply to \(targetDisplay?.name ?? "display")" : "Download wallpaper for offline use")
         .accessibilityLabel(downloading ? "Downloading \(Int(library.downloadProgress * 100)) percent" : ready ? "Apply \(wallpaper.title)" : "Download \(wallpaper.title)")
-        .animation(.easeInOut(duration: 0.25), value: ready)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: ready)
     }
 }
 
@@ -59,6 +60,8 @@ struct PlaybackSpeedControl: View {
                     library.setPlaybackRate(Float($0), for: current)
                     engine.setPlaybackRate(Float($0), for: current.id)
                 }), in: 0.5...2, step: 0.05)
+                .accessibilityLabel("Playback speed")
+                .accessibilityValue(String(format: "%.2f times", current.effectivePlaybackRate))
                 HStack {
                     Text("0.5×")
                     Spacer()
@@ -111,24 +114,35 @@ struct FooterPurchaseButton: View {
     @ObservedObject private var store = PurchaseStore.shared
     @State private var showMessage = false
     var body: some View {
-        Button {
-            Task {
-                if store.product == nil { await store.loadProduct() }
-                if store.product != nil { await store.purchase() }
-                showMessage = store.message != nil
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Button {
+                    Task {
+                        if store.product == nil { await store.loadProduct() }
+                        if store.product != nil { await store.purchase() }
+                        showMessage = store.message != nil
+                    }
+                } label: {
+                    if store.isWatermarkRemoved {
+                        Label("Thank You for Your Support", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(.green)
+                    } else if store.isBusy {
+                        HStack { ProgressView().controlSize(.small); Text("Processing…") }
+                    } else {
+                        Text(store.product.map { "Support This Art · \($0.displayPrice)" } ?? "Support This Art")
+                    }
+                }
+                .disabled(store.isBusy || store.isWatermarkRemoved)
+                .help("One-time purchase to remove the watermark from catalog wallpapers")
+                Button("Restore Purchases") {
+                    Task { await store.restore(); showMessage = store.message != nil }
+                }
+                .disabled(store.isBusy)
+                .controlSize(.small)
             }
-        } label: {
-            if store.isWatermarkRemoved {
-                Label("Thank You for Your Support", systemImage: "checkmark.seal.fill")
-                    .foregroundStyle(.green)
-            } else if store.isBusy {
-                HStack { ProgressView().controlSize(.small); Text("Processing…") }
-            } else {
-                Text(store.product.map { "Support This Art · \($0.displayPrice)" } ?? "Support This Art")
-            }
+            Text(store.isWatermarkRemoved ? "Catalog wallpapers are watermark-free" : "One-time purchase · No subscription")
+                .font(.caption).foregroundStyle(.secondary)
         }
-        .disabled(store.isBusy || store.isWatermarkRemoved)
-        .help("Support this art with a one-time purchase to remove the watermark · Restore Purchases is in Settings")
         .task { await store.start() }
         .alert("Support This Art", isPresented: $showMessage) {
             Button("OK", role: .cancel) { }

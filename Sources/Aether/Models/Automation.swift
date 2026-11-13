@@ -30,6 +30,14 @@ struct WallpaperPlaylist: Identifiable, Codable, Hashable {
     var wallpaperIDs: [UUID]
     var intervalMinutes: Int = 30
     var shuffles = true
+    var usesFavorites: Bool? = nil
+    var displayID: String? = nil
+
+    func availableWallpapers(in library: [Wallpaper]) -> [Wallpaper] {
+        let selected = usesFavorites == true ? library.filter(\.isFavorite)
+            : wallpaperIDs.compactMap { id in library.first { $0.id == id } }
+        return selected.filter { $0.playableURL != nil }
+    }
 }
 
 struct WallpaperSchedule: Identifiable, Codable, Hashable {
@@ -50,3 +58,4 @@ struct AutomationState: Codable {
     var activePlaylistID: UUID?
     var nextRotationDate: Date?
 }
+

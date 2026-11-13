@@ -7,8 +7,8 @@ final class WallpaperModelTests: XCTestCase {
         let data = try Data(contentsOf: url)
         let catalog = try JSONDecoder().decode(CatalogManifest.self, from: data)
         XCTAssertFalse(catalog.wallpapers.isEmpty)
-        XCTAssertEqual(catalog.wallpapers.count, 17)
-        XCTAssertEqual(catalog.wallpapers.filter { $0.kind == .animated }.count, 1)
+        XCTAssertEqual(catalog.wallpapers.count, 49)
+        XCTAssertEqual(catalog.wallpapers.filter { $0.kind == .animated }.count, 4)
         XCTAssertTrue(catalog.wallpapers.allSatisfy { $0.previewResource == nil && $0.sourceURL == nil })
         try RemoteWallpaperCatalog.validate(catalog)
     }
@@ -68,4 +68,5 @@ final class WallpaperModelTests: XCTestCase {
         XCTAssertEqual(decoded.loopEnd, 9.5)
     }
 }
+
 

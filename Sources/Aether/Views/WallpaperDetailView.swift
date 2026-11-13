@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 struct WallpaperDetailView: View {
     let wallpaper: Wallpaper
@@ -8,6 +9,7 @@ struct WallpaperDetailView: View {
     @EnvironmentObject private var displays: DisplayManager
     @State private var displayID = ""
     @State private var scalingMode: WallpaperScalingMode = .fill
+    @State private var showingReport = false
     @State private var showingRename = false
     @State private var showingDeleteConfirmation = false
     @State private var editedName = ""
@@ -74,9 +76,11 @@ struct WallpaperDetailView: View {
                         .foregroundStyle(.secondary)
                     if current.sourceURL != nil {
                         Menu {
-                            Button("Rename…") {
-                                editedName = current.title
-                                showingRename = true
+                            if current.canEditMetadata {
+                                Button("Rename…") {
+                                    editedName = current.title
+                                    showingRename = true
+                                }
                             }
                             Divider()
                             Button("Delete Wallpaper", role: .destructive) {
@@ -86,6 +90,7 @@ struct WallpaperDetailView: View {
                             Image(systemName: "ellipsis.circle")
                         }
                         .menuStyle(.borderlessButton)
+                        .accessibilityLabel("Wallpaper actions")
                     }
                 }
 
@@ -186,6 +191,8 @@ struct WallpaperDetailView: View {
                     Text("Concept artwork · \(variant.pixelWidth) × \(variant.pixelHeight). May appear soft on higher-resolution displays.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                Button("Report a Wallpaper Problem…") { showingReport = true }
+                    .buttonStyle(.link)
                 Text(engine.status)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -213,6 +220,7 @@ struct WallpaperDetailView: View {
                 displayID = available.first?.id ?? ""
             }
         }
+        .sheet(isPresented: $showingReport) { WallpaperProblemReport(wallpaper: current) }
         .alert("Rename Wallpaper", isPresented: $showingRename) {
             TextField("Name", text: $editedName)
             Button("Cancel", role: .cancel) { }
@@ -237,10 +245,67 @@ struct WallpaperDetailView: View {
 
     private func loadDisplayCrop() {
         guard let assignment = engine.assignments[displayID], assignment.wallpaperID == current.id else {
-            crop = .center; return
+            crop = .center; scalingMode = .fill; return
         }
         crop = assignment.cropPosition ?? .center
         scalingMode = assignment.scalingMode
     }
 }
 
+
+/// Reports remain on the user's Mac until they choose to send the email themselves.
+private struct WallpaperProblemReport: View {
+    let wallpaper: Wallpaper
+    @Environment(\.dismiss) private var dismiss
+    @State private var issue = "Playback / black screen"
+    @State private var details = ""
+    @State private var copied = false
+    @State private var mailUnavailable = false
+    private let reasons = ["Playback / black screen", "Download failure", "Incorrect category or tags", "Other"]
+    private var report: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+        return """
+        Aether Engine wallpaper report
+        Wallpaper: \(wallpaper.title)
+        ID: \(wallpaper.id.uuidString)
+        Type: \(wallpaper.kind.rawValue)
+        Category: \(wallpaper.category.browsingTitle)
+        App version: \(version)
+        Issue: \(issue)
+
+        \(details)
+        """
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Report a Wallpaper Problem").font(.title2.bold())
+            Picker("Problem", selection: $issue) { ForEach(reasons, id: \.self) { Text($0).tag($0) } }
+            Text("What happened?").font(.headline)
+            TextEditor(text: $details).frame(height: 90)
+                .accessibilityLabel("Describe the wallpaper problem")
+            Text("Review your report. No media files, local file paths or diagnostics are attached.")
+                .font(.caption).foregroundStyle(.secondary)
+            ScrollView { Text(report).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading) }.frame(height: 160)
+            if mailUnavailable { Text("No email app opened. Copy the report and send it to mohamedtag13@gmail.com.")
+                .font(.caption).foregroundStyle(.secondary) }
+            HStack {
+                Button("Cancel", role: .cancel) { dismiss() }
+                Spacer()
+                Button(copied ? "Copied" : "Copy Report") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(report, forType: .string)
+                    copied = true
+                }
+                Button("Open Email Draft") {
+                    var url = URLComponents()
+                    url.scheme = "mailto"; url.path = "mohamedtag13@gmail.com"
+                    url.queryItems = [URLQueryItem(name: "subject", value: "Aether wallpaper problem"),
+                                      URLQueryItem(name: "body", value: report)]
+                    mailUnavailable = url.url.map { !NSWorkspace.shared.open($0) } ?? true
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }.padding(24).frame(width: 540)
+    }
+}

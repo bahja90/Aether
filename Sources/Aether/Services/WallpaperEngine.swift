@@ -352,7 +352,20 @@ final class WallpaperEngine: ObservableObject {
         if let data = try? JSONEncoder().encode(history) { UserDefaults.standard.set(data, forKey: historyKey) }
     }
 
+    private func migrateDisplayIDs(_ displays: DisplayManager) {
+        var changed = false
+        for display in displays.displays {
+            guard let oldID = display.legacyID, oldID != display.id,
+                  var old = assignments.removeValue(forKey: oldID) else { continue }
+            old.displayID = display.id
+            if assignments[display.id] == nil { assignments[display.id] = old }
+            changed = true
+        }
+        if changed { saveAssignments() }
+    }
+
     func restoreAssignments(library: WallpaperLibrary, displayManager: DisplayManager) {
+        migrateDisplayIDs(displayManager)
         for assignment in Array(assignments.values) {
             guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }) else { continue }
             guard var wallpaper = library.wallpaper(id: assignment.wallpaperID) else {
@@ -367,6 +380,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func reconcileDisplays(library: WallpaperLibrary, displayManager: DisplayManager) {
+        migrateDisplayIDs(displayManager)
         let connected = Set(displayManager.displays.map(\.id))
         for (displayID, window) in desktopWindows {
             if let screen = displayManager.screen(for: displayID) {

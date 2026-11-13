@@ -159,6 +159,7 @@ struct ContentView: View {
 
 enum SidebarSection: Hashable, Identifiable {
     case discover
+    case newContent
     case category(WallpaperCategory)
     case favorites
     case library
@@ -168,7 +169,7 @@ enum SidebarSection: Hashable, Identifiable {
 
     var isGallery: Bool {
         switch self {
-        case .discover, .category, .favorites, .library: true
+        case .discover, .newContent, .category, .favorites, .library: true
         default: false
         }
     }
@@ -177,6 +178,7 @@ enum SidebarSection: Hashable, Identifiable {
     var title: String {
         switch self {
         case .discover: "Discover"
+        case .newContent: "New Arrivals"
         case .category(let category): category.browsingTitle
         case .favorites: "Favorites"
         case .library: "My Library"
@@ -188,6 +190,7 @@ enum SidebarSection: Hashable, Identifiable {
     var icon: String {
         switch self {
         case .discover: "sparkles"
+        case .newContent: "sparkle"
         case .category(let category): category.symbol
         case .favorites: "heart"
         case .library: "square.stack"
@@ -207,6 +210,7 @@ private struct Sidebar: View {
             List(selection: $selection) {
                 Section("Explore") {
                     Label("Discover", systemImage: "sparkles").tag(SidebarSection.discover)
+                    Label("New Arrivals", systemImage: "sparkle").tag(SidebarSection.newContent)
                 }
                 Section("Yours") {
                     Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)

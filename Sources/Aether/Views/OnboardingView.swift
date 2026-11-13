@@ -7,9 +7,10 @@ struct OnboardingView: View {
     @State private var page = 0
 
     private let pages: [(String, String, String)] = [
-        ("sparkles", "Welcome to Aether Engine", "Start with the included artwork or import your own image or video. Preview before applying."),
+        ("sparkles", "Welcome to Aether Engine", "Choose a wallpaper in Discover, download it, then press Play to apply it. You can also import your own image or video."),
         ("display.2", "Designed for every display", "Aether Engine detects Retina, 4K, 5K, 6K, and ultrawide displays and remembers each assignment."),
         ("leaf", "Power-aware by design", "Animation can pause on battery, in Low Power Mode, or while another app is full screen."),
+        ("heart", "Support this art", "Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription. Restore Purchases is available in the footer and Settings. Personal imports are watermark-free."),
         ("dock.rectangle", "Ready when you are", "Close the window to keep wallpapers running. Click Aether Engine in the Dock to return. Quit Aether Engine to stop the app.")
     ]
 
@@ -58,3 +59,4 @@ struct OnboardingView: View {
         .interactiveDismissDisabled()
     }
 }
+
