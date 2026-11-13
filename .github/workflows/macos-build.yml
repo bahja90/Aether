@@ -38,7 +38,8 @@ jobs:
           AETHER_VERSION="$(tr -d '[:space:]' < VERSION)"
           test -n "$AETHER_VERSION"
           echo "AETHER_VERSION=$AETHER_VERSION" >> "$GITHUB_ENV"
-          echo "AETHER_BUILD=${{ github.run_number }}" >> "$GITHUB_ENV"
+          AETHER_BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Packaging/Info.plist)"
+          echo "AETHER_BUILD=$AETHER_BUILD" >> "$GITHUB_ENV"
 
       - name: Run model tests
         run: swift test

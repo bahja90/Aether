@@ -43,7 +43,7 @@ enum LayoutCaptureRunner {
             library.selection = nil
             let sizes: [CGSize] = [.init(width: 820, height: 560), .init(width: 1024, height: 640),
                                    .init(width: 1440, height: 900), .init(width: 1920, height: 1080)]
-            let routes: [SidebarSection] = [.discover, .studio, .automation, .history]
+            let routes: [SidebarSection] = [.discover, .newContent, .studio, .automation, .history]
             var records: [[String: String]] = []
             for appearance in [AppAppearance.light, .dark] {
                 preferences.appearance = appearance
