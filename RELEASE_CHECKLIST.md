@@ -1,5 +1,13 @@
 # Aether release checklist
 
+## Final-release branding gate
+
+- Owner decision (2026-11-14): replace the current logo with **Aether Monogram** before the full public release. The selected design is the middle icon in the three-way comparison, originally concept 5 in the five-concept board; it is not Glass Ribbon.
+- Approved visual reference: https://chatgpt.com/library?file_id=libfile_c134554093948191ab3c47b3fcb29556&account_id=personal . Original concept board: https://chatgpt.com/library?file_id=libfile_5d7833f817f081918879db8a2a79de5a&account_id=personal .
+- Prepare production icon masters and small-size variants; apply consistently to the macOS app icon, in-app branding, watermark, App Store assets and support pages.
+- Future documents, websites and videos must use the same Aether Monogram identity, coordinated colors, typography and visual treatment. Produce a concise brand guide and reusable templates before creating release collateral.
+- Visually verify small icons, monochrome uses, light/dark backgrounds and watermark legibility before approving the full release. This checklist records the decision; it does not claim the new assets are implemented.
+
 ## Product gate
 
 - All P0 acceptance tests pass on Apple Silicon.
@@ -28,3 +36,4 @@
 - Tag the verified commit using the approved product version.
 
 The current GitHub workflow uses ad-hoc signing for private testing. Production Developer ID signing and notarization require the owner’s Apple Developer credentials and are intentionally not stored in the repository.
+
