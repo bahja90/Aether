@@ -22,7 +22,7 @@ final class WallpaperWatermarkView: NSView {
         }
         let style = NSMutableParagraphStyle()
         style.lineBreakMode = .byWordWrapping
-        let text = NSAttributedString(string: "Aether Engine\nTo remove this watermark, open Aether Engine and choose Remove Watermark.", attributes: [
+        let text = NSAttributedString(string: "Aether Engine\nSupport this art. Choose Support This Art in Aether Engine to remove this watermark.", attributes: [
             .font: NSFont.systemFont(ofSize: 11 * scale, weight: .medium),
             .foregroundColor: NSColor.white,
             .paragraphStyle: style

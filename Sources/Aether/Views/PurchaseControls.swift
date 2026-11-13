@@ -6,7 +6,7 @@ struct PurchaseControls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if store.isWatermarkRemoved {
-                Label("Watermark removed", systemImage: "checkmark.seal.fill")
+                Label("Thank You for Your Support", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(.green)
                 Text("All catalog wallpapers are watermark-free.")
                     .foregroundStyle(.secondary)
@@ -15,7 +15,7 @@ struct PurchaseControls: View {
                 Button {
                     Task { await store.purchase() }
                 } label: {
-                    Text(store.product.map { "Remove Watermark — \($0.displayPrice)" } ?? "Remove Watermark")
+                    Text(store.product.map { "Support This Art — \($0.displayPrice)" } ?? "Support This Art")
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(store.product == nil || store.isBusy)
@@ -40,3 +40,4 @@ struct PurchaseControls: View {
         .task { await store.start() }
     }
 }
+

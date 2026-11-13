@@ -119,18 +119,18 @@ struct FooterPurchaseButton: View {
             }
         } label: {
             if store.isWatermarkRemoved {
-                Label("Watermark Removed", systemImage: "checkmark.seal.fill")
+                Label("Thank You for Your Support", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(.green)
             } else if store.isBusy {
                 HStack { ProgressView().controlSize(.small); Text("Processing…") }
             } else {
-                Text(store.product.map { "Remove Watermark · \($0.displayPrice)" } ?? "Remove Watermark")
+                Text(store.product.map { "Support This Art · \($0.displayPrice)" } ?? "Support This Art")
             }
         }
         .disabled(store.isBusy || store.isWatermarkRemoved)
-        .help("One-time purchase · Restore Purchases is in Settings")
+        .help("Support this art with a one-time purchase to remove the watermark · Restore Purchases is in Settings")
         .task { await store.start() }
-        .alert("Watermark Removal", isPresented: $showMessage) {
+        .alert("Support This Art", isPresented: $showMessage) {
             Button("OK", role: .cancel) { }
         } message: { Text(store.message ?? "") }
     }
