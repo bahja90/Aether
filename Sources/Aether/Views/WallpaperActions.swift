@@ -3,6 +3,9 @@ import SwiftUI
 /// An explicit button, separate from opening the preview/details.
 struct WallpaperDownloadButton: View {
     let wallpaper: Wallpaper
+    var displayID: String? = nil
+    var scalingMode: WallpaperScalingMode = .fill
+    var crop: CropPosition? = nil
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
@@ -10,11 +13,15 @@ struct WallpaperDownloadButton: View {
     private var current: Wallpaper { library.wallpaper(id: wallpaper.id) ?? wallpaper }
     private var downloading: Bool { library.downloadingID == wallpaper.id }
     private var ready: Bool { current.playableURL != nil }
+    private var targetDisplay: DisplayProfile? {
+        if let displayID { return displays.displays.first { $0.id == displayID } }
+        return displays.displays.first
+    }
 
     var body: some View {
         Button {
-            if ready, let display = displays.displays.first {
-                engine.apply(current, to: display, scalingMode: .fill, displayManager: displays)
+            if ready, let display = targetDisplay {
+                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
             } else if task == nil {
                 task = Task { _ = await library.downloadWallpaper(current); task = nil }
             }
@@ -32,8 +39,8 @@ struct WallpaperDownloadButton: View {
             .background(.regularMaterial, in: Circle())
         }
         .buttonStyle(.plain)
-        .disabled(downloading || (!ready && library.downloadingID != nil) || (ready && displays.displays.isEmpty))
-        .help(ready ? "Downloaded · Apply to \(displays.displays.first?.name ?? "display")" : "Download wallpaper for offline use")
+        .disabled(downloading || (!ready && library.downloadingID != nil) || (ready && targetDisplay == nil))
+        .help(ready ? "Downloaded · Apply to \(targetDisplay?.name ?? "display")" : "Download wallpaper for offline use")
         .accessibilityLabel(downloading ? "Downloading \(Int(library.downloadProgress * 100)) percent" : ready ? "Apply \(wallpaper.title)" : "Download \(wallpaper.title)")
         .animation(.easeInOut(duration: 0.25), value: ready)
     }

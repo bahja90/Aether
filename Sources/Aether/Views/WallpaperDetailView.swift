@@ -43,7 +43,7 @@ struct WallpaperDetailView: View {
                     .accessibilityLabel("Close wallpaper details")
                 }
                 .overlay(alignment: .topLeading) {
-                    WallpaperDownloadButton(wallpaper: preview).padding(10)
+                    WallpaperDownloadButton(wallpaper: preview, displayID: displayID, scalingMode: scalingMode, crop: crop).padding(10)
                 }
 
                 VStack(alignment: .leading, spacing: 5) {

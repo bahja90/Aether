@@ -166,7 +166,7 @@ struct DiscoverView: View {
     private var searchField: some View {
         TextField("Search wallpapers", text: $library.searchText)
             .focused($searchFocused)
-            .help("Search titles, collections and categories (⌘F)")
+            .help("Search titles, tags, authors, collections and categories (⌘F)")
             .textFieldStyle(.roundedBorder)
     }
 

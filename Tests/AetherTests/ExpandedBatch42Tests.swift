@@ -49,7 +49,7 @@ final class ExpandedBatch42Tests: XCTestCase {
     func testSceneLayerLimitsAndInvalidUniformValues() {
         var item = Wallpaper.samples[1]
         item.sceneLayers = (0..<8).map { _ in SceneLayer(kind: .fog) }
-        XCTAssertEqual(item.effectiveSceneLayers.count, SceneLayer.limit)
+        XCTAssertEqual(item.effectiveSceneLayers.count, 1, "Duplicate effects migrate to one layer")
         let layer = SceneLayer(kind: .embers, intensity: .nan, speed: .infinity)
         XCTAssertTrue(layer.safeIntensity.isFinite)
         XCTAssertTrue(layer.safeSpeed.isFinite)
