@@ -46,7 +46,6 @@ final class WallpaperLibrary: ObservableObject {
             guard let old = previous[item.id] else { return item }
             var item = item
             item.isFavorite = old.isFavorite
-            item.tags = item.tags ?? old.tags
             item.playbackRate = old.effectivePlaybackRate
             item.sceneEffect = old.sceneEffect; item.sceneLayers = old.sceneLayers
             item.cropPosition = old.cropPosition; item.loopStart = old.loopStart; item.loopEnd = old.loopEnd
@@ -208,6 +207,7 @@ final class WallpaperLibrary: ObservableObject {
 
     func setImportMetadata(_ wallpaper: Wallpaper, title: String, collection: String, category: WallpaperCategory) {
         update(id: wallpaper.id) { item in
+            guard item.canEditMetadata else { return }
             item.title = String(title.prefix(200))
             item.collection = String(collection.prefix(200))
             item.category = category
@@ -243,11 +243,17 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     func setTags(_ tags: [String], for wallpaper: Wallpaper) {
-        update(id: wallpaper.id) { $0.tags = Wallpaper.normalizedTags(tags) }
+        update(id: wallpaper.id) {
+            guard $0.canEditMetadata else { return }
+            $0.tags = Wallpaper.normalizedTags(tags)
+        }
     }
 
     func setCategory(_ category: WallpaperCategory, for wallpaper: Wallpaper) {
-        update(id: wallpaper.id) { $0.category = category }
+        update(id: wallpaper.id) {
+            guard $0.canEditMetadata else { return }
+            $0.category = category
+        }
     }
 
     func rename(_ wallpaper: Wallpaper, to name: String) {
@@ -325,7 +331,6 @@ final class WallpaperLibrary: ObservableObject {
             samples[index].sceneEffect = state.sceneEffects?[samples[index].id.uuidString]
             samples[index].sceneLayers = state.sceneLayers?[samples[index].id.uuidString]
             samples[index].isFavorite = state.favoriteIDs.contains(samples[index].id)
-            samples[index].tags = state.tagsByID?[samples[index].id.uuidString] ?? samples[index].tags
             samples[index].playbackRate = Wallpaper.safePlaybackRate(state.playbackRates[samples[index].id.uuidString] ?? 1)
         }
         let imported = state.imported.compactMap { item -> Wallpaper? in

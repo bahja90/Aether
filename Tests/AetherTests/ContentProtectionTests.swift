@@ -32,16 +32,29 @@ final class ContentProtectionTests: XCTestCase {
     }
 
     @MainActor
-    func testTagEditsSurviveRelaunchBeforeDownloadAndAreSearchable() throws {
+    func testCatalogMetadataRejectsEditsEvenWithForgedPersonalOrigin() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let library = WallpaperLibrary(storageDirectory: directory)
         let wallpaper = try XCTUnwrap(library.wallpapers.first)
-        library.setTags(["tag-to-find", "one", "two", "three", "four", "five"], for: wallpaper)
-        let reopened = WallpaperLibrary(storageDirectory: directory)
-        reopened.searchText = "tag-to-find"
-        XCTAssertEqual(reopened.filtered.map(\.id), [wallpaper.id])
-        XCTAssertEqual(reopened.wallpaper(id: wallpaper.id)?.displayTags.count, 5)
+        var forged = wallpaper
+        forged.contentOrigin = .personal
+        forged.remoteAsset = nil
+        forged.sourceURL = directory.appendingPathComponent("fake.png")
+        library.setTags(["unauthorized"], for: forged)
+        library.setCategory(.unspecified, for: forged)
+        XCTAssertEqual(library.wallpaper(id: wallpaper.id)?.tags, wallpaper.tags)
+        XCTAssertEqual(library.wallpaper(id: wallpaper.id)?.category, wallpaper.category)
+    }
+
+    func testOnlyLocalImportsAllowMetadataEditing() {
+        var item = Wallpaper.samples[0]
+        XCTAssertFalse(item.canEditMetadata)
+        item.sourceURL = URL(fileURLWithPath: "/tmp/import.png")
+        item.contentOrigin = .personal
+        XCTAssertTrue(item.canEditMetadata)
+        item.contentOrigin = .catalog
+        XCTAssertFalse(item.canEditMetadata)
     }
 
     func testRemovedEffectAndDuplicatesAreDiscardedWithoutLosingSupportedLayers() {

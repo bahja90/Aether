@@ -202,6 +202,10 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
     var effectivePlaybackRate: Float { Self.safePlaybackRate(playbackRate) }
 
+    var canEditMetadata: Bool {
+        sourceURL != nil && remoteAsset == nil && !requiresWatermark
+    }
+
     var requiresWatermark: Bool {
         let origin = remoteAsset != nil ? WallpaperOrigin.catalog : (contentOrigin ?? (sourceURL == nil ? .catalog : .personal))
         return origin != .personal

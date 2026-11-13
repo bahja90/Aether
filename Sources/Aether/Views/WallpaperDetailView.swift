@@ -57,7 +57,11 @@ struct WallpaperDetailView: View {
                 }
 
                 LabeledContent("Author", value: current.displayAuthor)
-                WallpaperTagsEditor(wallpaper: current)
+                if current.canEditMetadata {
+                    WallpaperTagsEditor(wallpaper: current)
+                } else {
+                    LabeledContent("Tags", value: current.displayTags.isEmpty ? "No tags" : current.displayTags.joined(separator: ", "))
+                }
                 if current.kind == .animated { PlaybackSpeedControl(wallpaper: current) }
 
                 HStack {
@@ -126,7 +130,7 @@ struct WallpaperDetailView: View {
 
                 }
 
-                if current.sourceURL != nil {
+                if current.canEditMetadata {
                     Picker("Category", selection: Binding(
                         get: { current.category.browsingCategory },
                         set: { library.setCategory($0, for: current) }
@@ -135,6 +139,10 @@ struct WallpaperDetailView: View {
                             Label(category.browsingTitle, systemImage: category.symbol).tag(category)
                         }
                     }
+                }
+
+                if !current.canEditMetadata {
+                    LabeledContent("Category", value: current.category.browsingTitle)
                 }
 
                 Button {
