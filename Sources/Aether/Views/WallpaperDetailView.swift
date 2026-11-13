@@ -42,6 +42,9 @@ struct WallpaperDetailView: View {
                     .help("Close wallpaper details")
                     .accessibilityLabel("Close wallpaper details")
                 }
+                .overlay(alignment: .topLeading) {
+                    WallpaperDownloadButton(wallpaper: preview).padding(10)
+                }
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(current.title).font(.title2.bold())
@@ -52,6 +55,10 @@ struct WallpaperDetailView: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+
+                LabeledContent("Author", value: current.displayAuthor)
+                WallpaperTagsEditor(wallpaper: current)
+                if current.kind == .animated { PlaybackSpeedControl(wallpaper: current) }
 
                 HStack {
                     Button { library.toggleFavorite(current) } label: {
@@ -216,7 +223,7 @@ struct WallpaperDetailView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The downloaded copy moves to Trash. You can download it again from R2.")
+            Text(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The protected download is deleted. You can download it again from the library.")
         }
     }
 
@@ -228,3 +235,4 @@ struct WallpaperDetailView: View {
         scalingMode = assignment.scalingMode
     }
 }
+

@@ -35,7 +35,7 @@ struct DiscoverView: View {
                 sectionMatches = wallpaper.sourceURL != nil
             case .studio:
                 sectionMatches = false
-            case .automation, .history, .packs:
+            case .automation, .history:
                 sectionMatches = false
             }
             let kindMatches: Bool
@@ -95,10 +95,7 @@ struct DiscoverView: View {
                 } else {
                     LazyVGrid(columns: columns, spacing: 20) {
                         ForEach(wallpapers) { wallpaper in
-                            Button { library.select(wallpaper) } label: {
-                                WallpaperCard(wallpaper: wallpaper)
-                            }
-                                .buttonStyle(.plain)
+                            WallpaperCard(wallpaper: wallpaper)
                                 .onHover { hovering in
                                     if hovering { library.previewedWallpaper = wallpaper }
                                 }
@@ -106,7 +103,7 @@ struct DiscoverView: View {
                                 .contextMenu {
                                     Button("Show Details") { library.select(wallpaper) }
                                     Button(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { library.toggleFavorite(wallpaper) }
-                                    if let url = wallpaper.sourceURL {
+                                    if !wallpaper.requiresWatermark, let url = wallpaper.sourceURL {
                                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                                         Button("Rename…") { editedTitle = wallpaper.title; renaming = wallpaper }
                                         Button("Move to Trash…", role: .destructive) { deleting = wallpaper }
@@ -233,6 +230,9 @@ private struct FeaturedCard: View {
         .frame(height: 260)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.14)))
+        .overlay(alignment: .topLeading) {
+            WallpaperDownloadButton(wallpaper: wallpaper).padding(12)
+        }
     }
 }
 
@@ -263,6 +263,9 @@ struct WallpaperCard: View {
                     .background(.ultraThinMaterial, in: Capsule())
                     .padding(10)
             }
+            .overlay(alignment: .topLeading) {
+                WallpaperDownloadButton(wallpaper: wallpaper).padding(10)
+            }
             HStack {
                 Text(wallpaper.title).font(.headline)
                     .lineLimit(1).truncationMode(.middle).help(wallpaper.title)
@@ -272,6 +275,7 @@ struct WallpaperCard: View {
                 }
                 if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
             }
+            Text("By \(wallpaper.displayAuthor)").font(.caption).foregroundStyle(.secondary)
             HStack {
                 Text(wallpaper.category.browsingTitle).foregroundStyle(.secondary)
                 Spacer()
@@ -280,5 +284,8 @@ struct WallpaperCard: View {
             .font(.caption)
         }
         .contentShape(Rectangle())
+        .onTapGesture { library.select(wallpaper) }
+        .accessibilityAction(named: "Show Details") { library.select(wallpaper) }
     }
 }
+

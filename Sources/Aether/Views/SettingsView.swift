@@ -109,7 +109,7 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Motion Timing") {
-                Text("Videos play at their original speed and frame rate. Frame interpolation and video speed adjustment are currently unavailable.")
+                Text("Video speed defaults to 1× and can be adjusted from 0.5× to 2× in wallpaper details. Source frames are preserved; frame interpolation is not used.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Automatic Pausing") {
@@ -134,11 +134,7 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 LabeledContent("Imported wallpapers", value: "\(library.wallpapers.filter { $0.sourceURL != nil }.count)")
                 LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: library.libraryStorageBytes, countStyle: .file))
-                Button("Show Library in Finder") {
-                    guard let url = library.wallpapers.compactMap(\.sourceURL).first?.deletingLastPathComponent() else { return }
-                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                }
-                .disabled(library.wallpapers.allSatisfy { $0.sourceURL == nil })
+
             }
             Section("Diagnostics") {
                 Button("Export Diagnostic Log…") { exportDiagnostics() }
@@ -230,3 +226,4 @@ struct SettingsView: View {
         }
     }
 }
+

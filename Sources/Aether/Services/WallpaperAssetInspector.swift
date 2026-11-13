@@ -31,6 +31,13 @@ struct WallpaperAssetReport: Equatable, Sendable {
 
 enum WallpaperAssetInspector {
     static func inspect(_ wallpaper: Wallpaper) async throws -> WallpaperAssetReport {
+        do { return try await inspectMedia(wallpaper) }
+        catch is CancellationError { throw CancellationError() }
+        catch let error as InspectionFailure { throw error }
+        catch { throw InspectionFailure.unreadableMedia }
+    }
+
+    private static func inspectMedia(_ wallpaper: Wallpaper) async throws -> WallpaperAssetReport {
         guard let url = wallpaper.sourceURL else { throw InspectionFailure.missingFile }
         guard FileManager.default.fileExists(atPath: url.path) else { throw InspectionFailure.missingFile }
 
@@ -60,6 +67,26 @@ enum WallpaperAssetInspector {
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {
             throw InspectionFailure.unreadableMedia
         }
+        try Task.checkCancellation()
+        try await Task.detached(priority: .userInitiated) {
+            let reader = try AVAssetReader(asset: asset)
+            let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+            ])
+            output.alwaysCopiesSampleData = false
+            guard reader.canAdd(output) else { throw InspectionFailure.cannotDecode }
+            reader.add(output)
+            defer { reader.cancelReading() }
+            let timeout = DispatchWorkItem { reader.cancelReading() }
+            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 10, execute: timeout)
+            defer { timeout.cancel() }
+            guard reader.startReading(),
+                  let sample = output.copyNextSampleBuffer(),
+                  CMSampleBufferGetImageBuffer(sample) != nil else {
+                throw InspectionFailure.cannotDecode
+            }
+            try Task.checkCancellation()
+        }.value
         let nominalFrameRate = try await track.load(.nominalFrameRate)
         let naturalSize = try await track.load(.naturalSize)
         let transform = try await track.load(.preferredTransform)
@@ -115,12 +142,15 @@ enum WallpaperAssetInspector {
 private enum InspectionFailure: LocalizedError {
     case missingFile
     case unreadableMedia
+    case cannotDecode
 
     var errorDescription: String? {
         switch self {
         case .missingFile: "The wallpaper file is missing."
-        case .unreadableMedia: "Aether could not read this media file."
+        case .unreadableMedia: "Aether could not read this media file. For videos, export H.264 MP4 or Apple-compatible HEVC (hvc1), then retry. Your existing wallpaper was kept."
+        case .cannotDecode: "This video contains no frame that macOS can decode. Export it as H.264 MP4, or Apple-compatible HEVC with the hvc1 tag, then import it again. Renaming the extension will not fix the encoding. Your existing wallpaper was kept."
         }
     }
 }
+
 

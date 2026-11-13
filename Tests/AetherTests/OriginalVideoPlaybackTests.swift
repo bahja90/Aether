@@ -6,6 +6,41 @@ import XCTest
 
 final class OriginalVideoPlaybackTests: XCTestCase {
     @MainActor
+    func testSpeedChangesAndResumeKeepTheChosenRate() {
+        let playback = OriginalVideoPlayback(url: URL(fileURLWithPath: "/missing.mov"), loopStart: nil, loopEnd: nil)
+        defer { playback.stop() }
+        playback.setRate(0.1)
+        XCTAssertEqual(playback.playbackRate, 0.5)
+        XCTAssertEqual(playback.player.defaultRate, 0.5)
+        playback.setPlaying(false)
+        playback.setRate(1.5)
+        XCTAssertEqual(playback.player.rate, 0)
+        playback.setPlaying(true)
+        XCTAssertEqual(playback.player.rate, 1.5)
+        playback.setRate(.nan)
+        XCTAssertEqual(playback.playbackRate, 1)
+    }
+
+    @MainActor
+    func testImportPreflightDecodesAFrameAndRejectsBrokenMedia() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let movie = folder.appendingPathComponent("valid.mov")
+        try await makeFixture(movie)
+        let library = WallpaperLibrary(storageDirectory: folder.appendingPathComponent("Library"))
+        let imported = await library.importWallpaper(from: movie)
+        XCTAssertNotNil(imported)
+        let count = library.wallpapers.count
+        let broken = folder.appendingPathComponent("broken.mp4")
+        try Data("not a movie".utf8).write(to: broken)
+        let invalid = await library.importWallpaper(from: broken)
+        XCTAssertNil(invalid)
+        XCTAssertNotNil(library.importError)
+        XCTAssertEqual(library.wallpapers.count, count)
+        XCTAssertEqual(library.selection?.id, imported?.id)
+    }
+
+    @MainActor
     func testVideoSurfaceUsesItsOwnPlayerLayerAndExplicitGeometry() {
         let surface = VideoSurfaceView(player: AVPlayer())
         XCTAssertTrue(surface.layer === surface.videoLayer)
@@ -110,7 +145,7 @@ final class OriginalVideoPlaybackTests: XCTestCase {
             XCTAssertTrue(engine.apply(movie, to: display, scalingMode: .fill, displayManager: displays))
         }
         try await waitUntil { engine.assignments[display.id]?.wallpaperID == movie.id }
-        XCTAssertEqual(engine.assignments[display.id]?.playbackRate, 1)
+        XCTAssertEqual(engine.assignments[display.id]?.playbackRate, 0.5)
         XCTAssertNil(engine.playbackIssue)
 
         // Re-applying another item or stopping must invalidate the pending candidate.
@@ -168,3 +203,4 @@ final class OriginalVideoPlaybackTests: XCTestCase {
         XCTAssertEqual(writer.status, .completed)
     }
 }
+

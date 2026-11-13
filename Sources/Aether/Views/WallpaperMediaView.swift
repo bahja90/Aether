@@ -39,6 +39,7 @@ struct WallpaperMediaView: View {
                     } else {
                     LoopingVideoView(
                         url: url,
+                        rate: wallpaper.effectivePlaybackRate,
                         scalingMode: scalingMode,
                         loopStart: wallpaper.loopStart,
                         loopEnd: wallpaper.loopEnd,
@@ -129,6 +130,7 @@ private struct ScenePreview: NSViewRepresentable {
 
 private struct LoopingVideoView: NSViewRepresentable {
     let url: URL
+    let rate: Float
     let scalingMode: WallpaperScalingMode
     let loopStart: Double?
     let loopEnd: Double?
@@ -141,12 +143,14 @@ private struct LoopingVideoView: NSViewRepresentable {
             loopStart: loopStart,
             loopEnd: loopEnd
         )
+        view.playback.setRate(rate)
         view.setScalingMode(scalingMode)
         view.setCrop(crop, sourceSize: sourceSize)
         return view
     }
 
     func updateNSView(_ view: LoopingPlayerView, context: Context) {
+        view.playback.setRate(rate)
         view.setScalingMode(scalingMode)
         view.setCrop(crop, sourceSize: sourceSize)
         view.configureIfNeeded(url: url, loopStart: loopStart, loopEnd: loopEnd)
@@ -242,3 +246,4 @@ private struct RemoteWallpaperThumbnail: View {
         }
     }
 }
+

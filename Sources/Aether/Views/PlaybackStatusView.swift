@@ -81,6 +81,7 @@ struct PlaybackStatusView: View {
                         }
                         .help("Manual pause; other power protections remain active")
                     }
+                    FooterPurchaseButton()
                     Button { openSettings() } label: { Image(systemName: "gearshape") }
                         .help("Settings (⌘,)")
                         .accessibilityLabel("Open Aether Settings")
@@ -123,3 +124,4 @@ struct PlaybackStatusView: View {
         }
     }
 }
+

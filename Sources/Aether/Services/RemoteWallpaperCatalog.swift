@@ -25,7 +25,9 @@ enum RemoteWallpaperCatalog {
         for item in manifest.wallpapers {
             guard let asset = item.remoteAsset, item.sourceURL == nil, item.previewResource == nil,
                   item.contentOrigin == .catalog, !item.title.isEmpty, item.title.count <= 200,
-                  item.collection.count <= 200, isAllowed(asset.url), isAllowed(asset.thumbnailURL),
+                  item.collection.count <= 200, (item.author?.count ?? 0) <= 100,
+                  (item.tags?.count ?? 0) <= 5, item.tags?.allSatisfy({ $0.count <= 40 }) ?? true,
+                  isAllowed(asset.url), isAllowed(asset.thumbnailURL),
                   (1...maximumAssetBytes).contains(asset.byteCount), asset.sha256.count == 64,
                   asset.sha256.allSatisfy({ $0.isHexDigit && $0.isASCII }),
                   asset.thumbnailURL.pathExtension.lowercased() == "jpg",
@@ -136,3 +138,4 @@ private final class CatalogRedirectPolicy: NSObject, URLSessionTaskDelegate, @un
         completionHandler(request.url.map(RemoteWallpaperCatalog.isAllowed) == true ? request : nil)
     }
 }
+

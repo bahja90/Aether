@@ -24,6 +24,10 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let support = try? FileManager.default.url(for: .applicationSupportDirectory,
+            in: .userDomainMask, appropriateFor: nil, create: false) {
+            ProtectedCatalogCache(root: support.appendingPathComponent("Aether", isDirectory: true)).finishSession()
+        }
         AudioReactiveMonitor.shared.stop()
         responsivenessProbe?.invalidate()
         CrashRecoveryService.shared.finishSession()
@@ -59,3 +63,4 @@ final class CrashRecoveryService {
         Task { await DiagnosticsService.shared.record("Aether session ended normally") }
     }
 }
+

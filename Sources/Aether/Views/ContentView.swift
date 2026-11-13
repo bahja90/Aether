@@ -44,8 +44,7 @@ struct ContentView: View {
                             WallpaperStudioView()
                         } else if section == .history {
                             WallpaperHistoryView()
-                        } else if section == .packs {
-                            WallpaperPacksView()
+
                         } else {
                             DiscoverView(section: section)
                         }
@@ -94,15 +93,6 @@ struct ContentView: View {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: 12).stroke(Color.accentColor, lineWidth: 3)
                     .padding(6).allowsHitTesting(false)
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { library.presentImporter = true } label: {
-                    Label("Import Wallpaper", systemImage: "square.and.arrow.down")
-                }
-                .help("Import an image or video (⌘O)")
-                .disabled(library.isImporting)
             }
         }
         .alert("Aether Engine Needs Attention", isPresented: Binding(
@@ -175,7 +165,6 @@ enum SidebarSection: Hashable, Identifiable {
     case studio
     case automation
     case history
-    case packs
 
     var isGallery: Bool {
         switch self {
@@ -194,7 +183,6 @@ enum SidebarSection: Hashable, Identifiable {
         case .studio: "Wallpaper Studio"
         case .automation: "Automation"
         case .history: "History"
-        case .packs: "Wallpaper Packs"
         }
     }
     var icon: String {
@@ -206,7 +194,6 @@ enum SidebarSection: Hashable, Identifiable {
         case .studio: "slider.horizontal.3"
         case .automation: "calendar.badge.clock"
         case .history: "clock.arrow.circlepath"
-        case .packs: "shippingbox"
         }
     }
 }
@@ -222,7 +209,6 @@ private struct Sidebar: View {
                     Label("Discover", systemImage: "sparkles").tag(SidebarSection.discover)
                 }
                 Section("Yours") {
-                    Label("Wallpaper Packs", systemImage: "shippingbox").tag(SidebarSection.packs)
                     Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)
                     Label("My Library", systemImage: "square.stack").tag(SidebarSection.library)
                     Label("History", systemImage: "clock.arrow.circlepath").tag(SidebarSection.history)
@@ -255,4 +241,5 @@ private struct Sidebar: View {
         .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 270)
     }
 }
+
 

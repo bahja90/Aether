@@ -61,6 +61,7 @@ final class WallpaperEngine: ObservableObject {
         let crop: CropPosition
         let loopStart: Double?
         let loopEnd: Double?
+        let rate: Float
     }
     private var pendingRequests: [String: PendingVideoRequest] = [:]
     private var pendingTasks: [String: Task<Void, Never>] = [:]
@@ -180,7 +181,7 @@ final class WallpaperEngine: ObservableObject {
         let savedCrop = assignments[display.id].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil }
         let crop = cropPosition ?? savedCrop ?? .center
         let request = PendingVideoRequest(wallpaperID: wallpaper.id, url: url, mode: scalingMode,
-                                          crop: crop, loopStart: wallpaper.loopStart, loopEnd: wallpaper.loopEnd)
+                                          crop: crop, loopStart: wallpaper.loopStart, loopEnd: wallpaper.loopEnd, rate: wallpaper.effectivePlaybackRate)
         // Automation may repeat a request while a decoder is warming up. Do not starve it.
         if pendingRequests[display.id] == request { return true }
         cancelPendingWallpaper(on: display.id)
@@ -199,6 +200,7 @@ final class WallpaperEngine: ObservableObject {
                 mode: scalingMode,
                 loopStart: wallpaper.loopStart,
                 loopEnd: wallpaper.loopEnd,
+                rate: wallpaper.effectivePlaybackRate,
                 sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: crop
             )
         } else {
@@ -305,7 +307,7 @@ final class WallpaperEngine: ObservableObject {
             displayID: display.id,
             wallpaperID: wallpaper.id,
             scalingMode: scalingMode,
-            playbackRate: 1,
+            playbackRate: wallpaper.effectivePlaybackRate,
             cropPosition: crop
         )
         activeWallpaper = wallpaper
@@ -327,12 +329,21 @@ final class WallpaperEngine: ObservableObject {
             status = "History item unavailable: reconnect its display or restore its media file."
             return
         }
-        wallpaper.playbackRate = 1
+        wallpaper.playbackRate = Wallpaper.safePlaybackRate(entry.assignment.playbackRate)
         if apply(wallpaper, to: display, scalingMode: entry.assignment.scalingMode,
                  displayManager: displayManager, cropPosition: entry.assignment.cropPosition) {
             history.removeAll { $0.id == entry.id }
             saveHistory()
         }
+    }
+
+    func setPlaybackRate(_ value: Float, for wallpaperID: UUID) {
+        let rate = Wallpaper.safePlaybackRate(value)
+        for (id, assignment) in Array(assignments) where assignment.wallpaperID == wallpaperID {
+            (desktopWindows[id]?.contentView as? PlayerDesktopView)?.playback.setRate(rate)
+            assignments[id]?.playbackRate = rate
+        }
+        saveAssignments()
     }
 
     func clearHistory() { history.removeAll(); saveHistory() }
@@ -350,7 +361,7 @@ final class WallpaperEngine: ObservableObject {
                 status = "Saved wallpaper unavailable"
                 continue
             }
-            wallpaper.playbackRate = 1
+            wallpaper.playbackRate = Wallpaper.safePlaybackRate(assignment.playbackRate)
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
     }
@@ -371,7 +382,7 @@ final class WallpaperEngine: ObservableObject {
             guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }),
                   var wallpaper = library.wallpaper(id: assignment.wallpaperID),
                   wallpaper.playableURL != nil else { continue }
-            wallpaper.playbackRate = 1
+            wallpaper.playbackRate = Wallpaper.safePlaybackRate(assignment.playbackRate)
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
     }
@@ -448,8 +459,8 @@ final class WallpaperEngine: ObservableObject {
         NSLayoutConstraint.activate([
             watermark.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: left),
             watermark.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -bottom),
-            watermark.widthAnchor.constraint(equalToConstant: 220),
-            watermark.heightAnchor.constraint(equalToConstant: 36)
+            watermark.widthAnchor.constraint(equalToConstant: 360),
+            watermark.heightAnchor.constraint(equalToConstant: 76)
         ])
         watermarkViews[displayID] = watermark
     }
@@ -488,11 +499,12 @@ final class WallpaperEngine: ObservableObject {
     private func installVideo(
         url: URL, in window: NSWindow,
         mode: WallpaperScalingMode,
-        loopStart: Double?, loopEnd: Double?, sourceSize: CGSize, crop: CropPosition
+        loopStart: Double?, loopEnd: Double?, rate: Float, sourceSize: CGSize, crop: CropPosition
     ) {
         let playback = OriginalVideoPlayback(url: url, loopStart: loopStart, loopEnd: loopEnd,
             muted: true,
             configureItem: { [weak self] item in self?.configure(item: item) })
+        playback.setRate(rate)
         window.contentView = PlayerDesktopView(playback: playback, mode: mode, sourceSize: sourceSize, crop: crop)
     }
 
@@ -601,3 +613,4 @@ private final class ImageDesktopView: NSView {
         imageLayer.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
     }
 }
+

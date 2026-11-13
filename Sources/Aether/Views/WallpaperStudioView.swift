@@ -8,7 +8,7 @@ struct WallpaperStudioView: View {
     @State private var selectedID: UUID?
 
     private var imported: [Wallpaper] {
-        library.wallpapers.filter { $0.sourceURL != nil }
+        library.wallpapers.filter { $0.sourceURL != nil && !$0.requiresWatermark }
     }
 
     private var selectedWallpaper: Wallpaper? {
@@ -167,6 +167,7 @@ private struct WallpaperStudioEditor: View {
                 if current.kind == .staticImage { SceneLayerEditor(wallpaper: current) }
 
                 if current.kind == .animated {
+                    PlaybackSpeedControl(wallpaper: current)
                     motionPanel
                 }
 
@@ -218,7 +219,7 @@ private struct WallpaperStudioEditor: View {
     }
 
     @ViewBuilder private var exportButton: some View {
-        if current.kind == .animated {
+        if current.kind == .animated && !current.requiresWatermark {
             Button(isExporting ? "Exporting…" : "Export Poster Frame…") {
                 Task { await exportPosterFrame() }
             }
@@ -377,7 +378,7 @@ private struct WallpaperStudioEditor: View {
 
     @MainActor
     private func exportPosterFrame() async {
-        guard let url = current.sourceURL else { return }
+        guard !current.requiresWatermark, let url = current.sourceURL else { return }
         guard !isExporting else { return }
         isExporting = true
         defer { isExporting = false }
@@ -406,3 +407,4 @@ private enum PosterFailure: LocalizedError {
     case encoding
     var errorDescription: String? { "Aether could not encode the poster frame." }
 }
+

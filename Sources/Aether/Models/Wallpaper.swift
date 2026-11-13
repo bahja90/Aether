@@ -179,9 +179,31 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var importedAt: Date?
     var contentOrigin: WallpaperOrigin?
     var remoteAsset: RemoteWallpaperAsset?
+    // Optional storage keeps older catalogs and personal libraries decodable.
+    var tags: [String]?
+    var author: String?
+
+    static func normalizedTags(_ values: [String]) -> [String] {
+        var seen = Set<String>()
+        return Array(values.compactMap { value -> String? in
+            let clean = String(value.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            guard !clean.isEmpty, seen.insert(clean.lowercased()).inserted else { return nil }
+            return clean
+        }.prefix(5))
+    }
+    var displayTags: [String] { Self.normalizedTags(tags ?? []) }
+    var displayAuthor: String {
+        guard requiresWatermark else { return "Local" }
+        let clean = author?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return clean.isEmpty ? "Aether" : String(clean.prefix(100))
+    }
+    static func safePlaybackRate(_ rate: Float) -> Float {
+        rate.isFinite ? min(max(rate, 0.5), 2) : 1
+    }
+    var effectivePlaybackRate: Float { Self.safePlaybackRate(playbackRate) }
 
     var requiresWatermark: Bool {
-        let origin = contentOrigin ?? (sourceURL == nil ? .catalog : .personal)
+        let origin = remoteAsset != nil ? WallpaperOrigin.catalog : (contentOrigin ?? (sourceURL == nil ? .catalog : .personal))
         return origin != .personal
     }
 
@@ -197,7 +219,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         )
     }
     var effectiveSceneLayers: [SceneLayer] {
-        if let sceneLayers { return Array(sceneLayers.prefix(SceneLayer.limit)) }
+        if let sceneLayers { return SceneLayer.normalized(sceneLayers) }
         switch sceneEffect ?? .none {
         case .none: return []
         case .fog: return [SceneLayer(id: id, kind: .fog, intensity: 1)]
@@ -291,4 +313,5 @@ extension Color {
         )
     }
 }
+
 

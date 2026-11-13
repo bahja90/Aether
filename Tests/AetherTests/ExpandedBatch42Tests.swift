@@ -11,7 +11,6 @@ final class ExpandedBatch42Tests: XCTestCase {
         XCTAssertEqual(SidebarSection.category(.anime).title, "Anime & Animation")
         XCTAssertTrue(SidebarSection.category(.anime).isGallery)
         XCTAssertFalse(SidebarSection.history.isGallery)
-        XCTAssertFalse(SidebarSection.packs.isGallery)
     }
 
     func testHistoryIsBoundedAndDeduplicatesAssignment() {
@@ -113,3 +112,4 @@ final class ExpandedBatch42Tests: XCTestCase {
             ])
     }
 }
+

@@ -14,6 +14,13 @@ final class OriginalVideoPlayback {
     private var start: Double?
     private var end: Double?
     private var playing = true
+    private(set) var playbackRate: Float = 1
+
+    func setRate(_ value: Float) {
+        playbackRate = Wallpaper.safePlaybackRate(value)
+        player.defaultRate = playbackRate
+        if playing { player.playImmediately(atRate: playbackRate) }
+    }
     private let configureItem: ((AVPlayerItem) -> Void)?
 
     init(url: URL, loopStart: Double?, loopEnd: Double?, muted: Bool = true,
@@ -37,7 +44,7 @@ final class OriginalVideoPlayback {
     func setPlaying(_ value: Bool) {
         guard playing != value else { return }
         playing = value
-        if value { player.playImmediately(atRate: 1) }
+        if value { player.playImmediately(atRate: playbackRate) }
         else { player.pause() }
     }
 
@@ -91,7 +98,7 @@ final class OriginalVideoPlayback {
         } else {
             looper = AVPlayerLooper(player: player, templateItem: item)
         }
-        if playing { player.playImmediately(atRate: 1) }
+        if playing { player.playImmediately(atRate: playbackRate) }
     }
 }
 
@@ -144,3 +151,4 @@ final class VideoSurfaceView: NSView {
         CATransaction.commit()
     }
 }
+

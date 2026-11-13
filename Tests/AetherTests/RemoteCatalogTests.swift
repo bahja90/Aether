@@ -40,7 +40,7 @@ final class RemoteCatalogTests: XCTestCase {
     }
 
     @MainActor
-    func testMigrationPreservesPersonalImportsAndDownloadedCatalogWithoutDuplicates() throws {
+    func testMigrationKeepsPersonalImportsAndRejectsUnownedCatalogPaths() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -59,10 +59,10 @@ final class RemoteCatalogTests: XCTestCase {
         XCTAssertEqual(library.wallpapers.count, 18)
         XCTAssertEqual(library.wallpapers.filter { $0.id == downloaded.id }.count, 1)
         let restored = try XCTUnwrap(library.wallpaper(id: downloaded.id))
-        XCTAssertEqual(restored.sourceURL, source)
+        XCTAssertNil(restored.sourceURL, "Never migrate or remove a source outside the owned catalog folder")
         XCTAssertTrue(restored.requiresWatermark)
         XCTAssertTrue(restored.isFavorite)
-        XCTAssertEqual(restored.playbackRate, 1, "Legacy slow-motion settings must migrate to original speed")
+        XCTAssertEqual(restored.playbackRate, 0.5)
         XCTAssertNotNil(library.wallpaper(id: personal.id))
         XCTAssertFalse(library.wallpapers.contains { $0.previewResource != nil })
     }
@@ -78,3 +78,4 @@ final class RemoteCatalogTests: XCTestCase {
         XCTAssertTrue(library.wallpapers.allSatisfy { $0.remoteAsset != nil && $0.sourceURL == nil })
     }
 }
+

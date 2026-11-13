@@ -20,6 +20,8 @@ final class WallpaperLibrary: ObservableObject {
     @Published private(set) var downloadingID: UUID?
     @Published private(set) var downloadProgress: Double = 0
 
+    private var protectedCache: ProtectedCatalogCache { ProtectedCatalogCache(root: stateURL.deletingLastPathComponent()) }
+
     private var catalogCacheURL: URL { stateURL.deletingLastPathComponent().appendingPathComponent("Catalog-cache.json") }
 
     func refreshCatalog() async {
@@ -44,7 +46,8 @@ final class WallpaperLibrary: ObservableObject {
             guard let old = previous[item.id] else { return item }
             var item = item
             item.isFavorite = old.isFavorite
-            item.playbackRate = 1
+            item.tags = item.tags ?? old.tags
+            item.playbackRate = old.effectivePlaybackRate
             item.sceneEffect = old.sceneEffect; item.sceneLayers = old.sceneLayers
             item.cropPosition = old.cropPosition; item.loopStart = old.loopStart; item.loopEnd = old.loopEnd
             if old.remoteAsset?.sha256 == item.remoteAsset?.sha256,
@@ -64,13 +67,24 @@ final class WallpaperLibrary: ObservableObject {
         defer { downloadingID = nil; downloadProgress = 0 }
         do {
             let folder = try catalogFolder()
-            let url = try await RemoteWallpaperCatalog.download(asset, to: folder) { [self] progress in
-                await MainActor.run { self.downloadProgress = progress }
+            let cache = protectedCache
+            let url: URL
+            if cache.contains(asset) {
+                url = try await Task.detached { try cache.materialize(asset) }.value
+            } else {
+                let original = try await RemoteWallpaperCatalog.download(asset, to: folder) { [self] progress in
+                    await MainActor.run { self.downloadProgress = progress }
+                }
+                defer { try? FileManager.default.removeItem(at: original) }
+                url = try await Task.detached(priority: .userInitiated) { try cache.store(original, asset: asset) }.value
             }
+            var accepted = false
+            defer { if !accepted { try? FileManager.default.removeItem(at: url) } }
             var candidate = wallpaper; candidate.sourceURL = url
             _ = try await WallpaperAssetInspector.inspect(candidate)
             try Task.checkCancellation()
             guard let current = self.wallpaper(id: wallpaper.id), current.remoteAsset == asset else { return nil }
+            accepted = true
             update(id: wallpaper.id) { $0.sourceURL = url; $0.contentOrigin = .catalog }
             return self.wallpaper(id: wallpaper.id)
         } catch is CancellationError { return nil }
@@ -98,6 +112,8 @@ final class WallpaperLibrary: ObservableObject {
         let folder = storageDirectory ?? support.appendingPathComponent("Aether", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         stateURL = folder.appendingPathComponent("Library.json")
+        do { try protectedCache.beginSession() }
+        catch { operationError = "Protected playback storage could not be prepared: \(error.localizedDescription)" }
         load()
         previewedWallpaper = wallpapers.first
     }
@@ -108,6 +124,8 @@ final class WallpaperLibrary: ObservableObject {
         return wallpapers.filter {
             $0.title.localizedCaseInsensitiveContains(query)
             || $0.collection.localizedCaseInsensitiveContains(query)
+            || $0.displayAuthor.localizedCaseInsensitiveContains(query)
+            || $0.displayTags.contains(where: { $0.localizedCaseInsensitiveContains(query) })
             || $0.category.searchTerms.contains(where: { $0.localizedCaseInsensitiveContains(query) })
         }
     }
@@ -205,7 +223,7 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     func setSceneLayers(_ layers: [SceneLayer], for wallpaper: Wallpaper) {
-        update(id: wallpaper.id) { $0.sceneLayers = Array(layers.prefix(SceneLayer.limit)) }
+        update(id: wallpaper.id) { $0.sceneLayers = SceneLayer.normalized(layers) }
     }
 
     func setLoopRange(start: Double?, end: Double?, for wallpaper: Wallpaper) {
@@ -218,6 +236,14 @@ final class WallpaperLibrary: ObservableObject {
             $0.loopStart = start
             $0.loopEnd = end
         }
+    }
+
+    func setPlaybackRate(_ rate: Float, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { $0.playbackRate = Wallpaper.safePlaybackRate(rate) }
+    }
+
+    func setTags(_ tags: [String], for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { $0.tags = Wallpaper.normalizedTags(tags) }
     }
 
     func setCategory(_ category: WallpaperCategory, for wallpaper: Wallpaper) {
@@ -233,13 +259,20 @@ final class WallpaperLibrary: ObservableObject {
     func delete(_ wallpaper: Wallpaper) throws {
         guard wallpaper.sourceURL != nil else { return }
         if let url = wallpaper.sourceURL, FileManager.default.fileExists(atPath: url.path) {
-            let owner = try wallpaper.remoteAsset == nil ? wallpaperFolder() : catalogFolder()
+            let owner = try wallpaper.remoteAsset == nil ? wallpaperFolder() : protectedCache.session
             guard url.resolvingSymlinksInPath().deletingLastPathComponent() == owner.resolvingSymlinksInPath() else {
                 throw ImportFailure.notLibraryOwned
             }
-            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            if wallpaper.remoteAsset != nil {
+                try FileManager.default.removeItem(at: url)
+            } else {
+                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            }
         }
-        if wallpaper.remoteAsset != nil {
+        if let asset = wallpaper.remoteAsset {
+            if !wallpapers.contains(where: { $0.id != wallpaper.id && $0.sourceURL != nil && $0.remoteAsset?.sha256 == asset.sha256 }) {
+                try protectedCache.remove(asset)
+            }
             update(id: wallpaper.id) { $0.sourceURL = nil }
         } else {
             wallpapers.removeAll { $0.id == wallpaper.id }
@@ -292,13 +325,32 @@ final class WallpaperLibrary: ObservableObject {
             samples[index].sceneEffect = state.sceneEffects?[samples[index].id.uuidString]
             samples[index].sceneLayers = state.sceneLayers?[samples[index].id.uuidString]
             samples[index].isFavorite = state.favoriteIDs.contains(samples[index].id)
-            samples[index].playbackRate = 1
+            samples[index].tags = state.tagsByID?[samples[index].id.uuidString] ?? samples[index].tags
+            samples[index].playbackRate = Wallpaper.safePlaybackRate(state.playbackRates[samples[index].id.uuidString] ?? 1)
         }
-        let imported = state.imported.filter { item in
-            guard let url = item.sourceURL else { return false }
-            return FileManager.default.fileExists(atPath: url.path)
+        let imported = state.imported.compactMap { item -> Wallpaper? in
+            var item = item
+            if let asset = item.remoteAsset {
+                do {
+                    if protectedCache.contains(asset) {
+                        item.sourceURL = try protectedCache.materialize(asset)
+                    } else if let old = item.sourceURL, FileManager.default.fileExists(atPath: old.path) {
+                        // Migrate only Aether-owned legacy catalog copies, never personal files.
+                        let owner = try catalogFolder().resolvingSymlinksInPath()
+                        guard old.resolvingSymlinksInPath().deletingLastPathComponent() == owner else { return nil }
+                        item.sourceURL = try protectedCache.store(old, asset: asset)
+                        try FileManager.default.removeItem(at: old)
+                    } else { return nil }
+                    return item
+                } catch {
+                    operationError = "A downloaded wallpaper could not be opened: \(error.localizedDescription). Its protected copy was kept; retry the download."
+                    return nil
+                }
+            }
+            guard let url = item.sourceURL, FileManager.default.fileExists(atPath: url.path) else { return nil }
+            return item
         }
-        wallpapers = imported.map { item in var normal = item; normal.playbackRate = 1; return normal } + samples.filter { sample in !imported.contains(where: { $0.id == sample.id }) }
+        wallpapers = imported.map { item in var normal = item; normal.playbackRate = normal.effectivePlaybackRate; return normal } + samples.filter { sample in !imported.contains(where: { $0.id == sample.id }) }
         mergeCatalog(samples)
     }
 
@@ -350,6 +402,7 @@ final class WallpaperLibrary: ObservableObject {
         guard canSaveState else { return }
         let state = LibraryState(
             imported: wallpapers.filter { $0.sourceURL != nil },
+            tagsByID: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.displayTags) }),
             favoriteIDs: Set(wallpapers.filter(\.isFavorite).map(\.id)),
             playbackRates: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.playbackRate) }),
             sceneEffects: Dictionary(uniqueKeysWithValues: wallpapers.compactMap { item in
@@ -447,6 +500,7 @@ final class WallpaperLibrary: ObservableObject {
 
 private struct LibraryState: Codable {
     var imported: [Wallpaper]
+    var tagsByID: [String: [String]]?
     var favoriteIDs: Set<UUID>
     var playbackRates: [String: Float]
     var sceneEffects: [String: SceneEffect]?
@@ -463,3 +517,4 @@ private enum ImportFailure: LocalizedError {
         }
     }
 }
+

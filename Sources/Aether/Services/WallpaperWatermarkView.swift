@@ -12,15 +12,24 @@ final class WallpaperWatermarkView: NSView {
     }
 
     private static func drawMark(in rect: CGRect, scale: CGFloat) {
-        let text = NSAttributedString(string: "Aether Engine", attributes: [
-            .font: NSFont.systemFont(ofSize: 13 * scale, weight: .medium),
-            .foregroundColor: NSColor.white
+        let plate = CGRect(x: rect.minX, y: rect.minY,
+                           width: min(rect.width, 360 * scale), height: min(rect.height, 76 * scale))
+        NSColor.black.withAlphaComponent(0.64).setFill()
+        NSBezierPath(roundedRect: plate, xRadius: 8 * scale, yRadius: 8 * scale).fill()
+        if let icon = NSApplication.shared.applicationIconImage {
+            icon.draw(in: CGRect(x: plate.minX + 10 * scale, y: plate.midY - 20 * scale,
+                                 width: 40 * scale, height: 40 * scale))
+        }
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byWordWrapping
+        let text = NSAttributedString(string: "Aether Engine\nTo remove this watermark, open Aether Engine and choose Remove Watermark.", attributes: [
+            .font: NSFont.systemFont(ofSize: 11 * scale, weight: .medium),
+            .foregroundColor: NSColor.white,
+            .paragraphStyle: style
         ])
-        let size = text.size()
-        let plate = CGRect(x: rect.minX, y: rect.minY, width: size.width + 20 * scale, height: size.height + 12 * scale)
-        NSColor.black.withAlphaComponent(0.55).setFill()
-        NSBezierPath(roundedRect: plate, xRadius: 6 * scale, yRadius: 6 * scale).fill()
-        text.draw(at: CGPoint(x: plate.minX + 10 * scale, y: plate.minY + 6 * scale))
+        text.draw(with: CGRect(x: plate.minX + 60 * scale, y: plate.minY + 8 * scale,
+                               width: max(1, plate.width - 72 * scale), height: plate.height - 16 * scale),
+                  options: [.usesLineFragmentOrigin, .usesFontLeading])
     }
 
     /// Create a separate watermarked poster; never rewrite the source media.
@@ -32,9 +41,10 @@ final class WallpaperWatermarkView: NSView {
         let scale = max(1, CGFloat(image.width) / 1600)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
-        drawMark(in: CGRect(x: 20 * scale, y: 20 * scale, width: 300 * scale, height: 44 * scale), scale: scale)
+        drawMark(in: CGRect(x: 20 * scale, y: 20 * scale, width: 360 * scale, height: 76 * scale), scale: scale)
         NSGraphicsContext.restoreGraphicsState()
         guard let result = context.makeImage() else { throw CocoaError(.fileWriteUnknown) }
         return result
     }
 }
+

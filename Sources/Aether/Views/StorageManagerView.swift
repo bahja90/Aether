@@ -38,8 +38,10 @@ struct StorageManagerView: View {
                     }
                     .tag(wallpaper.id)
                     .contextMenu {
-                        Button("Show in Finder") {
-                            if let url = wallpaper.sourceURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                        if !wallpaper.requiresWatermark {
+                            Button("Show in Finder") {
+                                if let url = wallpaper.sourceURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                            }
                         }
                     }
                 }
@@ -62,7 +64,7 @@ struct StorageManagerView: View {
         .confirmationDialog("Move \(selectedItems.count) wallpapers to Trash?", isPresented: $confirmingTrash) {
             Button("Move to Trash", role: .destructive) { trashSelected() }
         } message: {
-            Text("Active wallpapers in this selection will stop. Only Aether’s copies are moved; original imports are preserved. Files remain recoverable in Finder’s Trash.")
+            Text("Active wallpapers in this selection will stop. Personal imports move to Trash; their original files are preserved. Catalog downloads are deleted from protected storage and can be downloaded again.")
         }
         .alert("Some Files Could Not Be Removed", isPresented: Binding(
             get: { deletionError != nil }, set: { if !$0 { deletionError = nil } }
@@ -86,3 +88,4 @@ struct StorageManagerView: View {
         if !errors.isEmpty { deletionError = errors.joined(separator: "\n") }
     }
 }
+
