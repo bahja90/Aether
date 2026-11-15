@@ -114,7 +114,7 @@ struct FooterPurchaseButton: View {
     @ObservedObject private var store = PurchaseStore.shared
     @State private var showMessage = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .center, spacing: 12) {
             HStack {
                 Button {
                     Task {
@@ -140,12 +140,98 @@ struct FooterPurchaseButton: View {
                 .disabled(store.isBusy)
                 .controlSize(.small)
             }
-            Text(store.isWatermarkRemoved ? "Catalog wallpapers are watermark-free" : "One-time purchase · No subscription")
-                .font(.caption).foregroundStyle(.secondary)
+            if !store.isWatermarkRemoved {
+                Text("One-time purchase · No subscription")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
         .task { await store.start() }
         .alert("Support This Art", isPresented: $showMessage) {
             Button("OK", role: .cancel) { }
         } message: { Text(store.message ?? "") }
+    }
+}
+
+struct WallpaperRatingSummary: View {
+    let wallpaper: Wallpaper
+    @ObservedObject private var community = CommunityStore.shared
+    var body: some View {
+        if wallpaper.remoteAsset != nil {
+            Group {
+                if let summary = community.summaries[wallpaper.id] {
+                    Label(String(format: "%.1f · %d ratings", summary.average, summary.count), systemImage: "star.fill")
+                        .foregroundStyle(.secondary)
+                } else { Label(community.hasLoaded ? "Not rated" : "Ratings unavailable", systemImage: "star").foregroundStyle(.secondary) }
+            }
+            .font(.caption)
+            .task { await community.refresh() }
+        }
+    }
+}
+
+struct WallpaperCommunityControls: View {
+    let wallpaper: Wallpaper
+    @ObservedObject private var community = CommunityStore.shared
+    @State private var showingReport = false
+    @State private var reason = "Broken playback"
+    @State private var details = ""
+    private let reasons = ["Broken playback", "Wrong category or tags", "Inappropriate content", "Copyright or ownership", "Other"]
+    var body: some View {
+        if wallpaper.remoteAsset != nil {
+            GroupBox("Community") {
+                VStack(alignment: .leading, spacing: 12) {
+                    WallpaperRatingSummary(wallpaper: wallpaper)
+                    HStack {
+                        ForEach(1...5, id: \.self) { stars in
+                            Button { Task { await community.rate(wallpaper, stars: stars) } } label: {
+                                Image(systemName: stars <= (community.ownRatings[wallpaper.id.uuidString] ?? 0) ? "star.fill" : "star")
+                                    .foregroundStyle(.yellow)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Rate \(stars) out of 5 stars")
+                            .disabled(community.busy)
+                        }
+                        Spacer()
+                        Button("Report…") { showingReport = true }
+                    }
+                    Text("Ratings and reports are sent to Aether with a random installation identifier. No account is required.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if let message = community.message { Text(message).font(.caption).accessibilityAddTraits(.updatesFrequently) }
+                }.padding(.top, 4)
+            }
+            .sheet(isPresented: $showingReport) {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Report Wallpaper").font(.title2.bold())
+                    Text(wallpaper.title).foregroundStyle(.secondary)
+                    Picker("Reason", selection: $reason) { ForEach(reasons, id: \.self) { Text($0) } }
+                    TextField("Additional details (optional, up to 1,000 characters)", text: $details, axis: .vertical)
+                        .lineLimit(4...7)
+                        .onChange(of: details) { _, value in if value.count > 1000 { details = String(value.prefix(1000)) } }
+                    Text("Do not include passwords or personal information. Reports are visible only to Aether's administrator.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if let message = community.message { Text(message).font(.caption) }
+                    HStack {
+                        Button("Cancel") { showingReport = false }
+                        Spacer()
+                        Button(community.busy ? "Sending…" : "Send Report") {
+                            Task { if await community.report(wallpaper, reason: reason, details: details) { showingReport = false; details = "" } }
+                        }.buttonStyle(.borderedProminent).disabled(community.busy)
+                    }
+                }.padding(24).frame(width: 460)
+            }
+        }
+    }
+}
+
+struct CommunityPrivacyControls: View {
+    @ObservedObject private var community = CommunityStore.shared
+    var body: some View {
+        Toggle("Share usage statistics", isOn: $community.analyticsEnabled)
+            .onChange(of: community.analyticsEnabled) { _, enabled in if enabled { Task { await community.recordActiveDay() } } }
+        Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed catalog downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
+            .font(.caption).foregroundStyle(.secondary)
+        Button("Delete My Community Data") { Task { await community.deleteParticipation() } }
+            .disabled(community.busy)
+        if let message = community.message { Text(message).font(.caption).foregroundStyle(.secondary) }
     }
 }

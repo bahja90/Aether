@@ -59,6 +59,7 @@ struct WallpaperDetailView: View {
                 }
 
                 LabeledContent("Author", value: current.displayAuthor)
+                WallpaperCommunityControls(wallpaper: current)
                 if current.canEditMetadata {
                     WallpaperTagsEditor(wallpaper: current)
                 } else {

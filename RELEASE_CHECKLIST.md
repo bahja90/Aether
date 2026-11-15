@@ -8,6 +8,14 @@
 - Future documents, websites and videos must use the same Aether Monogram identity, coordinated colors, typography and visual treatment. Produce a concise brand guide and reusable templates before creating release collateral.
 - Visually verify small icons, monochrome uses, light/dark backgrounds and watermark legibility before approving the full release. This checklist records the decision; it does not claim the new assets are implemented.
 
+## 0.51 integration gates
+
+- Monogram PNG source now matches the approved website asset. Final small-icon, watermark and collateral review remains pending.
+- Extended video decoder is not yet bundled; do not promise universal playback.
+- Community backend requires D1, Cloudflare Access and production validation.
+- App Store privacy answers must be updated for new community/optional analytics data.
+- See `Docs/Release-0.51.md` for outstanding acceptance and submission work.
+
 ## Product gate
 
 - All P0 acceptance tests pass on Apple Silicon.

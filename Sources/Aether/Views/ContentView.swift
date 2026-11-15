@@ -77,7 +77,7 @@ struct ContentView: View {
         }
         .fileImporter(
             isPresented: $library.presentImporter,
-            allowedContentTypes: [.image, .movie],
+            allowedContentTypes: [.image, .movie, .data],
             allowsMultipleSelection: true
         ) { result in
             if case let .success(urls) = result {
@@ -116,7 +116,10 @@ struct ContentView: View {
             automation.start(library: library, engine: engine, displayManager: displays)
             automation.tick(library: library, engine: engine, displayManager: displays)
         }
-        .task { await library.refreshCatalog() }
+        .task {
+            await library.refreshCatalog()
+            await CommunityStore.shared.recordActiveDay()
+        }
         .onChange(of: displays.displays) { _, _ in
             engine.reconcileDisplays(library: library, displayManager: displays)
         }

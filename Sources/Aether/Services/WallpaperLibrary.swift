@@ -2,6 +2,7 @@ import AppKit
 import AVFoundation
 import CoreImage
 import SwiftUI
+import UniformTypeIdentifiers
 
 @MainActor
 final class WallpaperLibrary: ObservableObject {
@@ -127,13 +128,24 @@ final class WallpaperLibrary: ObservableObject {
                 url = try await Task.detached(priority: .userInitiated) { try cache.store(original, asset: asset) }.value
             }
             var accepted = false
-            defer { if !accepted { try? FileManager.default.removeItem(at: url) } }
+            var playbackURL = url
+            defer {
+                if !accepted {
+                    try? FileManager.default.removeItem(at: url)
+                    if playbackURL != url { try? FileManager.default.removeItem(at: playbackURL) }
+                }
+            }
             var candidate = wallpaper; candidate.sourceURL = url
-            _ = try await WallpaperAssetInspector.inspect(candidate)
+            if candidate.kind == .animated {
+                candidate.sourceURL = try await VideoCompatibility.prepare(candidate, in: url.deletingLastPathComponent())
+            } else { _ = try await WallpaperAssetInspector.inspect(candidate) }
+            playbackURL = candidate.sourceURL ?? url
             try Task.checkCancellation()
             guard let current = self.wallpaper(id: wallpaper.id), current.remoteAsset == asset else { return nil }
             accepted = true
-            update(id: wallpaper.id) { $0.sourceURL = url; $0.contentOrigin = .catalog }
+            if playbackURL != url { try? FileManager.default.removeItem(at: url) }
+            update(id: wallpaper.id) { $0.sourceURL = playbackURL; $0.contentOrigin = .catalog }
+            Task { await CommunityStore.shared.recordDownload(wallpaper.id) }
             return self.wallpaper(id: wallpaper.id)
         } catch is CancellationError { return nil }
         catch { operationError = error.localizedDescription; return nil }
@@ -145,7 +157,7 @@ final class WallpaperLibrary: ObservableObject {
         return folder
     }
 
-    private let supportedVideoExtensions = ["mp4", "mov", "m4v", "hevc"]
+    private let supportedVideoExtensions = VideoCompatibility.extensions
     private let supportedImageExtensions = ["jpg", "jpeg", "png", "heic", "tiff", "webp"]
     private let stateURL: URL
     private var canSaveState = true
@@ -205,10 +217,8 @@ final class WallpaperLibrary: ObservableObject {
 
         do {
             let ext = url.pathExtension.lowercased()
-            guard supportedVideoExtensions.contains(ext) || supportedImageExtensions.contains(ext) else {
-                throw ImportFailure.unsupportedFormat
-            }
-            let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
+            let contentType = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
+            let kind: WallpaperKind = supportedImageExtensions.contains(ext) || contentType?.conforms(to: .image) == true ? .staticImage : .animated
             let candidate = Wallpaper(
                 title: url.deletingPathExtension().lastPathComponent,
                 collection: "My Wallpapers", category: .unspecified, kind: kind,
@@ -216,15 +226,20 @@ final class WallpaperLibrary: ObservableObject {
                 palette: .init(primary: "222632", secondary: "58667A", accent: "B9C8D8"),
                 variants: []
             )
-            let report = try await WallpaperAssetInspector.inspect(candidate)
+            let conversionFolder = FileManager.default.temporaryDirectory.appendingPathComponent("Aether-Import-\(UUID().uuidString)")
+            defer { try? FileManager.default.removeItem(at: conversionFolder) }
+            var prepared = candidate
+            if kind == .animated { prepared.sourceURL = try await VideoCompatibility.prepare(candidate, in: conversionFolder) }
+            let report = try await WallpaperAssetInspector.inspect(prepared)
+            let input = prepared.sourceURL ?? url
             let folder = try wallpaperFolder()
             let safeName = url.deletingPathExtension().lastPathComponent
                 .replacingOccurrences(of: "/", with: "-")
             let destination = folder
                 .appendingPathComponent("\(safeName)-\(UUID().uuidString.prefix(8))")
-                .appendingPathExtension(ext)
+                .appendingPathExtension(input.pathExtension)
             try await Task.detached(priority: .userInitiated) {
-                try FileManager.default.copyItem(at: url, to: destination)
+                try FileManager.default.copyItem(at: input, to: destination)
             }.value
             let palette = await Task.detached(priority: .userInitiated) {
                 Self.mediaPalette(for: destination, kind: kind)

@@ -74,22 +74,52 @@ struct PlaybackStatusView: View {
                           systemImage: engine.playbackIssue != nil ? "exclamationmark.triangle" : "display")
                         .lineLimit(2)
                     Spacer()
-                    if !engine.assignments.isEmpty {
-                        Button(engine.isManuallyPaused ? "Resume" : "Pause") {
-                            engine.isManuallyPaused.toggle()
-                            engine.updatePlaybackPolicy(system: system)
-                        }
-                        .help("Manual pause; other power protections remain active")
-                    }
-                    FooterPurchaseButton()
-                    Button { openSettings() } label: { Image(systemName: "gearshape") }
-                        .help("Settings (⌘,)")
-                        .accessibilityLabel("Open Aether Settings")
+
                 }
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 12) {
+                    playbackControls
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    FooterPurchaseButton()
+                    HStack {
+                        pauseButton
+                        Spacer()
+                        settingsButton
+                    }
+                }
+            }
+            .padding(.top, 8)
+        }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(.regularMaterial)
+    }
+
+    private var playbackControls: some View {
+        HStack(alignment: .center, spacing: 12) {
+            FooterPurchaseButton()
+            Spacer(minLength: 12)
+            pauseButton
+            settingsButton
+        }
+    }
+
+    @ViewBuilder private var pauseButton: some View {
+        if !engine.assignments.isEmpty {
+            Button(engine.isManuallyPaused ? "Resume" : "Pause") {
+                engine.isManuallyPaused.toggle()
+                engine.updatePlaybackPolicy(system: system)
+            }
+            .help("Manual pause; other power protections remain active")
+        }
+    }
+
+    private var settingsButton: some View {
+        Button { openSettings() } label: { Image(systemName: "gearshape") }
+            .accessibilityLabel("Open Aether Settings")
     }
 
     private func displayLabel(_ assignment: DisplayAssignment) -> String {

@@ -288,6 +288,7 @@ struct WallpaperCard: View {
                 if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
             }
             Text("By \(wallpaper.displayAuthor)").font(.caption).foregroundStyle(.secondary)
+            WallpaperRatingSummary(wallpaper: wallpaper)
             HStack {
                 Text(wallpaper.category.browsingTitle).foregroundStyle(.secondary)
                 Spacer()
