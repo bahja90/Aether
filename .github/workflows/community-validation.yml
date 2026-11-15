@@ -1,0 +1,13 @@
+name: Validate next app update
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 Packaging/release-version.py --check
+      - run: swift test
+      - name: Compile App Store app without uploading
+        run: xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration Release -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build

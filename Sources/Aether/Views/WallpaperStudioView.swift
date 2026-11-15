@@ -18,7 +18,11 @@ struct WallpaperStudioView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            if geometry.size.width < AppLayout.studioSidebarBreakpoint {
+            if imported.isEmpty {
+                ContentUnavailableView("Your Wallpaper Studio", systemImage: "slider.horizontal.3",
+                    description: Text("Import an image or video with Import Wallpaper in the sidebar to prepare it for your displays. Your imported media will appear here."))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if geometry.size.width < AppLayout.studioSidebarBreakpoint {
                 VStack(spacing: 0) {
                     HStack {
                         Picker("Wallpaper", selection: $selectedID) {
@@ -30,9 +34,6 @@ struct WallpaperStudioView: View {
                         .frame(maxWidth: .infinity)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        Button { library.presentImporter = true } label: {
-                            Label("Import", systemImage: "plus")
-                        }
                     }
                     .padding(16)
                     Divider()
@@ -67,14 +68,10 @@ struct WallpaperStudioView: View {
                         .tag(wallpaper.id)
                     }
                 }
-                .listStyle(.sidebar)
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
 
-                Button { library.presentImporter = true } label: {
-                    Label("Import Wallpaper", systemImage: "plus")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .padding(16)
+
             }
             .frame(minWidth: 220, idealWidth: 250, maxWidth: 280)
 

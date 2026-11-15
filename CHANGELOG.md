@@ -1,3 +1,7 @@
+# 0.51 (43) — In development
+
+Footer and Studio layout fixes; compatible video import fallback; Aether Monogram icon source; catalog ratings and reports; optional community metrics. Requires backend configuration, extended decoder packaging and macOS acceptance before release. See Docs/Release-0.51.md.
+
 # 0.50
 
 - Tag all 49 published wallpapers; keep catalog tags, categories and titles read-only while personal imports remain editable.

@@ -57,6 +57,7 @@ struct SettingsView: View {
     private var general: some View {
         Form {
             Section("Purchase") { PurchaseControls() }
+            Section("Community & Privacy") { CommunityPrivacyControls() }
             Section("Startup") {
                 Toggle("Launch Aether Engine at login", isOn: Binding(
                     get: { launchAtLogin.isEnabled },
