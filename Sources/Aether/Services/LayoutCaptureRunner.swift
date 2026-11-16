@@ -87,6 +87,33 @@ enum LayoutCaptureRunner {
                     try await Task.sleep(for: .milliseconds(200))
                 }
             }
+            // Capture the real playlist editor and each unit, using isolated automation state.
+            let fixtureAutomation = AutomationManager(storageDirectory: fixtureDirectory.appendingPathComponent("Automation"))
+            let playlistView = PlaylistEditorView()
+                .environmentObject(fixtureAutomation).environmentObject(library).environmentObject(displays)
+            let playlistHost = NSHostingView(rootView: playlistView)
+            let playlistWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 580),
+                styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            playlistWindow.title = "New Playlist"
+            playlistWindow.contentView = playlistHost
+            playlistWindow.makeKeyAndOrderFront(nil)
+            try await Task.sleep(for: .milliseconds(700))
+            try saveWindowFrame(playlistWindow, to: folder.appendingPathComponent("playlist-number-and-unit.png"))
+            playlistWindow.orderOut(nil)
+            let unitHost = NSHostingView(rootView: VStack(alignment: .leading, spacing: 20) {
+                Text("Wallpaper rotation intervals").font(.headline)
+                PlaylistIntervalEditor(minutes: .constant(30), isValid: .constant(true))
+                PlaylistIntervalEditor(minutes: .constant(120), isValid: .constant(true))
+                PlaylistIntervalEditor(minutes: .constant(2880), isValid: .constant(true))
+            }.padding(24).frame(width: 440))
+            let unitWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 230),
+                styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            unitWindow.title = "Rotation units"
+            unitWindow.contentView = unitHost
+            unitWindow.makeKeyAndOrderFront(nil)
+            try await Task.sleep(for: .milliseconds(700))
+            try saveWindowFrame(unitWindow, to: folder.appendingPathComponent("rotation-unit-controls.png"))
+            unitWindow.orderOut(nil)
             let report = try JSONSerialization.data(withJSONObject: ["captures": records,
                 "note": "Native render captures require human review. Not a certification of every monitor or scaling mode."], options: [.prettyPrinted])
             try report.write(to: folder.appendingPathComponent("complete.json"), options: .atomic)

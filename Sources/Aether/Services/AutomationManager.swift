@@ -36,14 +36,14 @@ final class AutomationManager: ObservableObject {
     private let stateURL: URL
     private var playlistIndexes: [UUID: Int] = [:]
 
-    init() {
+    init(storageDirectory: URL? = nil) {
         let support = (try? FileManager.default.url(
             for: .applicationSupportDirectory,
             in: .userDomainMask,
             appropriateFor: nil,
             create: true
         )) ?? FileManager.default.temporaryDirectory
-        let folder = support.appendingPathComponent("Aether", isDirectory: true)
+        let folder = storageDirectory ?? support.appendingPathComponent("Aether", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         stateURL = folder.appendingPathComponent("Automation.json")
         load()
@@ -55,7 +55,7 @@ final class AutomationManager: ObservableObject {
         playlists.append(.init(
             name: clean,
             wallpaperIDs: wallpaperIDs,
-            intervalMinutes: max(1, intervalMinutes),
+            intervalMinutes: RotationInterval.clampedMinutes(intervalMinutes),
             shuffles: shuffles, usesFavorites: usesFavorites, displayID: displayID
         ))
         save()
@@ -63,8 +63,11 @@ final class AutomationManager: ObservableObject {
 
     func updatePlaylist(_ playlist: WallpaperPlaylist) {
         guard let index = playlists.firstIndex(where: { $0.id == playlist.id }) else { return }
-        playlists[index] = playlist
-        scheduleNextRotation(for: playlist)
+        var updated = playlist
+        updated.intervalMinutes = RotationInterval.clampedMinutes(updated.intervalMinutes)
+        let intervalChanged = playlists[index].intervalMinutes != updated.intervalMinutes
+        playlists[index] = updated
+        if intervalChanged { scheduleNextRotation(for: updated) }
         save()
     }
 
@@ -177,7 +180,7 @@ final class AutomationManager: ObservableObject {
             }
             if engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays) {
                 lastDayNightPhase = key
-                nextDayNightRotation = now.addingTimeInterval(TimeInterval(max(1, playlist.intervalMinutes) * 60))
+                nextDayNightRotation = now.addingTimeInterval(RotationInterval.seconds(playlist.intervalMinutes))
             }
         } else {
             guard let wallpaperID, let wallpaper = library.wallpaper(id: wallpaperID), wallpaper.playableURL != nil else {
@@ -228,7 +231,7 @@ final class AutomationManager: ObservableObject {
             return
         }
         engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displayManager)
-        nextRotationDate = Date().addingTimeInterval(TimeInterval(max(1, playlist.intervalMinutes) * 60))
+        nextRotationDate = Date().addingTimeInterval(RotationInterval.seconds(playlist.intervalMinutes))
         save()
     }
 
@@ -245,13 +248,15 @@ final class AutomationManager: ObservableObject {
 
     private func scheduleNextRotation(for playlist: WallpaperPlaylist) {
         guard activePlaylistID == playlist.id else { return }
-        nextRotationDate = Date().addingTimeInterval(TimeInterval(max(1, playlist.intervalMinutes) * 60))
+        nextRotationDate = Date().addingTimeInterval(RotationInterval.seconds(playlist.intervalMinutes))
     }
 
     private func load() {
         guard let data = try? Data(contentsOf: stateURL),
               let state = try? JSONDecoder().decode(AutomationState.self, from: data) else { return }
-        playlists = state.playlists
+        playlists = state.playlists.map { item in
+            var item = item; item.intervalMinutes = RotationInterval.clampedMinutes(item.intervalMinutes); return item
+        }
         schedules = state.schedules
         activePlaylistID = state.activePlaylistID
         dayNight = state.dayNight ?? DayNightProfile()

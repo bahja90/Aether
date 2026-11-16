@@ -122,8 +122,14 @@ struct DiscoverView: View {
             ToolbarItem(placement: .automatic) { searchField.frame(width: 180) }
             ToolbarItem(placement: .automatic) {
                 Menu {
-                    Picker("Sort by", selection: $librarySort) {
-                        ForEach(LibrarySort.allCases) { order in Text(order.rawValue).tag(order.rawValue) }
+                    ForEach(LibrarySort.allCases) { order in
+                        Button {
+                            librarySort = order.rawValue
+                        } label: {
+                            if librarySort == order.rawValue {
+                                Label(order.rawValue, systemImage: "checkmark")
+                            } else { Text(order.rawValue) }
+                        }
                     }
                 } label: { Label("Sort by", systemImage: "arrow.up.arrow.down") }
                 .help("Sort by \(librarySort)")

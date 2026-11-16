@@ -24,6 +24,46 @@ enum PerformanceMode: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// Keep persisted playlists in minutes; units are only an editing/presentation choice.
+enum RotationIntervalUnit: String, CaseIterable, Identifiable {
+    case minutes = "Minutes", hours = "Hours", days = "Days"
+    var id: Self { self }
+    var minuteMultiplier: Int {
+        switch self { case .minutes: 1; case .hours: 60; case .days: 1440 }
+    }
+    static func preferred(for minutes: Int) -> Self {
+        if minutes > 0 && minutes.isMultiple(of: 1440) { return .days }
+        if minutes > 0 && minutes.isMultiple(of: 60) { return .hours }
+        return .minutes
+    }
+    func minutes(from text: String) -> Int? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text.allSatisfy({ $0.isASCII && $0.isNumber }),
+              let amount = Int(text), amount > 0 else { return nil }
+        let (minutes, overflow) = amount.multipliedReportingOverflow(by: minuteMultiplier)
+        guard !overflow, minutes <= RotationInterval.maximumMinutes else { return nil }
+        return minutes
+    }
+}
+
+enum RotationInterval {
+    static let maximumMinutes = 365 * 24 * 60
+    static func clampedMinutes(_ value: Int) -> Int { min(maximumMinutes, max(1, value)) }
+    static func seconds(_ minutes: Int) -> TimeInterval { TimeInterval(clampedMinutes(minutes)) * 60 }
+    static func description(_ minutes: Int) -> String {
+        let safe = clampedMinutes(minutes)
+        let unit = RotationIntervalUnit.preferred(for: safe)
+        let amount = safe / unit.minuteMultiplier
+        let label: String
+        switch unit {
+        case .minutes: label = amount == 1 ? "minute" : "minutes"
+        case .hours: label = amount == 1 ? "hour" : "hours"
+        case .days: label = amount == 1 ? "day" : "days"
+        }
+        return "\(amount) \(label)"
+    }
+}
+
 struct WallpaperPlaylist: Identifiable, Codable, Hashable {
     var id = UUID()
     var name: String

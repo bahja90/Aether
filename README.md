@@ -8,22 +8,24 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current test build
 
-**0.52 (44)** — [Download from the successful macOS build](https://github.com/bahja90/Aether/actions/runs/43788529628). In the run's Artifacts section, select `Aether-0.52-44-arm64`.
+**0.53 (45)** — use the latest successful [Build macOS App run](https://github.com/bahja90/Aether/actions/workflows/macos-build.yml). Its `Aether-0.53-45-downloads` artifact contains both the Apple Silicon app ZIP and a matching Xcode source ZIP from the same commit. The source ZIP includes `AetherEngine.xcodeproj`, `Package.swift`, code, resources and packaging files; open the Xcode project after extracting it. Git archive's ZIP comment records the source commit.
 
-This build is merged into `main`. The build passed all 89 Swift tests, the Xcode archive and Apple Silicon release build, packaged-app launch checks, and native layout capture generation. Private test builds use ad-hoc signing and are not notarized production releases.
+Check the run's tests, archive, release build and launch results before installing its artifacts. Private test builds use ad-hoc signing and are not notarized production releases. The preceding 0.52 (44) build passed 89 tests and is [available here](https://github.com/bahja90/Aether/actions/runs/43788529628).
 
 When downloading through GitHub Actions, extract the artifact ZIP and the versioned app ZIP inside it. Quit the older app before moving `Aether.app` into Applications. GitHub artifact downloads require repository access and expire according to the run's retention period; if expired, use a newer successful versioned build.
 
 See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONING.md](VERSIONING.md) for version/build rules.
 
-## What's new in 0.52
+## What's new in 0.53
 
-- Native top toolbar with section title, gallery search/sort, catalog refresh and Settings.
-- Responsive gallery columns constrained to the available window width, with compact three-line card captions.
-- Rating sort using live average ratings; unrated entries follow rated ones, with stable title/ID ordering for ties.
-- Apply or Download & Apply immediately below Author. Preview height adapts to short detail panels so the action remains visible.
-- A single Community Report action for catalog wallpapers; the obsolete bottom report link and email form are removed.
-- Preserves the 0.51 footer alignment and empty/populated Wallpaper Studio repairs.
+- Removes the isolated centre toolbar icon and duplicate top Settings button. Settings stays in the footer and the macOS app menu.
+- The sort arrows open Newest First, Name, Resolution and Rating directly, with a checkmark on the selected order.
+- New and existing playlists use a number field plus Minutes, Hours or Days. Enter whole numbers from one minute to 365 days; invalid drafts keep the previous valid interval, and Create stays disabled while its interval is invalid.
+- Existing saved playlists retain their minute-based durations. Whole hours/days display in the appropriate unit.
+- Changing Shuffle no longer resets an active playlist's countdown. Interval arithmetic is bounded to prevent overflow from extreme saved values.
+- Decodable library files with duplicate/colliding IDs are backed up before recovery instead of crashing in unique-key dictionaries.
+- Download builds include both the compiled app and matching Xcode project/source ZIP.
+- Preserves 0.52 responsive cards, compact captions, Rating sort and Apply beneath Author.
 
 ## Current features
 
@@ -35,7 +37,7 @@ See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONING.md](VERSIONING.md) 
 - Native AVFoundation video playback with looping and playback speeds from 0.5× to 2×.
 - Per-display assignments, Fill/Fit presentation, crop positioning, portrait-aware variants and display classification.
 - Battery, Low Power Mode, full-screen and manual playback pausing.
-- Playlists, shuffle, rotation intervals, schedules and local-time day/night profiles.
+- Playlists, shuffle, numeric Minutes/Hours/Days rotation intervals, schedules and local-time day/night profiles.
 - Menu-bar controls, Dock reopening, launch at login, saved settings and restored assignments.
 - System-following, Light and Dark appearance, optional wallpaper-derived interface colors and reduced-motion support.
 - Aggregate five-star ratings on catalog cards, rating submission and private reports. Personal imports have no community controls.
@@ -82,8 +84,9 @@ Physical Apple Silicon acceptance, extended decoder packaging, production signin
 
 - Update this README with each user-facing app update: current version/build, download run, features, validation and remaining limitations.
 - Advance product version and build together according to [VERSIONING.md](VERSIONING.md), and update the changelog.
-- Merge tested app changes into GitHub `main` by default and provide the resulting compiled download. Keep failures and unresolved release gates explicit.
+- Merge tested app changes into GitHub `main` by default and provide both the compiled app ZIP and matching Xcode source ZIP from that build commit. Keep failures and unresolved release gates explicit.
 - Respect task-specific preview-only or do-not-publish instructions. The separate website is outside an app-only update.
 - Keep the approved **Aether Monogram** identity consistent across app assets and future documents, websites, videos, watermark and store collateral; do not substitute Glass Ribbon.
 
 Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category mappings in [CATEGORIES.md](CATEGORIES.md), and physical-Mac test guidance in [QA_CHECKLIST.md](QA_CHECKLIST.md).
+

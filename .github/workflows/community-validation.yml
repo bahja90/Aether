@@ -19,7 +19,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Aether-0.52-layout-review
+          name: Aether-layout-review
           path: build/layout-captures
           if-no-files-found: warn
           retention-days: 14

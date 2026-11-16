@@ -1,3 +1,11 @@
+# 0.53 (45) — Toolbar and rotation controls
+
+- Remove the centre toolbar icon and duplicate top Settings action; open sort choices directly from the arrows.
+- Numeric playlist rotation intervals with Minutes/Hours/Days in new and existing playlists; preserve legacy minute durations and reject invalid drafts.
+- Bound interval arithmetic, preserve the active countdown when toggling Shuffle, and back up duplicate/colliding library IDs before recovery.
+- Include matching app and Xcode source ZIPs in each downloadable build.
+- Update README; expand regression tests and native playlist captures. Website unchanged.
+
 # 0.52 (44) — Layout and browsing update
 
 - Native top toolbar with section title, gallery search/sort, catalog refresh and Settings.
