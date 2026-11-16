@@ -96,3 +96,10 @@ Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category 
 Six character-specific display titles have been changed to neutral descriptive titles in both catalog source copies. See [Content/TITLE_RENAMES.md](Content/TITLE_RENAMES.md) for the exact stable-ID mapping. Asset URLs, original files, checksums, provenance and collection attribution are retained. This is a metadata update, not an artwork redesign or a content-rights clearance. The App Store content-rights declaration remains unresolved; do not use these renames as evidence that existing character likenesses are original or licensed.
 
 The live app reads the public R2 catalog. The renamed titles become live only after the matching catalog.json is published to R2; changing GitHub alone does not update that object. No Apple upload or submission is included.
+
+## Creator rights and moderation
+
+The public [copyright policy](https://aetherart.app/copyright.html) and [content terms](https://aetherart.app/content-terms.html) explain the reporting and manual contribution workflow. The existing Report action includes Copyright or ownership, with private admin review. See [Docs/CONTENT_RIGHTS_WORKFLOW.md](Docs/CONTENT_RIGHTS_WORKFLOW.md), [Docs/CREATOR_PERMISSION_TEMPLATE.md](Docs/CREATOR_PERMISSION_TEMPLATE.md) and [Content/rights-review.json](Content/rights-review.json).
+
+The register records the publisher's AI-generation statement and pending review for each stable content ID; it does not mark existing material licensed or cleared. Keep creator/generation provenance intact and complete the evidence review before making the App Store Content Rights declaration. This documentation update does not change the app binary, catalog publication or Apple submission state.
+
