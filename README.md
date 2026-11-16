@@ -1,86 +1,89 @@
-# Aether
+# Aether Engine
 
-A native macOS application for premium static and animated wallpapers.
+A native macOS wallpaper engine for Apple Silicon, with static artwork, animated video, personal media imports and controls for each connected display.
 
-The current product target is macOS 14+ on Apple Silicon. Interface decisions follow Apple’s macOS Human Interface Guidelines; see `DESIGN_GUIDELINES.md`.
+**Requirements:** macOS 14 or later on Apple Silicon. For development, use Xcode 15.3 or later with the macOS SDK.
 
-Current compiled test version: **0.43 (22)**. [Download the Apple Silicon app](https://github.com/bahja90/Aether/actions/runs/42410771528/artifacts/13589476458) from the successful approved build. All 57 tests and both startup responsiveness probes passed; 80 native layout captures were generated for review. Release history is recorded in `CHANGELOG.md`, and the versioning process is defined in `VERSIONING.md`.
+Website: [aetherart.app](https://aetherart.app) · Business and support: [contact@aetherart.app](mailto:contact@aetherart.app)
 
-Production signing, notarization, and update-hosting requirements are tracked in `RELEASE_CHECKLIST.md`; private test builds remain ad-hoc signed.
+## Current test build
 
-Version **0.43** groups the reference's 25 genres into 13 main categories plus Unspecified, preserving granular source genres for search and saved metadata. Existing saved labels migrate: Gaming → Game, Other → Unspecified, Space → Sci-Fi, Minimal → Abstract. See `CATEGORIES.md` for the grouping and compatibility details. Dark-mode contrast fixes, new style-tag editing and new production artwork are not included in this category-focused update.
+**0.52 (44)** — [Download from the successful macOS build](https://github.com/bahja90/Aether/actions/runs/43788529628). In the run's Artifacts section, select `Aether-0.52-44-arm64`.
 
-## Current development features
+This build is merged into `main`. The build passed all 89 Swift tests, the Xcode archive and Apple Silicon release build, packaged-app launch checks, and native layout capture generation. Private test builds use ad-hoc signing and are not notarized production releases.
 
-- Premium SwiftUI discovery gallery and wallpaper detail experience
-- Static image and animated video imports
-- Wallpaper Studio with media inspection, loop trimming, poster export, display preview, and Apply controls
-- Imported wallpapers are copied into a persistent local Aether library
-- Real image and seamless looping video previews
-- Animated playback speed from 0.25× to 2×
-- Seamless video looping with AVFoundation
-- Desktop-level wallpaper windows on every connected display
-- Battery, Low Power Mode, full-screen, and manual pausing
-- Efficient, Balanced, and Maximum playback modes
-- Theme-based navigation with Static and Animated filters
-- Connected-display detection and resolution classification
-- Fill/Fit and separate per-display assignments
-- Persistent favorites, speed, imports, and display assignments
-- Wallpaper-derived interface theming and an interactive resizable details pane
-- Menu-bar controls and launch at login
-- Playlists, shuffle, rotation intervals, and daily schedules
-- Rename, delete, categorize, and storage-management tools
-- Onboarding, local diagnostics, privacy manifest, and crash-session detection
-- Portrait-aware display classification, per-display crop positioning, and orientation-matched variant selection
-- Library sorting by name, newest import, or resolution, with title/category/collection search
-- Local-time day/night wallpaper profiles with background scheduling; active playlists take priority
-- System-following, Light, and Dark appearance, independent wallpaper colors, and saved preview/frame-rate preferences
-- Native menu-bar controls, Dock window reopening, per-display playback status, and recovery actions
-- Original Aether app icon packaged for Finder and Dock
-- Multi-file importing and file drop support, visible import progress and recoverable operation errors
-- Right-click library actions, recoverable Trash deletion and bounded gallery thumbnail caching
-- Bottom playback panel reserves layout space; Studio Apply/Export footer remains visible while controls scroll
-- Compact-window details sheet adapts to available height; inline inspector appears only with sufficient width
-- Genre-based navigation and separate Static/Animated filtering; 0.43 groups the 25 reference genres into 14 browsing destinations
-- Per-display wallpaper history and restore, plus thumbnail-based multi-select storage cleanup
-- Draft loop playback and end/start seam comparison; optional static-image crossfades respecting Reduce Motion
-- Live process CPU/memory diagnostics in Performance settings
-- Experimental ordered Metal atmosphere layers with intensity/speed and explicit opt-in microphone loudness reactivity
-- Publisher-manifest pack imports with HTTPS, byte limits and SHA-256 verification; no hosted production catalog yet
+When downloading through GitHub Actions, extract the artifact ZIP and the versioned app ZIP inside it. Quit the older app before moving `Aether.app` into Applications. GitHub artifact downloads require repository access and expire according to the run's retention period; if expired, use a newer successful versioned build.
 
-The five bundled concept images can be applied directly, with their actual resolution disclosed. Static artwork can optionally use the beta Metal fog or ember effects. These effects preserve the original artwork resolution. Import a production image or video in Wallpaper Studio to inspect it, configure looping and speed, and apply it to the desktop.
+See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONING.md](VERSIONING.md) for version/build rules.
 
-See `BATCH_0.42.md` for completed scope and remaining production gates. The scene editor stacks procedural atmosphere; it is not a depth-map/3D editor. Audio response uses optional microphone loudness, not system audio; no audio is recorded or uploaded, and input never starts automatically. Signing/notarization requires the owner's Developer ID credentials. Licensed native-resolution production packs are not supplied by this batch; see `Packaging/PACK_FORMAT.md` for the experimental pack schema.
+## What's new in 0.52
 
-## Run on macOS
+- Native top toolbar with section title, gallery search/sort, catalog refresh and Settings.
+- Responsive gallery columns constrained to the available window width, with compact three-line card captions.
+- Rating sort using live average ratings; unrated entries follow rated ones, with stable title/ID ordering for ties.
+- Apply or Download & Apply immediately below Author. Preview height adapts to short detail panels so the action remains visible.
+- A single Community Report action for catalog wallpapers; the obsolete bottom report link and email form are removed.
+- Preserves the 0.51 footer alignment and empty/populated Wallpaper Studio repairs.
 
-Requirements: macOS 14+, Xcode 15.3+.
+## Current features
+
+- Published remote catalog with categories, collections, tags, authors, New Arrivals, favorites, search and wallpaper history.
+- Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is retained for offline use.
+- Catalog metadata is publisher-managed. Personal imports keep editable titles, categories and up to five tags.
+- Local image/video imports and file drops. Originals are preserved and imported copies are managed in Aether's local library.
+- Wallpaper Studio for media inspection, loop trimming, poster export, display previews and Apply controls.
+- Native AVFoundation video playback with looping and playback speeds from 0.5× to 2×.
+- Per-display assignments, Fill/Fit presentation, crop positioning, portrait-aware variants and display classification.
+- Battery, Low Power Mode, full-screen and manual playback pausing.
+- Playlists, shuffle, rotation intervals, schedules and local-time day/night profiles.
+- Menu-bar controls, Dock reopening, launch at login, saved settings and restored assignments.
+- System-following, Light and Dark appearance, optional wallpaper-derived interface colors and reduced-motion support.
+- Aggregate five-star ratings on catalog cards, rating submission and private reports. Personal imports have no community controls.
+- StoreKit Support This Art one-time purchase, visible Restore Purchases and watermark removal for catalog wallpapers.
+- Optional usage sharing, off by default, and deletion of community participation data.
+- Local diagnostics, storage management, recoverable Trash deletion and bounded preview caching.
+- Experimental Metal atmosphere layers for static artwork, with optional microphone-loudness reactivity. Audio is not recorded or uploaded; input requires explicit opt-in.
+
+The scene editor provides procedural atmosphere layers; it does not generate depth maps. Playback uses original video frames rather than frame interpolation.
+
+## Video compatibility
+
+Imports inspect actual media rather than relying only on filename extensions. Aether first tries native decoding, then an AVFoundation MP4 playback copy when needed. Unsupported, damaged or protected media produces a recoverable error while preserving the original and active wallpaper.
+
+An optional signed extended decoder is supported by the import pipeline but **is not bundled yet**. Universal video-format support is not claimed. Packaging, redistribution and codec testing requirements are documented in [Packaging/VIDEO_COMPATIBILITY.md](Packaging/VIDEO_COMPATIBILITY.md).
+
+## Build and run
 
 1. Open `Package.swift` in Xcode.
 2. Select the `Aether` scheme and **My Mac** destination.
-3. Run the app.
-4. Choose **Import Wallpaper** and select an image, MP4, MOV, M4V, or HEVC file.
+3. Run the app, then use **Import Wallpaper** for personal media or browse the published catalog.
 
-## Download a compiled test build
+For the App Store target, open `AetherEngine.xcodeproj` and select the `AetherEngine` scheme.
 
-Open the repository's [GitHub Actions page](https://github.com/bahja90/Aether/actions), select the latest successful release-build run, and download its versioned `arm64` artifact. Extract both ZIP layers and move `Aether.app` into Applications after quitting any older copy. These private test builds use ad-hoc signing; they are not notarized distribution builds.
+On a Mac with Xcode configured:
 
-Settings are available through Aether → Settings (⌘,). System appearance follows macOS automatically. Closing the main window keeps wallpapers and schedules running; use the Dock or menu-bar Open Aether action to return, and Quit Aether to exit.
+```sh
+python3 Packaging/release-version.py --check
+swift test
+swift build --configuration release --arch arm64
+```
 
-## Validation and limits
+Settings are available through Aether → Settings (⌘,). Closing the main window keeps wallpapers and schedules running. Use the Dock or menu-bar Open Aether action to return; Quit Aether exits the app.
 
-See `QA_CHECKLIST.md` for physical Mac checks and `RELEASE_STATUS.md` for validation status. Existing automated tests cover models, persistence, Metal initialization when a GPU is available, and packaged-app main-loop responsiveness. The 0.42 batch adds library-recovery, source-file protection, thumbnail-decoding and layout-policy regression tests; native execution is pending the next approved macOS build. These tests do not establish visual correctness on every monitor or macOS release.
+## Validation and release status
 
-Window layout uses macOS **points**, independently of wallpaper pixel resolution. The minimum supported main window is 820 × 560 points. Gallery controls stack at narrow widths, Studio switches to a compact picker, and long inspectors scroll. Native visual checks must include macOS scaled-display settings, not only monitor pixel dimensions.
+0.52 validation generated 80 responsive Light/Dark captures plus eight focused toolbar and inspector captures. Narrow/wide gallery and sheet/inline inspector screenshots were reviewed, including a long title with Apply visible beneath Author. Runner captures use isolated fixture media and do not certify every physical display, scaling mode or playback format.
 
-The approved [0.42 build](https://github.com/bahja90/Aether/actions/runs/42407281605) generated an `Aether-0.42-layout-review` artifact containing 80 native Light/Dark captures using a separate temporary library and generated video. The runner constrained requested tall windows to 684 points high and the smallest capture to 598 points high; these are not proof of every requested screen size. Spot-checking flagged Dark-theme contrast for follow-up. Physical Mac visual/interaction review remains required; this is a test build, not production-ready distribution.
+The minimum main window is 820 × 560 macOS points. Gallery columns adapt to width; details use a sheet when an inline inspector would squeeze the browser.
 
-## Remaining launch roadmap
+Physical Apple Silicon acceptance, extended decoder packaging, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
 
-1. Complete physical Apple Silicon acceptance testing across Spaces, Stage Manager, and multiple monitors.
-2. Complete Developer ID signing, notarization, and production update hosting.
-3. Connect the curated catalog and licensed content delivery service.
-4. Add accounts and StoreKit only after the commercial model is approved.
-5. Expand the beta Metal atmospheric renderer into layered scenes and creator tools; audio-reactive and richer interactive formats remain future work.
+## Project workflow
 
-`Aether` is a temporary product codename and should undergo trademark clearance before release.
+- Update this README with each user-facing app update: current version/build, download run, features, validation and remaining limitations.
+- Advance product version and build together according to [VERSIONING.md](VERSIONING.md), and update the changelog.
+- Merge tested app changes into GitHub `main` by default and provide the resulting compiled download. Keep failures and unresolved release gates explicit.
+- Respect task-specific preview-only or do-not-publish instructions. The separate website is outside an app-only update.
+- Keep the approved **Aether Monogram** identity consistent across app assets and future documents, websites, videos, watermark and store collateral; do not substitute Glass Ribbon.
+
+Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category mappings in [CATEGORIES.md](CATEGORIES.md), and physical-Mac test guidance in [QA_CHECKLIST.md](QA_CHECKLIST.md).
