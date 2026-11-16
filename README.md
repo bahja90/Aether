@@ -90,3 +90,9 @@ Physical Apple Silicon acceptance, extended decoder packaging, production signin
 
 Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category mappings in [CATEGORIES.md](CATEGORIES.md), and physical-Mac test guidance in [QA_CHECKLIST.md](QA_CHECKLIST.md).
 
+
+## Catalog title update — 16 November 2026
+
+Six character-specific display titles have been changed to neutral descriptive titles in both catalog source copies. See [Content/TITLE_RENAMES.md](Content/TITLE_RENAMES.md) for the exact stable-ID mapping. Asset URLs, original files, checksums, provenance and collection attribution are retained. This is a metadata update, not an artwork redesign or a content-rights clearance. The App Store content-rights declaration remains unresolved; do not use these renames as evidence that existing character likenesses are original or licensed.
+
+The live app reads the public R2 catalog. The renamed titles become live only after the matching catalog.json is published to R2; changing GitHub alone does not update that object. No Apple upload or submission is included.
