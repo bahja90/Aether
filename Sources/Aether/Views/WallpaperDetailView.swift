@@ -24,12 +24,13 @@ struct WallpaperDetailView: View {
     }
 
     var body: some View {
+        GeometryReader { geometry in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ZStack(alignment: .topTrailing) {
                     WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
                         .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
-                        .frame(maxHeight: 320)
+                        .frame(maxHeight: min(220, max(100, geometry.size.height * 0.28)))
                         .frame(maxWidth: .infinity)
                         .background(.black)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -196,6 +197,7 @@ struct WallpaperDetailView: View {
                     .foregroundStyle(.secondary)
             }
             .padding(18)
+        }
         }
         .contentShape(Rectangle())
         .safeAreaInset(edge: .top) {
