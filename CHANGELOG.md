@@ -1,3 +1,12 @@
+# 0.52 (44) — Layout and browsing update
+
+- Native top toolbar with section title, gallery search/sort, catalog refresh and Settings.
+- Rating sort across gallery sections; rated items first, highest average first, with stable title/ID ties.
+- Width-constrained responsive grid with complete columns; compact three-line thumbnail captions.
+- Apply/Download & Apply directly under Author; existing selected-display, crop and presentation settings still apply.
+- Remove the obsolete bottom report link and its email form; catalog Community Report remains available.
+- Preserve the 0.51 footer/Studio fixes. Website changes excluded. Release acceptance gates remain in RELEASE_CHECKLIST.md.
+
 # 0.51 (43) — In development
 
 Footer and Studio layout fixes; compatible video import fallback; Aether Monogram icon source; catalog ratings and reports; optional community metrics. Requires backend configuration, extended decoder packaging and macOS acceptance before release. See Docs/Release-0.51.md.
@@ -320,4 +329,5 @@ All notable Aether changes are recorded here. Development releases follow the ow
 - Local static image and animated video importing
 - Seamless animated playback and speed controls
 - Initial desktop wallpaper window engine
+
 

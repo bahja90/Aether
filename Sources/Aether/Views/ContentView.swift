@@ -36,7 +36,7 @@ struct ContentView: View {
                 Sidebar(selection: $section)
             } detail: {
                 GeometryReader { geometry in
-                HSplitView {
+                HStack(spacing: 0) {
                     Group {
                         if section == .automation {
                             AutomationView()
@@ -53,8 +53,10 @@ struct ContentView: View {
 
                     if section.isGallery,
                        AppLayout.showsInlineDetails(detailWidth: geometry.size.width), let wallpaper = library.selection {
+                        Divider()
                         WallpaperDetailView(wallpaper: wallpaper)
-                            .frame(minWidth: 320, idealWidth: 360, maxWidth: 440, maxHeight: .infinity)
+                            .frame(width: 360)
+                            .frame(maxHeight: .infinity)
                             .background(.regularMaterial)
                     }
                 }
@@ -75,6 +77,22 @@ struct ContentView: View {
         }
         PlaybackStatusView()
         }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Label(section.title, systemImage: section.icon)
+                    .font(.headline)
+                    .lineLimit(1)
+            }
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button { Task { await library.refreshCatalog() } } label: {
+                    Label("Refresh Library", systemImage: "arrow.clockwise")
+                }
+                .disabled(library.isRefreshingCatalog)
+                .help("Refresh the published wallpaper catalog")
+                SettingsLink { Label("Settings", systemImage: "gearshape") }
+            }
+        }
+        .toolbarBackground(.visible, for: .windowToolbar)
         .fileImporter(
             isPresented: $library.presentImporter,
             allowedContentTypes: [.image, .movie, .data],
@@ -248,5 +266,6 @@ private struct Sidebar: View {
         .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 270)
     }
 }
+
 
 

@@ -154,14 +154,17 @@ struct FooterPurchaseButton: View {
 
 struct WallpaperRatingSummary: View {
     let wallpaper: Wallpaper
+    var compact = false
     @ObservedObject private var community = CommunityStore.shared
     var body: some View {
         if wallpaper.remoteAsset != nil {
             Group {
                 if let summary = community.summaries[wallpaper.id] {
-                    Label(String(format: "%.1f · %d ratings", summary.average, summary.count), systemImage: "star.fill")
+                    Label(compact ? String(format: "%.1f (%d)", summary.average, summary.count)
+                                  : String(format: "%.1f · %d ratings", summary.average, summary.count), systemImage: "star.fill")
+                        .accessibilityLabel(String(format: "%.1f out of 5 stars, %d ratings", summary.average, summary.count))
                         .foregroundStyle(.secondary)
-                } else { Label(community.hasLoaded ? "Not rated" : "Ratings unavailable", systemImage: "star").foregroundStyle(.secondary) }
+                } else { Label(community.hasLoaded ? "Not rated" : (compact ? "Unavailable" : "Ratings unavailable"), systemImage: "star").foregroundStyle(.secondary) }
             }
             .font(.caption)
             .task { await community.refresh() }
@@ -235,3 +238,4 @@ struct CommunityPrivacyControls: View {
         if let message = community.message { Text(message).font(.caption).foregroundStyle(.secondary) }
     }
 }
+

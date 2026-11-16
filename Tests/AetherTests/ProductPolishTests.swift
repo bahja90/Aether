@@ -4,6 +4,34 @@ import XCTest
 @testable import Aether
 
 final class ProductPolishTests: XCTestCase {
+    func testGalleryColumnsFitEveryWindowWidth() {
+        // Includes live-resize widths, a narrow sheet and widths around each column transition.
+        for width in stride(from: 280, through: 2560, by: 1) {
+            let available = CGFloat(width)
+            let content = available - 2 * AppLayout.galleryPadding(width: available)
+            let count = AppLayout.galleryColumnCount(contentWidth: content)
+            let tile = (content - CGFloat(count - 1) * AppLayout.gallerySpacing) / CGFloat(count)
+            XCTAssertGreaterThan(tile, 0)
+            XCTAssertLessThanOrEqual(CGFloat(count) * tile + CGFloat(count - 1) * AppLayout.gallerySpacing, content + 0.001)
+            if count > 1 { XCTAssertGreaterThanOrEqual(tile, 230) }
+            let nextTile = (content - CGFloat(count) * AppLayout.gallerySpacing) / CGFloat(count + 1)
+            XCTAssertLessThan(nextTile, 230)
+        }
+    }
+
+    func testRatingSortUsesAggregatesAndKeepsUnratedLast() {
+        var high = Wallpaper.samples[0]; high.title = "High"
+        var low = Wallpaper.samples[1]; low.title = "Low"
+        var unrated = Wallpaper.samples[2]; unrated.title = "A unrated"
+        var tied = Wallpaper.samples[3]; tied.title = "A tied"
+        let items = [unrated, low, high, tied]
+        let ratings = [high.id: 5.0, low.id: 3.5, tied.id: 5.0]
+        XCTAssertEqual(LibrarySort.rating.sorted(items, ratings: ratings).map(\.id), [tied.id, high.id, low.id, unrated.id])
+        // A changed aggregate reorders the gallery; invalid/offline values do not invent votes.
+        XCTAssertEqual(LibrarySort.rating.sorted(items, ratings: [low.id: 4.0, high.id: .nan, tied.id: 6]).first?.id, low.id)
+        XCTAssertEqual(LibrarySort.rating.sorted(items).map(\.id), LibrarySort.name.sorted(items).map(\.id))
+    }
+
     func testInspectorBreakpointPreservesBothColumnMinimums() {
         for width in [CGFloat(520), 600, 720, 840, 959, 960, 1024, 1440, 2560] {
             if AppLayout.showsInlineDetails(detailWidth: width) {
@@ -118,3 +146,4 @@ final class ProductPolishTests: XCTestCase {
         XCTAssertTrue(CGImageDestinationFinalize(destination))
     }
 }
+
