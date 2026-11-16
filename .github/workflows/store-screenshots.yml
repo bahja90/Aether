@@ -1,0 +1,25 @@
+name: Refresh App Store screenshots
+on:
+  pull_request:
+    paths:
+      - Sources/Aether/Services/LayoutCaptureRunner.swift
+      - Packaging/capture-layouts.py
+      - .github/workflows/store-screenshots.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+      - name: Capture ten real native views
+        run: AETHER_STORE_SCREENSHOTS=YES python3 Packaging/capture-layouts.py "$(swift build --show-bin-path)/Aether" build/store-screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Aether-0.53-store-refresh
+          path: build/store-screenshots
+          if-no-files-found: error
+          retention-days: 30
