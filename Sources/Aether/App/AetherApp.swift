@@ -34,7 +34,8 @@ struct AetherApp: App {
                     }
                 }
         }
-        .windowStyle(.hiddenTitleBar)
+        .windowStyle(.titleBar)
+        .windowToolbarStyle(.unified)
         .commands {
             WallpaperCommands(library: library, engine: engine, system: system)
         }
@@ -75,3 +76,4 @@ private struct WallpaperCommands: Commands {
         }
     }
 }
+

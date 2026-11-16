@@ -18,7 +18,7 @@ struct DiscoverView: View {
     @State private var editedTitle = ""
     @FocusState private var searchFocused: Bool
     let section: SidebarSection
-    private let columns = [GridItem(.adaptive(minimum: 250), spacing: 18)]
+    @ObservedObject private var community = CommunityStore.shared
 
     private var wallpapers: [Wallpaper] {
         let filtered = library.filtered.filter { wallpaper in
@@ -46,45 +46,37 @@ struct DiscoverView: View {
             }
             return sectionMatches && kindMatches
         }
+        let order = LibrarySort(rawValue: librarySort) ?? .newest
+        let ratings = community.summaries.mapValues(\.average)
         if section == .newContent {
             let ids = Set(filtered.filter { $0.remoteAsset != nil }.map(\.id))
-            return library.recentCatalog.filter { ids.contains($0.id) }
+            let recent = library.recentCatalog.filter { ids.contains($0.id) }
+            return order == .newest ? recent : order.sorted(recent, ratings: ratings)
         }
-        return section == .library ? (LibrarySort(rawValue: librarySort) ?? .newest).sorted(filtered) : filtered
+        return section == .library || order != .newest ? order.sorted(filtered, ratings: ratings) : filtered
     }
 
     var body: some View {
-        ScrollView {
+        GeometryReader { geometry in
+        let padding = AppLayout.galleryPadding(width: geometry.size.width)
+        let contentWidth = max(0, geometry.size.width - 2 * padding)
+        let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: AppLayout.gallerySpacing),
+                            count: AppLayout.galleryColumnCount(contentWidth: contentWidth))
+        ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 24) {
                 header
                 if section == .discover {
-                    HStack {
-                        Text(library.catalogStatus).font(.caption).foregroundStyle(.secondary)
-                        Spacer()
-                        Button { Task { await library.refreshCatalog() } } label: {
-                            Label("Refresh Library", systemImage: "arrow.clockwise")
-                        }
-                        .disabled(library.isRefreshingCatalog)
-                    }
+                    Text(library.catalogStatus).font(.caption).foregroundStyle(.secondary)
                 }
                 if section == .discover, let featured = wallpapers.first {
                     FeaturedCard(wallpaper: featured)
                 }
                 if section == .newContent {
-                    Text("Latest additions seen by this Mac, newest first. New badges disappear after you open a wallpaper.")
+                    Text("Latest additions seen by this Mac. Use Sort by to change their order. New badges disappear after you open a wallpaper.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 filterHeader
-                if section == .library {
-                    HStack {
-                        Text("\(wallpapers.count) wallpapers").foregroundStyle(.secondary)
-                        Spacer()
-                        Picker("Sort by", selection: $librarySort) {
-                            ForEach(LibrarySort.allCases) { order in Text(order.rawValue).tag(order.rawValue) }
-                        }
-                        .frame(maxWidth: 240)
-                    }
-                }
+                Text("\(wallpapers.count) wallpapers").font(.caption).foregroundStyle(.secondary)
 
                 if wallpapers.isEmpty {
                     VStack(spacing: 12) {
@@ -121,8 +113,23 @@ struct DiscoverView: View {
                     }
                 }
             }
-            .padding(30)
+            .frame(width: contentWidth, alignment: .leading)
+            .padding(padding)
         }
+        .frame(width: geometry.size.width, height: geometry.size.height)
+        }
+        .toolbar {
+            ToolbarItem(placement: .automatic) { searchField.frame(width: 180) }
+            ToolbarItem(placement: .automatic) {
+                Menu {
+                    Picker("Sort by", selection: $librarySort) {
+                        ForEach(LibrarySort.allCases) { order in Text(order.rawValue).tag(order.rawValue) }
+                    }
+                } label: { Label("Sort by", systemImage: "arrow.up.arrow.down") }
+                .help("Sort by \(librarySort)")
+            }
+        }
+        .task { await community.refresh() }
         .navigationTitle(section.title)
         .background(Button("") { searchFocused = true }.keyboardShortcut("f").hidden().accessibilityHidden(true))
         .alert("Rename Wallpaper", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
@@ -145,22 +152,7 @@ struct DiscoverView: View {
         } message: { Text("Only Aether’s imported copy is moved. Your original source file is preserved.") }
     }
 
-    private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 24) {
-                headerText
-                    .fixedSize(horizontal: true, vertical: false)
-                Spacer(minLength: 0)
-                searchField
-                    .frame(width: 230)
-            }
-            VStack(alignment: .leading, spacing: 12) {
-                headerText
-                searchField
-                    .frame(maxWidth: 320)
-            }
-        }
-    }
+    private var header: some View { headerText }
 
     private var headerText: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -246,18 +238,11 @@ private struct FeaturedCard: View {
 
 struct WallpaperCard: View {
     let wallpaper: Wallpaper
-    @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
 
-    private var compatibility: String {
-        guard let display = displays.displays.first,
-              let variant = wallpaper.bestVariant(for: display) else { return wallpaper.resolution }
-        return "\(variant.label) · \(display.classification)"
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 7) {
             ZStack(alignment: .topTrailing) {
                 WallpaperMediaView(
                     wallpaper: wallpaper,
@@ -287,15 +272,26 @@ struct WallpaperCard: View {
                 }
                 if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
             }
-            Text("By \(wallpaper.displayAuthor)").font(.caption).foregroundStyle(.secondary)
-            WallpaperRatingSummary(wallpaper: wallpaper)
-            HStack {
-                Text(wallpaper.category.browsingTitle).foregroundStyle(.secondary)
-                Spacer()
-                Text(compatibility).foregroundStyle(.tertiary)
+            HStack(spacing: 8) {
+                Text("By \(wallpaper.displayAuthor)")
+                    .lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 4)
+                WallpaperRatingSummary(wallpaper: wallpaper, compact: true)
+                    .fixedSize(horizontal: true, vertical: false)
             }
-            .font(.caption)
+            .font(.caption).foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    Text(wallpaper.category.browsingTitle)
+                    Spacer(minLength: 4)
+                    Text(wallpaper.resolution)
+                }
+                Text("\(wallpaper.category.browsingTitle) · \(wallpaper.resolution)")
+                    .lineLimit(1).truncationMode(.tail)
+            }
+            .font(.caption2).foregroundStyle(.tertiary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture { library.select(wallpaper) }
         .focusable()
@@ -304,4 +300,5 @@ struct WallpaperCard: View {
         .accessibilityAction(named: "Show Details") { library.select(wallpaper) }
     }
 }
+
 
