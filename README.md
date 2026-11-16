@@ -90,3 +90,9 @@ Physical Apple Silicon acceptance, extended decoder packaging, production signin
 
 Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category mappings in [CATEGORIES.md](CATEGORIES.md), and physical-Mac test guidance in [QA_CHECKLIST.md](QA_CHECKLIST.md).
 
+
+## App Store material refresh — 16 November 2026
+
+The isolated native screenshot workflow captures ten current product views for the 0.53 listing. It downloads published sample artwork into a temporary library and renders actual SwiftUI views; no ratings, purchase entitlements or prices are fabricated. Review images before uploading. This tooling-only change does not change the shipped 0.53 (45) product or submit anything to Apple.
+
+The publisher reports the catalog artwork is AI generated and that physical-Mac testing is working properly. This is a publisher statement, not independent rights clearance. Apple's processed Included Assets for build 0.53 (45) were visually checked and show Aether Monogram; the app-selector thumbnail still displays the older icon.

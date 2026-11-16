@@ -149,22 +149,59 @@ enum LayoutCaptureRunner {
         window.setContentSize(CGSize(width: 1280, height: 640))
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        await library.refreshCatalog()
+        let samples = Array(library.wallpapers.filter { $0.kind == .staticImage }.prefix(6))
+        var downloaded: [Wallpaper] = []
+        for sample in samples {
+            if let item = await library.downloadWallpaper(sample) {
+                downloaded.append(item)
+                library.toggleFavorite(item)
+            }
+        }
+        guard let first = downloaded.first, let source = first.sourceURL else { throw CaptureFailure.bitmap }
         library.selection = nil
-        library.previewedWallpaper = library.wallpapers.first
+        library.previewedWallpaper = library.wallpaper(id: first.id)
+        func shot(_ name: String, _ title: String, _ subtitle: String) throws {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            try saveStoreShot(window.contentView?.superview, to: folder.appendingPathComponent(name),
+                title: title, subtitle: subtitle)
+        }
         show(.discover)
+        try await Task.sleep(for: .seconds(3))
+        try shot("01-discover.png", "Your desktop. Your atmosphere.", "A native wallpaper engine for Apple Silicon.")
+        show(.newContent)
+        try await Task.sleep(for: .seconds(3))
+        try shot("02-new-arrivals.png", "Find your next atmosphere.", "Browse new artwork, with author credits and community ratings.")
+        show(.library)
         try await Task.sleep(for: .seconds(2))
-        try saveStoreShot(window.contentView, to: folder.appendingPathComponent("01-discover.png"),
-            title: "Your desktop. Your atmosphere.", subtitle: "Images, videos and a space that feels like yours.")
-
-        guard let first = library.wallpapers.first,
-              let item = await library.downloadWallpaper(first), let source = item.sourceURL,
-              let imported = await library.importWallpaper(from: source) else { throw CaptureFailure.bitmap }
-        library.rename(imported, to: item.title)
+        try shot("03-library.png", "Keep your collection close.", "Downloaded wallpapers, ready for your desktop.")
+        show(.favorites)
+        try await Task.sleep(for: .seconds(2))
+        try shot("04-favorites.png", "A collection that feels like you.", "Keep the artwork you love in one place.")
+        show(.discover)
+        library.select(library.wallpaper(id: first.id) ?? first)
+        try await Task.sleep(for: .seconds(2))
+        try shot("05-display-controls.png", "Make every display your own.", "Choose a display, adjust the crop and apply your wallpaper.")
         library.selection = nil
+        guard let imported = await library.importWallpaper(from: source) else { throw CaptureFailure.bitmap }
+        library.rename(imported, to: first.title)
         show(.studio)
         try await Task.sleep(for: .seconds(2))
-        try saveStoreShot(window.contentView, to: folder.appendingPathComponent("02-studio.png"),
-            title: "Make it fit your world.", subtitle: "Inspect your media, choose a display and fine-tune the crop.")
+        try shot("06-studio.png", "Make it fit your world.", "Inspect and prepare your own imported media.")
+        show(.category(first.category))
+        try await Task.sleep(for: .seconds(2))
+        try shot("07-categories.png", "Explore by mood and category.", "Find the right artwork for the way you work.")
+        preferences.appearance = .dark
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        show(.discover)
+        try await Task.sleep(for: .seconds(2))
+        try shot("08-dark-appearance.png", "Beautiful, day or night.", "Choose Light, Dark or your system appearance.")
+        preferences.appearance = .light
+        NSApp.appearance = NSAppearance(named: .aqua)
+        show(.automation)
+        try await Task.sleep(for: .seconds(2))
+        try shot("09-automation.png", "Let your desktop follow your day.", "Create playlists and configure day and night artwork.")
 
         let settings = SettingsView()
             .environmentObject(preferences).environmentObject(engine).environmentObject(displays)
@@ -178,11 +215,11 @@ enum LayoutCaptureRunner {
         settingsWindow.contentView = host
         settingsWindow.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .seconds(5))
-        try saveStoreShot(host, to: folder.appendingPathComponent("03-purchase-review.png"),
+        try saveStoreShot(host, to: folder.appendingPathComponent("10-support.png"),
             title: "Remove Watermark", subtitle: "Aether Engine → Settings → General → Purchase")
         settingsWindow.orderOut(nil)
         let report: [String: Any] = [
-            "files": ["01-discover.png", "02-studio.png", "03-purchase-review.png"],
+            "files": ["01-discover.png", "02-new-arrivals.png", "03-library.png", "04-favorites.png", "05-display-controls.png", "06-studio.png", "07-categories.png", "08-dark-appearance.png", "09-automation.png", "10-support.png"],
             "dimensions": "1280x800",
             "source": "Actual native SwiftUI views from this commit; original R2 artwork only.",
             "purchaseState": PurchaseStore.shared.product == nil ? "Product unavailable on runner; no simulated price or entitlement." : "Real StoreKit product loaded.",
