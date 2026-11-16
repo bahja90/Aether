@@ -68,6 +68,25 @@ enum LayoutCaptureRunner {
                     }
                 }
             }
+            // Capture window chrome too: content-only snapshots omit the native toolbar.
+            // These targeted views cover the gallery and both inspector presentations.
+            for appearance in [AppAppearance.light, .dark] {
+                preferences.appearance = appearance
+                for width in [820, 1440] {
+                    library.selection = nil
+                    window.setContentSize(CGSize(width: width, height: 900))
+                    show(.library)
+                    try await Task.sleep(for: .milliseconds(700))
+                    try saveWindowFrame(window, to: folder.appendingPathComponent("\(appearance.rawValue)-\(width)-library-toolbar.png"))
+                    show(.newContent)
+                    if let item = library.wallpapers.first { library.select(item) }
+                    try await Task.sleep(for: .milliseconds(800))
+                    try saveWindowFrame(window.sheets.first ?? window,
+                        to: folder.appendingPathComponent("\(appearance.rawValue)-\(width)-details.png"))
+                    library.selection = nil
+                    try await Task.sleep(for: .milliseconds(200))
+                }
+            }
             let report = try JSONSerialization.data(withJSONObject: ["captures": records,
                 "note": "Native render captures require human review. Not a certification of every monitor or scaling mode."], options: [.prettyPrinted])
             try report.write(to: folder.appendingPathComponent("complete.json"), options: .atomic)
@@ -167,6 +186,15 @@ enum LayoutCaptureRunner {
         try png.write(to: url, options: .atomic)
     }
 
+    private static func saveWindowFrame(_ window: NSWindow, to url: URL) throws {
+        guard let view = window.contentView?.superview,
+              let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw CaptureFailure.bitmap }
+        view.layoutSubtreeIfNeeded()
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        guard let png = bitmap.representation(using: .png, properties: [:]) else { throw CaptureFailure.bitmap }
+        try png.write(to: url, options: .atomic)
+    }
+
     private static func scroll(_ view: NSView, toBottom: Bool) {
         if let scroll = view as? NSScrollView, let document = scroll.documentView {
             let y = toBottom ? max(0, document.bounds.height - scroll.contentView.bounds.height) : 0
@@ -209,5 +237,6 @@ enum LayoutCaptureRunner {
 }
 
 private enum CaptureFailure: Error { case windowMissing, bitmap, video }
+
 
 
