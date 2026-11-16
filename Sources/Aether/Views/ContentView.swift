@@ -22,76 +22,8 @@ struct ContentView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-        ZStack {
-            LinearGradient(
-                colors: palette.map { $0.opacity(0.28) } + [Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.55), value: library.previewedWallpaper?.id)
-
-            NavigationSplitView {
-                Sidebar(selection: $section)
-            } detail: {
-                GeometryReader { geometry in
-                HStack(spacing: 0) {
-                    Group {
-                        if section == .automation {
-                            AutomationView()
-                        } else if section == .studio {
-                            WallpaperStudioView()
-                        } else if section == .history {
-                            WallpaperHistoryView()
-
-                        } else {
-                            DiscoverView(section: section)
-                        }
-                    }
-                    .frame(minWidth: min(AppLayout.minimumBrowserWidth, geometry.size.width), maxWidth: .infinity, maxHeight: .infinity)
-
-                    if section.isGallery,
-                       AppLayout.showsInlineDetails(detailWidth: geometry.size.width), let wallpaper = library.selection {
-                        Divider()
-                        WallpaperDetailView(wallpaper: wallpaper)
-                            .frame(width: 360)
-                            .frame(maxHeight: .infinity)
-                            .background(.regularMaterial)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .sheet(isPresented: Binding(
-                    get: { completedOnboarding && section.isGallery
-                        && !AppLayout.showsInlineDetails(detailWidth: geometry.size.width) && library.selection != nil },
-                    set: { if !$0 { library.selection = nil } }
-                )) {
-                    if let wallpaper = library.selection {
-                        WallpaperDetailView(wallpaper: wallpaper)
-                            .frame(width: 420, height: AppLayout.detailsSheetHeight(availableHeight: geometry.size.height))
-                    }
-                }
-                }
-            }
-            .background(.clear)
-        }
-        PlaybackStatusView()
-        }
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Label(section.title, systemImage: section.icon)
-                    .font(.headline)
-                    .lineLimit(1)
-            }
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button { Task { await library.refreshCatalog() } } label: {
-                    Label("Refresh Library", systemImage: "arrow.clockwise")
-                }
-                .disabled(library.isRefreshingCatalog)
-                .help("Refresh the published wallpaper catalog")
-                SettingsLink { Label("Settings", systemImage: "gearshape") }
-            }
-        }
+        windowLayout
+        .toolbar { mainToolbar }
         .toolbarBackground(.visible, for: .windowToolbar)
         .fileImporter(
             isPresented: $library.presentImporter,
@@ -176,6 +108,81 @@ struct ContentView: View {
             })
         }
     }
+    private var windowLayout: some View {
+        VStack(spacing: 0) {
+        ZStack {
+            LinearGradient(
+                colors: palette.map { $0.opacity(0.28) } + [Color(nsColor: .windowBackgroundColor)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.55), value: library.previewedWallpaper?.id)
+
+            NavigationSplitView {
+                Sidebar(selection: $section)
+            } detail: {
+                GeometryReader { geometry in
+                HStack(spacing: 0) {
+                    Group {
+                        if section == .automation {
+                            AutomationView()
+                        } else if section == .studio {
+                            WallpaperStudioView()
+                        } else if section == .history {
+                            WallpaperHistoryView()
+
+                        } else {
+                            DiscoverView(section: section)
+                        }
+                    }
+                    .frame(minWidth: min(AppLayout.minimumBrowserWidth, geometry.size.width), maxWidth: .infinity, maxHeight: .infinity)
+
+                    if section.isGallery,
+                       AppLayout.showsInlineDetails(detailWidth: geometry.size.width), let wallpaper = library.selection {
+                        Divider()
+                        WallpaperDetailView(wallpaper: wallpaper)
+                            .frame(width: 360)
+                            .frame(maxHeight: .infinity)
+                            .background(.regularMaterial)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .sheet(isPresented: Binding(
+                    get: { completedOnboarding && section.isGallery
+                        && !AppLayout.showsInlineDetails(detailWidth: geometry.size.width) && library.selection != nil },
+                    set: { if !$0 { library.selection = nil } }
+                )) {
+                    if let wallpaper = library.selection {
+                        WallpaperDetailView(wallpaper: wallpaper)
+                            .frame(width: 420, height: AppLayout.detailsSheetHeight(availableHeight: geometry.size.height))
+                    }
+                }
+                }
+            }
+            .background(.clear)
+        }
+        PlaybackStatusView()
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var mainToolbar: some ToolbarContent {
+            ToolbarItem(placement: .principal) {
+                Label(section.title, systemImage: section.icon)
+                    .font(.headline)
+                    .lineLimit(1)
+            }
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button { Task { await library.refreshCatalog() } } label: {
+                    Label("Refresh Library", systemImage: "arrow.clockwise")
+                }
+                .disabled(library.isRefreshingCatalog)
+                .help("Refresh the published wallpaper catalog")
+                SettingsLink { Label("Settings", systemImage: "gearshape") }
+            }
+    }
+
 }
 
 enum SidebarSection: Hashable, Identifiable {
