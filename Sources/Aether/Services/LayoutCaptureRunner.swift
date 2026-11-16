@@ -89,6 +89,19 @@ enum LayoutCaptureRunner {
             }
             // Capture the real playlist editor and each unit, using isolated automation state.
             let fixtureAutomation = AutomationManager(storageDirectory: fixtureDirectory.appendingPathComponent("Automation"))
+            fixtureAutomation.createPlaylist(name: "Two-hour playlist — narrow controls", wallpaperIDs: [UUID()], intervalMinutes: 120, shuffles: true)
+            if let playlist = fixtureAutomation.playlists.first {
+                let rowHost = NSHostingView(rootView: PlaylistRow(playlist: playlist)
+                    .environmentObject(fixtureAutomation).padding(20).frame(width: 400))
+                let rowWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 220),
+                    styleMask: [.titled, .closable], backing: .buffered, defer: false)
+                rowWindow.title = "Compact playlist controls"
+                rowWindow.contentView = rowHost
+                rowWindow.makeKeyAndOrderFront(nil)
+                try await Task.sleep(for: .milliseconds(700))
+                try saveWindowFrame(rowWindow, to: folder.appendingPathComponent("playlist-narrow-controls.png"))
+                rowWindow.orderOut(nil)
+            }
             let playlistView = PlaylistEditorView()
                 .environmentObject(fixtureAutomation).environmentObject(library).environmentObject(displays)
             let playlistHost = NSHostingView(rootView: playlistView)
