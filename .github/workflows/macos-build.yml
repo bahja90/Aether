@@ -79,6 +79,21 @@ jobs:
       - name: Create downloadable ZIP
         run: ditto -c -k --sequesterRsrc --keepParent build/Aether.app "build/Aether-${AETHER_VERSION}-${AETHER_BUILD}-arm64.zip"
 
+      - name: Create matching Xcode source ZIP
+        run: |
+          git archive --format=zip --prefix="Aether-${AETHER_VERSION}-${AETHER_BUILD}-Xcode/" --output="build/Aether-${AETHER_VERSION}-${AETHER_BUILD}-Xcode.zip" HEAD
+          python3 -c 'import os,zipfile; p="build/Aether-"+os.environ["AETHER_VERSION"]+"-"+os.environ["AETHER_BUILD"]+"-Xcode.zip"; z=zipfile.ZipFile(p); assert any(n.endswith("/AetherEngine.xcodeproj/project.pbxproj") for n in z.namelist()); assert z.comment.decode().strip()==os.environ["GITHUB_SHA"]'
+
+      - name: Upload app and matching Xcode source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-downloads
+          path: |
+            build/Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64.zip
+            build/Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-Xcode.zip
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Capture native responsive layouts
         run: python3 Packaging/capture-layouts.py build/Aether.app/Contents/MacOS/Aether build/layout-captures
 

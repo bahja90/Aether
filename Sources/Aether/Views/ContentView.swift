@@ -168,18 +168,12 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var mainToolbar: some ToolbarContent {
-            ToolbarItem(placement: .principal) {
-                Label(section.title, systemImage: section.icon)
-                    .font(.headline)
-                    .lineLimit(1)
-            }
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { Task { await library.refreshCatalog() } } label: {
                     Label("Refresh Library", systemImage: "arrow.clockwise")
                 }
                 .disabled(library.isRefreshingCatalog)
                 .help("Refresh the published wallpaper catalog")
-                SettingsLink { Label("Settings", systemImage: "gearshape") }
             }
     }
 

@@ -379,6 +379,13 @@ final class WallpaperLibrary: ObservableObject {
         let state: LibraryState
         do {
             state = try JSONDecoder().decode(LibraryState.self, from: Data(contentsOf: stateURL))
+            let ids = state.imported.map(\.id)
+            let personalIDs = Set(state.imported.filter { $0.remoteAsset == nil }.map(\.id))
+            // A decodable but corrupt library must not reach unique-key dictionaries.
+            guard Set(ids).count == ids.count,
+                  personalIDs.isDisjoint(with: Set(samples.map(\.id))) else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
         } catch {
             // Never silently overwrite an unreadable library; retain the exact original first.
             let backup = stateURL.deletingLastPathComponent()

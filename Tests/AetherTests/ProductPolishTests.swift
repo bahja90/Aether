@@ -101,6 +101,31 @@ final class ProductPolishTests: XCTestCase {
     }
 
     @MainActor
+    func testDuplicateSavedIDsAreBackedUpInsteadOfCrashing() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("source.png")
+        try makePNG(at: source, width: 8, height: 8)
+        let store = folder.appendingPathComponent("Library")
+        let library = WallpaperLibrary(storageDirectory: store)
+        let result = await library.importWallpaper(from: source)
+        let imported = try XCTUnwrap(result)
+        let stateURL = store.appendingPathComponent("Library.json")
+        var state = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: stateURL)) as? [String: Any])
+        var items = try XCTUnwrap(state["imported"] as? [[String: Any]])
+        items.append(try XCTUnwrap(items.first)); state["imported"] = items
+        let damaged = try JSONSerialization.data(withJSONObject: state)
+        try damaged.write(to: stateURL)
+        let recovered = WallpaperLibrary(storageDirectory: store)
+        XCTAssertNotNil(recovered.operationError)
+        XCTAssertEqual(Set(recovered.wallpapers.map(\.id)).count, recovered.wallpapers.count)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try XCTUnwrap(imported.sourceURL).path))
+        let backup = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: store, includingPropertiesForKeys: nil)
+            .first { $0.lastPathComponent.hasPrefix("Library-recovery-") })
+        XCTAssertEqual(try Data(contentsOf: backup), damaged)
+    }
+
+    @MainActor
     func testDeleteRefusesOriginalOutsideLibrary() throws {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

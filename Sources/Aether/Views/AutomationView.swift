@@ -154,9 +154,60 @@ private struct DayNightEditor: View {
     }
 }
 
-private struct PlaylistRow: View {
+struct PlaylistIntervalEditor: View {
+    @Binding var minutes: Int
+    @Binding var isValid: Bool
+    @State private var amount = ""
+    @State private var unit = RotationIntervalUnit.minutes
+    @State private var loaded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Text("Change every").fixedSize()
+                TextField("Number", text: $amount)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 64)
+                    .accessibilityLabel("Wallpaper rotation interval")
+                Picker("Interval unit", selection: $unit) {
+                    ForEach(RotationIntervalUnit.allCases) { unit in Text(unit.rawValue).tag(unit) }
+                }
+                .labelsHidden()
+                .frame(width: 100)
+            }
+            if !isValid {
+                Text("Enter a whole number: 1 minute to 365 days. Previous interval kept.")
+                    .font(.caption).foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        .help("Whole numbers only. Up to 365 days; changing the unit uses the number shown.")
+        .onAppear { synchronize(); loaded = true }
+        .onChange(of: amount) { _, _ in applyDraft() }
+        .onChange(of: unit) { _, _ in applyDraft() }
+        .onChange(of: minutes) { _, value in
+            if loaded && unit.minutes(from: amount) != value { synchronize() }
+        }
+    }
+
+    private func synchronize() {
+        unit = RotationIntervalUnit.preferred(for: minutes)
+        amount = String(minutes / unit.minuteMultiplier)
+        isValid = unit.minutes(from: amount) != nil
+    }
+    private func applyDraft() {
+        guard loaded else { return }
+        guard let value = unit.minutes(from: amount) else { isValid = false; return }
+        isValid = true
+        if minutes != value { minutes = value }
+    }
+}
+
+struct PlaylistRow: View {
     let playlist: WallpaperPlaylist
     @EnvironmentObject private var automation: AutomationManager
+    @State private var intervalIsValid = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -166,28 +217,49 @@ private struct PlaylistRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(playlist.name).font(.headline).lineLimit(1).truncationMode(.middle)
                     .help(playlist.name)
-                Text(playlist.usesFavorites == true ? "Favorites · every \(playlist.intervalMinutes) min" : "\(playlist.wallpaperIDs.count) wallpapers · every \(playlist.intervalMinutes) min")
+                Text(playlist.usesFavorites == true ? "Favorites · every \(RotationInterval.description(playlist.intervalMinutes))" : "\(playlist.wallpaperIDs.count) wallpapers · every \(RotationInterval.description(playlist.intervalMinutes))")
                     .font(.caption).foregroundStyle(.secondary)
             }
             }
-            HStack(spacing: 14) {
-            Toggle("Shuffle", isOn: Binding(
-                get: { playlist.shuffles },
-                set: { value in var copy = playlist; copy.shuffles = value; automation.updatePlaylist(copy) }
-            ))
-            .toggleStyle(.checkbox)
-            Stepper("\(playlist.intervalMinutes) min", value: Binding(
-                get: { playlist.intervalMinutes },
-                set: { value in var copy = playlist; copy.intervalMinutes = value; automation.updatePlaylist(copy) }
-            ), in: 1...1440)
-            .frame(width: 120)
-            Spacer(minLength: 0)
-            Button(automation.activePlaylistID == playlist.id ? "Stop" : "Start") {
-                if automation.activePlaylistID == playlist.id {
-                    automation.stop()
-                } else {
-                    automation.activate(playlist)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) {
+                    shuffleToggle
+                    intervalControl
+                    Spacer(minLength: 0)
+                    playbackActions
                 }
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        shuffleToggle
+                        Spacer(minLength: 12)
+                        playbackActions
+                    }
+                    intervalControl
+                }
+            }
+        }
+        .padding(.vertical, 12)
+    }
+
+    private var shuffleToggle: some View {
+        Toggle("Shuffle", isOn: Binding(
+            get: { playlist.shuffles },
+            set: { value in var copy = playlist; copy.shuffles = value; automation.updatePlaylist(copy) }
+        )).toggleStyle(.checkbox)
+    }
+
+    private var intervalControl: some View {
+        PlaylistIntervalEditor(minutes: Binding(
+            get: { playlist.intervalMinutes },
+            set: { value in var copy = playlist; copy.intervalMinutes = value; automation.updatePlaylist(copy) }
+        ), isValid: $intervalIsValid)
+    }
+
+    private var playbackActions: some View {
+        HStack(spacing: 14) {
+            Button(automation.activePlaylistID == playlist.id ? "Stop" : "Start") {
+                if automation.activePlaylistID == playlist.id { automation.stop() }
+                else { automation.activate(playlist) }
             }
             .buttonStyle(.bordered)
             Menu {
@@ -195,9 +267,7 @@ private struct PlaylistRow: View {
             } label: { Image(systemName: "ellipsis.circle") }
             .menuStyle(.borderlessButton)
             .accessibilityLabel("Playlist actions for \(playlist.name)")
-            }
         }
-        .padding(.vertical, 12)
     }
 }
 
@@ -229,13 +299,14 @@ private struct ScheduleRow: View {
     }
 }
 
-private struct PlaylistEditorView: View {
+struct PlaylistEditorView: View {
     @EnvironmentObject private var automation: AutomationManager
     @EnvironmentObject private var library: WallpaperLibrary
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var selected = Set<UUID>()
     @State private var interval = 30
+    @State private var intervalIsValid = true
     @State private var shuffles = true
     @State private var usesFavorites = false
     @State private var displayID: String?
@@ -248,7 +319,7 @@ private struct PlaylistEditorView: View {
             Text("New Playlist").font(.title2.bold())
             TextField("Playlist name", text: $name)
             HStack {
-                Stepper("Change every \(interval) minutes", value: $interval, in: 1...1440)
+                PlaylistIntervalEditor(minutes: $interval, isValid: $intervalIsValid)
                 Spacer()
                 Toggle("Shuffle", isOn: $shuffles)
             }
@@ -280,7 +351,7 @@ private struct PlaylistEditorView: View {
                     dismiss()
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (!usesFavorites && selected.isEmpty))
+                .disabled(!intervalIsValid || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (!usesFavorites && selected.isEmpty))
             }
         }
         .padding(24)
