@@ -1,0 +1,35 @@
+# Architecture decisions
+
+These are retrospective records of observed implementation, not invented historical approvals. Each seed is **Observed** at the audit baseline; motivations are inferred from code/comments unless explicitly evidenced. Unavailable historical alternatives are marked UNVERIFIED.
+
+| ADR | Decision |
+| --- | --- |
+| [0001-native-macos](0001-native-macos.md) | Native macOS rendering |
+| [0002-local-library](0002-local-library.md) | Local library and recoverable state |
+| [0003-catalog-boundary](0003-catalog-boundary.md) | Publisher catalog and protected cache |
+| [0004-storekit-entitlements](0004-storekit-entitlements.md) | Verified StoreKit authority |
+| [0005-community-participation](0005-community-participation.md) | Pseudonymous community participation |
+| [0006-content-provenance](0006-content-provenance.md) | Separate provenance from rights decisions |
+
+## Template for the next numbered record
+
+```markdown
+# NNNN — Decision title
+Status: Proposed / Accepted / Superseded / Observed
+Date:
+Evidence / owner approval:
+
+## Context
+The concrete problem and constraints.
+
+## Decision
+The agreed choice, authority boundaries and scope.
+
+## Alternatives considered
+Real alternatives and why they were rejected; mark missing historical evidence UNVERIFIED.
+
+## Consequences
+Tradeoffs, migration/test requirements and follow-up work.
+```
+
+Never mark a proposal Accepted or fill in owner approval without evidence. Link superseding records and update relevant module docs in the same PR.

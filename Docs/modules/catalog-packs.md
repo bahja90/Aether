@@ -1,0 +1,27 @@
+# Catalog and publisher packs
+
+Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. Baseline and uncertainties are in the [audit](../CONTEXT_AUDIT.md).
+
+## Purpose
+
+Pinned R2 catalog is schema v3, bounded to 2 MiB and 1–1000 unique entries; assets require exact hashes/sizes, allowed HTTPS origin and media extensions. Assets are capped at 512 MiB. Both checked-in catalogs currently contain 49 entries. Packs instead use reviewed local JSON, bounded HTTPS downloads and import one file at a time.
+
+## Key files and interfaces
+
+Paths without a prefix below are under `Sources/Aether/Services/`: RemoteWallpaperCatalog.swift, WallpaperPackInstaller.swift; Models/Wallpaper.swift and Models/WallpaperPack.swift.
+
+`RemoteWallpaperCatalog.decode/validate/fetch/download/verify`; `WallpaperPack.validate`; `WallpaperPackInstaller.install`.
+
+## Dependencies
+
+WallpaperLibrary consumes catalog data; browsing depends on stable IDs, author/tags/category; app resources provide offline bootstrap. Content/inventory.mjs and Packaging/prepare-r2-catalog.py are publisher tooling.
+
+## Gotchas
+
+Changing GitHub does not publish the R2 catalog. Uploading an object alone does not add an entry. Pack failure preserves prior successful imports; it is not transactional. Pack license text and manifest hashes do not prove publisher identity or permissions.
+
+## Change together
+
+If changing asset bytes, update size/hash/dimensions and both catalog copies together; preserve IDs and provenance and review rights separately. Check host/redirect policies, bad refresh preservation, local-ID collisions and pack partial failures. Read ../CONTENT_RIGHTS_WORKFLOW.md and ../CONTEXT_AUDIT.md.
+
+See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
