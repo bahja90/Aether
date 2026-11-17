@@ -1,0 +1,27 @@
+# Playback and displays
+
+Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. Baseline and uncertainties are in the [audit](../CONTEXT_AUDIT.md).
+
+## Purpose
+
+Desktop NSWindows render native stills, AVQueuePlayer/AVPlayerLayer video or Metal scene effects. Video Apply stages a candidate and waits for display readiness or a decoded poster before replacing the prior wallpaper. A true return from apply can mean preparation was accepted, not completed.
+
+## Key files and interfaces
+
+Paths without a prefix below are under `Sources/Aether/Services/`: WallpaperEngine.swift, OriginalVideoPlayback.swift, DisplayManager.swift, SystemStateMonitor.swift, MetalSceneView.swift; Models/DisplayProfile.swift, CropPosition.swift and PlaybackPolicy.swift.
+
+`WallpaperEngine.apply/restoreAssignments/reconcileDisplays/updatePlaybackPolicy`; `OriginalVideoPlayback.configure/setRate/setPlaying/decodedSourceFrame`; `DisplayManager.profile/screen`.
+
+## Dependencies
+
+App UI and automation call the engine; preferences and StoreKit affect policy/watermarks. Per-display assignment/history are in UserDefaults.
+
+## Gotchas
+
+Persistent hardware display UUIDs support reconnect and legacy numeric-ID migration. Preserve disconnected assignments. Original frames are timed at 0.5×–2×; there is no interpolation. Scene pacing follows each display; effect time progression must not depend on frame count. Pause conditions compose rather than allowing one resume to override another.
+
+## Change together
+
+If changing apply readiness or cancellation, check failed-apply preservation, repeated pending requests, player/window teardown and source-rate tests. If changing crop/display IDs, check history, automation, portrait pixels, scales and reconnect. Physical OS desktop behavior needs manual acceptance.
+
+See the [testing matrix](../TESTING.md) for coverage and physical acceptance.

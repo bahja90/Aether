@@ -82,11 +82,7 @@ Physical Apple Silicon acceptance, extended decoder packaging, production signin
 
 ## Project workflow
 
-- Update this README with each user-facing app update: current version/build, download run, features, validation and remaining limitations.
-- Advance product version and build together according to [VERSIONING.md](VERSIONING.md), and update the changelog.
-- Merge tested app changes into GitHub `main` by default and provide both the compiled app ZIP and matching Xcode source ZIP from that build commit. Keep failures and unresolved release gates explicit.
-- Respect task-specific preview-only or do-not-publish instructions. The separate website is outside an app-only update.
-- Keep the approved **Aether Monogram** identity consistent across app assets and future documents, websites, videos, watermark and store collateral; do not substitute Glass Ribbon.
+Read [AGENTS.md](AGENTS.md) before starting a development task. It is the source of truth for owner approval, branch/PR review, CI and release permissions, documentation updates, data protection, versioning and Aether Monogram rules. Start with [architecture](Docs/ARCHITECTURE.md), the relevant [module](Docs/modules/app-ui.md) and [testing](Docs/TESTING.md); see [context audit](Docs/CONTEXT_AUDIT.md) for discrepancies in historical release documents.
 
 Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category mappings in [CATEGORIES.md](CATEGORIES.md), and physical-Mac test guidance in [QA_CHECKLIST.md](QA_CHECKLIST.md).
 
