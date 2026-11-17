@@ -1,5 +1,7 @@
 # Aether Engine
 
+Developer entry point: [AGENTS.md](AGENTS.md), [architecture](docs/ARCHITECTURE.md), [module guides](docs/modules/README.md), [testing](docs/TESTING.md) and [documentation audit](docs/AUDIT.md).
+
 A native macOS wallpaper engine for Apple Silicon, with static artwork, animated video, personal media imports and controls for each connected display.
 
 **Requirements:** macOS 14 or later on Apple Silicon. For development, use Xcode 15.3 or later with the macOS SDK.
