@@ -16,6 +16,12 @@ App dependency injection; `MainWindowCoordinator.show`; `AudioReactiveMonitor.st
 
 Depends on all feature services. LayoutCaptureRunner is opt-in test support, not normal product flow. Diagnostics records local events and a crash marker; Settings exports logs on user action.
 
+## Design system and localization
+
+`Views/AetherTheme.swift` defines spacing, radius and type tokens, `AetherBackground` (opaque base + bounded wallpaper tint), `PageHeader` and `AetherBadge`; new screens should use them rather than literal numbers. Wallpaper details include `DisplayMapPicker`, a miniature of the macOS display arrangement (`DisplayArrangement.layout`, using the optional `DisplayProfile.frame`), plus Apply to All Displays. UI text is localized in German and Arabic via `Resources/{de,ar}.lproj/Localizable.strings` (see [ADR 0007](../decisions/0007-localization-and-design-tokens.md)); add every new user-facing string to both files.
+
+Keyboard: ⌘O import, ⌘F search, ⌘R refresh catalog, ⌘L favorite selection, ⇧⌘W close details, ⌘↩ apply to selected display, ⇧⌘↩ apply to all displays, ⌥⌘P pause/resume, ⌥⌘. stop all.
+
 ## Gotchas
 
 Minimum main window is 820×560 points, not physical pixels. Keep Apply under Author and gallery cards within available width. Keep appearance/preference notifications outside scene reconstruction. Audio opt-in requests OS permission and reduces samples to a transient clamped scalar; stopping must cancel late permission results.

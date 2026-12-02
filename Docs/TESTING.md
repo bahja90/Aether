@@ -43,3 +43,9 @@ Before any release run the applicable automated suite and physical acceptance ab
 ## Launch smoke and memory check
 
 `Packaging/launch-smoke-test.py` launches the real executable twice (System + menu bar, Dark without menu bar) for 30 s each. It fails if the main run loop stops producing heartbeats, if resident memory exceeds `AETHER_MAX_RSS_MB` (default 1024) or grows more than `AETHER_MAX_RSS_GROWTH_MB` (default 256) between 10 s and 30 s. It runs on pull requests (`community-validation.yml`, debug build) and in the release workflow (packaged build). It does not exercise a large personal library or long-running playback.
+
+## Remote layout review
+
+`community-validation.yml` also prints compressed JPEG thumbnails of the 1440×900 page captures and details/toolbar captures into the job log between `BEGIN_THUMB name` / `END_THUMB` markers. Use these when the Actions artifact store is unreachable; the full PNG artifact remains the reference.
+
+Localization: `DesignBatchTests.testTranslationsAreCompleteAndFormatSafe` checks German/Arabic key parity and format specifiers. Visual review of German text length and Arabic right-to-left layout on a physical Mac is UNVERIFIED.

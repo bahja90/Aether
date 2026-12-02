@@ -10,6 +10,7 @@ These are retrospective records of observed implementation, not invented histori
 | [0004-storekit-entitlements](0004-storekit-entitlements.md) | Verified StoreKit authority |
 | [0005-community-participation](0005-community-participation.md) | Pseudonymous community participation |
 | [0006-content-provenance](0006-content-provenance.md) | Separate provenance from rights decisions |
+| [0007-localization-and-design-tokens](0007-localization-and-design-tokens.md) | German/Arabic localization and shared design tokens (Accepted) |
 
 ## Template for the next numbered record
 

@@ -1,3 +1,15 @@
+# Unreleased — Design batch 2 and feature batch 3
+
+- Fix Dark mode: the main window now paints an opaque background under the wallpaper tint, so content no longer turns light grey behind white text. Tint is subtler and weaker with Increase Contrast.
+- Shared design tokens (spacing, radii, type), section-specific page subtitles, merged count/filter row and a Featured banner that shows catalog artwork with its title.
+- Cards gain hover lift, a selection ring and a single combined VoiceOver description with favorite/details actions.
+- Footer condensed to one row (status, purchase, pause, settings); the per-display list expands on click.
+- Onboarding reduced from five text pages to three steps.
+- Wallpaper details: visual display-arrangement map for multi-display Macs and Apply to All Displays.
+- Wallpaper menu: Refresh Catalog (⌘R), Add/Remove Favorite (⌘L), Close Details (⇧⌘W); Apply ⌘↩, Apply to All ⇧⌘↩.
+- German and Arabic localization of the interface (427 strings); catalog metadata stays untranslated.
+- New DesignBatchTests. No version bump until release.
+
 # Unreleased — Stability batch 1
 
 - Launch-time library rediscovery reads image headers only; video dimensions and palettes are filled in asynchronously after launch instead of decoding every file on the main thread.
