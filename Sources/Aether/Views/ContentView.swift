@@ -22,7 +22,7 @@ struct ContentView: View {
     }
 
     var body: some View {
-        windowLayout
+        decoratedLayout
         .toolbar { mainToolbar }
         .toolbarBackground(.visible, for: .windowToolbar)
         .fileImporter(
@@ -39,16 +39,6 @@ struct ContentView: View {
             Task { for url in urls { await library.importWallpaper(from: url) } }
             return true
         } isTargeted: { isDropTargeted = $0 }
-        .onChange(of: library.newlyArrived.map(\.id)) { _, _ in NotificationService.shared.announceArrivals(library.newlyArrived) }
-        .task {
-            // Keep Discover current while Aether runs for days; the manifest is small.
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(6 * 3600))
-                if !Task.isCancelled { await library.refreshCatalog() }
-            }
-        }
-        .overlay(alignment: .top) { TrialBannerView().animation(.spring(duration: 0.35), value: engine.trial) }
-        .overlay(alignment: .bottom) { UndoToastView().animation(.spring(duration: 0.35), value: engine.undoNotice) }
         .overlay {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: 12).stroke(Color.accentColor, lineWidth: 3)
@@ -118,14 +108,33 @@ struct ContentView: View {
                 completedOnboarding = true
             })
         }
-        .sheet(isPresented: Binding(
+    }
+    /// 0.56 additions kept out of `body` so the compiler can type-check it quickly.
+    private var decoratedLayout: some View {
+        windowLayout
+            .overlay(alignment: .top) { TrialBannerView().animation(.spring(duration: 0.35), value: engine.trial) }
+            .overlay(alignment: .bottom) { UndoToastView().animation(.spring(duration: 0.35), value: engine.undoNotice) }
+            .onChange(of: library.newlyArrived.map(\.id)) { _, _ in
+                NotificationService.shared.announceArrivals(library.newlyArrived)
+            }
+            .task {
+                // Keep Discover current while Aether runs for days; the manifest is small.
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(6 * 3600))
+                    if !Task.isCancelled { await library.refreshCatalog() }
+                }
+            }
+            .sheet(isPresented: whatsNewBinding) { WhatsNewView { lastSeenVersion = WhatsNew.currentVersion } }
+    }
+
+    private var whatsNewBinding: Binding<Bool> {
+        Binding(
             get: { WhatsNew.shouldShow(lastSeen: lastSeenVersion, current: WhatsNew.currentVersion,
                                        completedOnboarding: completedOnboarding) && !LayoutCaptureRunner.isActive },
             set: { if !$0 { lastSeenVersion = WhatsNew.currentVersion } }
-        )) {
-            WhatsNewView { lastSeenVersion = WhatsNew.currentVersion }
-        }
+        )
     }
+
     private var windowLayout: some View {
         VStack(spacing: 0) {
         ZStack {

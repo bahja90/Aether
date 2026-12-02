@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.56 (48)**: open `AetherEngine.xcodeproj` from a ZIP of `main` (https://github.com/bahja90/Aether/archive/refs/heads/main.zip), then Product → Archive → Distribute → App Store Connect. Released versions: 0.54 (46) is in App Store review; 0.55 (47) was never uploaded and its changes ship in 0.56.
+**0.56 (48)**: open `AetherEngine.xcodeproj` from a ZIP of `main` (https://github.com/bahja90/Aether/archive/refs/heads/main.zip), then Product → Archive → Distribute → App Store Connect. 0.54 (46) was submitted to App Store review; all 0.55 changes are included in 0.56.
 
 See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONING.md](VERSIONING.md) for version/build rules.
 
