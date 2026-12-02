@@ -1,11 +1,16 @@
 /* Aether Engine — ar UI strings. Keys are the English source text. */
 
+"%@ and %lld more" = "%@ و%lld أخرى";
 "%lld download · Saved for offline playback" = "تنزيل %lld · محفوظ للتشغيل دون اتصال";
+"%lld from community artists" = "%lld من فناني المجتمع";
 "%lld previously imported files were kept." = "تم الاحتفاظ بـ %lld ملفات مستوردة سابقًا.";
 "%lld selected · %@" = "%lld محدد · %@";
 "%lld wallpapers" = "%lld خلفيات";
+"%lld wallpapers are ready to use offline." = "%lld خلفيات جاهزة للاستخدام دون اتصال.";
 "%lld wallpapers · every %@" = "%lld خلفيات · كل %@";
 "%lld/5 · Searchable in your library" = "%lld/5 · قابلة للبحث في مكتبتك";
+"1 wallpaper is ready to use offline." = "خلفية واحدة جاهزة للاستخدام دون اتصال.";
+"A bigger update. Here are the highlights." = "تحديث أكبر. إليك أبرز الميزات.";
 "A saved wallpaper is no longer in your library. Choose another wallpaper." = "لم تعد إحدى الخلفيات المحفوظة في مكتبتك. اختر خلفية أخرى.";
 "About" = "حول";
 "Active displays" = "الشاشات النشطة";
@@ -18,6 +23,7 @@
 "Aether %@ is available" = "يتوفر Aether %@";
 "Aether Engine Needs Attention" = "يحتاج Aether Engine إلى انتباهك";
 "Aether Engine is still starting. Try again in a moment." = "لا يزال Aether Engine قيد البدء. حاول مرة أخرى بعد لحظة.";
+"Aether Support" = "دعم Aether";
 "Aether cannot import this file format yet." = "لا يستطيع Aether استيراد صيغة الملف هذه بعد.";
 "Aether cannot unlock its protected wallpaper cache (Keychain %@). Unlock your login keychain and retry." = "لا يستطيع Aether فتح ذاكرة الخلفيات المحمية (سلسلة المفاتيح %@). افتح سلسلة مفاتيح تسجيل الدخول وأعد المحاولة.";
 "Aether could not protect this download. Please retry." = "تعذّر على Aether حماية هذا التنزيل. يُرجى إعادة المحاولة.";
@@ -51,7 +57,10 @@
 "Apply to %@ (⌘↩)" = "تطبيق على %@ (⌘↩)";
 "Apply to All Displays" = "تطبيق على كل الشاشات";
 "Architecture" = "البنية";
+"Are you an artist?" = "هل أنت فنان؟";
 "Art & Design" = "فن وتصميم";
+"Artist’s Website" = "موقع الفنان";
+"Artist’s website: %@" = "موقع الفنان: %@";
 "Asset Inspection" = "فحص الوسائط";
 "Assigned to a display" = "مخصصة لشاشة";
 "Assignments" = "التخصيصات";
@@ -92,6 +101,7 @@
 "Clear Preview Cache" = "مسح ذاكرة المعاينات";
 "Clear Search and Filters" = "مسح البحث والفلاتر";
 "Clear wallpaper history?" = "مسح سجل الخلفيات؟";
+"Clearer messages" = "رسائل أوضح";
 "Clears temporary decoded previews from memory. Your wallpaper files and assignments are preserved." = "يمسح المعاينات المؤقتة من الذاكرة. تبقى ملفات الخلفيات والتخصيصات كما هي.";
 "Clear…" = "مسح…";
 "Click a display in the arrangement to choose it." = "انقر على شاشة في الترتيب لاختيارها.";
@@ -141,11 +151,14 @@
 "Download and Import Pack" = "تنزيل الحزمة واستيرادها";
 "Download cancelled. %lld previously imported files were kept." = "تم إلغاء التنزيل. تم الاحتفاظ بـ %lld ملفات مستوردة سابقًا.";
 "Download wallpaper for offline use" = "تنزيل الخلفية للاستخدام دون اتصال";
+"Download whole categories, pause and resume where you stopped, and tidy storage automatically." = "نزّل فئات كاملة، وأوقف واستأنف من حيث توقفت، ونظّم التخزين تلقائيًا.";
 "Downloaded media does not match its declared size or SHA-256 checksum. Nothing from this file was imported." = "لا تطابق الوسائط المنزّلة الحجم المعلن أو المجموع الاختباري SHA-256. لم يُستورد أي شيء من هذا الملف.";
 "Downloaded · Apply to %@" = "تم التنزيل · تطبيق على %@";
 "Downloading %lld of %lld: %@" = "جارٍ تنزيل %lld من %lld: %@";
 "Downloading %lld percent" = "جارٍ التنزيل %lld بالمئة";
 "Downloads" = "التنزيلات";
+"Downloads finished" = "اكتملت التنزيلات";
+"Downloads that keep going" = "تنزيلات تستمر";
 "Duration" = "المدة";
 "Effects automatically follow each display’s refresh rate at any animation speed. Efficient mode limits desktop effects to 15 fps to save power." = "تتبع التأثيرات تلقائيًا معدل تحديث كل شاشة بأي سرعة حركة. يحدّ الوضع الموفّر تأثيرات سطح المكتب بـ 15 إطارًا في الثانية لتوفير الطاقة.";
 "Efficient" = "موفّر";
@@ -154,6 +167,7 @@
 "Enabled" = "مفعّل";
 "Enter a whole number: 1 minute to 365 days. Previous interval kept." = "أدخل عددًا صحيحًا: من دقيقة واحدة إلى 365 يومًا. تم الإبقاء على الفاصل السابق.";
 "Every display, its own wallpaper" = "لكل شاشة خلفيتها الخاصة";
+"Every wallpaper by this artist in the Aether catalog" = "كل خلفيات هذا الفنان في كتالوج Aether";
 "Explore" = "استكشف";
 "Explore Wallpapers" = "استكشاف الخلفيات";
 "Export Diagnostic Log…" = "تصدير سجل التشخيص…";
@@ -169,13 +183,16 @@
 "Favorites · every %@" = "المفضلة · كل %@";
 "Featured: %@" = "مميّزة: %@";
 "File size" = "حجم الملف";
+"Files that aren’t images or videos are now explained plainly instead of showing a video error." = "الملفات التي ليست صورًا أو فيديو تُشرح الآن بوضوح بدلًا من عرض خطأ فيديو.";
 "Format" = "الصيغة";
 "Frame rate" = "معدل الإطارات";
+"Full release notes" = "ملاحظات الإصدار الكاملة";
 "Gaming" = "ألعاب";
 "General" = "عام";
 "Give newly connected displays the main display’s wallpaper" = "منح الشاشات المتصلة حديثًا خلفية الشاشة الرئيسية";
 "Goes back to the wallpaper shown before." = "يعود إلى الخلفية المعروضة سابقًا.";
 "Hand-picked wallpapers from the Aether catalog" = "خلفيات مختارة بعناية من كتالوج Aether";
+"Hear about new wallpapers and finished downloads. Turn them on in Settings → General." = "اعرف بالخلفيات الجديدة والتنزيلات المكتملة. فعّلها من الإعدادات ← عام.";
 "Hide display list" = "إخفاء قائمة الشاشات";
 "History" = "السجل";
 "History begins when you replace a wallpaper on a display." = "يبدأ السجل عندما تستبدل خلفية على إحدى الشاشات.";
@@ -217,6 +234,7 @@
 "Loop start" = "بداية الحلقة";
 "Low Power Mode" = "وضع الطاقة المنخفضة";
 "Lower resolution and power use" = "دقة واستهلاك طاقة أقل";
+"Made by independent artists and credited to them. Newest first; sort by rating to see what is popular." = "من صنع فنانين مستقلين ومنسوبة إليهم. الأحدث أولًا؛ رتّب حسب التقييم لرؤية الأكثر شعبية.";
 "Made for your Mac" = "مصمم لجهاز Mac الخاص بك";
 "Main display" = "الشاشة الرئيسية";
 "Manage Storage" = "إدارة التخزين";
@@ -248,7 +266,9 @@
 "New Arrivals" = "وصل حديثًا";
 "New Playlist" = "قائمة تشغيل جديدة";
 "New Schedule" = "جدول جديد";
+"New wallpapers in Aether" = "خلفيات جديدة في Aether";
 "Next Wallpaper" = "الخلفية التالية";
+"Next, Previous and Pause from any app (⌃⌥⌘→, ⌃⌥⌘←, ⌃⌥⌘P), plus Pause for 1 hour or until tomorrow." = "التالي والسابق والإيقاف من أي تطبيق (⌃⌥⌘→، ⌃⌥⌘←، ⌃⌥⌘P)، مع إيقاف لساعة أو حتى الغد.";
 "No Favorites Yet" = "لا توجد مفضلات بعد";
 "No Imported Wallpapers" = "لا توجد خلفيات مستوردة";
 "No Previous Wallpapers" = "لا توجد خلفيات سابقة";
@@ -266,6 +286,8 @@
 "Not rated" = "غير مقيّمة";
 "Not set" = "غير محدد";
 "Not viewed yet" = "لم تُعرض بعد";
+"Notifications" = "الإشعارات";
+"Notifications are turned off for Aether Engine in System Settings → Notifications." = "الإشعارات متوقفة لـ Aether Engine في إعدادات النظام ← الإشعارات.";
 "Number" = "العدد";
 "OK" = "حسنًا";
 "Off" = "متوقف";
@@ -283,6 +305,7 @@
 "Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "افتح بيان JSON من ناشر تثق به. راجع المؤلف والترخيص وقائمة الملفات قبل التنزيل. البيانات الوصفية والمجاميع الاختبارية مقدمة من الناشر وليست دليلًا على الملكية أو الهوية.";
 "Open wallpaper controls" = "فتح عناصر التحكم بالخلفية";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "تتحكم شدة صوت الميكروفون الاختيارية في طبقات المشهد التفاعلية. لا يُسجَّل الصوت أو يُحفظ أو يُرفع أبدًا، ولا يُلتقط صوت النظام. يتوقف الإدخال عند الإيقاف المؤقت التلقائي أو اليدوي؛ فعّله مجددًا عند الحاجة.";
+"Optional notifications" = "إشعارات اختيارية";
 "Pack Could Not Be Opened" = "تعذّر فتح الحزمة";
 "Pause" = "إيقاف مؤقت";
 "Pause Animation" = "إيقاف الحركة مؤقتًا";
@@ -301,6 +324,7 @@
 "Paused for %@" = "متوقفة مؤقتًا: %@";
 "Paused until %@" = "متوقفة مؤقتًا حتى %@";
 "Paused until next login" = "متوقفة مؤقتًا حتى تسجيل الدخول التالي";
+"Paused. Downloads continue where they stopped." = "متوقفة مؤقتًا. تستكمل التنزيلات من حيث توقفت.";
 "Paused. Interrupted downloads restart from the beginning." = "متوقفة مؤقتًا. تبدأ التنزيلات المتوقفة من البداية.";
 "Paused: %@" = "متوقفة مؤقتًا: %@";
 "Pauses animated wallpapers and resumes them automatically." = "يوقف الخلفيات المتحركة مؤقتًا ويستأنفها تلقائيًا.";
@@ -398,6 +422,8 @@
 "Sci-Fi & Technology" = "خيال علمي وتقنية";
 "Search titles, tags, authors, collections and categories (⌘F)" = "ابحث في العناوين والوسوم والمؤلفين والمجموعات والفئات (⌘F)";
 "Search wallpapers" = "البحث في الخلفيات";
+"See all wallpapers by %@" = "عرض كل خلفيات %@";
+"See any wallpaper on your desktop for 15 seconds, then Keep or Revert. Undo any change with ⌥⌘Z." = "شاهد أي خلفية على سطح المكتب لمدة 15 ثانية ثم احتفظ بها أو تراجع. تراجع عن أي تغيير بـ ⌥⌘Z.";
 "Select All" = "تحديد الكل";
 "Select Unused Downloads" = "تحديد التنزيلات غير المستخدمة";
 "Send Report" = "إرسال البلاغ";
@@ -405,8 +431,10 @@
 "Set Wallpaper" = "تعيين الخلفية";
 "Settings (⌘,)" = "الإعدادات (⌘,)";
 "Share usage statistics" = "مشاركة إحصاءات الاستخدام";
+"Share your 4K stills or animated wallpapers. Every submission is reviewed and credited to you." = "شارك صورك الثابتة أو خلفياتك المتحركة بدقة 4K. تُراجع كل مشاركة وتُنسب إليك.";
 "Short image transitions respect Reduce Motion. Video changes currently use a direct cut to avoid overlapping decoders." = "تحترم انتقالات الصور القصيرة خيار «تقليل الحركة». تستخدم تغييرات الفيديو حاليًا قطعًا مباشرًا لتجنب تداخل أدوات فك الترميز.";
 "Shortcuts" = "الاختصارات";
+"Shortcuts everywhere" = "اختصارات في كل مكان";
 "Show Details" = "عرض التفاصيل";
 "Show Onboarding Again" = "عرض الترحيب مرة أخرى";
 "Show in Finder" = "إظهار في Finder";
@@ -440,6 +468,8 @@
 "Stop wallpaper on %@" = "إيقاف الخلفية على %@";
 "Storage" = "التخزين";
 "Storage used" = "التخزين المستخدم";
+"Submit Your Art" = "أرسل أعمالك الفنية";
+"Submit Your Art…" = "أرسل أعمالك الفنية…";
 "Support This Art" = "ادعم هذا الفن";
 "Support This Art · %@" = "ادعم هذا الفن · %@";
 "Support This Art — %@" = "ادعم هذا الفن — %@";
@@ -449,6 +479,8 @@
 "Tags" = "الوسوم";
 "Tags · up to 5" = "الوسوم · حتى 5";
 "Tags, separated by commas" = "وسوم مفصولة بفواصل";
+"Tell me when downloads finish (while Aether is in the background)" = "أعلمني عند اكتمال التنزيلات (عندما يكون Aether في الخلفية)";
+"Tell me when new wallpapers arrive" = "أعلمني عند وصول خلفيات جديدة";
 "Thank You for Your Support" = "شكرًا لدعمك";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "لم يتم تنزيل هذه الخلفية بعد. نزّلها في Aether Engine أولًا.";
 "The download was incomplete or changed. Please refresh the catalog and try again." = "التنزيل غير مكتمل أو تغيّر. يُرجى تحديث الكتالوج والمحاولة مرة أخرى.";
@@ -479,6 +511,7 @@
 "This video could not be decoded. The previous wallpaper was kept." = "تعذّر فك ترميز هذا الفيديو. تم الاحتفاظ بالخلفية السابقة.";
 "Top to bottom" = "من الأعلى إلى الأسفل";
 "Trial ended; previous wallpaper restored" = "انتهت التجربة؛ تمت استعادة الخلفية السابقة";
+"Try before you apply" = "جرّب قبل التطبيق";
 "Try for 15 Seconds" = "تجربة لمدة 15 ثانية";
 "Trying “%@”" = "تجربة \"%@\"";
 "Trying…" = "جارٍ التجربة…";
@@ -524,10 +557,14 @@
 "Wallpaper type" = "نوع الخلفية";
 "Wallpapers" = "الخلفيات";
 "Wallpapers and active display assignments are preserved." = "تبقى الخلفيات وتخصيصات الشاشات النشطة محفوظة.";
+"Wallpapers by independent artists, credited to them, with author pages and a way to submit your own." = "خلفيات لفنانين مستقلين منسوبة إليهم، مع صفحات للفنانين وإمكانية إرسال أعمالك.";
 "Wallpapers from the Aether catalog in this category" = "خلفيات من كتالوج Aether في هذه الفئة";
 "Wallpapers you have applied recently" = "الخلفيات التي طبّقتها مؤخرًا";
 "Wallpapers you have marked with a heart" = "الخلفيات التي وضعت عليها قلبًا";
+"Welcome to Aether" = "مرحبًا بك في Aether";
 "Welcome to Aether Engine" = "مرحبًا بك في Aether Engine";
+"What’s New in Aether" = "ما الجديد في Aether";
+"What’s New in Aether %@" = "ما الجديد في Aether %@";
 "Whole numbers only. Up to 365 days; changing the unit uses the number shown." = "أعداد صحيحة فقط. حتى 365 يومًا؛ يستخدم تغيير الوحدة العدد المعروض.";
 "Your Wallpaper Studio" = "استوديو الخلفيات الخاص بك";
 "Your desktop, reimagined." = "سطح مكتبك بحلّة جديدة.";

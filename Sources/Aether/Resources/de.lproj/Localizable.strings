@@ -1,11 +1,16 @@
 /* Aether Engine — de UI strings. Keys are the English source text. */
 
+"%@ and %lld more" = "%@ und %lld weitere";
 "%lld download · Saved for offline playback" = "%lld Download · Für die Offline-Wiedergabe gespeichert";
+"%lld from community artists" = "%lld von Community-Künstlern";
 "%lld previously imported files were kept." = "%lld bereits importierte Dateien wurden behalten.";
 "%lld selected · %@" = "%lld ausgewählt · %@";
 "%lld wallpapers" = "%lld Hintergrundbilder";
+"%lld wallpapers are ready to use offline." = "%lld Hintergrundbilder sind offline bereit.";
 "%lld wallpapers · every %@" = "%lld Hintergrundbilder · alle %@";
 "%lld/5 · Searchable in your library" = "%lld/5 · In deiner Mediathek durchsuchbar";
+"1 wallpaper is ready to use offline." = "1 Hintergrundbild ist offline bereit.";
+"A bigger update. Here are the highlights." = "Ein größeres Update. Hier die Highlights.";
 "A saved wallpaper is no longer in your library. Choose another wallpaper." = "Ein gespeichertes Hintergrundbild ist nicht mehr in deiner Mediathek. Wähle ein anderes.";
 "About" = "Über";
 "Active displays" = "Aktive Bildschirme";
@@ -18,6 +23,7 @@
 "Aether %@ is available" = "Aether %@ ist verfügbar";
 "Aether Engine Needs Attention" = "Aether Engine benötigt deine Aufmerksamkeit";
 "Aether Engine is still starting. Try again in a moment." = "Aether Engine startet noch. Versuche es gleich noch einmal.";
+"Aether Support" = "Aether-Support";
 "Aether cannot import this file format yet." = "Aether kann dieses Dateiformat noch nicht importieren.";
 "Aether cannot unlock its protected wallpaper cache (Keychain %@). Unlock your login keychain and retry." = "Aether kann seinen geschützten Hintergrund-Cache nicht entsperren (Schlüsselbund %@). Entsperre deinen Anmeldeschlüsselbund und versuche es erneut.";
 "Aether could not protect this download. Please retry." = "Aether konnte diesen Download nicht schützen. Bitte versuche es erneut.";
@@ -51,7 +57,10 @@
 "Apply to %@ (⌘↩)" = "Auf %@ anwenden (⌘↩)";
 "Apply to All Displays" = "Auf alle Bildschirme anwenden";
 "Architecture" = "Architektur";
+"Are you an artist?" = "Bist du Künstler?";
 "Art & Design" = "Kunst & Design";
+"Artist’s Website" = "Website des Künstlers";
+"Artist’s website: %@" = "Website des Künstlers: %@";
 "Asset Inspection" = "Medienprüfung";
 "Assigned to a display" = "Einem Bildschirm zugewiesen";
 "Assignments" = "Zuweisungen";
@@ -92,6 +101,7 @@
 "Clear Preview Cache" = "Vorschau-Cache leeren";
 "Clear Search and Filters" = "Suche und Filter zurücksetzen";
 "Clear wallpaper history?" = "Verlauf der Hintergrundbilder löschen?";
+"Clearer messages" = "Klarere Meldungen";
 "Clears temporary decoded previews from memory. Your wallpaper files and assignments are preserved." = "Entfernt temporäre Vorschauen aus dem Speicher. Deine Dateien und Zuweisungen bleiben erhalten.";
 "Clear…" = "Löschen …";
 "Click a display in the arrangement to choose it." = "Klicke in der Anordnung auf einen Bildschirm, um ihn zu wählen.";
@@ -141,11 +151,14 @@
 "Download and Import Pack" = "Paket laden und importieren";
 "Download cancelled. %lld previously imported files were kept." = "Download abgebrochen. %lld bereits importierte Dateien wurden behalten.";
 "Download wallpaper for offline use" = "Hintergrundbild für die Offline-Nutzung laden";
+"Download whole categories, pause and resume where you stopped, and tidy storage automatically." = "Ganze Kategorien laden, pausieren und dort fortsetzen, wo du aufgehört hast, und Speicher automatisch aufräumen.";
 "Downloaded media does not match its declared size or SHA-256 checksum. Nothing from this file was imported." = "Die geladenen Medien stimmen nicht mit der angegebenen Größe oder SHA-256-Prüfsumme überein. Aus dieser Datei wurde nichts importiert.";
 "Downloaded · Apply to %@" = "Geladen · Auf %@ anwenden";
 "Downloading %lld of %lld: %@" = "Lade %lld von %lld: %@";
 "Downloading %lld percent" = "Lade %lld Prozent";
 "Downloads" = "Downloads";
+"Downloads finished" = "Downloads abgeschlossen";
+"Downloads that keep going" = "Downloads, die weiterlaufen";
 "Duration" = "Dauer";
 "Effects automatically follow each display’s refresh rate at any animation speed. Efficient mode limits desktop effects to 15 fps to save power." = "Effekte folgen bei jeder Animationsgeschwindigkeit automatisch der Bildwiederholrate des Bildschirms. Der Sparmodus begrenzt Effekte auf 15 fps, um Energie zu sparen.";
 "Efficient" = "Sparsam";
@@ -154,6 +167,7 @@
 "Enabled" = "Aktiviert";
 "Enter a whole number: 1 minute to 365 days. Previous interval kept." = "Gib eine ganze Zahl ein: 1 Minute bis 365 Tage. Das bisherige Intervall bleibt erhalten.";
 "Every display, its own wallpaper" = "Jeder Bildschirm mit eigenem Hintergrund";
+"Every wallpaper by this artist in the Aether catalog" = "Alle Hintergrundbilder dieses Künstlers im Aether-Katalog";
 "Explore" = "Erkunden";
 "Explore Wallpapers" = "Hintergrundbilder erkunden";
 "Export Diagnostic Log…" = "Diagnoseprotokoll exportieren …";
@@ -169,13 +183,16 @@
 "Favorites · every %@" = "Favoriten · alle %@";
 "Featured: %@" = "Empfohlen: %@";
 "File size" = "Dateigröße";
+"Files that aren’t images or videos are now explained plainly instead of showing a video error." = "Dateien, die keine Bilder oder Videos sind, werden jetzt klar erklärt statt mit einem Videofehler.";
 "Format" = "Format";
 "Frame rate" = "Bildrate";
+"Full release notes" = "Alle Versionshinweise";
 "Gaming" = "Gaming";
 "General" = "Allgemein";
 "Give newly connected displays the main display’s wallpaper" = "Neu angeschlossenen Bildschirmen das Hintergrundbild des Hauptbildschirms geben";
 "Goes back to the wallpaper shown before." = "Kehrt zum zuvor angezeigten Hintergrundbild zurück.";
 "Hand-picked wallpapers from the Aether catalog" = "Handverlesene Hintergrundbilder aus dem Aether-Katalog";
+"Hear about new wallpapers and finished downloads. Turn them on in Settings → General." = "Erfahre von neuen Hintergrundbildern und fertigen Downloads. Aktiviere sie unter Einstellungen → Allgemein.";
 "Hide display list" = "Bildschirmliste ausblenden";
 "History" = "Verlauf";
 "History begins when you replace a wallpaper on a display." = "Der Verlauf beginnt, sobald du ein Hintergrundbild auf einem Bildschirm ersetzt.";
@@ -217,6 +234,7 @@
 "Loop start" = "Schleifenanfang";
 "Low Power Mode" = "Stromsparmodus";
 "Lower resolution and power use" = "Geringere Auflösung und Energienutzung";
+"Made by independent artists and credited to them. Newest first; sort by rating to see what is popular." = "Von unabhängigen Künstlern erstellt und ihnen zugeschrieben. Neueste zuerst; nach Bewertung sortieren, um Beliebtes zu sehen.";
 "Made for your Mac" = "Gemacht für deinen Mac";
 "Main display" = "Hauptbildschirm";
 "Manage Storage" = "Speicher verwalten";
@@ -248,7 +266,9 @@
 "New Arrivals" = "Neuzugänge";
 "New Playlist" = "Neue Wiedergabeliste";
 "New Schedule" = "Neuer Zeitplan";
+"New wallpapers in Aether" = "Neue Hintergrundbilder in Aether";
 "Next Wallpaper" = "Nächstes Hintergrundbild";
+"Next, Previous and Pause from any app (⌃⌥⌘→, ⌃⌥⌘←, ⌃⌥⌘P), plus Pause for 1 hour or until tomorrow." = "Weiter, Zurück und Pause aus jeder App (⌃⌥⌘→, ⌃⌥⌘←, ⌃⌥⌘P), dazu Pause für 1 Stunde oder bis morgen.";
 "No Favorites Yet" = "Noch keine Favoriten";
 "No Imported Wallpapers" = "Keine importierten Hintergrundbilder";
 "No Previous Wallpapers" = "Keine früheren Hintergrundbilder";
@@ -266,6 +286,8 @@
 "Not rated" = "Nicht bewertet";
 "Not set" = "Nicht festgelegt";
 "Not viewed yet" = "Noch nicht angesehen";
+"Notifications" = "Mitteilungen";
+"Notifications are turned off for Aether Engine in System Settings → Notifications." = "Mitteilungen für Aether Engine sind in Systemeinstellungen → Mitteilungen ausgeschaltet.";
 "Number" = "Zahl";
 "OK" = "OK";
 "Off" = "Aus";
@@ -283,6 +305,7 @@
 "Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Öffne ein JSON-Manifest eines Herausgebers, dem du vertraust. Prüfe Urheber, Lizenz und Dateiliste vor dem Download. Metadaten und Prüfsummen stammen vom Herausgeber und sind kein Nachweis von Eigentum oder Identität.";
 "Open wallpaper controls" = "Steuerung öffnen";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "Die optionale Mikrofonlautstärke steuert reaktive Szenenebenen. Audio wird nie aufgenommen, gespeichert oder hochgeladen. Systemaudio wird nicht erfasst. Der Eingang schaltet sich beim automatischen/manuellen Pausieren ab; aktiviere ihn bei Bedarf erneut.";
+"Optional notifications" = "Optionale Mitteilungen";
 "Pack Could Not Be Opened" = "Paket konnte nicht geöffnet werden";
 "Pause" = "Pausieren";
 "Pause Animation" = "Animation pausieren";
@@ -301,6 +324,7 @@
 "Paused for %@" = "Pausiert: %@";
 "Paused until %@" = "Pausiert bis %@";
 "Paused until next login" = "Pausiert bis zur nächsten Anmeldung";
+"Paused. Downloads continue where they stopped." = "Pausiert. Downloads werden dort fortgesetzt, wo sie aufgehört haben.";
 "Paused. Interrupted downloads restart from the beginning." = "Pausiert. Unterbrochene Downloads beginnen von vorn.";
 "Paused: %@" = "Pausiert: %@";
 "Pauses animated wallpapers and resumes them automatically." = "Pausiert animierte Hintergrundbilder und setzt sie automatisch fort.";
@@ -398,6 +422,8 @@
 "Sci-Fi & Technology" = "Sci-Fi & Technik";
 "Search titles, tags, authors, collections and categories (⌘F)" = "Titel, Tags, Urheber, Sammlungen und Kategorien durchsuchen (⌘F)";
 "Search wallpapers" = "Hintergrundbilder suchen";
+"See all wallpapers by %@" = "Alle Hintergrundbilder von %@ ansehen";
+"See any wallpaper on your desktop for 15 seconds, then Keep or Revert. Undo any change with ⌥⌘Z." = "Sieh dir jedes Hintergrundbild 15 Sekunden auf dem Schreibtisch an und entscheide dann: Behalten oder Zurücksetzen. Jede Änderung mit ⌥⌘Z widerrufen.";
 "Select All" = "Alle auswählen";
 "Select Unused Downloads" = "Ungenutzte Downloads auswählen";
 "Send Report" = "Meldung senden";
@@ -405,8 +431,10 @@
 "Set Wallpaper" = "Hintergrundbild festlegen";
 "Settings (⌘,)" = "Einstellungen (⌘,)";
 "Share usage statistics" = "Nutzungsstatistiken teilen";
+"Share your 4K stills or animated wallpapers. Every submission is reviewed and credited to you." = "Teile deine 4K-Standbilder oder animierten Hintergrundbilder. Jede Einreichung wird geprüft und dir zugeschrieben.";
 "Short image transitions respect Reduce Motion. Video changes currently use a direct cut to avoid overlapping decoders." = "Kurze Bildübergänge beachten „Bewegung reduzieren“. Videowechsel nutzen derzeit einen harten Schnitt, um überlappende Decoder zu vermeiden.";
 "Shortcuts" = "Kurzbefehle";
+"Shortcuts everywhere" = "Kurzbefehle überall";
 "Show Details" = "Details anzeigen";
 "Show Onboarding Again" = "Einführung erneut zeigen";
 "Show in Finder" = "Im Finder zeigen";
@@ -440,6 +468,8 @@
 "Stop wallpaper on %@" = "Hintergrundbild auf %@ stoppen";
 "Storage" = "Speicher";
 "Storage used" = "Belegter Speicher";
+"Submit Your Art" = "Eigene Kunst einreichen";
+"Submit Your Art…" = "Eigene Kunst einreichen …";
 "Support This Art" = "Support This Art";
 "Support This Art · %@" = "Support This Art · %@";
 "Support This Art — %@" = "Support This Art – %@";
@@ -449,6 +479,8 @@
 "Tags" = "Tags";
 "Tags · up to 5" = "Tags · bis zu 5";
 "Tags, separated by commas" = "Tags, durch Kommas getrennt";
+"Tell me when downloads finish (while Aether is in the background)" = "Benachrichtigen, wenn Downloads fertig sind (wenn Aether im Hintergrund ist)";
+"Tell me when new wallpapers arrive" = "Benachrichtigen, wenn neue Hintergrundbilder erscheinen";
 "Thank You for Your Support" = "Danke für deine Unterstützung";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "Dieses Hintergrundbild ist noch nicht geladen. Lade es zuerst in Aether Engine.";
 "The download was incomplete or changed. Please refresh the catalog and try again." = "Der Download war unvollständig oder wurde verändert. Aktualisiere den Katalog und versuche es erneut.";
@@ -479,6 +511,7 @@
 "This video could not be decoded. The previous wallpaper was kept." = "Dieses Video konnte nicht decodiert werden. Das bisherige Hintergrundbild wurde beibehalten.";
 "Top to bottom" = "Oben nach unten";
 "Trial ended; previous wallpaper restored" = "Test beendet; vorheriges Hintergrundbild wiederhergestellt";
+"Try before you apply" = "Erst testen, dann anwenden";
 "Try for 15 Seconds" = "15 Sekunden testen";
 "Trying “%@”" = "„%@“ wird getestet";
 "Trying…" = "Wird getestet …";
@@ -524,10 +557,14 @@
 "Wallpaper type" = "Typ";
 "Wallpapers" = "Hintergrundbilder";
 "Wallpapers and active display assignments are preserved." = "Hintergrundbilder und aktive Bildschirmzuweisungen bleiben erhalten.";
+"Wallpapers by independent artists, credited to them, with author pages and a way to submit your own." = "Hintergrundbilder unabhängiger Künstler mit Namensnennung, Künstlerseiten und der Möglichkeit, eigene einzureichen.";
 "Wallpapers from the Aether catalog in this category" = "Hintergrundbilder aus dem Aether-Katalog in dieser Kategorie";
 "Wallpapers you have applied recently" = "Zuletzt verwendete Hintergrundbilder";
 "Wallpapers you have marked with a heart" = "Hintergrundbilder, die du mit einem Herz markiert hast";
+"Welcome to Aether" = "Willkommen bei Aether";
 "Welcome to Aether Engine" = "Willkommen bei Aether Engine";
+"What’s New in Aether" = "Neu in Aether";
+"What’s New in Aether %@" = "Neu in Aether %@";
 "Whole numbers only. Up to 365 days; changing the unit uses the number shown." = "Nur ganze Zahlen. Bis zu 365 Tage; beim Ändern der Einheit wird die angezeigte Zahl verwendet.";
 "Your Wallpaper Studio" = "Dein Wallpaper Studio";
 "Your desktop, reimagined." = "Dein Schreibtisch, neu gedacht.";
