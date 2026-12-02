@@ -11,7 +11,8 @@ final class RemoteCatalogTests: XCTestCase {
 
     func testRejectsForeignHostsLocalFilesDuplicateIDsAndUnsafeMetadata() throws {
         let original = try catalog()
-        for url in ["http://example.com/x.png", "file:///tmp/x.png", "https://localhost/x.png", "https://evil.example/x.png", "https://user:pass@pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/x.png"] {
+        for url in ["http://example.com/x.png", "file:///tmp/x.png", "https://localhost/x.png", "https://evil.example/x.png", "https://user:pass@pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/x.png",
+                    "https://cdn.aetherart.app.evil.example/x.png", "https://evil.aetherart.app/x.png", "http://cdn.aetherart.app/x.png", "https://cdn.aetherart.app:8443/x.png"] {
             var bad = original; bad.wallpapers[0].remoteAsset?.url = try XCTUnwrap(URL(string: url))
             XCTAssertThrowsError(try RemoteWallpaperCatalog.validate(bad))
         }
@@ -23,6 +24,20 @@ final class RemoteCatalogTests: XCTestCase {
         XCTAssertThrowsError(try RemoteWallpaperCatalog.validate(bad))
         bad = original; bad.wallpapers[0].sourceURL = URL(fileURLWithPath: "/tmp/test.png")
         XCTAssertThrowsError(try RemoteWallpaperCatalog.validate(bad))
+    }
+
+    func testCDNIsPreferredWithLegacyFallbackForTheSameObject() throws {
+        let legacy = try XCTUnwrap(URL(string: "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/violet-current.png"))
+        let cdn = try XCTUnwrap(URL(string: "https://cdn.aetherart.app/violet-current.png"))
+        XCTAssertTrue(RemoteWallpaperCatalog.isAllowed(cdn))
+        XCTAssertTrue(RemoteWallpaperCatalog.isAllowed(legacy))
+        XCTAssertEqual(RemoteWallpaperCatalog.deliveryCandidates(for: legacy), [cdn, legacy])
+        XCTAssertEqual(RemoteWallpaperCatalog.deliveryCandidates(for: cdn), [cdn, legacy])
+        XCTAssertEqual(RemoteWallpaperCatalog.manifestURL.absoluteString, "https://cdn.aetherart.app/catalog.json")
+        // Published manifests that still use r2.dev URLs remain valid.
+        XCTAssertNoThrow(try RemoteWallpaperCatalog.validate(try catalog()))
+        let foreign = try XCTUnwrap(URL(string: "https://evil.example/x.png"))
+        XCTAssertEqual(RemoteWallpaperCatalog.deliveryCandidates(for: foreign), [foreign])
     }
 
     func testDownloadIntegrityChecksExactLengthAndSHA256() throws {

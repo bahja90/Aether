@@ -9,14 +9,42 @@ struct RemoteWallpaperAsset: Hashable, Codable, Sendable {
 }
 
 /// Only public objects from the configured bucket are accepted. No R2 credentials ship in Aether.
+///
+/// The bucket is served from the cached custom domain `cdn.aetherart.app`. The original
+/// `r2.dev` development URL stays trusted as a fallback and because published manifests
+/// keep using it until 0.54 (which only trusts `r2.dev`) is no longer in use.
 enum RemoteWallpaperCatalog {
-    static let baseURL = URL(string: "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev")!
+    static let baseURL = URL(string: "https://cdn.aetherart.app")!
+    static let legacyBaseURL = URL(string: "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev")!
+    static let trustedHosts: Set<String> = [baseURL.host!, legacyBaseURL.host!]
     static let manifestURL = baseURL.appendingPathComponent("catalog.json")
     static let maximumAssetBytes: Int64 = 512 * 1024 * 1024
 
     static func isAllowed(_ url: URL) -> Bool {
-        url.scheme == "https" && url.host == baseURL.host && url.port == nil
+        url.scheme == "https" && url.host.map(trustedHosts.contains) == true && url.port == nil
             && url.user == nil && url.password == nil && url.query == nil && url.fragment == nil
+    }
+
+    /// The same object on the CDN first, then on the other trusted host. Integrity is
+    /// verified by SHA-256 and size, so either host yields identical bytes or an error.
+    static func deliveryCandidates(for url: URL) -> [URL] {
+        guard isAllowed(url), var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return [url] }
+        components.host = baseURL.host
+        let cdn = components.url
+        components.host = legacyBaseURL.host
+        let legacy = components.url
+        return [cdn, legacy].compactMap { $0 }
+    }
+
+    private static func transferPreferringCDN(_ url: URL, maximum: Int64, expected: RemoteWallpaperAsset? = nil,
+                                              progress: @escaping @Sendable (Double) async -> Void = { _ in }) async throws -> URL {
+        var lastError: Error = Failure.download
+        for candidate in deliveryCandidates(for: url) {
+            do { return try await transfer(candidate, maximum: maximum, expected: expected, progress: progress) }
+            catch is CancellationError { throw CancellationError() }
+            catch { lastError = error }
+        }
+        throw lastError
     }
 
     static func validate(_ manifest: CatalogManifest) throws {
@@ -46,14 +74,14 @@ enum RemoteWallpaperCatalog {
     }
 
     static func fetch() async throws -> (CatalogManifest, Data) {
-        let file = try await transfer(manifestURL, maximum: 2 * 1024 * 1024)
+        let file = try await transferPreferringCDN(manifestURL, maximum: 2 * 1024 * 1024)
         defer { try? FileManager.default.removeItem(at: file) }
         let data = try Data(contentsOf: file)
         return (try decode(data), data)
     }
 
     static func thumbnail(_ url: URL) async throws -> Data {
-        let file = try await transfer(url, maximum: 2 * 1024 * 1024)
+        let file = try await transferPreferringCDN(url, maximum: 2 * 1024 * 1024)
         defer { try? FileManager.default.removeItem(at: file) }
         return try Data(contentsOf: file)
     }
@@ -63,7 +91,7 @@ enum RemoteWallpaperCatalog {
         guard isAllowed(asset.url), asset.sha256.count == 64, asset.sha256.allSatisfy({ $0.isHexDigit && $0.isASCII }), (1...maximumAssetBytes).contains(asset.byteCount) else { throw Failure.invalidCatalog }
         let destination = folder.appendingPathComponent(asset.sha256).appendingPathExtension(asset.url.pathExtension)
         if FileManager.default.fileExists(atPath: destination.path), try verify(destination, asset: asset) { return destination }
-        let temporary = try await transfer(asset.url, maximum: asset.byteCount, expected: asset, progress: progress)
+        let temporary = try await transferPreferringCDN(asset.url, maximum: asset.byteCount, expected: asset, progress: progress)
         defer { try? FileManager.default.removeItem(at: temporary) }
         try Task.checkCancellation()
         // Replace only this verified content-addressed cache entry; never a user's import.
