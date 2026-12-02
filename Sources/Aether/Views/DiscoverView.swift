@@ -63,20 +63,12 @@ struct DiscoverView: View {
         let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: AppLayout.gallerySpacing),
                             count: AppLayout.galleryColumnCount(contentWidth: contentWidth))
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 24) {
-                header
-                if section == .discover {
-                    Text(library.catalogStatus).font(.caption).foregroundStyle(.secondary)
-                }
-                if section == .discover, let featured = wallpapers.first {
+            VStack(alignment: .leading, spacing: AetherTheme.Spacing.l) {
+                PageHeader(LocalizedStringKey(section.title), subtitle: section.subtitle)
+                if section == .discover, let featured = Self.featured(from: wallpapers) {
                     FeaturedCard(wallpaper: featured)
                 }
-                if section == .newContent {
-                    Text("Latest additions seen by this Mac. Use Sort by to change their order. New badges disappear after you open a wallpaper.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
                 filterHeader
-                Text("\(wallpapers.count) wallpapers").font(.caption).foregroundStyle(.secondary)
 
                 if wallpapers.isEmpty {
                     VStack(spacing: 12) {
@@ -136,7 +128,7 @@ struct DiscoverView: View {
             }
         }
         .task { await community.refresh() }
-        .navigationTitle(section.title)
+        .navigationTitle(section.localizedTitle)
         .background(Button("") { searchFocused = true }.keyboardShortcut("f").hidden().accessibilityHidden(true))
         .alert("Rename Wallpaper", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Wallpaper name", text: $editedTitle)
@@ -158,15 +150,11 @@ struct DiscoverView: View {
         } message: { Text("Only Aether’s imported copy is moved. Your original source file is preserved.") }
     }
 
-    private var header: some View { headerText }
-
-    private var headerText: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(section.title)
-                .font(.system(size: 32, weight: .bold, design: .rounded))
-            Text("Find the right atmosphere for your desktop")
-                .foregroundStyle(.secondary)
-        }
+    /// The hero shows publisher artwork; a personal import may have no preview frame.
+    static func featured(from wallpapers: [Wallpaper]) -> Wallpaper? {
+        wallpapers.first { $0.remoteAsset != nil && $0.kind == .staticImage }
+            ?? wallpapers.first { $0.remoteAsset != nil }
+            ?? wallpapers.first
     }
 
     private var searchField: some View {
@@ -178,14 +166,14 @@ struct DiscoverView: View {
 
     private var filterHeader: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 20) {
+            HStack(alignment: .firstTextBaseline, spacing: AetherTheme.Spacing.l) {
                 filterTitle
                     .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: 0)
                 kindPicker
                     .frame(width: 230)
             }
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: AetherTheme.Spacing.m) {
                 filterTitle
                 kindPicker
                     .frame(maxWidth: 300)
@@ -194,8 +182,19 @@ struct DiscoverView: View {
     }
 
     private var filterTitle: some View {
-        Text(section == .discover ? "Curated for you" : "\(section.title) wallpapers")
-            .font(.title2.bold())
+        HStack(alignment: .firstTextBaseline, spacing: AetherTheme.Spacing.s) {
+            Text(section == .discover ? "All Wallpapers" : "Wallpapers")
+                .font(AetherTheme.Font.sectionTitle)
+                .accessibilityAddTraits(.isHeader)
+            Text("\(wallpapers.count)")
+                .font(.callout.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("\(wallpapers.count) wallpapers"))
+            if section == .discover {
+                Text(library.catalogStatus).font(.caption).foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+        }
     }
 
     private var kindPicker: some View {
@@ -220,32 +219,56 @@ private struct FeaturedCard: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             WallpaperMediaView(wallpaper: wallpaper)
-            LinearGradient(colors: [.black.opacity(0.72), .clear], startPoint: .bottomLeading, endPoint: .topTrailing)
-            VStack(alignment: .leading, spacing: 8) {
-                Text("FEATURED COLLECTION").font(.caption.bold()).tracking(1.4)
-                Text(wallpaper.collection).font(.system(size: 34, weight: .semibold, design: .rounded))
-                Text("\(wallpaper.category.browsingTitle) · \(wallpaper.kind.rawValue) · \(wallpaper.resolution)")
-                    .foregroundStyle(.white.opacity(0.82))
-                Button("Show Details") { library.select(wallpaper) }
-                    .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
-                    .padding(.top, 8)
+            LinearGradient(colors: [.black.opacity(0.78), .black.opacity(0.15), .clear],
+                           startPoint: .bottom, endPoint: .top)
+            VStack(alignment: .leading, spacing: AetherTheme.Spacing.s) {
+                Text("FEATURED").font(.caption.bold()).tracking(1.6)
+                    .foregroundStyle(.white.opacity(0.8))
+                Text(wallpaper.title).font(AetherTheme.Font.heroTitle)
+                    .lineLimit(2)
+                Text("\(wallpaper.category.localizedBrowsingTitle) · \(wallpaper.displayAuthor) · \(wallpaper.resolution)")
+                    .foregroundStyle(.white.opacity(0.85))
+                    .lineLimit(1)
+                Button { library.select(wallpaper) } label: {
+                    Label("View Wallpaper", systemImage: "arrow.right")
+                }
+                .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
+                .controlSize(.large)
+                .padding(.top, AetherTheme.Spacing.s)
             }
-            .padding(28)
+            .padding(AetherTheme.Spacing.xl)
         }
         .foregroundStyle(.white)
-        .frame(height: 260)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.14)))
+        .frame(height: 280)
+        .clipShape(RoundedRectangle(cornerRadius: AetherTheme.Radius.hero, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AetherTheme.Radius.hero, style: .continuous).strokeBorder(.white.opacity(0.12)))
         .overlay(alignment: .topLeading) {
-            WallpaperDownloadButton(wallpaper: wallpaper).padding(12)
+            WallpaperDownloadButton(wallpaper: wallpaper).padding(AetherTheme.Spacing.m)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Featured: \(wallpaper.title)"))
     }
 }
 
 struct WallpaperCard: View {
+    /// One spoken sentence instead of many separate fragments for VoiceOver.
+    private var accessibilitySummary: String {
+        var parts = [wallpaper.title, wallpaper.kind == .animated ? String(localized: "Animated") : String(localized: "Static"),
+                     wallpaper.category.localizedBrowsingTitle, wallpaper.resolution]
+        if isAssigned { parts.append(String(localized: "Assigned to a display")) }
+        if wallpaper.isFavorite { parts.append(String(localized: "Favorite")) }
+        if library.isNew(wallpaper) { parts.append(String(localized: "New")) }
+        return parts.joined(separator: ", ")
+    }
+
     let wallpaper: Wallpaper
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovering = false
+
+    private var isSelected: Bool { library.selection?.id == wallpaper.id }
+    private var isAssigned: Bool { engine.assignments.values.contains { $0.wallpaperID == wallpaper.id } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -255,20 +278,28 @@ struct WallpaperCard: View {
                     isPlaybackEnabled: library.previewedWallpaper?.id == wallpaper.id
                 )
                     .aspectRatio(16 / 10, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                Label(wallpaper.kind.rawValue, systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")
-                    .font(.caption.bold())
-                    .padding(.horizontal, 9).padding(.vertical, 6)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous)
+                            .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.08),
+                                          lineWidth: isSelected ? 3 : 1)
+                    }
+                    .shadow(color: .black.opacity(hovering && !reduceMotion ? 0.28 : 0.12),
+                            radius: hovering && !reduceMotion ? 14 : 6, y: hovering && !reduceMotion ? 6 : 3)
+                AetherBadge(text: wallpaper.kind == .animated ? "Animated" : "Static",
+                            systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")
                     .padding(10)
+                    .accessibilityHidden(true)
             }
+            .scaleEffect(AetherTheme.cardHoverScale(reduceMotion: reduceMotion, hovering: hovering))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: hovering)
             .overlay(alignment: .topLeading) {
                 WallpaperDownloadButton(wallpaper: wallpaper).padding(10)
             }
             HStack {
                 Text(wallpaper.title).font(.headline)
                     .lineLimit(1).truncationMode(.middle).help(wallpaper.title)
-                if engine.assignments.values.contains(where: { $0.wallpaperID == wallpaper.id }) {
+                if isAssigned {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                         .accessibilityLabel("Assigned to a display")
                 }
@@ -276,7 +307,9 @@ struct WallpaperCard: View {
                     Text("New").font(.caption.bold()).foregroundStyle(Color.accentColor)
                         .accessibilityLabel("Not viewed yet")
                 }
-                if wallpaper.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
+                if wallpaper.isFavorite {
+                    Image(systemName: "heart.fill").foregroundStyle(.pink).accessibilityLabel("Favorite")
+                }
             }
             HStack(spacing: 8) {
                 Text("By \(wallpaper.displayAuthor)")
@@ -288,22 +321,27 @@ struct WallpaperCard: View {
             .font(.caption).foregroundStyle(.secondary)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    Text(wallpaper.category.browsingTitle)
+                    Text(wallpaper.category.localizedBrowsingTitle)
                     Spacer(minLength: 4)
                     Text(wallpaper.resolution)
                 }
-                Text("\(wallpaper.category.browsingTitle) · \(wallpaper.resolution)")
+                Text("\(wallpaper.category.localizedBrowsingTitle) · \(wallpaper.resolution)")
                     .lineLimit(1).truncationMode(.tail)
             }
             .font(.caption2).foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .onHover { hovering = $0 }
         .onTapGesture { library.select(wallpaper) }
         .focusable()
         .onKeyPress(.return) { library.select(wallpaper); return .handled }
         .onKeyPress(.space) { library.select(wallpaper); return .handled }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(named: "Show Details") { library.select(wallpaper) }
+        .accessibilityAction(named: wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { library.toggleFavorite(wallpaper) }
     }
 }
 

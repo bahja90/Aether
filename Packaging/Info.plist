@@ -4,6 +4,12 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>de</string>
+        <string>ar</string>
+    </array>
     <key>CFBundleExecutable</key>
     <string>Aether</string>
     <key>CFBundleIdentifier</key>
@@ -23,9 +29,9 @@
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.53</string>
+    <string>0.54</string>
     <key>CFBundleVersion</key>
-    <string>45</string>
+    <string>46</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSArchitecturePriority</key>

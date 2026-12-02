@@ -47,61 +47,88 @@ struct PlaybackStatusView: View {
                 }
                 Divider()
             }
-            DisclosureGroup(isExpanded: $expanded) {
+            if expanded {
                 ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                ForEach(engine.assignments.values.sorted(by: { $0.displayID < $1.displayID }), id: \.displayID) { assignment in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(library.wallpaper(id: assignment.wallpaperID)?.title ?? "Unavailable wallpaper")
-                                .font(.callout.weight(.medium))
-                                .lineLimit(1).truncationMode(.middle)
-                            Text(displayLabel(assignment)).font(.caption).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(engine.assignments.values.sorted(by: { $0.displayID < $1.displayID }), id: \.displayID) { assignment in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(library.wallpaper(id: assignment.wallpaperID)?.title ?? String(localized: "Unavailable wallpaper"))
+                                        .font(.callout.weight(.medium))
+                                        .lineLimit(1).truncationMode(.middle)
+                                    Text(displayLabel(assignment)).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Button("Stop") { engine.stopWallpaper(on: assignment.displayID) }
+                                    .controlSize(.small)
+                                    .accessibilityLabel("Stop wallpaper on \(displayLabel(assignment))")
+                            }
+                            .padding(.vertical, 5)
                         }
-                        Spacer()
-                        Button("Stop") { engine.stopWallpaper(on: assignment.displayID) }
-                            .accessibilityLabel("Stop wallpaper on \(displayLabel(assignment))")
+                        if engine.assignments.isEmpty {
+                            Text("No wallpaper is running. Choose one in the gallery and press Apply.")
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
                     }
-                    .padding(.top, 8)
                 }
-                if engine.assignments.isEmpty { Text("Choose a wallpaper to get started.").foregroundStyle(.secondary) }
-                }
-                }
-                .frame(height: min(160, CGFloat(max(1, engine.assignments.count)) * 52))
-            } label: {
-                HStack {
-                    Label(engine.suspensionReason.map { "Animation paused for \($0)" } ?? engine.status,
-                          systemImage: engine.playbackIssue != nil ? "exclamationmark.triangle" : "display")
-                        .lineLimit(2)
-                    Spacer()
-
-                }
+                .frame(height: min(160, CGFloat(max(1, engine.assignments.count)) * 44))
+                Divider()
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
+                HStack(alignment: .center, spacing: AetherTheme.Spacing.m) {
+                    statusToggle
+                    Spacer(minLength: AetherTheme.Spacing.m)
                     playbackControls
                 }
-                VStack(alignment: .leading, spacing: 10) {
-                    FooterPurchaseButton()
-                    HStack {
-                        pauseButton
-                        Spacer()
-                        settingsButton
-                    }
+                VStack(alignment: .leading, spacing: AetherTheme.Spacing.s) {
+                    statusToggle
+                    playbackControls
                 }
             }
-            .padding(.top, 8)
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.vertical, 8)
         .background(.regularMaterial)
+        .overlay(alignment: .top) { Divider() }
+    }
+
+    /// One-line summary; clicking it reveals the per-display list.
+    private var statusToggle: some View {
+        Button { expanded.toggle() } label: {
+            HStack(spacing: AetherTheme.Spacing.s) {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .rotationEffect(.degrees(expanded ? 90 : 0))
+                    .foregroundStyle(.secondary)
+                Image(systemName: statusSymbol)
+                    .foregroundStyle(engine.playbackIssue != nil ? Color.orange : (engine.suspensionReason != nil ? Color.secondary : Color.green))
+                Text(statusText).lineLimit(1).truncationMode(.tail)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(statusText)
+        .accessibilityLabel(Text(statusText))
+        .accessibilityHint(expanded ? "Hide display list" : "Show which wallpaper runs on each display")
+    }
+
+    private var statusSymbol: String {
+        if engine.playbackIssue != nil { return "exclamationmark.triangle.fill" }
+        if engine.suspensionReason != nil || engine.isManuallyPaused { return "pause.circle.fill" }
+        return engine.assignments.isEmpty ? "display" : "play.circle.fill"
+    }
+
+    private var statusText: String {
+        if let reason = engine.suspensionReason { return String(localized: "Animation paused for \(reason)") }
+        if engine.assignments.isEmpty {
+            return engine.status == "Ready" ? String(localized: "No wallpaper running") : engine.status
+        }
+        let count = engine.assignments.count
+        return count == 1 ? String(localized: "Running on 1 display") : String(localized: "Running on \(count) displays")
     }
 
     private var playbackControls: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: AetherTheme.Spacing.m) {
             FooterPurchaseButton()
-            Spacer(minLength: 12)
             pauseButton
             settingsButton
         }
@@ -109,16 +136,20 @@ struct PlaybackStatusView: View {
 
     @ViewBuilder private var pauseButton: some View {
         if !engine.assignments.isEmpty {
-            Button(engine.isManuallyPaused ? "Resume" : "Pause") {
+            Button {
                 engine.isManuallyPaused.toggle()
                 engine.updatePlaybackPolicy(system: system)
+            } label: {
+                Image(systemName: engine.isManuallyPaused ? "play.fill" : "pause.fill")
             }
-            .help("Manual pause; other power protections remain active")
+            .help(engine.isManuallyPaused ? "Resume animation (⌥⌘P)" : "Pause animation (⌥⌘P); other power protections remain active")
+            .accessibilityLabel(engine.isManuallyPaused ? "Resume animation" : "Pause animation")
         }
     }
 
     private var settingsButton: some View {
         Button { openSettings() } label: { Image(systemName: "gearshape") }
+            .help("Settings (⌘,)")
             .accessibilityLabel("Open Aether Settings")
     }
 

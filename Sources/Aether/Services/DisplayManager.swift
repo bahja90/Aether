@@ -41,7 +41,8 @@ final class DisplayManager: ObservableObject {
                 scaleFactor: screen.backingScaleFactor,
                 isMain: screen == NSScreen.main,
                 maximumFramesPerSecond: screen.maximumFramesPerSecond,
-                legacyID: number.stringValue
+                legacyID: number.stringValue,
+                frame: screen.frame
             )
         }
         .sorted { lhs, rhs in lhs.isMain && !rhs.isMain }

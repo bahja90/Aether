@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Aether",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [.executable(name: "Aether", targets: ["Aether"])],
     targets: [
