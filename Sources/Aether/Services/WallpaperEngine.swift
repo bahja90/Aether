@@ -157,6 +157,54 @@ final class WallpaperEngine: ObservableObject {
 
     func isRendering(on displayID: String) -> Bool { desktopWindows[displayID] != nil }
 
+    // MARK: Living Scenes
+
+    @Published private(set) var livingScene = LivingSceneSettings.load()
+
+    /// Saves new Living Scenes settings and updates every desktop. Stills switch between the plain
+    /// image view and the scene renderer only when that is actually needed.
+    func setLivingScene(_ settings: LivingSceneSettings, library: WallpaperLibrary, displayManager: DisplayManager) {
+        let old = livingScene
+        guard settings != old else { return }
+        livingScene = settings
+        settings.save()
+        if old.needsRenderer != settings.needsRenderer {
+            reapplyStills(library: library, displayManager: displayManager)
+        } else {
+            updateLivingViews()
+        }
+    }
+
+    func isDepthEnabled(for wallpaperID: UUID) -> Bool {
+        !LivingSceneSettings.depthDisabledIDs().contains(wallpaperID)
+    }
+
+    func setDepth(_ enabled: Bool, for wallpaperID: UUID) {
+        LivingSceneSettings.setDepth(enabled, for: wallpaperID)
+        updateLivingViews()
+        objectWillChange.send()
+    }
+
+    private func updateLivingViews() {
+        let disabled = LivingSceneSettings.depthDisabledIDs()
+        for (displayID, window) in desktopWindows {
+            guard let scene = window.contentView as? MetalSceneView else { continue }
+            if let id = assignments[displayID]?.wallpaperID { scene.depthAllowed = !disabled.contains(id) }
+            scene.living = livingScene
+        }
+    }
+
+    private func reapplyStills(library: WallpaperLibrary, displayManager: DisplayManager) {
+        for assignment in Array(assignments.values) where assignment.spanned != true {
+            guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }),
+                  var wallpaper = library.wallpaper(id: assignment.wallpaperID),
+                  wallpaper.kind == .staticImage else { continue }
+            wallpaper.playbackRate = Wallpaper.safePlaybackRate(assignment.playbackRate)
+            apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager,
+                  cropPosition: assignment.cropPosition, recordHistory: false)
+        }
+    }
+
     @discardableResult
     func prepareSession(restoreSaved: Bool) -> Bool {
         guard !didPrepareSession else { return false }
@@ -230,12 +278,17 @@ final class WallpaperEngine: ObservableObject {
         if pendingRequests[display.id] == request, !spanned { return true }
         cancelPendingWallpaper(on: display.id)
         let window = makeDesktopWindow(for: screen)
-        if wallpaper.usesScene,
+        // Living Scenes: stills get the scene renderer for depth tilt, the cursor trail and the clock.
+        let living = livingScene.needsRenderer && wallpaper.kind == .staticImage && imageOverride == nil && !spanned
+        if wallpaper.usesScene || living,
            let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode) {
             scene.speed = 1
             scene.crop = crop
             scene.layers = wallpaper.effectiveSceneLayers
             scene.frameRateLimit = effectiveSceneFPS
+            scene.isDesktop = true
+            scene.depthAllowed = !LivingSceneSettings.depthDisabledIDs().contains(wallpaper.id)
+            scene.living = livingScene
             window.contentView = scene
         } else if wallpaper.kind == .animated {
             installVideo(

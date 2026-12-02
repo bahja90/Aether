@@ -1,3 +1,13 @@
+# 0.57 (49) — Living Scenes (batch 1: depth, cursor trail, clock)
+
+- Living Scenes for still wallpapers (Settings → Living Scenes, on by default except the clock):
+  - Depth tilt: Aether builds a depth map on the Mac (Depth Anything V2 Small, Apple's Core ML conversion, Apache-2.0, bundled at about 25 MB) and the scene tilts gently with the pointer. If the model can't load, macOS subject lifting (Vision) separates the subject from the background; if that fails too, a soft ground gradient is used. Maps are cached in ~/Library/Caches (regenerated if removed; "Clear Depth Cache" in Settings). Depth can be switched off per wallpaper in its details; the details preview tilts with the pointer.
+  - Cursor trail: a glowing ribbon with sparks follows the pointer where the wallpaper is visible (Aurora, Ember, Frost, Moonlight). Reading the pointer position needs no permission.
+  - Desktop clock (off by default): four styles (Thin, Bold Aurora, Rounded, Editorial), six positions, size, seconds and date. It follows the Mac's language and 12/24-hour setting, keeps clear of the menu bar, notch and Dock, and with depth on the main subject can overlap it.
+- Living stills render only when something changes (pointer, clock, animated layer), so a resting desktop costs almost nothing. Everything pauses with the existing pause rules and Reduce Motion. Spanned stills keep the plain image path.
+- What's New updated for 0.57; new strings in German and Arabic.
+- New Release057Tests.
+
 # 0.56 (48) — Try, undo, community and shortcuts everywhere
 
 - Import: files that are not images or videos (text, PDF, archives…) are refused with a clear "isn't a supported wallpaper file" message instead of a video-decoder error. This applies to the file picker, drag and drop, and wallpaper packs.

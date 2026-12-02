@@ -34,3 +34,12 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 ## Desktop window placement
 
 `WallpaperEngine.makeDesktopWindow(frame:screen:)` creates each desktop-level window at a screen-relative origin and then sets the display's **global** frame with `setFrame`. `NSWindow(contentRect:…screen:)` interprets `contentRect` relative to the given screen, so passing `screen.frame` there double-offsets every display not at (0,0) and hides the wallpaper off-screen (bug in 0.53/0.54 on multi-display Macs). `DesktopWindowPlacementTests` guards this; CI runners have one display, so a physical two-display check is still required before release.
+
+## Living Scenes (0.57)
+
+When any Living Scenes feature is on, still wallpapers (not spanned slices) render through `MetalSceneView` instead of `ImageDesktopView`. The settings live in `LivingSceneSettings` (UserDefaults `Aether.LivingScene.v1`), and `WallpaperEngine.setLivingScene` applies them. Stills are re-applied only when the renderer requirement changes; otherwise open scene views are updated in place.
+
+- Depth: `DepthMapService` (actor) makes and caches an 8-bit nearness map per image in Caches, see [ADR 0008](../decisions/0008-living-scenes-depth.md). The shader shifts each pixel by `tilt × (depth − 0.5)` with a small zoom so edges never show. The tilt follows the pointer with an eased spring (`TiltFollower`).
+- Cursor trail and sparks: `CursorTrail` and `SparkField` simulate on the CPU and draw as an additive triangle strip and point sprites. They appear on desktop windows only, never in previews.
+- Clock: `ClockFace` renders the text with AppKit into a small texture when the text changes. The shader composites it at a fixed depth (0.62), and nearer pixels hide it when "behind subject" is on. Placement uses the screen's visible frame and safe-area insets.
+- Frames are presented only when something changed. Pause rules (`setPlaying(false)`) and Reduce Motion stop motion. A paused desktop keeps its last frame, so the clock also waits until playback resumes.

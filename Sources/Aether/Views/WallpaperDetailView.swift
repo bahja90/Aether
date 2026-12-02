@@ -30,7 +30,8 @@ struct WallpaperDetailView: View {
                 // The black backing, corners and controls belong to the display-shaped box;
                 // centring it afterwards avoids black bars when the panel is wider than the
                 // height cap allows (narrow window or sheet presentation).
-                WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
+                WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode,
+                                   living: engine.livingScene, depthAllowed: engine.isDepthEnabled(for: current.id))
                     .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
                     .background(.black)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -232,6 +233,7 @@ struct WallpaperDetailView: View {
                 if scalingMode == .fill { CropControls(position: $crop) }
 
                 if current.kind == .staticImage, current.playableURL != nil {
+                    LivingDepthToggle(wallpaperID: current.id)
                     SceneLayerEditor(wallpaper: current)
 
                 }

@@ -7,8 +7,15 @@ struct WallpaperMediaView: View {
     let wallpaper: Wallpaper
     var scalingMode: WallpaperScalingMode = .fill
     var isPlaybackEnabled = true
+    /// Living Scenes settings for a depth preview of a still (detail views only).
+    var living: LivingSceneSettings? = nil
+    var depthAllowed = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+
+    private var livingDepth: Bool {
+        wallpaper.kind == .staticImage && depthAllowed && (living?.depthEnabled ?? false)
+    }
 
     private var mediaURL: URL? {
         wallpaper.playableURL
@@ -26,12 +33,13 @@ struct WallpaperMediaView: View {
     private var media: some View {
         Group {
             if let url = mediaURL {
-                if wallpaper.usesScene {
+                if wallpaper.usesScene || livingDepth {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
                                  mode: scalingMode, speed: 1,
                                  playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,
                                  fps: preferences.sceneFPS, crop: wallpaper.cropPosition ?? .center,
-                                 layers: wallpaper.effectiveSceneLayers)
+                                 layers: wallpaper.effectiveSceneLayers,
+                                 living: living ?? LivingSceneSettings(), depthAllowed: livingDepth)
                         .id("\(url.path)-\(wallpaper.sceneEffect?.rawValue ?? "")-\(scalingMode.rawValue)")
                 } else if wallpaper.kind == .animated {
                     if !isPlaybackEnabled || !preferences.animatePreviews || reduceMotion || scenePhase != .active {
@@ -107,6 +115,8 @@ private struct ScenePreview: NSViewRepresentable {
     let fps: Int
     let crop: CropPosition
     let layers: [SceneLayer]
+    let living: LivingSceneSettings
+    let depthAllowed: Bool
 
     func makeNSView(context: Context) -> NSView {
         if let view = try? MetalSceneView(url: url, effect: effect, mode: mode) { return view }
@@ -121,6 +131,9 @@ private struct ScenePreview: NSViewRepresentable {
         view.crop = crop
         view.layers = layers
         view.frameRateLimit = fps
+        view.depthAllowed = depthAllowed
+        // Previews only tilt: no cursor trail or clock inside a thumbnail.
+        view.living = living
         view.setPlaying(playing)
     }
     static func dismantleNSView(_ nsView: NSView, coordinator: ()) {

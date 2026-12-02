@@ -10,7 +10,7 @@ let package = Package(
         .executableTarget(
             name: "Aether",
             path: "Sources/Aether",
-            resources: [.process("Resources")]
+            resources: [.process("Resources"), .copy("DepthModel/DepthAnythingV2Small.aethermodel")]
         ),
         .testTarget(
             name: "AetherTests",

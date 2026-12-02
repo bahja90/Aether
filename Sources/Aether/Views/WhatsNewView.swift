@@ -11,7 +11,7 @@ struct WhatsNewView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("What’s New in Aether \(WhatsNew.currentVersion)").font(.title2.bold())
-                    Text("A bigger update. Here are the highlights.").foregroundStyle(.secondary)
+                    Text("Your wallpapers come alive. Here are the highlights.").foregroundStyle(.secondary)
                 }
             }
             ScrollView {
@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.56"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.57"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -57,17 +57,13 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
-        Item(symbol: "timer", title: String(localized: "Try before you apply"),
-             detail: String(localized: "See any wallpaper on your desktop for 15 seconds, then Keep or Revert. Undo any change with ⌥⌘Z.")),
-        Item(symbol: "person.2", title: String(localized: "Community"),
-             detail: String(localized: "Wallpapers by independent artists, credited to them, with author pages and a way to submit your own.")),
-        Item(symbol: "command", title: String(localized: "Shortcuts everywhere"),
-             detail: String(localized: "Next, Previous and Pause from any app (⌃⌥⌘→, ⌃⌥⌘←, ⌃⌥⌘P), plus Pause for 1 hour or until tomorrow.")),
-        Item(symbol: "arrow.down.circle", title: String(localized: "Downloads that keep going"),
-             detail: String(localized: "Download whole categories, pause and resume where you stopped, and tidy storage automatically.")),
-        Item(symbol: "bell.badge", title: String(localized: "Optional notifications"),
-             detail: String(localized: "Hear about new wallpapers and finished downloads. Turn them on in Settings → General.")),
-        Item(symbol: "exclamationmark.bubble", title: String(localized: "Clearer messages"),
-             detail: String(localized: "Files that aren’t images or videos are now explained plainly instead of showing a video error.")),
+        Item(symbol: "cube.transparent", title: String(localized: "Living Scenes: depth"),
+             detail: String(localized: "Still wallpapers now have depth. Aether works out what is near and far on your Mac, and the scene tilts gently as you move the pointer.")),
+        Item(symbol: "sparkles", title: String(localized: "A glowing cursor trail"),
+             detail: String(localized: "A soft ribbon of light with sparks follows the pointer over the desktop. Choose Aurora, Ember, Frost or Moonlight.")),
+        Item(symbol: "clock", title: String(localized: "A clock on your wallpaper"),
+             detail: String(localized: "Four clock styles that follow your language and 12/24-hour setting. With depth, a character in front can overlap the clock.")),
+        Item(symbol: "slider.horizontal.3", title: String(localized: "Your choice"),
+             detail: String(localized: "Turn each effect on or off in Settings → Living Scenes, or switch depth off for a single wallpaper in its details.")),
     ]
 }

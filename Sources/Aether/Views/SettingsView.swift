@@ -20,6 +20,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gear") }
             performance
                 .tabItem { Label("Performance", systemImage: "gauge.with.dots.needle.67percent") }
+            LivingSceneSettingsView()
+                .tabItem { Label("Living Scenes", systemImage: "sparkles") }
             displaySettings
                 .tabItem { Label("Displays", systemImage: "display.2") }
             shortcutSettings
@@ -232,6 +234,11 @@ struct SettingsView: View {
             Section("Privacy") {
                 Text("Your library, preferences and diagnostics stay on this Mac. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
                     .foregroundStyle(.secondary)
+            }
+            Section("Acknowledgements") {
+                Text("Depth for Living Scenes uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")
+                    .font(.callout).foregroundStyle(.secondary)
+                Link("Apache License 2.0", destination: URL(string: "https://www.apache.org/licenses/LICENSE-2.0")!)
             }
             Section("Quick Guide") {
                 Text("⌘O  Import wallpapers\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favorite\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
