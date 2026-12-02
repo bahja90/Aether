@@ -493,13 +493,22 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private func makeDesktopWindow(for screen: NSScreen) -> NSWindow {
+        Self.makeDesktopWindow(frame: screen.frame, screen: screen)
+    }
+
+    /// `NSWindow(contentRect:…screen:)` treats the rect's origin as relative to `screen`.
+    /// Passing a screen's global frame therefore double-offsets every display that is not
+    /// at (0,0) and pushes the wallpaper off-screen on secondary displays. Create the
+    /// window at the screen-relative origin, then pin the global frame explicitly.
+    static func makeDesktopWindow(frame: CGRect, screen: NSScreen?) -> NSWindow {
         let window = NSWindow(
-            contentRect: screen.frame,
+            contentRect: CGRect(origin: .zero, size: frame.size),
             styleMask: [.borderless],
             backing: .buffered,
             defer: false,
             screen: screen
         )
+        window.setFrame(frame, display: false)
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         window.ignoresMouseEvents = true

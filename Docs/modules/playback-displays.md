@@ -25,3 +25,7 @@ Persistent hardware display UUIDs support reconnect and legacy numeric-ID migrat
 If changing apply readiness or cancellation, check failed-apply preservation, repeated pending requests, player/window teardown and source-rate tests. If changing crop/display IDs, check history, automation, portrait pixels, scales and reconnect. Physical OS desktop behavior needs manual acceptance.
 
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
+
+## Desktop window placement
+
+`WallpaperEngine.makeDesktopWindow(frame:screen:)` creates each desktop-level window at a screen-relative origin and then sets the display's **global** frame with `setFrame`. `NSWindow(contentRect:…screen:)` interprets `contentRect` relative to the given screen, so passing `screen.frame` there double-offsets every display not at (0,0) and hides the wallpaper off-screen (bug in 0.53/0.54 on multi-display Macs). `DesktopWindowPlacementTests` guards this; CI runners have one display, so a physical two-display check is still required before release.
