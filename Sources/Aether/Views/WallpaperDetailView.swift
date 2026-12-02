@@ -75,6 +75,17 @@ struct WallpaperDetailView: View {
                 .help(selectedDisplay.map { "Apply to \($0.name) (⌘↩)" } ?? "Choose a display")
                 .disabled(!canApply || selectedDisplay == nil)
 
+                Button {
+                    tryOut()
+                } label: {
+                    Label(engine.trial?.wallpaperID == current.id ? "Trying…" : "Try for 15 Seconds", systemImage: "timer")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .keyboardShortcut("t", modifiers: .command)
+                .help("Show it on your desktop for 15 seconds, then decide: Keep or Revert (⌘T)")
+                .disabled(!canApply || selectedDisplay == nil || engine.trial?.wallpaperID == current.id)
+
                 let shownOn = displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == current.id }.map(\.name)
                 if !shownOn.isEmpty {
                     Label("Showing on \(shownOn.joined(separator: ", "))", systemImage: "checkmark.circle.fill")
@@ -297,6 +308,21 @@ struct WallpaperDetailView: View {
                 }
                 downloadTask = nil
             }
+        }
+    }
+
+    /// Shows the wallpaper briefly on the selected display; downloads first if needed.
+    private func tryOut() {
+        guard let display = selectedDisplay else { return }
+        let start: (Wallpaper) -> Void = { item in
+            engine.startTrial(item, on: [display], scalingMode: scalingMode, cropPosition: crop,
+                              library: library, displayManager: displays)
+        }
+        if current.playableURL != nil { start(current); return }
+        let item = current
+        downloadTask = Task {
+            if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled { start(downloaded) }
+            downloadTask = nil
         }
     }
 

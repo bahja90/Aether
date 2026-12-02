@@ -117,6 +117,42 @@ struct SetAnimationPausedIntent: AppIntent {
     }
 }
 
+enum PauseLengthOption: String, AppEnum {
+    case oneHour, untilTomorrow, untilNextLogin
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Pause Length"
+    static var caseDisplayRepresentations: [PauseLengthOption: DisplayRepresentation] = [
+        .oneHour: "1 hour", .untilTomorrow: "Until tomorrow morning", .untilNextLogin: "Until next login"
+    ]
+    var duration: PauseDuration { PauseDuration(rawValue: rawValue) ?? .oneHour }
+}
+
+struct PauseForIntent: AppIntent {
+    static var title: LocalizedStringResource = "Pause Animation For a While"
+    static var description = IntentDescription("Pauses animated wallpapers and resumes them automatically.")
+
+    @Parameter(title: "Length", default: .oneHour)
+    var length: PauseLengthOption
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let c = try AetherIntentBridge.shared.context()
+        c.engine.pause(for: length.duration, system: c.system)
+        return .result()
+    }
+}
+
+struct UndoWallpaperChangeIntent: AppIntent {
+    static var title: LocalizedStringResource = "Undo Wallpaper Change"
+    static var description = IntentDescription("Puts back the wallpapers that were showing before the last change.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let c = try AetherIntentBridge.shared.context()
+        guard c.engine.undoLastChange(library: c.library, displayManager: c.displays) else { throw AetherIntentError.noWallpaper }
+        return .result()
+    }
+}
+
 struct SetWallpaperIntent: AppIntent {
     static var title: LocalizedStringResource = "Set Wallpaper"
     static var description = IntentDescription("Applies a downloaded wallpaper to every display.")
@@ -147,6 +183,9 @@ struct AetherShortcuts: AppShortcutsProvider {
         AppShortcut(intent: SetAnimationPausedIntent(),
                     phrases: ["Pause \(.applicationName)", "Pause wallpaper animation in \(.applicationName)"],
                     shortTitle: "Pause Animation", systemImageName: "pause.fill")
+        AppShortcut(intent: PauseForIntent(),
+                    phrases: ["Pause \(.applicationName) for a while"],
+                    shortTitle: "Pause For a While", systemImageName: "pause.circle")
         AppShortcut(intent: SetWallpaperIntent(),
                     phrases: ["Set wallpaper with \(.applicationName)"],
                     shortTitle: "Set Wallpaper", systemImageName: "photo.on.rectangle")

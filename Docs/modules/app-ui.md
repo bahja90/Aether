@@ -11,6 +11,8 @@ SwiftUI browser, responsive inspector/sheet, Studio, automation, history and Set
 Paths without a prefix below are under `Sources/Aether/Services/`: App/AetherApp.swift; Services/AppLifecycleDelegate.swift, MainWindowCoordinator.swift, StatusItemController.swift, LaunchAtLoginManager.swift, AudioReactiveMonitor.swift and LayoutCaptureRunner.swift; Models/AppPreferences.swift, AppLayout.swift; Views/.
 
 App dependency injection; `MainWindowCoordinator.show`; `AudioReactiveMonitor.start/stop`; preference setters; views invoke library/engine/service methods.
+- `Views/QuickControlsViews.swift`: undo toast, trial banner, Downloads toolbar panel and the global-shortcut recorder.
+- `Services/HotKeyManager.swift`: system-wide shortcuts via Carbon `RegisterEventHotKey`. This is sandbox-safe and needs no Accessibility permission. Every combination must include ⌘, ⌥ or ⌃. Bindings are stored in `Aether.GlobalHotKeys.v1`.
 
 ## Dependencies
 

@@ -194,6 +194,16 @@ struct DiscoverView: View {
                 Text(library.catalogStatus).font(.caption).foregroundStyle(.tertiary)
                     .lineLimit(1)
             }
+            let missing = wallpapers.filter { $0.remoteAsset != nil && $0.playableURL == nil }
+            if missing.count > 1 {
+                Button {
+                    library.enqueueDownloads(missing)
+                } label: {
+                    Label("Download All (\(missing.count))", systemImage: "arrow.down.circle")
+                }
+                .controlSize(.small)
+                .help("Save these \(missing.count) wallpapers for offline use. Progress appears under Downloads in the toolbar.")
+            }
         }
     }
 

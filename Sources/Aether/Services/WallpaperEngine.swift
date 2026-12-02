@@ -51,7 +51,25 @@ final class WallpaperEngine: ObservableObject {
     @Published private(set) var status = String(localized: "Ready")
     @Published private(set) var isSuspended = false
     @Published private(set) var suspensionReason: String?
-    @Published var isManuallyPaused = false
+    @Published var isManuallyPaused = false {
+        didSet {
+            // Resuming by hand ends any timed pause.
+            if !isManuallyPaused, pauseUntil != nil || pauseUntilNextLogin { endTimedPause() }
+        }
+    }
+    /// Timed pause ("for 1 hour", "until tomorrow"); nil with `pauseUntilNextLogin` means until next launch.
+    @Published private(set) var pauseUntil: Date?
+    @Published private(set) var pauseUntilNextLogin = false
+    private var resumeTask: Task<Void, Never>?
+    /// Shown as "Applied … · Undo" after a user change.
+    @Published private(set) var undoNotice: UndoNotice?
+    private var undoStack: [[String: DisplayAssignment]] = []
+    private var lastUndoCapture = Date.distantPast
+    private var isRestoringSnapshot = false
+    /// "Try before applying": the wallpaper shows briefly, then the previous state returns unless kept.
+    @Published private(set) var trial: WallpaperTrial?
+    private var trialSnapshot: [String: DisplayAssignment] = [:]
+    private var trialTask: Task<Void, Never>?
     @Published var playbackIssue: PlaybackIssue?
     @Published private(set) var history: [WallpaperHistoryEntry] = []
     @Published var crossfadeEnabled = true {
@@ -59,6 +77,7 @@ final class WallpaperEngine: ObservableObject {
     }
     private var retiringWindows: [String: NSWindow] = [:]
     private let historyKey = "Aether.WallpaperHistory.v1"
+    private let pauseUntilKey = "Aether.PauseUntil"
     private var sceneFrameLimit = 0
     private var failureObserver: NSObjectProtocol?
     private var didPrepareSession = false
@@ -197,6 +216,10 @@ final class WallpaperEngine: ObservableObject {
         if wallpaper.kind == .staticImage, imageOverride == nil, NSImage(contentsOf: url) == nil {
             fail(String(localized: "The image cannot be decoded. Choose another wallpaper."), wallpaper: wallpaper, displayID: display.id)
             return false
+        }
+        if recordHistory, !isRestoringSnapshot {
+            if trial != nil { finishTrialWithoutRestoring() }
+            captureUndoSnapshot()
         }
 
         let savedCrop = assignments[display.id].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil }
@@ -362,6 +385,7 @@ final class WallpaperEngine: ObservableObject {
             spanned: spanned ? true : nil
         )
         activeWallpaper = wallpaper
+        if recordHistory, !isRestoringSnapshot { undoNotice = UndoNotice(title: wallpaper.title) }
         if recordHistory, let previousAssignment,
            previousAssignment.wallpaperID != wallpaper.id {
             history = WallpaperHistory.recording(previousAssignment, in: history)
@@ -404,6 +428,152 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func clearHistory() { history.removeAll(); saveHistory() }
+
+    // MARK: Undo
+
+    var canUndo: Bool { !undoStack.isEmpty }
+
+    /// One undo step per user action; applying to several displays within a moment counts as one.
+    private func captureUndoSnapshot(now: Date = Date()) {
+        guard now.timeIntervalSince(lastUndoCapture) > 1.5 else { return }
+        lastUndoCapture = now
+        undoStack.append(assignments)
+        if undoStack.count > 20 { undoStack.removeFirst(undoStack.count - 20) }
+    }
+
+    @discardableResult
+    func undoLastChange(library: WallpaperLibrary, displayManager: DisplayManager) -> Bool {
+        if trial != nil { revertTrial(library: library, displayManager: displayManager); return true }
+        guard let snapshot = undoStack.popLast() else { return false }
+        restoreSnapshot(snapshot, library: library, displayManager: displayManager)
+        undoNotice = nil
+        lastUndoCapture = .distantPast
+        status = String(localized: "Wallpaper change undone")
+        return true
+    }
+
+    func dismissUndoNotice() { undoNotice = nil }
+
+    /// Puts every display back to a saved state without recording history or new undo steps.
+    private func restoreSnapshot(_ snapshot: [String: DisplayAssignment], library: WallpaperLibrary, displayManager: DisplayManager) {
+        isRestoringSnapshot = true
+        defer { isRestoringSnapshot = false }
+        for display in displayManager.displays {
+            if let saved = snapshot[display.id] {
+                guard saved.spanned != true, assignments[display.id] != saved,
+                      var wallpaper = library.wallpaper(id: saved.wallpaperID), wallpaper.playableURL != nil else { continue }
+                wallpaper.playbackRate = Wallpaper.safePlaybackRate(saved.playbackRate)
+                apply(wallpaper, to: display, scalingMode: saved.scalingMode, displayManager: displayManager,
+                      cropPosition: saved.cropPosition, recordHistory: false)
+            } else if assignments[display.id] != nil {
+                removeWallpaper(from: display.id, preservingAssignment: false)
+            }
+        }
+        if let spanned = snapshot.values.first(where: { $0.spanned == true }),
+           !assignments.values.contains(where: { $0.spanned == true && $0.wallpaperID == spanned.wallpaperID }),
+           let wallpaper = library.wallpaper(id: spanned.wallpaperID) {
+            applySpanned(wallpaper, displayManager: displayManager, recordHistory: false)
+        }
+        saveAssignments()
+    }
+
+    // MARK: Try before applying
+
+    func startTrial(_ wallpaper: Wallpaper, on targets: [DisplayProfile], scalingMode: WallpaperScalingMode,
+                    cropPosition: CropPosition?, library: WallpaperLibrary, displayManager: DisplayManager,
+                    seconds: TimeInterval = WallpaperTrial.defaultDuration) {
+        guard !targets.isEmpty else { return }
+        if trial != nil { revertTrial(library: library, displayManager: displayManager) }
+        trialSnapshot = assignments
+        var applied = false
+        for display in targets {
+            applied = apply(wallpaper, to: display, scalingMode: scalingMode, displayManager: displayManager,
+                            cropPosition: cropPosition, recordHistory: false) || applied
+        }
+        guard applied else { trialSnapshot = [:]; return }
+        let current = WallpaperTrial(wallpaperID: wallpaper.id, title: wallpaper.title,
+                                     displayIDs: targets.map(\.id), endsAt: Date().addingTimeInterval(seconds))
+        trial = current
+        status = String(localized: "Trying “\(wallpaper.title)”")
+        trialTask?.cancel()
+        trialTask = Task { [weak self, weak library, weak displayManager] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self, let library, let displayManager, self.trial == current else { return }
+            self.revertTrial(library: library, displayManager: displayManager)
+        }
+    }
+
+    /// Keeps the trial wallpaper; it becomes a normal change with history and undo.
+    func keepTrial() {
+        guard let current = trial else { return }
+        for id in current.displayIDs {
+            if let previous = trialSnapshot[id], previous.wallpaperID != current.wallpaperID {
+                history = WallpaperHistory.recording(previous, in: history)
+            }
+        }
+        saveHistory()
+        undoStack.append(trialSnapshot)
+        if undoStack.count > 20 { undoStack.removeFirst() }
+        undoNotice = UndoNotice(title: current.title)
+        finishTrialWithoutRestoring()
+        status = String(localized: "Kept “\(current.title)”")
+    }
+
+    func revertTrial(library: WallpaperLibrary, displayManager: DisplayManager) {
+        guard trial != nil else { return }
+        let snapshot = trialSnapshot
+        finishTrialWithoutRestoring()
+        restoreSnapshot(snapshot, library: library, displayManager: displayManager)
+        status = String(localized: "Trial ended; previous wallpaper restored")
+    }
+
+    private func finishTrialWithoutRestoring() {
+        trialTask?.cancel(); trialTask = nil
+        trial = nil; trialSnapshot = [:]
+    }
+
+    // MARK: Pause for a while
+
+    func pause(for duration: PauseDuration, system: SystemStateMonitor, now: Date = Date()) {
+        resumeTask?.cancel()
+        pauseUntilNextLogin = duration == .untilNextLogin
+        pauseUntil = duration.end(from: now)
+        if let pauseUntil { UserDefaults.standard.set(pauseUntil, forKey: pauseUntilKey) }
+        else { UserDefaults.standard.removeObject(forKey: pauseUntilKey) }
+        if !isManuallyPaused { isManuallyPaused = true }
+        updatePlaybackPolicy(system: system)
+        scheduleResume(system: system)
+    }
+
+    /// Re-arms a timed pause that was running when the app quit (call once at launch).
+    func restoreTimedPause(system: SystemStateMonitor, now: Date = Date()) {
+        guard let saved = UserDefaults.standard.object(forKey: pauseUntilKey) as? Date else { return }
+        guard saved > now else { UserDefaults.standard.removeObject(forKey: pauseUntilKey); return }
+        pauseUntil = saved
+        isManuallyPaused = true
+        updatePlaybackPolicy(system: system)
+        scheduleResume(system: system)
+    }
+
+    private func scheduleResume(system: SystemStateMonitor) {
+        guard let end = pauseUntil else { return }
+        resumeTask = Task { [weak self, weak system] in
+            // Short steps so the pause also ends correctly after the Mac wakes from sleep.
+            while !Task.isCancelled, Date() < end {
+                try? await Task.sleep(for: .seconds(min(30, max(1, end.timeIntervalSinceNow))))
+            }
+            guard !Task.isCancelled, let self, let system else { return }
+            self.isManuallyPaused = false
+            self.updatePlaybackPolicy(system: system)
+            self.status = String(localized: "Animation resumed")
+        }
+    }
+
+    private func endTimedPause() {
+        resumeTask?.cancel(); resumeTask = nil
+        pauseUntil = nil; pauseUntilNextLogin = false
+        UserDefaults.standard.removeObject(forKey: pauseUntilKey)
+    }
 
     private func saveHistory() {
         if let data = try? JSONEncoder().encode(history) { UserDefaults.standard.set(data, forKey: historyKey) }
@@ -515,6 +685,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func removeCurrentWallpaper() {
+        if !assignments.isEmpty { captureUndoSnapshot(); undoNotice = nil }
         AudioReactiveMonitor.shared.stop()
         for displayID in Set(desktopWindows.keys).union(pendingWindows.keys) {
             removeWallpaper(from: displayID, preservingAssignment: false)
@@ -757,5 +928,44 @@ enum SystemDesktopSync {
     static func apply(_ url: URL, to screen: NSScreen, mode: WallpaperScalingMode) {
         do { try NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: options(for: mode)) }
         catch { Task { await DiagnosticsService.shared.record("macOS desktop picture sync failed: \(error.localizedDescription)") } }
+    }
+}
+
+
+struct UndoNotice: Equatable, Identifiable {
+    let id = UUID()
+    let title: String
+    let date = Date()
+}
+
+struct WallpaperTrial: Equatable {
+    static let defaultDuration: TimeInterval = 15
+    let wallpaperID: UUID
+    let title: String
+    let displayIDs: [String]
+    let endsAt: Date
+}
+
+enum PauseDuration: String, CaseIterable, Identifiable {
+    case oneHour, untilTomorrow, untilNextLogin
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .oneHour: String(localized: "Pause for 1 Hour")
+        case .untilTomorrow: String(localized: "Pause Until Tomorrow")
+        case .untilNextLogin: String(localized: "Pause Until Next Login")
+        }
+    }
+
+    /// "Until tomorrow" ends at 7:00 the next morning in the Mac's time zone.
+    func end(from now: Date, calendar: Calendar = .current) -> Date? {
+        switch self {
+        case .oneHour: return now.addingTimeInterval(3600)
+        case .untilTomorrow:
+            let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+            return calendar.date(bySettingHour: 7, minute: 0, second: 0, of: tomorrow)
+        case .untilNextLogin: return nil
+        }
     }
 }

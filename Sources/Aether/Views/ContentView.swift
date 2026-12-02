@@ -38,6 +38,8 @@ struct ContentView: View {
             Task { for url in urls { await library.importWallpaper(from: url) } }
             return true
         } isTargeted: { isDropTargeted = $0 }
+        .overlay(alignment: .top) { TrialBannerView().animation(.spring(duration: 0.35), value: engine.trial) }
+        .overlay(alignment: .bottom) { UndoToastView().animation(.spring(duration: 0.35), value: engine.undoNotice) }
         .overlay {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: 12).stroke(Color.accentColor, lineWidth: 3)
@@ -162,6 +164,7 @@ struct ContentView: View {
     @ToolbarContentBuilder
     private var mainToolbar: some ToolbarContent {
             ToolbarItemGroup(placement: .primaryAction) {
+                DownloadsToolbarButton()
                 Button { Task { await library.refreshCatalog() } } label: {
                     Label("Refresh Library", systemImage: "arrow.clockwise")
                 }

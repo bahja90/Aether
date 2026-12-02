@@ -122,6 +122,10 @@ struct PlaybackStatusView: View {
     }
 
     private var statusText: String {
+        if let until = engine.pauseUntil, engine.isManuallyPaused {
+            return String(localized: "Paused until \(until.formatted(date: Calendar.current.isDateInToday(until) ? .omitted : .abbreviated, time: .shortened))")
+        }
+        if engine.pauseUntilNextLogin, engine.isManuallyPaused { return String(localized: "Paused until next login") }
         if let reason = engine.suspensionReason, !Self.isStoreCapture { return String(localized: "Animation paused for \(reason)") }
         if engine.assignments.isEmpty {
             return engine.status == String(localized: "Ready") ? String(localized: "No wallpaper running") : engine.status
@@ -146,8 +150,13 @@ struct PlaybackStatusView: View {
             } label: {
                 Image(systemName: engine.isManuallyPaused ? "play.fill" : "pause.fill")
             }
-            .help(engine.isManuallyPaused ? "Resume animation (⌥⌘P)" : "Pause animation (⌥⌘P); other power protections remain active")
+            .help(engine.isManuallyPaused ? "Resume animation (⌥⌘P)" : "Pause animation (⌥⌘P). Right-click to pause for a while.")
             .accessibilityLabel(engine.isManuallyPaused ? "Resume animation" : "Pause animation")
+            .contextMenu {
+                ForEach(PauseDuration.allCases) { duration in
+                    Button(duration.title) { engine.pause(for: duration, system: system) }
+                }
+            }
         }
     }
 
