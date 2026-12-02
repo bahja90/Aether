@@ -1,4 +1,4 @@
-# Unreleased — Design batch 2 and feature batch 3
+# 0.54 (46) — Redesign, display map, German and Arabic
 
 - Fix Dark mode: the main window now paints an opaque background under the wallpaper tint, so content no longer turns light grey behind white text. Tint is subtler and weaker with Increase Contrast.
 - Shared design tokens (spacing, radii, type), section-specific page subtitles, merged count/filter row and a Featured banner that shows catalog artwork with its title.
@@ -8,15 +8,15 @@
 - Wallpaper details: visual display-arrangement map for multi-display Macs and Apply to All Displays.
 - Wallpaper menu: Refresh Catalog (⌘R), Add/Remove Favorite (⌘L), Close Details (⇧⌘W); Apply ⌘↩, Apply to All ⇧⌘↩.
 - German and Arabic localization of the interface (427 strings); catalog metadata stays untranslated.
-- New DesignBatchTests. No version bump until release.
+- New DesignBatchTests.
 
-# Unreleased — Stability batch 1
+## Included stability work
 
 - Launch-time library rediscovery reads image headers only; video dimensions and palettes are filled in asynchronously after launch instead of decoding every file on the main thread.
 - Import palettes sample a 512-pixel thumbnail/frame with one Core Image context instead of full-resolution media.
 - Replace deprecated synchronous AVFoundation track access and remove the Swift 6 Sendable warning in the compatibility exporter (warning-free app sources).
 - PR validation now runs the packaged launch smoke test, which also fails on excessive resident memory or memory growth during the first 30 seconds.
-- New StabilityBatchTests; AGENTS.md records delegated ownership and batch-scoped validation CI. Website unchanged. No version bump until release.
+- New StabilityBatchTests; AGENTS.md records delegated ownership and batch-scoped validation CI. Website unchanged. 
 
 # 0.53 (45) — Toolbar and rotation controls
 

@@ -8,13 +8,22 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current test build
 
-**0.53 (45)** — use the latest successful [Build macOS App run](https://github.com/bahja90/Aether/actions/workflows/macos-build.yml). Its `Aether-0.53-45-downloads` artifact contains both the Apple Silicon app ZIP and a matching Xcode source ZIP from the same commit. The source ZIP includes `AetherEngine.xcodeproj`, `Package.swift`, code, resources and packaging files; open the Xcode project after extracting it. Git archive's ZIP comment records the source commit.
+**0.54 (46)** — use the latest successful [Build macOS App run](https://github.com/bahja90/Aether/actions/workflows/macos-build.yml). Its `Aether-0.54-46-downloads` artifact contains both the Apple Silicon app ZIP and a matching Xcode source ZIP from the same commit. The source ZIP includes `AetherEngine.xcodeproj`, `Package.swift`, code, resources and packaging files; open the Xcode project after extracting it. Git archive's ZIP comment records the source commit.
 
 Check the run's tests, archive, release build and launch results before installing its artifacts. Private test builds use ad-hoc signing and are not notarized production releases. The preceding 0.52 (44) build passed 89 tests and is [available here](https://github.com/bahja90/Aether/actions/runs/43788529628).
 
 When downloading through GitHub Actions, extract the artifact ZIP and the versioned app ZIP inside it. Quit the older app before moving `Aether.app` into Applications. GitHub artifact downloads require repository access and expire according to the run's retention period; if expired, use a newer successful versioned build.
 
 See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONING.md](VERSIONING.md) for version/build rules.
+
+## What's new in 0.54
+
+- Dark mode fixed: an opaque background under the wallpaper tint keeps text readable.
+- Redesigned gallery (Featured catalog artwork, cleaner headers, hover and selection states), one-row footer and three-step onboarding.
+- Display-arrangement map in wallpaper details and Apply to All Displays.
+- Interface available in English, German and Arabic.
+- New shortcuts: ⌘R refresh, ⌘L favorite, ⇧⌘W close details, ⌘↩ apply, ⇧⌘↩ apply to all.
+- Faster launch-time library recovery, warning-free sources and a memory check in CI.
 
 ## What's new in 0.53
 
