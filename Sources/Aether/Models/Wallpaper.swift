@@ -319,3 +319,11 @@ extension Color {
 }
 
 
+
+
+extension WallpaperCategory {
+    /// Display name in the user's language; `browsingTitle` stays the stable English key.
+    var localizedBrowsingTitle: String {
+        String(localized: String.LocalizationValue(browsingTitle))
+    }
+}

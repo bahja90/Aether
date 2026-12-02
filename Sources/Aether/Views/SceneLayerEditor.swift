@@ -24,11 +24,11 @@ struct SceneLayerEditor: View {
                             Toggle(layer.kind.rawValue, isOn: value(layer.id, \.isEnabled, fallback: true))
                             Spacer(minLength: 4)
                             Button { move(layer.id, by: -1) } label: { Image(systemName: "arrow.up") }
-                                .disabled(index == 0).help("Move layer earlier")
+                                .disabled(index == 0).help("Move layer earlier").accessibilityLabel("Move layer earlier")
                             Button { move(layer.id, by: 1) } label: { Image(systemName: "arrow.down") }
-                                .disabled(index == current.effectiveSceneLayers.count - 1).help("Move layer later")
+                                .disabled(index == current.effectiveSceneLayers.count - 1).help("Move layer later").accessibilityLabel("Move layer later")
                             Button(role: .destructive) { remove(layer.id) } label: { Image(systemName: "trash") }
-                                .help("Remove layer")
+                                .help("Remove layer").accessibilityLabel("Remove layer")
                         }
                         .toggleStyle(.checkbox)
                         Slider(value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1) { Text("Intensity") }

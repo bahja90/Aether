@@ -64,6 +64,18 @@ private struct WallpaperCommands: Commands {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
         }
         CommandMenu("Wallpaper") {
+            Button("Refresh Catalog") { Task { await library.refreshCatalog() } }
+                .keyboardShortcut("r")
+                .disabled(library.isRefreshingCatalog)
+            Button(library.selection?.isFavorite == true ? "Remove from Favorites" : "Add to Favorites") {
+                if let selected = library.selection { library.toggleFavorite(selected) }
+            }
+            .keyboardShortcut("l")
+            .disabled(library.selection == nil)
+            Button("Close Wallpaper Details") { library.selection = nil }
+                .keyboardShortcut("w", modifiers: [.command, .shift])
+                .disabled(library.selection == nil)
+            Divider()
             Button(engine.isManuallyPaused ? "Resume Animation" : "Pause Animation") {
                 engine.isManuallyPaused.toggle()
                 engine.updatePlaybackPolicy(system: system)

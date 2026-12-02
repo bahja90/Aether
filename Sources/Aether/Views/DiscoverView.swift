@@ -128,7 +128,7 @@ struct DiscoverView: View {
             }
         }
         .task { await community.refresh() }
-        .navigationTitle(section.title)
+        .navigationTitle(section.localizedTitle)
         .background(Button("") { searchFocused = true }.keyboardShortcut("f").hidden().accessibilityHidden(true))
         .alert("Rename Wallpaper", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Wallpaper name", text: $editedTitle)
@@ -226,7 +226,7 @@ private struct FeaturedCard: View {
                     .foregroundStyle(.white.opacity(0.8))
                 Text(wallpaper.title).font(AetherTheme.Font.heroTitle)
                     .lineLimit(2)
-                Text("\(wallpaper.category.browsingTitle) · \(wallpaper.displayAuthor) · \(wallpaper.resolution)")
+                Text("\(wallpaper.category.localizedBrowsingTitle) · \(wallpaper.displayAuthor) · \(wallpaper.resolution)")
                     .foregroundStyle(.white.opacity(0.85))
                     .lineLimit(1)
                 Button { library.select(wallpaper) } label: {
@@ -254,7 +254,7 @@ struct WallpaperCard: View {
     /// One spoken sentence instead of many separate fragments for VoiceOver.
     private var accessibilitySummary: String {
         var parts = [wallpaper.title, wallpaper.kind == .animated ? String(localized: "Animated") : String(localized: "Static"),
-                     wallpaper.category.browsingTitle, wallpaper.resolution]
+                     wallpaper.category.localizedBrowsingTitle, wallpaper.resolution]
         if isAssigned { parts.append(String(localized: "Assigned to a display")) }
         if wallpaper.isFavorite { parts.append(String(localized: "Favorite")) }
         if library.isNew(wallpaper) { parts.append(String(localized: "New")) }
@@ -321,11 +321,11 @@ struct WallpaperCard: View {
             .font(.caption).foregroundStyle(.secondary)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    Text(wallpaper.category.browsingTitle)
+                    Text(wallpaper.category.localizedBrowsingTitle)
                     Spacer(minLength: 4)
                     Text(wallpaper.resolution)
                 }
-                Text("\(wallpaper.category.browsingTitle) · \(wallpaper.resolution)")
+                Text("\(wallpaper.category.localizedBrowsingTitle) · \(wallpaper.resolution)")
                     .lineLimit(1).truncationMode(.tail)
             }
             .font(.caption2).foregroundStyle(.tertiary)

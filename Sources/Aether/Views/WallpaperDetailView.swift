@@ -61,24 +61,29 @@ struct WallpaperDetailView: View {
                 LabeledContent("Author", value: current.displayAuthor)
                 Button {
                     guard let display = selectedDisplay else { return }
-                    if current.playableURL != nil {
-                        engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
-                    } else {
-                        let item = current
-                        downloadTask = Task {
-                            if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
-                                engine.apply(downloaded, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
-                            }
-                            downloadTask = nil
-                        }
-                    }
+                    apply(to: [display])
                 } label: {
                     Text(current.playableURL != nil ? "Apply Wallpaper" : "Download & Apply")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled((current.playableURL == nil && current.remoteAsset == nil) || selectedDisplay == nil || library.downloadingID != nil)
+                .keyboardShortcut(.return, modifiers: .command)
+                .help(selectedDisplay.map { "Apply to \($0.name) (⌘↩)" } ?? "Choose a display")
+                .disabled(!canApply || selectedDisplay == nil)
+
+                if displays.displays.count > 1 {
+                    Button {
+                        apply(to: displays.displays)
+                    } label: {
+                        Label("Apply to All Displays", systemImage: "rectangle.on.rectangle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .keyboardShortcut(.return, modifiers: [.command, .shift])
+                    .help("Use this wallpaper on every connected display (⇧⌘↩)")
+                    .disabled(!canApply)
+                }
 
                 if library.downloadingID == current.id {
                     ProgressView(value: library.downloadProgress)
@@ -137,6 +142,11 @@ struct WallpaperDetailView: View {
                 GroupBox("Display") {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Apply to").font(.caption).foregroundStyle(.secondary)
+                        if displays.displays.count > 1 {
+                            DisplayMapPicker(selection: $displayID)
+                            Text("Click a display in the arrangement to choose it.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                         Picker("Apply to", selection: $displayID) {
                             ForEach(displays.displays) { display in
                                 Text(display.name).tag(display.id)
@@ -179,13 +189,13 @@ struct WallpaperDetailView: View {
                         set: { library.setCategory($0, for: current) }
                     )) {
                         ForEach(WallpaperCategory.browsingCategories) { category in
-                            Label(category.browsingTitle, systemImage: category.symbol).tag(category)
+                            Label(category.localizedBrowsingTitle, systemImage: category.symbol).tag(category)
                         }
                     }
                 }
 
                 if !current.canEditMetadata {
-                    LabeledContent("Category", value: current.category.browsingTitle)
+                    LabeledContent("Category", value: current.category.localizedBrowsingTitle)
                 }
 
                 if current.previewResource != nil, let variant = current.variants.first {
@@ -240,6 +250,30 @@ struct WallpaperDetailView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The protected download is deleted. You can download it again from the library.")
+        }
+    }
+
+    private var canApply: Bool {
+        (current.playableURL != nil || current.remoteAsset != nil) && library.downloadingID == nil
+    }
+
+    /// Applies with the current presentation and crop; downloads first if needed.
+    private func apply(to targets: [DisplayProfile]) {
+        guard !targets.isEmpty else { return }
+        if current.playableURL != nil {
+            for display in targets {
+                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+            }
+        } else {
+            let item = current
+            downloadTask = Task {
+                if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
+                    for display in targets {
+                        engine.apply(downloaded, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                    }
+                }
+                downloadTask = nil
+            }
         }
     }
 

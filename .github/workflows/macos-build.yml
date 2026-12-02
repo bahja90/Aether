@@ -65,6 +65,10 @@ jobs:
           test -d "$RESOURCE_BUNDLE"
           cp -R "$RESOURCE_BUNDLE" build/Aether.app/Contents/Resources/
           cp "$RESOURCE_BUNDLE/catalog.json" build/Aether.app/Contents/Resources/catalog.json
+          # SwiftUI resolves Text keys from the main bundle; ship translations there too.
+          for lproj in "$RESOURCE_BUNDLE"/*.lproj; do cp -R "$lproj" build/Aether.app/Contents/Resources/; done
+          test -f build/Aether.app/Contents/Resources/de.lproj/Localizable.strings
+          test -f build/Aether.app/Contents/Resources/ar.lproj/Localizable.strings
           cp "$RESOURCE_BUNDLE/PrivacyInfo.xcprivacy" build/Aether.app/Contents/Resources/PrivacyInfo.xcprivacy
           CONCEPT_COUNT="$(find "$RESOURCE_BUNDLE" -type f -name '*concept.png' | wc -l | tr -d '[:space:]')"
           test "$CONCEPT_COUNT" = "0"

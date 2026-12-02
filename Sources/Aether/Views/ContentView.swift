@@ -191,6 +191,9 @@ enum SidebarSection: Hashable, Identifiable {
 
     var id: String { title }
 
+    /// Title in the user's language for window and navigation chrome.
+    var localizedTitle: String { String(localized: String.LocalizationValue(title)) }
+
     /// Short, section-specific line under the page title.
     var subtitle: LocalizedStringKey {
         switch self {
@@ -250,7 +253,7 @@ private struct Sidebar: View {
                 }
                 Section("Categories") {
                     ForEach(WallpaperCategory.browsingCategories) { category in
-                        Label(category.browsingTitle, systemImage: category.symbol)
+                        Label(category.localizedBrowsingTitle, systemImage: category.symbol)
                             .tag(SidebarSection.category(category))
                     }
                 }
