@@ -13,6 +13,8 @@ jobs:
         run: xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration Release -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
       - name: Build native preview executable
         run: swift build
+      - name: Launch responsiveness and memory smoke test
+        run: python3 Packaging/launch-smoke-test.py "$(swift build --show-bin-path)/Aether"
       - name: Capture responsive layouts
         run: python3 Packaging/capture-layouts.py "$(swift build --show-bin-path)/Aether" build/layout-captures
       - name: Upload native layout review

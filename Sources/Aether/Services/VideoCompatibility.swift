@@ -22,7 +22,8 @@ enum VideoCompatibility {
             session.outputURL = output
             session.outputFileType = .mp4
             session.shouldOptimizeForNetworkUse = true
-            let deadline = DispatchWorkItem { session.cancelExport() }
+            let export = ExportHandle(session)
+            let deadline = DispatchWorkItem { export.cancel() }
             DispatchQueue.global().asyncAfter(deadline: .now() + 300, execute: deadline)
             defer { deadline.cancel() }
             try await withTaskCancellationHandler(operation: {
@@ -30,7 +31,7 @@ enum VideoCompatibility {
                     session.exportAsynchronously { continuation.resume() }
                 }
                 try Task.checkCancellation()
-            }, onCancel: { session.cancelExport() })
+            }, onCancel: { export.cancel() })
         }
         var candidate = wallpaper
         candidate.sourceURL = output
@@ -62,6 +63,14 @@ enum VideoCompatibility {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: output.path)
         accepted = true
         return output
+    }
+
+    /// AVAssetExportSession.cancelExport() is thread-safe, but the class is not
+    /// annotated Sendable; this box exposes only cancellation to other threads.
+    private final class ExportHandle: @unchecked Sendable {
+        private let session: AVAssetExportSession
+        init(_ session: AVAssetExportSession) { self.session = session }
+        func cancel() { session.cancelExport() }
     }
 
     enum Failure: LocalizedError {
