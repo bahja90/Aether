@@ -45,3 +45,6 @@
 
 The current GitHub workflow uses ad-hoc signing for private testing. Production Developer ID signing and notarization require the owner’s Apple Developer credentials and are intentionally not stored in the repository.
 
+## Deferred owner decisions
+
+- [ ] **Content Rights declaration (App Store Connect › App Information).** Currently "does not contain, show, or access third-party content". Owner decision 2 Dec 2026: revisit once the app is mature, tested and feature-complete, and before third-party publisher packs leave preview. See RELEASE_STATUS.md › App Store Connect status.

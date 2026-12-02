@@ -11,7 +11,8 @@ Updated 2 December 2026 (app ID 6832689357, bundle `com.bahja90.aether`):
 - Availability: **China mainland removed** (174 regions). It requires an ICP filing, a security assessment and an AI-generated-content filing that the publisher does not have.
 - App Accessibility: draft declares Dark Interface and Reduced Motion for Mac; Apple publishes it after a version is live. VoiceOver is not declared until verified end to end.
 - App Privacy (published 16 Nov): Other User Content, Device ID, Product Interaction, linked, for App Functionality and Analytics; matches the app's Settings text and the website policy.
-- **Owner decisions still open:** subtitle "Wallpaper Engine for Mac" (another product's name) and the Content Rights answer ("does not access third-party content") given the preview pack importer.
+- Subtitle changed to **"Living Wallpapers for Mac"** (owner-approved 2 Dec 2026; previously "Wallpaper Engine for Mac", another product's name). App Information changes ship with the next version Apple processes.
+- **Content Rights — deferred by owner decision (2 Dec 2026):** the declaration stays "does not contain, show, or access third-party content" for now. Revisit it once the app reaches a mature, fully tested stage with all planned features in place, and before the publisher-pack importer (third-party manifests) ships outside preview. Until then keep that importer preview-only.
 - Follow-up for the next build: add `ITSAppUsesNonExemptEncryption = NO` to the App Store Info.plist so the export-compliance question is answered automatically.
 
 ## Published 0.43 build 22 evidence
