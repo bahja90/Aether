@@ -1,3 +1,7 @@
+# Unreleased
+
+- Catalog, thumbnails and downloads now come from the cached custom domain `cdn.aetherart.app`, falling back to the original `r2.dev` URL for the same object. Integrity checks are unchanged; already-downloaded wallpapers are not re-downloaded.
+
 # 0.54 (46) — Redesign, display map, German and Arabic
 
 - Fix Dark mode: the main window now paints an opaque background under the wallpaper tint, so content no longer turns light grey behind white text. Tint is subtler and weaker with Increase Contrast.
