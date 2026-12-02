@@ -17,6 +17,21 @@ jobs:
         run: python3 Packaging/launch-smoke-test.py "$(swift build --show-bin-path)/Aether"
       - name: Capture responsive layouts
         run: python3 Packaging/capture-layouts.py "$(swift build --show-bin-path)/Aether" build/layout-captures
+      - name: Print review thumbnails to log
+        # Artifact storage is unreachable from some review environments; job logs are.
+        if: always()
+        run: |
+          mkdir -p build/review-thumbs
+          for f in build/layout-captures/*-1440x*-top.png build/layout-captures/*-details.png build/layout-captures/*-library-toolbar.png; do
+            [ -f "$f" ] || continue
+            out="build/review-thumbs/$(basename "${f%.png}").jpg"
+            sips -s format jpeg -s formatOptions 55 -Z 1100 "$f" --out "$out" >/dev/null
+            echo "::group::THUMB $(basename "$out")"
+            echo "BEGIN_THUMB $(basename "$out")"
+            base64 -i "$out" | tr -d '\n'; echo
+            echo "END_THUMB"
+            echo "::endgroup::"
+          done
       - name: Upload native layout review
         if: always()
         uses: actions/upload-artifact@v4
