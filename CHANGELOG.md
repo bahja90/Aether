@@ -1,4 +1,17 @@
-# Unreleased
+# 0.55 (47) — Multi-display, Shortcuts and safer updates
+
+- Next / Previous Wallpaper: menu bar, Wallpaper menu (⌥⌘→ / ⌥⌘←) and Apple Shortcuts. Next follows the active playlist, then favorites, then all downloaded wallpapers.
+- Apple Shortcuts and Siri: Next Wallpaper, Previous Wallpaper, Set Wallpaper and Pause or Resume Animation.
+- Span Across Displays: one still image spread over every display, following the macOS arrangement; re-sliced when the arrangement changes.
+- Newly connected displays get the main display's wallpaper (Settings, on by default). Displays the user cleared are never refilled.
+- Optional: set your own still images as the macOS desktop picture too, so the lock screen and Mission Control match. Catalog and pack art is never copied out.
+- Menu bar menu rebuilt: per-display rows, Apply to All Displays, localized titles.
+- Wallpaper details: "Showing on …" label; the preview keeps the display's shape without black bars in small windows.
+- Security: wallpaper packs can no longer point at local or private network addresses; update manifests must carry a valid Ed25519 signature from the key embedded in the app (`Packaging/sign-update-manifest.py`).
+- Privacy: diagnostics use anonymous identifiers instead of wallpaper titles and display names, and hide the user folder.
+- Status and error messages are now translated into German and Arabic (485 strings).
+- Export compliance declared in Info.plist (no non-exempt encryption), so uploads no longer ask.
+- New Release055Tests.
 
 - Fix: wallpapers applied to a second display (any display not at the top-left of the arrangement) were invisible although the app listed them as applied. The desktop window was created with a global frame that AppKit treats as screen-relative, placing it off-screen. Reported by a tester on a Mac mini with two displays.
 - Catalog, thumbnails and downloads now come from the cached custom domain `cdn.aetherart.app`, falling back to the original `r2.dev` URL for the same object. Integrity checks are unchanged; already-downloaded wallpapers are not re-downloaded.

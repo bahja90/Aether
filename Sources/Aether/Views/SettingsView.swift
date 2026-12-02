@@ -115,6 +115,9 @@ struct SettingsView: View {
             }
             Section("Automatic Pausing") {
                 Toggle("Pause animated wallpapers on battery", isOn: $engine.pauseOnBattery)
+                Toggle("Give newly connected displays the main display’s wallpaper", isOn: $engine.mirrorToNewDisplays)
+                Toggle("Also set my own still images as the macOS desktop picture", isOn: $engine.syncSystemDesktop)
+                    .help("Keeps the lock screen, Mission Control and the desktop after quitting in sync. Catalog wallpapers are never copied out of Aether.")
                 Toggle("Pause when another app is full screen", isOn: $engine.pauseForFullScreenApps)
                 LabeledContent("Power", value: system.isOnBattery ? "Battery" : "Power adapter")
                 LabeledContent("Low Power Mode", value: system.isLowPowerModeEnabled ? "On" : "Off")
@@ -139,7 +142,7 @@ struct SettingsView: View {
             }
             Section("Diagnostics") {
                 Button("Export Diagnostic Log…") { exportDiagnostics() }
-                Text("Logs can include wallpaper titles and display names. Review them before sharing; media files are not included.")
+                Text("Logs use anonymous identifiers instead of wallpaper titles and display names, and hide your user folder. Media files are not included.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

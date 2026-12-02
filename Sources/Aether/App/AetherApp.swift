@@ -28,6 +28,8 @@ struct AetherApp: App {
                 .frame(minWidth: AppLayout.minimumWindowWidth, minHeight: AppLayout.minimumWindowHeight)
                 .task { await PurchaseStore.shared.start() }
                 .task {
+                    AetherIntentBridge.shared.connect(library: library, engine: engine, displays: displays,
+                                                      automation: automation, system: system)
                     if statusItem == nil {
                         statusItem = StatusItemController(preferences: preferences, engine: engine,
                             library: library, displays: displays, system: system, automation: automation)
@@ -37,7 +39,7 @@ struct AetherApp: App {
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
         .commands {
-            WallpaperCommands(library: library, engine: engine, system: system)
+            WallpaperCommands(library: library, engine: engine, system: system, displays: displays, automation: automation)
         }
 
         Settings {
@@ -58,12 +60,24 @@ private struct WallpaperCommands: Commands {
     @ObservedObject var library: WallpaperLibrary
     @ObservedObject var engine: WallpaperEngine
     let system: SystemStateMonitor
+    let displays: DisplayManager
+    let automation: AutomationManager
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
         }
         CommandMenu("Wallpaper") {
+            Button("Next Wallpaper") {
+                automation.skip(.next, library: library, engine: engine, displayManager: displays)
+            }
+            .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+            Button("Previous Wallpaper") {
+                automation.skip(.previous, library: library, engine: engine, displayManager: displays)
+            }
+            .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+            .disabled(engine.history.isEmpty)
+            Divider()
             Button("Refresh Catalog") { Task { await library.refreshCatalog() } }
                 .keyboardShortcut("r")
                 .disabled(library.isRefreshingCatalog)

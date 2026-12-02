@@ -27,26 +27,29 @@ struct WallpaperDetailView: View {
         GeometryReader { geometry in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                ZStack(alignment: .topTrailing) {
-                    WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
-                        .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
-                        .frame(maxHeight: min(220, max(100, geometry.size.height * 0.28)))
-                        .frame(maxWidth: .infinity)
-                        .background(.black)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    Button { library.selection = nil } label: {
-                        Image(systemName: "xmark")
-                            .padding(7)
-                            .background(.ultraThinMaterial, in: Circle())
+                // The black backing, corners and controls belong to the display-shaped box;
+                // centring it afterwards avoids black bars when the panel is wider than the
+                // height cap allows (narrow window or sheet presentation).
+                WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
+                    .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
+                    .background(.black)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(alignment: .topTrailing) {
+                        Button { library.selection = nil } label: {
+                            Image(systemName: "xmark")
+                                .padding(7)
+                                .background(.ultraThinMaterial, in: Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(10)
+                        .help("Close wallpaper details")
+                        .accessibilityLabel("Close wallpaper details")
                     }
-                    .buttonStyle(.plain)
-                    .padding(10)
-                    .help("Close wallpaper details")
-                    .accessibilityLabel("Close wallpaper details")
-                }
-                .overlay(alignment: .topLeading) {
-                    WallpaperDownloadButton(wallpaper: preview, displayID: displayID, scalingMode: scalingMode, crop: crop).padding(10)
-                }
+                    .overlay(alignment: .topLeading) {
+                        WallpaperDownloadButton(wallpaper: preview, displayID: displayID, scalingMode: scalingMode, crop: crop).padding(10)
+                    }
+                    .frame(maxHeight: WallpaperDetailLayout.previewMaxHeight(panelHeight: geometry.size.height))
+                    .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(current.title).font(.title2.bold())
@@ -72,6 +75,14 @@ struct WallpaperDetailView: View {
                 .help(selectedDisplay.map { "Apply to \($0.name) (⌘↩)" } ?? "Choose a display")
                 .disabled(!canApply || selectedDisplay == nil)
 
+                let shownOn = displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == current.id }.map(\.name)
+                if !shownOn.isEmpty {
+                    Label("Showing on \(shownOn.joined(separator: ", "))", systemImage: "checkmark.circle.fill")
+                        .font(.callout)
+                        .foregroundStyle(.green)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 if displays.displays.count > 1 {
                     Button {
                         apply(to: displays.displays)
@@ -83,6 +94,18 @@ struct WallpaperDetailView: View {
                     .keyboardShortcut(.return, modifiers: [.command, .shift])
                     .help("Use this wallpaper on every connected display (⇧⌘↩)")
                     .disabled(!canApply)
+
+                    if current.kind == .staticImage, !current.usesScene {
+                        Button {
+                            span()
+                        } label: {
+                            Label("Span Across Displays", systemImage: "rectangle.split.3x1")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .help("Spread one image across all displays, following their arrangement")
+                        .disabled(!canApply)
+                    }
                 }
 
                 if library.downloadingID == current.id {
@@ -277,11 +300,34 @@ struct WallpaperDetailView: View {
         }
     }
 
+    /// Downloads first if needed, then spreads the image across the display arrangement.
+    private func span() {
+        if current.playableURL != nil {
+            engine.applySpanned(current, displayManager: displays)
+        } else {
+            let item = current
+            downloadTask = Task {
+                if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
+                    engine.applySpanned(downloaded, displayManager: displays)
+                }
+                downloadTask = nil
+            }
+        }
+    }
+
     private func loadDisplayCrop() {
         guard let assignment = engine.assignments[displayID], assignment.wallpaperID == current.id else {
             crop = .center; scalingMode = .fill; return
         }
         crop = assignment.cropPosition ?? .center
         scalingMode = assignment.scalingMode
+    }
+}
+
+
+enum WallpaperDetailLayout {
+    /// Taller previews when the panel has room; never more than ~40% of the panel.
+    static func previewMaxHeight(panelHeight: CGFloat) -> CGFloat {
+        min(340, max(110, panelHeight * 0.38))
     }
 }

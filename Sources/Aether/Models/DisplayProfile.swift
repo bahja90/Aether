@@ -47,6 +47,32 @@ struct DisplayAssignment: Codable, Hashable {
     var scalingMode: WallpaperScalingMode
     var playbackRate: Float
     var cropPosition: CropPosition? = nil
+    /// Part of one still image spread across every display (optional: older data decodes).
+    var spanned: Bool? = nil
+}
+
+/// Maps one image across the macOS display arrangement (aspect fill over the bounding box).
+enum SpanLayout {
+    /// Image-pixel rectangles (top-left origin) that each display should show.
+    static func regions(imageSize: CGSize, screens: [(id: String, frame: CGRect)]) -> [String: CGRect] {
+        guard imageSize.width > 0, imageSize.height > 0, !screens.isEmpty else { return [:] }
+        let bounds = screens.map(\.frame).reduce(CGRect.null) { $0.union($1) }
+        guard bounds.width > 0, bounds.height > 0 else { return [:] }
+        // Points of the arrangement per image pixel, filling the whole bounding box.
+        let scale = max(bounds.width / imageSize.width, bounds.height / imageSize.height)
+        let offsetX = (imageSize.width * scale - bounds.width) / 2
+        let offsetY = (imageSize.height * scale - bounds.height) / 2
+        var result: [String: CGRect] = [:]
+        for screen in screens {
+            // AppKit y grows upward; image rows grow downward.
+            let x = (screen.frame.minX - bounds.minX + offsetX) / scale
+            let y = (bounds.maxY - screen.frame.maxY + offsetY) / scale
+            let rect = CGRect(x: x, y: y, width: screen.frame.width / scale, height: screen.frame.height / scale)
+                .integral.intersection(CGRect(origin: .zero, size: imageSize))
+            if !rect.isEmpty { result[screen.id] = rect }
+        }
+        return result
+    }
 }
 
 

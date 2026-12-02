@@ -78,9 +78,9 @@ enum VideoCompatibility {
         var errorDescription: String? {
             switch self {
             case .decoderUnavailable:
-                "This encoding needs the extended video decoder, which is not included in this build. Export H.264 MP4 and retry. Your original file and current wallpaper are unchanged."
+                String(localized: "This encoding needs the extended video decoder, which is not included in this build. Export H.264 MP4 and retry. Your original file and current wallpaper are unchanged.")
             case .unreadable:
-                "This video could not be converted. It may be damaged, encrypted or contain an unsupported codec. Try an unprotected H.264 MP4 export. Your current wallpaper is unchanged."
+                String(localized: "This video could not be converted. It may be damaged, encrypted or contain an unsupported codec. Try an unprotected H.264 MP4 export. Your current wallpaper is unchanged.")
             }
         }
     }

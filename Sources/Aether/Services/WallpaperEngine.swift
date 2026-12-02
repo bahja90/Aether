@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import ImageIO
 import Combine
 import SwiftUI
 
@@ -21,6 +22,17 @@ final class WallpaperEngine: ObservableObject {
     @Published var pauseOnBattery = true {
         didSet { UserDefaults.standard.set(pauseOnBattery, forKey: batteryKey) }
     }
+    /// Also set personal still images as the real macOS desktop picture (lock screen,
+    /// Mission Control and after Aether quits). Never used for catalog or pack artwork.
+    @Published var syncSystemDesktop = true {
+        didSet { UserDefaults.standard.set(syncSystemDesktop, forKey: "Aether.SyncSystemDesktop") }
+    }
+    /// Give a display connected for the first time the main display's wallpaper.
+    @Published var mirrorToNewDisplays = true {
+        didSet { UserDefaults.standard.set(mirrorToNewDisplays, forKey: mirrorKey) }
+    }
+    /// Displays this Mac has already seen; a display the user cleared is never refilled.
+    private var knownDisplayIDs: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "Aether.KnownDisplays.v1") ?? [])
     @Published var pauseForFullScreenApps = true {
         didSet { UserDefaults.standard.set(pauseForFullScreenApps, forKey: fullScreenKey) }
     }
@@ -36,7 +48,7 @@ final class WallpaperEngine: ObservableObject {
     }
     @Published private(set) var assignments: [String: DisplayAssignment] = [:]
     @Published private(set) var activeWallpaper: Wallpaper?
-    @Published private(set) var status = "Ready"
+    @Published private(set) var status = String(localized: "Ready")
     @Published private(set) var isSuspended = false
     @Published private(set) var suspensionReason: String?
     @Published var isManuallyPaused = false
@@ -73,6 +85,7 @@ final class WallpaperEngine: ObservableObject {
     private let muteKey = "Aether.Muted"
     private let batteryKey = "Aether.PauseOnBattery"
     private let fullScreenKey = "Aether.PauseForFullScreen"
+    private let mirrorKey = "Aether.MirrorToNewDisplays"
 
     init() {
         purchaseObserver = PurchaseStore.shared.$isWatermarkRemoved.sink { [weak self] removed in
@@ -94,6 +107,12 @@ final class WallpaperEngine: ObservableObject {
         }
         if UserDefaults.standard.object(forKey: batteryKey) != nil {
             pauseOnBattery = UserDefaults.standard.bool(forKey: batteryKey)
+        }
+        if UserDefaults.standard.object(forKey: "Aether.SyncSystemDesktop") != nil {
+            syncSystemDesktop = UserDefaults.standard.bool(forKey: "Aether.SyncSystemDesktop")
+        }
+        if UserDefaults.standard.object(forKey: mirrorKey) != nil {
+            mirrorToNewDisplays = UserDefaults.standard.bool(forKey: mirrorKey)
         }
         if UserDefaults.standard.object(forKey: fullScreenKey) != nil {
             pauseForFullScreenApps = UserDefaults.standard.bool(forKey: fullScreenKey)
@@ -147,8 +166,8 @@ final class WallpaperEngine: ObservableObject {
                   view.player.currentItem === item || view.player.items().contains(where: { $0 === item }),
                   let assignment = assignments[displayID] else { continue }
             playbackIssue = PlaybackIssue(wallpaperID: assignment.wallpaperID, displayID: displayID,
-                message: "Video playback failed. Retry or choose another wallpaper.")
-            status = "Video playback failed"
+                message: String(localized: "Video playback failed. Retry or choose another wallpaper."))
+            status = String(localized: "Video playback failed")
         }
     }
 
@@ -159,22 +178,24 @@ final class WallpaperEngine: ObservableObject {
         scalingMode: WallpaperScalingMode,
         displayManager: DisplayManager,
         cropPosition: CropPosition? = nil,
-        recordHistory: Bool = true
+        recordHistory: Bool = true,
+        imageOverride: NSImage? = nil,
+        spanned: Bool = false
     ) -> Bool {
         guard let url = wallpaper.playableURL else {
-            fail("The wallpaper artwork is unavailable", wallpaper: wallpaper, displayID: display.id)
+            fail(String(localized: "The wallpaper artwork is unavailable"), wallpaper: wallpaper, displayID: display.id)
             return false
         }
         guard let screen = displayManager.screen(for: display.id) else {
-            fail("The selected display is no longer connected", wallpaper: wallpaper, displayID: display.id)
+            fail(String(localized: "The selected display is no longer connected"), wallpaper: wallpaper, displayID: display.id)
             return false
         }
         guard FileManager.default.isReadableFile(atPath: url.path) else {
-            fail("The wallpaper file is missing or unreadable", wallpaper: wallpaper, displayID: display.id)
+            fail(String(localized: "The wallpaper file is missing or unreadable"), wallpaper: wallpaper, displayID: display.id)
             return false
         }
-        if wallpaper.kind == .staticImage, NSImage(contentsOf: url) == nil {
-            fail("The image cannot be decoded. Choose another wallpaper.", wallpaper: wallpaper, displayID: display.id)
+        if wallpaper.kind == .staticImage, imageOverride == nil, NSImage(contentsOf: url) == nil {
+            fail(String(localized: "The image cannot be decoded. Choose another wallpaper."), wallpaper: wallpaper, displayID: display.id)
             return false
         }
 
@@ -183,7 +204,7 @@ final class WallpaperEngine: ObservableObject {
         let request = PendingVideoRequest(wallpaperID: wallpaper.id, url: url, mode: scalingMode,
                                           crop: crop, loopStart: wallpaper.loopStart, loopEnd: wallpaper.loopEnd, rate: wallpaper.effectivePlaybackRate)
         // Automation may repeat a request while a decoder is warming up. Do not starve it.
-        if pendingRequests[display.id] == request { return true }
+        if pendingRequests[display.id] == request, !spanned { return true }
         cancelPendingWallpaper(on: display.id)
         let window = makeDesktopWindow(for: screen)
         if wallpaper.usesScene,
@@ -204,7 +225,8 @@ final class WallpaperEngine: ObservableObject {
                 sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: crop
             )
         } else {
-            window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: scalingMode, crop: crop)
+            window.contentView = ImageDesktopView(image: imageOverride ?? NSImage(contentsOf: url),
+                                                  mode: imageOverride == nil ? scalingMode : .fill, crop: imageOverride == nil ? crop : .center)
         }
         if let video = window.contentView as? PlayerDesktopView {
             // A transparent on-screen candidate lets WindowServer attach the video surface.
@@ -221,14 +243,14 @@ final class WallpaperEngine: ObservableObject {
             CATransaction.flush()
             pendingWindows[display.id] = window
             pendingRequests[display.id] = request
-            status = "Preparing video on \(display.name)…"
+            status = String(localized: "Preparing video on \(display.name)…")
             pendingTasks[display.id] = Task { [weak self, weak window, weak video] in
                 for _ in 0..<400 {
                     guard !Task.isCancelled, let self, let window, let video,
                           self.pendingWindows[display.id] === window else { return }
                     if video.player.currentItem?.status == .failed || video.player.status == .failed {
                         self.cancelPendingWallpaper(on: display.id)
-                        self.fail("This video could not be decoded. The previous wallpaper was kept.",
+                        self.fail(String(localized: "This video could not be decoded. The previous wallpaper was kept."),
                                   wallpaper: wallpaper, displayID: display.id)
                         return
                     }
@@ -248,15 +270,39 @@ final class WallpaperEngine: ObservableObject {
                 guard let self, let window, self.pendingWindows[display.id] === window else { return }
                 let detail = video?.readinessDescription ?? "Video view unavailable"
                 self.cancelPendingWallpaper(on: display.id)
-                self.fail("Video did not become ready. The previous wallpaper was kept. Export diagnostics from Settings for details.",
+                self.fail(String(localized: "Video did not become ready. The previous wallpaper was kept. Export diagnostics from Settings for details."),
                           wallpaper: wallpaper, displayID: display.id)
                 Task { await DiagnosticsService.shared.record("Video readiness timeout: " + detail) }
             }
         } else {
             finishApply(wallpaper, window: window, screen: screen, display: display,
-                        scalingMode: scalingMode, crop: crop, recordHistory: recordHistory)
+                        scalingMode: scalingMode, crop: crop, recordHistory: recordHistory, spanned: spanned)
         }
         return true
+    }
+
+    /// One still image spread across every connected display, following their arrangement.
+    @discardableResult
+    func applySpanned(_ wallpaper: Wallpaper, displayManager: DisplayManager, recordHistory: Bool = true) -> Bool {
+        guard wallpaper.kind == .staticImage, !wallpaper.usesScene, let url = wallpaper.playableURL,
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            status = String(localized: "Only still images can span across displays")
+            return false
+        }
+        let screens = displayManager.displays.compactMap { display in
+            displayManager.screen(for: display.id).map { (id: display.id, frame: $0.frame) }
+        }
+        let regions = SpanLayout.regions(imageSize: CGSize(width: image.width, height: image.height), screens: screens)
+        guard regions.count == screens.count, screens.count > 1 else { return false }
+        var applied = 0
+        for display in displayManager.displays {
+            guard let rect = regions[display.id], let slice = image.cropping(to: rect) else { continue }
+            let piece = NSImage(cgImage: slice, size: CGSize(width: slice.width, height: slice.height))
+            if apply(wallpaper, to: display, scalingMode: .fill, displayManager: displayManager,
+                     recordHistory: recordHistory, imageOverride: piece, spanned: true) { applied += 1 }
+        }
+        return applied == regions.count
     }
 
     private func cancelPendingWallpaper(on displayID: String) {
@@ -267,10 +313,14 @@ final class WallpaperEngine: ObservableObject {
 
     private func finishApply(_ wallpaper: Wallpaper, window: NSWindow, screen: NSScreen,
                              display: DisplayProfile, scalingMode: WallpaperScalingMode,
-                             crop: CropPosition, recordHistory: Bool) {
+                             crop: CropPosition, recordHistory: Bool, spanned: Bool = false) {
         window.isOpaque = true
         window.backgroundColor = .black
         let previousAssignment = assignments[display.id]
+        if !spanned, previousAssignment?.spanned == true {
+            // Replacing one slice ends the panorama; the other displays keep their slice for now.
+            for id in assignments.keys where assignments[id]?.spanned == true { assignments[id]?.spanned = nil }
+        }
         closeRetiringWindow(on: display.id)
         let previousWindow = desktopWindows[display.id]
         installWatermark(for: wallpaper, in: window, screen: screen, displayID: display.id)
@@ -308,7 +358,8 @@ final class WallpaperEngine: ObservableObject {
             wallpaperID: wallpaper.id,
             scalingMode: scalingMode,
             playbackRate: wallpaper.effectivePlaybackRate,
-            cropPosition: crop
+            cropPosition: crop,
+            spanned: spanned ? true : nil
         )
         activeWallpaper = wallpaper
         if recordHistory, let previousAssignment,
@@ -317,21 +368,27 @@ final class WallpaperEngine: ObservableObject {
             saveHistory()
         }
         saveAssignments()
-        status = "Applied to \(display.name)"
+        if syncSystemDesktop, !spanned, SystemDesktopSync.isEligible(wallpaper), let url = wallpaper.playableURL {
+            SystemDesktopSync.apply(url, to: screen, mode: scalingMode)
+        }
+        status = String(localized: "Applied to \(display.name)")
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
-        Task { await DiagnosticsService.shared.record("Applied \(wallpaper.title) to \(display.name) using \(scalingMode.rawValue)") }
+        let event = "Applied \(DiagnosticsService.token(wallpaper.id.uuidString, kind: "wallpaper")) to \(DiagnosticsService.token(display.id, kind: "display")) using \(scalingMode.rawValue)"
+        Task { await DiagnosticsService.shared.record(event) }
 
     }
 
-    func restore(_ entry: WallpaperHistoryEntry, library: WallpaperLibrary, displayManager: DisplayManager) {
+    func restore(_ entry: WallpaperHistoryEntry, library: WallpaperLibrary, displayManager: DisplayManager,
+                 recordHistory: Bool = true) {
         guard var wallpaper = library.wallpaper(id: entry.assignment.wallpaperID),
               let display = displayManager.profile(for: entry.assignment.displayID) else {
-            status = "History item unavailable: reconnect its display or restore its media file."
+            status = String(localized: "History item unavailable: reconnect its display or restore its media file.")
             return
         }
         wallpaper.playbackRate = Wallpaper.safePlaybackRate(entry.assignment.playbackRate)
         if apply(wallpaper, to: display, scalingMode: entry.assignment.scalingMode,
-                 displayManager: displayManager, cropPosition: entry.assignment.cropPosition) {
+                 displayManager: displayManager, cropPosition: entry.assignment.cropPosition,
+                 recordHistory: recordHistory) {
             history.removeAll { $0.id == entry.id }
             saveHistory()
         }
@@ -365,18 +422,29 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func restoreAssignments(library: WallpaperLibrary, displayManager: DisplayManager) {
+        // Displays present at launch count as seen, so only later connections are mirrored.
+        defer {
+            knownDisplayIDs.formUnion(displayManager.displays.map(\.id))
+            UserDefaults.standard.set(Array(knownDisplayIDs).sorted(), forKey: "Aether.KnownDisplays.v1")
+        }
         migrateDisplayIDs(displayManager)
+        var spannedWallpaper: Wallpaper?
         for assignment in Array(assignments.values) {
             guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }) else { continue }
+            if assignment.spanned == true {
+                spannedWallpaper = spannedWallpaper ?? library.wallpaper(id: assignment.wallpaperID)
+                continue
+            }
             guard var wallpaper = library.wallpaper(id: assignment.wallpaperID) else {
                 playbackIssue = PlaybackIssue(wallpaperID: assignment.wallpaperID, displayID: display.id,
-                    message: "A saved wallpaper is no longer in your library. Choose another wallpaper.")
-                status = "Saved wallpaper unavailable"
+                    message: String(localized: "A saved wallpaper is no longer in your library. Choose another wallpaper."))
+                status = String(localized: "Saved wallpaper unavailable")
                 continue
             }
             wallpaper.playbackRate = Wallpaper.safePlaybackRate(assignment.playbackRate)
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
+        if let spannedWallpaper { applySpanned(spannedWallpaper, displayManager: displayManager, recordHistory: false) }
     }
 
     func reconcileDisplays(library: WallpaperLibrary, displayManager: DisplayManager) {
@@ -392,13 +460,31 @@ final class WallpaperEngine: ObservableObject {
             removeWallpaper(from: displayID, preservingAssignment: true)
         }
         for assignment in Array(assignments.values)
-        where connected.contains(assignment.displayID) && desktopWindows[assignment.displayID] == nil && pendingWindows[assignment.displayID] == nil {
+        where connected.contains(assignment.displayID) && desktopWindows[assignment.displayID] == nil
+            && pendingWindows[assignment.displayID] == nil && assignment.spanned != true {
             guard let display = displayManager.displays.first(where: { $0.id == assignment.displayID }),
                   var wallpaper = library.wallpaper(id: assignment.wallpaperID),
                   wallpaper.playableURL != nil else { continue }
             wallpaper.playbackRate = Wallpaper.safePlaybackRate(assignment.playbackRate)
             apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager, recordHistory: false)
         }
+        let mainID = displayManager.displays.first(where: \.isMain)?.id
+        for target in NewDisplayPolicy.mirrorTargets(connected: displayManager.displays.map(\.id), known: knownDisplayIDs,
+                                                      assigned: Set(assignments.keys), mainID: mainID,
+                                                      enabled: mirrorToNewDisplays) {
+            guard let source = mainID.flatMap({ assignments[$0] }) ?? assignments.values.first,
+                  let display = displayManager.profile(for: target),
+                  var wallpaper = library.wallpaper(id: source.wallpaperID), wallpaper.playableURL != nil else { continue }
+            wallpaper.playbackRate = Wallpaper.safePlaybackRate(source.playbackRate)
+            apply(wallpaper, to: display, scalingMode: source.scalingMode, displayManager: displayManager, recordHistory: false)
+        }
+        // A changed arrangement needs new slices for a spanned image.
+        if let spanned = assignments.values.first(where: { $0.spanned == true }),
+           let wallpaper = library.wallpaper(id: spanned.wallpaperID), displayManager.displays.count > 1 {
+            applySpanned(wallpaper, displayManager: displayManager, recordHistory: false)
+        }
+        knownDisplayIDs.formUnion(connected)
+        UserDefaults.standard.set(Array(knownDisplayIDs).sorted(), forKey: "Aether.KnownDisplays.v1")
     }
 
     func updatePlaybackPolicy(system: SystemStateMonitor) {
@@ -424,7 +510,7 @@ final class WallpaperEngine: ObservableObject {
                 view.playback.setPlaying(true)
             }
         }
-        status = reason.map { "Paused for \($0)" } ?? "Playing"
+        status = reason.map { String(localized: "Paused for \($0)") } ?? String(localized: "Playing")
         Task { await DiagnosticsService.shared.record(status) }
     }
 
@@ -437,7 +523,7 @@ final class WallpaperEngine: ObservableObject {
         playbackIssue = nil
         activeWallpaper = nil
         saveAssignments()
-        status = "Wallpaper stopped"
+        status = String(localized: "Wallpaper stopped")
     }
 
     func removeAssignments(for wallpaperID: UUID) {
@@ -637,3 +723,39 @@ private final class ImageDesktopView: NSView {
     }
 }
 
+
+
+enum NewDisplayPolicy {
+    /// Displays that should receive the main display's wallpaper: connected now, never seen
+    /// before, without an assignment, while at least one display already has a wallpaper.
+    static func mirrorTargets(connected: [String], known: Set<String>, assigned: Set<String>,
+                              mainID: String?, enabled: Bool) -> [String] {
+        guard enabled, !assigned.isEmpty, !known.isEmpty else { return [] }
+        return connected.filter { !known.contains($0) && !assigned.contains($0) }
+    }
+}
+
+
+enum SystemDesktopSync {
+    /// Only the user's own still images: catalog and pack artwork carry the support
+    /// watermark and may not leave Aether's protected storage.
+    static func isEligible(_ wallpaper: Wallpaper) -> Bool {
+        wallpaper.kind == .staticImage && wallpaper.remoteAsset == nil && wallpaper.sourceURL != nil
+            && !wallpaper.requiresWatermark && !wallpaper.usesScene
+    }
+
+    static func options(for mode: WallpaperScalingMode) -> [NSWorkspace.DesktopImageOptionKey: Any] {
+        switch mode {
+        case .fit:
+            [.imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue, .allowClipping: false,
+             .fillColor: NSColor.black]
+        case .fill:
+            [.imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue, .allowClipping: true]
+        }
+    }
+
+    static func apply(_ url: URL, to screen: NSScreen, mode: WallpaperScalingMode) {
+        do { try NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: options(for: mode)) }
+        catch { Task { await DiagnosticsService.shared.record("macOS desktop picture sync failed: \(error.localizedDescription)") } }
+    }
+}

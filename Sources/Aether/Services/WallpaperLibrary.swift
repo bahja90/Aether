@@ -379,7 +379,8 @@ final class WallpaperLibrary: ObservableObject {
         if selection?.id == wallpaper.id { selection = nil }
         if previewedWallpaper?.id == wallpaper.id { previewedWallpaper = wallpapers.first }
         save()
-        Task { await DiagnosticsService.shared.record("Deleted imported wallpaper \(wallpaper.title)") }
+        let event = "Deleted imported wallpaper \(DiagnosticsService.token(wallpaper.id.uuidString, kind: "wallpaper"))"
+        Task { await DiagnosticsService.shared.record(event) }
     }
 
     func select(_ wallpaper: Wallpaper) {
@@ -634,8 +635,8 @@ private enum ImportFailure: LocalizedError {
     case notLibraryOwned
     var errorDescription: String? {
         switch self {
-        case .unsupportedFormat: "Aether cannot import this file format yet."
-        case .notLibraryOwned: "Aether will not move a file outside its own wallpaper library to Trash. Your source file was preserved."
+        case .unsupportedFormat: String(localized: "Aether cannot import this file format yet.")
+        case .notLibraryOwned: String(localized: "Aether will not move a file outside its own wallpaper library to Trash. Your source file was preserved.")
         }
     }
 }

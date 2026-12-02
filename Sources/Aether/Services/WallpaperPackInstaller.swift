@@ -12,13 +12,13 @@ private final class HTTPSRedirectPolicy: NSObject, URLSessionTaskDelegate, @unch
 @MainActor
 final class WallpaperPackInstaller: ObservableObject {
     @Published private(set) var installing = false
-    @Published private(set) var status = "Choose a publisher’s pack manifest to review it before downloading."
+    @Published private(set) var status = String(localized: "Choose a publisher’s pack manifest to review it before downloading.")
     @Published private(set) var completed = false
 
     func reviewNewPack() {
         guard !installing else { return }
         completed = false
-        status = "Review the pack’s publisher, license and files before downloading."
+        status = String(localized: "Review the pack’s publisher, license and files before downloading.")
     }
 
     func install(_ pack: WallpaperPack, library: WallpaperLibrary) async {
@@ -30,23 +30,24 @@ final class WallpaperPackInstaller: ObservableObject {
             try pack.validate()
             for (index, asset) in pack.assets.enumerated() {
                 try Task.checkCancellation()
-                status = "Downloading \(index + 1) of \(pack.assets.count): \(asset.title)"
+                status = String(localized: "Downloading \(index + 1) of \(pack.assets.count): \(asset.title)")
                 let file = try await Self.download(asset)
                 defer { try? FileManager.default.removeItem(at: file) }
                 try Task.checkCancellation()
                 guard let item = await library.importWallpaper(from: file, contentOrigin: .downloadedPack) else {
-                    status = "Import failed after \(imported) files: \(library.importError ?? "unreadable media"). Successfully imported files were kept."
+                    let reason = library.importError ?? String(localized: "unreadable media")
+                    status = String(localized: "Import failed after \(imported) files: \(reason). Successfully imported files were kept.")
                     return
                 }
                 library.setImportMetadata(item, title: asset.title, collection: pack.title, category: asset.category)
                 imported += 1
             }
-            status = "Installed \(imported) wallpapers from \(pack.title)."
+            status = String(localized: "Installed \(imported) wallpapers from \(pack.title).")
             completed = true
         } catch is CancellationError {
-            status = "Download cancelled. \(imported) previously imported files were kept."
+            status = String(localized: "Download cancelled. \(imported) previously imported files were kept.")
         } catch {
-            status = "\(error.localizedDescription) \(imported) previously imported files were kept."
+            status = error.localizedDescription + " " + String(localized: "\(imported) previously imported files were kept.")
         }
     }
 

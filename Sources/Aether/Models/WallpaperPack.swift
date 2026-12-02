@@ -21,7 +21,7 @@ struct WallpaperPack: Codable, Sendable {
     static func isRemoteHTTPS(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https", url.user == nil, url.password == nil,
               let host = url.host?.lowercased(), !host.isEmpty else { return false }
-        return host != "localhost" && !host.hasSuffix(".local") && host != "127.0.0.1" && host != "::1"
+        return !NetworkAddressPolicy.isLocalOrPrivate(host: host)
     }
 
 }
@@ -52,9 +52,54 @@ enum PackFailure: LocalizedError {
     case invalidManifest, invalidResponse, integrityMismatch
     var errorDescription: String? {
         switch self {
-        case .invalidManifest: "This pack manifest is invalid, too large or uses unsupported URLs/files."
-        case .invalidResponse: "The wallpaper server returned an invalid response."
-        case .integrityMismatch: "Downloaded media does not match its declared size or SHA-256 checksum. Nothing from this file was imported."
+        case .invalidManifest: String(localized: "This pack manifest is invalid, too large or uses unsupported URLs/files.")
+        case .invalidResponse: String(localized: "The wallpaper server returned an invalid response.")
+        case .integrityMismatch: String(localized: "Downloaded media does not match its declared size or SHA-256 checksum. Nothing from this file was imported.")
         }
+    }
+}
+
+
+/// Pack downloads may only reach public internet hosts: no loopback, link-local,
+/// private (RFC 1918 / ULA), carrier-grade NAT, multicast, or local-only names.
+/// Name-based checks cannot stop DNS rebinding; packs are also size- and hash-verified.
+enum NetworkAddressPolicy {
+    static func isLocalOrPrivate(host rawHost: String) -> Bool {
+        var host = rawHost.lowercased()
+        if host.hasPrefix("[") && host.hasSuffix("]") { host = String(host.dropFirst().dropLast()) }
+        if host.hasSuffix(".") { host.removeLast() }
+        guard !host.isEmpty else { return true }
+        let localSuffixes = [".local", ".localhost", ".internal", ".lan", ".home", ".home.arpa", ".intranet", ".corp"]
+        if host == "localhost" || localSuffixes.contains(where: { host.hasSuffix($0) }) { return true }
+        if let v4 = ipv4(host) { return isPrivate(v4) }
+        if host.contains(":") { return isPrivateIPv6(host) }
+        return !host.contains(".")  // single-label names resolve on the local network
+    }
+
+    private static func ipv4(_ host: String) -> [Int]? {
+        let parts = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 4 else { return nil }
+        let octets = parts.compactMap { Int($0) }
+        guard octets.count == 4, octets.allSatisfy({ (0...255).contains($0) }) else { return nil }
+        return octets
+    }
+
+    private static func isPrivate(_ o: [Int]) -> Bool {
+        switch (o[0], o[1]) {
+        case (0, _), (10, _), (127, _), (169, 254), (192, 168), (255, _): return true
+        case (172, 16...31), (100, 64...127): return true
+        case (224...239, _): return true
+        default: return false
+        }
+    }
+
+    private static func isPrivateIPv6(_ host: String) -> Bool {
+        if host == "::" || host == "::1" { return true }
+        if host.hasPrefix("::ffff:") { return ipv4(String(host.dropFirst(7))).map(isPrivate) ?? true }
+        let first = host.split(separator: ":").first.map(String.init) ?? ""
+        guard let value = Int(first, radix: 16) else { return true }
+        return (value & 0xfe00) == 0xfc00      // fc00::/7 unique local
+            || (value & 0xffc0) == 0xfe80      // fe80::/10 link-local
+            || (value & 0xff00) == 0xff00      // ff00::/8 multicast
     }
 }
