@@ -47,7 +47,7 @@ final class HotKeyManager: ObservableObject {
     private var eventHandler: EventHandlerRef?
     private static let enabledKey = "Aether.GlobalHotKeys.Enabled"
     private static let shortcutsKey = "Aether.GlobalHotKeys.v1"
-    private static let signature: OSType = 0x41455448 // "AETH"
+    nonisolated private static let signature: OSType = 0x41455448 // "AETH"
 
     private init() {
         isEnabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
@@ -113,7 +113,7 @@ final class HotKeyManager: ObservableObject {
 
     // MARK: Conversion helpers (pure, tested)
 
-    static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
+    nonisolated static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
         var value: UInt32 = 0
         if flags.contains(.command) { value |= UInt32(cmdKey) }
         if flags.contains(.option) { value |= UInt32(optionKey) }
@@ -123,11 +123,11 @@ final class HotKeyManager: ObservableObject {
     }
 
     /// A global shortcut needs ⌘, ⌥ or ⌃ so it never swallows ordinary typing.
-    static func isAcceptable(_ carbonModifiers: UInt32) -> Bool {
+    nonisolated static func isAcceptable(_ carbonModifiers: UInt32) -> Bool {
         carbonModifiers & UInt32(cmdKey | optionKey | controlKey) != 0
     }
 
-    static func symbols(_ modifiers: UInt32) -> String {
+    nonisolated static func symbols(_ modifiers: UInt32) -> String {
         var text = ""
         if modifiers & UInt32(controlKey) != 0 { text += "⌃" }
         if modifiers & UInt32(optionKey) != 0 { text += "⌥" }
@@ -136,7 +136,7 @@ final class HotKeyManager: ObservableObject {
         return text
     }
 
-    static func keyLabel(keyCode: UInt16, characters: String?) -> String {
+    nonisolated static func keyLabel(keyCode: UInt16, characters: String?) -> String {
         switch Int(keyCode) {
         case kVK_LeftArrow: "←"
         case kVK_RightArrow: "→"
