@@ -23,7 +23,7 @@ The original Mac copy came from a ZIP and cannot use git pull unless you subsequ
 2. Open **AetherEngine.xcodeproj**, not Package.swift.
 3. Select target **AetherEngine > Signing & Capabilities**.
 4. Select **Momin Abidelrahman**, the team owning App Store Connect app 6832689357. Keep automatic signing enabled.
-5. Confirm **Bundle ID com.bahja90.aether**, **Version 0.43**, **Build 33**. Increase the build number if 33 has already been uploaded.
+5. Confirm **Bundle ID com.bahja90.aether**, the **Version** in `VERSION` and the **Build** in `CURRENT_PROJECT_VERSION` (0.54 / 46 at the time of writing). Increase the build number if it has already been uploaded.
 6. Run the app. **Settings > General > Purchase** contains Remove Watermark and Restore Purchases.
 7. Once product setup below is complete, choose **Product > Archive > Distribute App > App Store Connect > Upload**.
 
@@ -45,9 +45,9 @@ The repository does not create or activate the real App Store Connect product or
 
 ## 3. Test through TestFlight
 
-1. Upload the signed **0.43 (33)** archive and wait for Apple processing.
-2. Open **TestFlight > macOS**, select build 33, and complete any export-compliance questions based on this build's actual implementation.
-3. Add build 33 to your internal testing group, then explicitly select the team members who should receive invitations. Install Apple's TestFlight app on the Mac and accept the invitation.
+1. Upload the signed archive for the current version/build and wait for Apple processing.
+2. Open **TestFlight > macOS**, select the new build, and complete any export-compliance questions based on this build's actual implementation.
+3. Add the build to your internal testing group, then explicitly select the team members who should receive invitations. Install Apple's TestFlight app on the Mac and accept the invitation.
 4. Install the new build from TestFlight; an old build will not gain these features automatically.
 5. TestFlight purchases use Apple's sandbox and do not incur real charges. A test purchase does not grant a production entitlement when the app later ships.
 6. For external testers, complete Test Information, What to Test, beta-review contact details and beta-review requirements before invitations/public testing.

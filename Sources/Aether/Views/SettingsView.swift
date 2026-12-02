@@ -197,11 +197,11 @@ struct SettingsView: View {
                 }
             }
             Section("Privacy") {
-                Text("Your library, preferences and diagnostics stay on this Mac. Aether Engine has no analytics or app account service. Purchases and purchase restoration use Apple's App Store. Requested update checks and pack downloads contact their respective hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
+                Text("Your library, preferences and diagnostics stay on this Mac. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
                     .foregroundStyle(.secondary)
             }
             Section("Quick Guide") {
-                Text("⌘O  Import wallpapers\n⌘F  Search the gallery\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
+                Text("⌘O  Import wallpapers\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favorite\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
                     .font(.callout).textSelection(.enabled)
                 Text("Right-click an imported wallpaper to rename it, reveal its file or move Aether Engine’s copy to Trash. Closing the window keeps playback running; click the Dock icon to return.")
                     .font(.caption).foregroundStyle(.secondary)
