@@ -61,6 +61,9 @@ actor DepthMapService {
     }
 
     static func cacheKey(for url: URL) -> String? {
+        // URLs cache resource values; a replaced file must produce a new key.
+        var url = url
+        url.removeAllCachedResourceValues()
         guard let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]) else { return nil }
         let identity = "\(cacheVersion)|\(url.standardizedFileURL.path)|\(values.fileSize ?? 0)|\(values.contentModificationDate?.timeIntervalSince1970 ?? 0)"
         return SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
