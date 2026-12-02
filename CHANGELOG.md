@@ -5,7 +5,7 @@
   - Cursor trail: a glowing ribbon with sparks follows the pointer where the wallpaper is visible (Aurora, Ember, Frost, Moonlight). Reading the pointer position needs no permission.
   - Desktop clock (off by default): four styles (Thin, Bold Aurora, Rounded, Editorial), six positions, size, seconds and date. It follows the Mac's language and 12/24-hour setting, keeps clear of the menu bar, notch and Dock, and with depth on the main subject can overlap it.
 - Living stills render only when something changes (pointer, clock, animated layer), so a resting desktop costs almost nothing. Everything pauses with the existing pause rules and Reduce Motion. Spanned stills keep the plain image path.
-- What's New updated for 0.57; new strings in German and Arabic.
+- What's New updated for 0.57; "Full release notes" and the new Help → Release Notes open aetherart.app/changelog.html at this version. New strings in German and Arabic.
 - New Release057Tests.
 
 # 0.56 (48) — Try, undo, community and shortcuts everywhere

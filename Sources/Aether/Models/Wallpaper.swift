@@ -337,4 +337,9 @@ enum AetherLinks {
     static let submitArt = URL(string: "https://aetherart.app/submit.html")!
     static let website = URL(string: "https://aetherart.app")!
     static let support = URL(string: "https://aetherart.app/support.html")!
+    /// Release notes for every version; the fragment jumps to one version (`#v0.57`).
+    static func releaseNotes(for version: String) -> URL {
+        let safe = version.filter { $0.isNumber || $0 == "." }
+        return URL(string: "https://aetherart.app/changelog.html" + (safe.isEmpty ? "" : "#v\(safe)"))!
+    }
 }

@@ -96,6 +96,7 @@ private struct WallpaperCommands: Commands {
             }
             Divider()
             Button("Submit Your Art…") { NSWorkspace.shared.open(AetherLinks.submitArt) }
+            Button("Release Notes") { NSWorkspace.shared.open(AetherLinks.releaseNotes(for: WhatsNew.currentVersion)) }
             Button("Aether Support") { NSWorkspace.shared.open(AetherLinks.support) }
         }
         CommandMenu("Wallpaper") {

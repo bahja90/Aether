@@ -152,6 +152,12 @@ final class Release057Tests: XCTestCase {
         }
     }
 
+    func testReleaseNotesLinkOpensTheVersionEntry() {
+        XCTAssertEqual(AetherLinks.releaseNotes(for: "0.57").absoluteString, "https://aetherart.app/changelog.html#v0.57")
+        XCTAssertEqual(AetherLinks.releaseNotes(for: "").absoluteString, "https://aetherart.app/changelog.html")
+        XCTAssertEqual(AetherLinks.releaseNotes(for: "0.57 <x>").absoluteString, "https://aetherart.app/changelog.html#v0.57")
+    }
+
     // MARK: Depth maps
     func testDepthNormalizationIgnoresOutliersAndRejectsFlatOrBrokenInput() throws {
         var values = (0..<100).map { Float($0) }

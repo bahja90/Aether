@@ -29,7 +29,7 @@ struct WhatsNewView: View {
                 }
             }
             HStack {
-                Link("Full release notes", destination: AetherLinks.website)
+                Link("Full release notes", destination: AetherLinks.releaseNotes(for: WhatsNew.currentVersion))
                 Spacer()
                 Button("Continue", action: dismiss).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
             }
