@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 actor DiagnosticsService {
     static let shared = DiagnosticsService()
@@ -30,7 +31,19 @@ actor DiagnosticsService {
     }
 
     func exportText() -> String {
-        (try? String(contentsOf: logURL, encoding: .utf8)) ?? "No diagnostic events recorded."
+        Self.redactPaths((try? String(contentsOf: logURL, encoding: .utf8)) ?? "No diagnostic events recorded.")
+    }
+
+    /// Stable, non-reversible short token so logs can correlate events without
+    /// recording wallpaper titles (personal file names) or display names.
+    nonisolated static func token(_ value: String, kind: String) -> String {
+        let digest = SHA256.hash(data: Data((kind + ":" + value).utf8))
+        return kind + "#" + digest.prefix(3).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Replace the user's home folder in any path with "~".
+    nonisolated static func redactPaths(_ text: String) -> String {
+        text.replacingOccurrences(of: #"/Users/[^/\s]+"#, with: "~", options: .regularExpression)
     }
 
     private func trimIfNeeded() {

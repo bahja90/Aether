@@ -26,7 +26,7 @@ final class AudioReactiveMonitor: ObservableObject {
     static let shared = AudioReactiveMonitor()
     @Published private(set) var active = false
     @Published private(set) var requesting = false
-    @Published private(set) var status = "Microphone input is off"
+    @Published private(set) var status = String(localized: "Microphone input is off")
     private var engine: AVAudioEngine?
     private var generation = 0
 
@@ -37,11 +37,11 @@ final class AudioReactiveMonitor: ObservableObject {
         defer { requesting = false }
         let allowed = await AVCaptureDevice.requestAccess(for: .audio)
         guard generation == requestGeneration else { return }
-        guard allowed else { status = "Microphone access denied. You can change it in macOS Privacy & Security."; return }
+        guard allowed else { status = String(localized: "Microphone access denied. You can change it in macOS Privacy & Security."); return }
         let engine = AVAudioEngine()
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else { status = "No microphone input is available"; return }
+        guard format.sampleRate > 0, format.channelCount > 0 else { status = String(localized: "No microphone input is available"); return }
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             guard let channel = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
             var energy: Float = 0
@@ -54,10 +54,10 @@ final class AudioReactiveMonitor: ObservableObject {
             try engine.start()
             self.engine = engine
             active = true
-            status = "Microphone drives audio-reactive scene layers"
+            status = String(localized: "Microphone drives audio-reactive scene layers")
         } catch {
             input.removeTap(onBus: 0)
-            status = "Audio input could not start: \(error.localizedDescription)"
+            status = String(localized: "Audio input could not start: \(error.localizedDescription)")
         }
     }
 
@@ -67,6 +67,6 @@ final class AudioReactiveMonitor: ObservableObject {
         engine = nil
         active = false
         AudioLevelBus.shared.level = 0
-        status = "Microphone input is off"
+        status = String(localized: "Microphone input is off")
     }
 }

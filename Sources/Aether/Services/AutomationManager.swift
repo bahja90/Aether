@@ -141,6 +141,40 @@ final class AutomationManager: ObservableObject {
         applyNext(in: playlist, library: library, engine: engine, displayManager: displayManager)
     }
 
+    enum SkipDirection { case next, previous }
+
+    /// Next/previous for the menu bar, shortcuts and Apple Shortcuts. Next advances the active
+    /// playlist; without one it cycles favorites, then all downloaded wallpapers. Previous walks
+    /// back through the display's wallpaper history.
+    @discardableResult
+    func skip(_ direction: SkipDirection, library: WallpaperLibrary, engine: WallpaperEngine,
+              displayManager: DisplayManager) -> Bool {
+        let playlist = activePlaylistID.flatMap { id in playlists.first { $0.id == id } }
+        let display = playlist?.displayID.flatMap(displayManager.profile(for:))
+            ?? displayManager.displays.first { engine.assignments[$0.id] != nil }
+            ?? displayManager.displays.first
+        guard let display else { return false }
+        switch direction {
+        case .previous:
+            guard let entry = engine.history.first(where: { $0.assignment.displayID == display.id }) else { return false }
+            engine.restore(entry, library: library, displayManager: displayManager, recordHistory: false)
+            return true
+        case .next:
+            if let playlist {
+                applyNext(in: playlist, library: library, engine: engine, displayManager: displayManager)
+                return true
+            }
+            let playable = library.wallpapers.filter { $0.playableURL != nil }
+            let favorites = playable.filter(\.isFavorite)
+            let pool = favorites.count > 1 ? favorites : playable
+            guard let next = WallpaperCycle.next(after: engine.assignments[display.id]?.wallpaperID, in: pool.map(\.id)),
+                  let wallpaper = library.wallpaper(id: next) else { return false }
+            return engine.apply(wallpaper, to: display,
+                                scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill,
+                                displayManager: displayManager)
+        }
+    }
+
     private func migrateDisplayIDs(_ displays: DisplayManager) {
         var changed = false
         if let id = dayNight.displayID, let display = displays.profile(for: id), id != display.id {
@@ -286,3 +320,13 @@ private extension DateFormatter {
     }()
 }
 
+
+
+enum WallpaperCycle {
+    /// The item after `current`, wrapping around; the first item when `current` is absent.
+    static func next(after current: UUID?, in ids: [UUID]) -> UUID? {
+        guard !ids.isEmpty else { return nil }
+        guard let current, let index = ids.firstIndex(of: current) else { return ids.first }
+        return ids[(index + 1) % ids.count]
+    }
+}

@@ -4,5 +4,6 @@
   "minimumSystemVersion": "14.0",
   "downloadURL": "https://example.com/Aether-0.43-arm64.zip",
   "releaseNotesURL": "https://example.com/aether/releases/0.43",
-  "sha256": "REPLACE_WITH_RELEASE_ARTIFACT_SHA256"
+  "sha256": "REPLACE_WITH_RELEASE_ARTIFACT_SHA256",
+  "signature": "REPLACE_BY_RUNNING_Packaging/sign-update-manifest.py"
 }

@@ -97,8 +97,8 @@ struct ProtectedCatalogCache: Sendable {
         case encryption, keychain(OSStatus)
         var errorDescription: String? {
             switch self {
-            case .encryption: "Aether could not protect this download. Please retry."
-            case .keychain(let status): "Aether cannot unlock its protected wallpaper cache (Keychain \(status)). Unlock your login keychain and retry."
+            case .encryption: String(localized: "Aether could not protect this download. Please retry.")
+            case .keychain(let status): String(localized: "Aether cannot unlock its protected wallpaper cache (Keychain \(status)). Unlock your login keychain and retry.")
             }
         }
     }

@@ -43,39 +43,50 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let summary = NSMenuItem(title: engine.suspensionReason.map { "Paused for \($0)" } ?? engine.status,
+        let summary = NSMenuItem(title: engine.suspensionReason.map { String(localized: "Paused for \($0)") } ?? engine.status,
                                  action: nil, keyEquivalent: "")
         menu.addItem(summary)
+        // What runs where, so multi-display users can verify every screen at a glance.
+        for display in displays.displays {
+            let title = engine.assignments[display.id].flatMap { library.wallpaper(id: $0.wallpaperID)?.title }
+                ?? String(localized: "No wallpaper")
+            let row = NSMenuItem(title: "\(display.name): \(title)", action: nil, keyEquivalent: "")
+            row.image = NSImage(systemSymbolName: display.isMain ? "menubar.rectangle" : "display", accessibilityDescription: nil)
+            row.isEnabled = false
+            menu.addItem(row)
+        }
         menu.addItem(.separator())
-        add("Open Aether Engine", to: menu, action: #selector(openApp))
-        add(engine.isManuallyPaused ? "Resume Animation" : "Pause Animation", to: menu,
+        add(String(localized: "Open Aether Engine"), to: menu, action: #selector(openApp))
+        add(String(localized: "Next Wallpaper"), to: menu, action: #selector(nextWallpaper))
+        add(String(localized: "Previous Wallpaper"), to: menu, action: #selector(previousWallpaper), enabled: !engine.history.isEmpty)
+        add(engine.isManuallyPaused ? String(localized: "Resume Animation") : String(localized: "Pause Animation"), to: menu,
             action: #selector(togglePause), enabled: !engine.assignments.isEmpty)
         let wallpapers = NSMenu()
         for wallpaper in library.wallpapers where wallpaper.playableURL != nil {
             let row = add(wallpaper.title, to: wallpapers, action: #selector(applyWallpaper(_:)))
             row.representedObject = wallpaper.id.uuidString
         }
-        let parent = NSMenuItem(title: "Apply Wallpaper", action: nil, keyEquivalent: "")
+        let parent = NSMenuItem(title: String(localized: "Apply to All Displays"), action: nil, keyEquivalent: "")
         parent.submenu = wallpapers; menu.addItem(parent)
         let playlists = NSMenu()
         for playlist in automation.playlists {
             let row = add(playlist.name, to: playlists, action: #selector(startPlaylist(_:)))
             row.representedObject = playlist.id.uuidString
         }
-        add("Stop Playlist", to: playlists, action: #selector(stopPlaylist))
-        let playlistParent = NSMenuItem(title: "Playlist", action: nil, keyEquivalent: "")
+        add(String(localized: "Stop Playlist"), to: playlists, action: #selector(stopPlaylist))
+        let playlistParent = NSMenuItem(title: String(localized: "Playlist"), action: nil, keyEquivalent: "")
         playlistParent.submenu = playlists; menu.addItem(playlistParent)
         let quality = NSMenu()
         for mode in PerformanceMode.allCases {
-            let row = add(mode.rawValue, to: quality, action: #selector(setQuality(_:)))
+            let row = add(String(localized: String.LocalizationValue(mode.rawValue)), to: quality, action: #selector(setQuality(_:)))
             row.representedObject = mode.rawValue
             row.state = engine.performanceMode == mode ? .on : .off
         }
-        let qualityParent = NSMenuItem(title: "Quality", action: nil, keyEquivalent: "")
+        let qualityParent = NSMenuItem(title: String(localized: "Quality"), action: nil, keyEquivalent: "")
         qualityParent.submenu = quality; menu.addItem(qualityParent)
-        add("Stop All Wallpapers", to: menu, action: #selector(stopAll), enabled: !engine.assignments.isEmpty)
+        add(String(localized: "Stop All Wallpapers"), to: menu, action: #selector(stopAll), enabled: !engine.assignments.isEmpty)
         menu.addItem(.separator())
-        add("Quit Aether Engine", to: menu, action: #selector(quit))
+        add(String(localized: "Quit Aether Engine"), to: menu, action: #selector(quit))
     }
 
     @discardableResult
@@ -102,8 +113,17 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
     @objc private func applyWallpaper(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let id = UUID(uuidString: raw),
-              let wallpaper = library.wallpaper(id: id), let display = displays.displays.first else { return }
-        engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays)
+              let wallpaper = library.wallpaper(id: id) else { return }
+        for display in displays.displays {
+            engine.apply(wallpaper, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill,
+                         displayManager: displays)
+        }
+    }
+    @objc private func nextWallpaper() {
+        automation.skip(.next, library: library, engine: engine, displayManager: displays)
+    }
+    @objc private func previousWallpaper() {
+        automation.skip(.previous, library: library, engine: engine, displayManager: displays)
     }
     @objc private func startPlaylist(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let id = UUID(uuidString: raw),

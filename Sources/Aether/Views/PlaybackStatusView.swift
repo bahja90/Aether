@@ -6,7 +6,11 @@ struct PlaybackStatusView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var system: SystemStateMonitor
+    /// App Store screenshots show the footer as a customer sees it: collapsed, without the
+    /// CI runner's own Reduce Motion pause. Layout review captures keep the list expanded.
+    private static let isStoreCapture = ProcessInfo.processInfo.environment["AETHER_STORE_SCREENSHOTS"] == "YES"
     @State private var expanded = ProcessInfo.processInfo.environment["AETHER_LAYOUT_CAPTURE_DIRECTORY"] != nil
+        && ProcessInfo.processInfo.environment["AETHER_STORE_SCREENSHOTS"] != "YES"
     @State private var retrying = false
 
     var body: some View {
@@ -118,9 +122,9 @@ struct PlaybackStatusView: View {
     }
 
     private var statusText: String {
-        if let reason = engine.suspensionReason { return String(localized: "Animation paused for \(reason)") }
+        if let reason = engine.suspensionReason, !Self.isStoreCapture { return String(localized: "Animation paused for \(reason)") }
         if engine.assignments.isEmpty {
-            return engine.status == "Ready" ? String(localized: "No wallpaper running") : engine.status
+            return engine.status == String(localized: "Ready") ? String(localized: "No wallpaper running") : engine.status
         }
         let count = engine.assignments.count
         return count == 1 ? String(localized: "Running on 1 display") : String(localized: "Running on \(count) displays")

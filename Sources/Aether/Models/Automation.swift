@@ -9,9 +9,9 @@ enum PerformanceMode: String, Codable, CaseIterable, Identifiable {
 
     var description: String {
         switch self {
-        case .efficient: "Lower resolution and power use"
-        case .balanced: "Recommended quality and efficiency"
-        case .maximum: "Native quality for connected displays"
+        case .efficient: String(localized: "Lower resolution and power use")
+        case .balanced: String(localized: "Recommended quality and efficiency")
+        case .maximum: String(localized: "Native quality for connected displays")
         }
     }
 
