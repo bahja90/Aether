@@ -61,7 +61,26 @@ struct WallpaperDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                LabeledContent("Author", value: current.displayAuthor)
+                if current.remoteAsset != nil {
+                    LabeledContent("Author") {
+                        HStack(spacing: 8) {
+                            Button {
+                                library.navigationRequest = .author(current.displayAuthor)
+                                library.selection = nil
+                            } label: {
+                                Text(current.displayAuthor).underline()
+                            }
+                            .buttonStyle(.link)
+                            .help("See all wallpapers by \(current.displayAuthor)")
+                            if let site = current.authorURL {
+                                Link(destination: site) { Image(systemName: "safari") }
+                                    .help("Artist’s website: \(site.host ?? site.absoluteString)")
+                            }
+                        }
+                    }
+                } else {
+                    LabeledContent("Author", value: current.displayAuthor)
+                }
                 Button {
                     guard let display = selectedDisplay else { return }
                     apply(to: [display])

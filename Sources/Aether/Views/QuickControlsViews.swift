@@ -114,7 +114,7 @@ struct DownloadsPanel: View {
                 }
             }
             if library.isDownloadQueuePaused, !library.downloadQueue.isEmpty {
-                Label("Paused. Interrupted downloads restart from the beginning.", systemImage: "pause.circle")
+                Label("Paused. Downloads continue where they stopped.", systemImage: "pause.circle")
                     .font(.caption).foregroundStyle(.secondary)
             }
             ScrollView {

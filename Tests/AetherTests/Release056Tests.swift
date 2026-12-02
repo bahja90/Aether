@@ -88,4 +88,54 @@ final class Release056Tests: XCTestCase {
     func testTrialDefaultsToFifteenSeconds() {
         XCTAssertEqual(WallpaperTrial.defaultDuration, 15)
     }
+
+    // MARK: Batch 2: resumable downloads, community, what's new, notifications
+    func testResumePlanContinuesOnlyFromMatchingRanges() {
+        XCTAssertEqual(ResumePlan.startOffset(requested: 0, status: 200, contentRange: nil, total: 100), 0)
+        XCTAssertEqual(ResumePlan.startOffset(requested: 40, status: 200, contentRange: nil, total: 100), 0, "range ignored: restart")
+        XCTAssertEqual(ResumePlan.startOffset(requested: 40, status: 206, contentRange: "bytes 40-99/100", total: 100), 40)
+        XCTAssertNil(ResumePlan.startOffset(requested: 40, status: 206, contentRange: "bytes 0-99/100", total: 100), "wrong start")
+        XCTAssertNil(ResumePlan.startOffset(requested: 40, status: 206, contentRange: "bytes 40-99/120", total: 100), "file changed")
+        XCTAssertNil(ResumePlan.startOffset(requested: 40, status: 416, contentRange: nil, total: 100))
+        XCTAssertEqual(RemoteWallpaperCatalog.maximumAssetBytes, 2 * 1024 * 1024 * 1024)
+    }
+
+    private func bundledCatalogJSON() throws -> [String: Any] {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Aether/Resources/catalog.json")
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
+    func testCommunityEntriesCarryAnHTTPSArtistWebsite() throws {
+        var json = try bundledCatalogJSON()
+        var items = try XCTUnwrap(json["wallpapers"] as? [[String: Any]])
+        items[0]["collection"] = "Community"
+        items[0]["author"] = "Lina Artist"
+        items[0]["authorURL"] = "https://lina.example/portfolio"
+        json["wallpapers"] = items
+        let manifest = try RemoteWallpaperCatalog.decode(JSONSerialization.data(withJSONObject: json))
+        let first = try XCTUnwrap(manifest.wallpapers.first)
+        XCTAssertEqual(first.authorURL?.host, "lina.example")
+        XCTAssertTrue(first.isCommunity)
+        XCTAssertFalse(manifest.wallpapers.dropFirst().contains(where: \.isCommunity))
+        items[0]["authorURL"] = "http://lina.example"
+        json["wallpapers"] = items
+        XCTAssertThrowsError(try RemoteWallpaperCatalog.decode(JSONSerialization.data(withJSONObject: json)), "only https links")
+    }
+
+    func testWhatsNewShowsOnceForUpdatersButNotNewInstalls() {
+        XCTAssertTrue(WhatsNew.shouldShow(lastSeen: "", current: "0.56", completedOnboarding: true), "updating from 0.55")
+        XCTAssertTrue(WhatsNew.shouldShow(lastSeen: "0.55", current: "0.56", completedOnboarding: true))
+        XCTAssertFalse(WhatsNew.shouldShow(lastSeen: "0.56", current: "0.56", completedOnboarding: true))
+        XCTAssertFalse(WhatsNew.shouldShow(lastSeen: "", current: "0.56", completedOnboarding: false), "new install sees onboarding")
+        XCTAssertFalse(WhatsNew.highlights.isEmpty)
+    }
+
+    func testArrivalNotificationText() {
+        XCTAssertEqual(NotificationText.arrivals(["Aurora"], community: 0), "“Aurora”")
+        let text = NotificationText.arrivals(["A", "B", "C", "D"], community: 2)
+        XCTAssertTrue(text.hasPrefix("“A”, “B”"), text)
+        XCTAssertTrue(text.contains("2 more"), text)
+        XCTAssertTrue(text.contains("community"), text)
+    }
 }

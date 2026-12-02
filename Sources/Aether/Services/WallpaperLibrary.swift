@@ -23,6 +23,10 @@ final class WallpaperLibrary: ObservableObject {
     @Published private(set) var downloadProgress: Double = 0
     /// Waiting downloads, oldest first; the running one is `downloadingID`.
     @Published private(set) var downloadQueue: [UUID] = []
+    /// Asks the main window to show a section (e.g. an author's page from wallpaper details).
+    @Published var navigationRequest: SidebarSection?
+    /// Catalog wallpapers that appeared in the latest refresh (for notifications).
+    @Published private(set) var newlyArrived: [Wallpaper] = []
     @Published private(set) var isDownloadQueuePaused = false
     @Published private(set) var finishedDownloads: [UUID] = []
     @Published private(set) var failedDownloads: [UUID: String] = [:]
@@ -76,7 +80,10 @@ final class WallpaperLibrary: ObservableObject {
             throw RemoteWallpaperCatalog.Failure.invalidCatalog
         }
         try data.write(to: catalogCacheURL, options: .atomic)
+        let known = Set(firstSeenCatalogDates.keys)
         mergeCatalog(manifest.wallpapers)
+        // Only report arrivals after the first catalog this Mac has seen.
+        newlyArrived = known.isEmpty ? [] : manifest.wallpapers.filter { !known.contains($0.id.uuidString) }
         catalogStatus = "R2 · \(manifest.wallpapers.count) wallpapers · Up to date"
         registerCatalogEntries()
         save()
@@ -205,6 +212,7 @@ final class WallpaperLibrary: ObservableObject {
     private func startQueueIfNeeded() {
         guard queueWorker == nil, !isDownloadQueuePaused, !downloadQueue.isEmpty else { return }
         queueWorker = Task { [weak self] in
+            var completedInRun = 0
             while let self, !self.isDownloadQueuePaused, !self.downloadQueue.isEmpty {
                 // A single download started from the detail view runs first.
                 while self.downloadingID != nil { try? await Task.sleep(for: .milliseconds(300)) }
@@ -217,6 +225,7 @@ final class WallpaperLibrary: ObservableObject {
                 let result = await task.value
                 self.runningDownload = nil
                 if result?.playableURL != nil {
+                    completedInRun += 1
                     self.finishedDownloads.insert(id, at: 0)
                     if self.finishedDownloads.count > 50 { self.finishedDownloads.removeLast() }
                 } else if !task.isCancelled, let message = self.operationError {
@@ -224,6 +233,9 @@ final class WallpaperLibrary: ObservableObject {
                 }
             }
             self?.queueWorker = nil
+            if let self, self.downloadQueue.isEmpty, !self.isDownloadQueuePaused {
+                NotificationService.shared.announceDownloadsFinished(count: completedInRun)
+            }
         }
     }
 
@@ -258,6 +270,16 @@ final class WallpaperLibrary: ObservableObject {
             if (try? delete(item)) != nil { removed += 1 }
         }
         return removed
+    }
+
+    /// Partial downloads are kept so they can resume; forget ones untouched for a week.
+    func removeStalePartialDownloads(olderThanDays days: Int = 7, now: Date = Date()) {
+        guard let folder = try? catalogFolder(),
+              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        for file in files where file.pathExtension == "partial" {
+            let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? now
+            if now.timeIntervalSince(modified) > Double(days) * 86_400 { try? FileManager.default.removeItem(at: file) }
+        }
     }
 
     private func catalogFolder() throws -> URL {

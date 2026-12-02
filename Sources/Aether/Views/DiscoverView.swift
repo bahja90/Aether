@@ -27,6 +27,10 @@ struct DiscoverView: View {
             switch section {
             case .discover, .newContent:
                 sectionMatches = true
+            case .community:
+                sectionMatches = wallpaper.isCommunity
+            case .author(let name):
+                sectionMatches = wallpaper.remoteAsset != nil && wallpaper.displayAuthor == name
             case .category(let category):
                 sectionMatches = category.includes(wallpaper.category)
             case .favorites:
@@ -68,6 +72,8 @@ struct DiscoverView: View {
                 if section == .discover, let featured = Self.featured(from: wallpapers) {
                     FeaturedCard(wallpaper: featured)
                 }
+                if section == .community { CommunityBanner() }
+                if case .author(let name) = section { AuthorBanner(name: name, wallpapers: wallpapers) }
                 filterHeader
 
                 if wallpapers.isEmpty {
@@ -219,6 +225,46 @@ struct DiscoverView: View {
         if section == .library { return "Import an image or video, or drop files into this window." }
         if section == .favorites { return "Add favorites from a wallpaper’s details or its right-click menu." }
         return "Try another search, category or motion filter."
+    }
+}
+
+/// Invitation for artists at the top of the Community section.
+private struct CommunityBanner: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "paintbrush.pointed.fill").font(.title).foregroundStyle(.tint)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Are you an artist?").font(.headline)
+                Text("Share your 4K stills or animated wallpapers. Every submission is reviewed and credited to you.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 12)
+            Link(destination: AetherLinks.submitArt) { Label("Submit Your Art", systemImage: "arrow.up.right") }
+                .buttonStyle(.borderedProminent)
+        }
+        .padding(16)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+private struct AuthorBanner: View {
+    let name: String
+    let wallpapers: [Wallpaper]
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "person.crop.circle.fill").font(.system(size: 34)).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(.headline)
+                Text("\(wallpapers.count) wallpapers").font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if let site = wallpapers.compactMap(\.authorURL).first {
+                Link(destination: site) { Label("Artist’s Website", systemImage: "safari") }
+                    .help(site.host ?? site.absoluteString)
+            }
+        }
+        .padding(14)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14))
     }
 }
 

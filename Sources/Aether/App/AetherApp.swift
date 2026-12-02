@@ -31,6 +31,7 @@ struct AetherApp: App {
                     AetherIntentBridge.shared.connect(library: library, engine: engine, displays: displays,
                                                       automation: automation, system: system)
                     engine.restoreTimedPause(system: system)
+                    library.removeStalePartialDownloads()
                     HotKeyManager.shared.start { [library, engine, displays, automation, system] action in
                         switch action {
                         case .next: automation.skip(.next, library: library, engine: engine, displayManager: displays)
@@ -83,6 +84,19 @@ private struct WallpaperCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
+        }
+        CommandGroup(replacing: .help) {
+            Button("Welcome to Aether") {
+                MainWindowCoordinator.shared.show()
+                UserDefaults.standard.set(false, forKey: "Aether.CompletedOnboarding")
+            }
+            Button("What’s New in Aether") {
+                MainWindowCoordinator.shared.show()
+                UserDefaults.standard.set("", forKey: WhatsNew.lastSeenKey)
+            }
+            Divider()
+            Button("Submit Your Art…") { NSWorkspace.shared.open(AetherLinks.submitArt) }
+            Button("Aether Support") { NSWorkspace.shared.open(AetherLinks.support) }
         }
         CommandMenu("Wallpaper") {
             Button("Next Wallpaper") {

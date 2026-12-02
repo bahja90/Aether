@@ -5,6 +5,9 @@ import SwiftUI
 /// Explicit CI-only opt-in. Never uses a real library and never runs during normal launches.
 @MainActor
 enum LayoutCaptureRunner {
+    /// True while CI captures layouts or store screenshots; one-time sheets stay hidden.
+    nonisolated static var isActive: Bool { ProcessInfo.processInfo.environment["AETHER_LAYOUT_CAPTURE_DIRECTORY"] != nil }
+
     nonisolated static var storageDirectory: URL? {
         let environment = ProcessInfo.processInfo.environment
         guard environment["AETHER_LAYOUT_CAPTURE_DIRECTORY"] != nil,

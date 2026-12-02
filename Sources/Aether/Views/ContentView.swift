@@ -9,6 +9,7 @@ struct ContentView: View {
     @EnvironmentObject private var automation: AutomationManager
     @EnvironmentObject private var system: SystemStateMonitor
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
+    @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
     @State private var section: SidebarSection = .discover
     @State private var didRestore = false
     @State private var isDropTargeted = false
@@ -38,6 +39,14 @@ struct ContentView: View {
             Task { for url in urls { await library.importWallpaper(from: url) } }
             return true
         } isTargeted: { isDropTargeted = $0 }
+        .onChange(of: library.newlyArrived.map(\.id)) { _, _ in NotificationService.shared.announceArrivals(library.newlyArrived) }
+        .task {
+            // Keep Discover current while Aether runs for days; the manifest is small.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(6 * 3600))
+                if !Task.isCancelled { await library.refreshCatalog() }
+            }
+        }
         .overlay(alignment: .top) { TrialBannerView().animation(.spring(duration: 0.35), value: engine.trial) }
         .overlay(alignment: .bottom) { UndoToastView().animation(.spring(duration: 0.35), value: engine.undoNotice) }
         .overlay {
@@ -103,10 +112,18 @@ struct ContentView: View {
                 library.presentImporter = true
             }
         }) {
-            OnboardingView(complete: { completedOnboarding = true }, beginImport: {
+            OnboardingView(complete: { lastSeenVersion = WhatsNew.currentVersion; completedOnboarding = true }, beginImport: {
                 importAfterOnboarding = true
+                lastSeenVersion = WhatsNew.currentVersion
                 completedOnboarding = true
             })
+        }
+        .sheet(isPresented: Binding(
+            get: { WhatsNew.shouldShow(lastSeen: lastSeenVersion, current: WhatsNew.currentVersion,
+                                       completedOnboarding: completedOnboarding) && !LayoutCaptureRunner.isActive },
+            set: { if !$0 { lastSeenVersion = WhatsNew.currentVersion } }
+        )) {
+            WhatsNewView { lastSeenVersion = WhatsNew.currentVersion }
         }
     }
     private var windowLayout: some View {
@@ -116,6 +133,9 @@ struct ContentView: View {
 
             NavigationSplitView {
                 Sidebar(selection: $section)
+                    .onChange(of: library.navigationRequest) { _, request in
+                        if let request { section = request; library.navigationRequest = nil }
+                    }
             } detail: {
                 GeometryReader { geometry in
                 HStack(spacing: 0) {
@@ -178,6 +198,8 @@ struct ContentView: View {
 enum SidebarSection: Hashable, Identifiable {
     case discover
     case newContent
+    case community
+    case author(String)
     case category(WallpaperCategory)
     case favorites
     case library
@@ -187,7 +209,7 @@ enum SidebarSection: Hashable, Identifiable {
 
     var isGallery: Bool {
         switch self {
-        case .discover, .newContent, .category, .favorites, .library: true
+        case .discover, .newContent, .community, .author, .category, .favorites, .library: true
         default: false
         }
     }
@@ -202,6 +224,8 @@ enum SidebarSection: Hashable, Identifiable {
         switch self {
         case .discover: "Hand-picked wallpapers from the Aether catalog"
         case .newContent: "The latest additions to the catalog. New badges clear once you open a wallpaper."
+        case .community: "Made by independent artists and credited to them. Newest first; sort by rating to see what is popular."
+        case .author: "Every wallpaper by this artist in the Aether catalog"
         case .category: "Wallpapers from the Aether catalog in this category"
         case .favorites: "Wallpapers you have marked with a heart"
         case .library: "Your own images and videos, plus downloaded wallpapers"
@@ -214,6 +238,8 @@ enum SidebarSection: Hashable, Identifiable {
         switch self {
         case .discover: "Discover"
         case .newContent: "New Arrivals"
+        case .community: "Community"
+        case .author(let name): name
         case .category(let category): category.browsingTitle
         case .favorites: "Favorites"
         case .library: "My Library"
@@ -226,6 +252,8 @@ enum SidebarSection: Hashable, Identifiable {
         switch self {
         case .discover: "sparkles"
         case .newContent: "sparkle"
+        case .community: "person.2"
+        case .author: "person.crop.square"
         case .category(let category): category.symbol
         case .favorites: "heart"
         case .library: "square.stack"
@@ -246,6 +274,7 @@ private struct Sidebar: View {
                 Section("Explore") {
                     Label("Discover", systemImage: "sparkles").tag(SidebarSection.discover)
                     Label("New Arrivals", systemImage: "sparkle").tag(SidebarSection.newContent)
+                    Label("Community", systemImage: "person.2").tag(SidebarSection.community)
                 }
                 Section("Yours") {
                     Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)

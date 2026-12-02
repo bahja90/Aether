@@ -60,6 +60,14 @@ struct SettingsView: View {
         Form {
             Section("Purchase") { PurchaseControls() }
             Section("Community & Privacy") { CommunityPrivacyControls() }
+            Section("Notifications") {
+                Toggle("Tell me when new wallpapers arrive", isOn: $notifications.notifyNewWallpapers)
+                Toggle("Tell me when downloads finish (while Aether is in the background)", isOn: $notifications.notifyDownloads)
+                if notifications.permissionDenied {
+                    Text("Notifications are turned off for Aether Engine in System Settings → Notifications.")
+                        .font(.caption).foregroundStyle(.orange)
+                }
+            }
             Section("Startup") {
                 Toggle("Launch Aether Engine at login", isOn: Binding(
                     get: { launchAtLogin.isEnabled },
@@ -153,6 +161,7 @@ struct SettingsView: View {
     }
 
     @ObservedObject private var hotKeys = HotKeyManager.shared
+    @ObservedObject private var notifications = NotificationService.shared
 
     private var shortcutSettings: some View {
         Form {
