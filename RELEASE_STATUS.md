@@ -2,16 +2,17 @@
 
 ## App Store Connect status
 
-Verified read-only in App Store Connect on 2 December 2026 (app ID 6832689357, bundle `com.bahja90.aether`):
+Updated 2 December 2026 (app ID 6832689357, bundle `com.bahja90.aether`):
 
-- macOS **0.53 (45)**, uploaded 16 Nov 2026, submitted 16 Nov 2026 18:58 and **Waiting for Review**; release option is Manual. An earlier 16 Nov submission with two items (app + in-app purchase) was removed by the developer.
-- In-app purchase **Aether Engine Support This Art** (`com.bahja90.aether.removeWatermark`, non-consumable, Apple ID 6833741246): status **Developer Rejected**, so it is *not* part of the pending review. It must be added to the next version's submission.
-- Store metadata: name "Aether Engine", subtitle "Wallpaper Engine for Mac", Utilities / Graphics & Design, support `https://aetherart.app/support.html`, marketing `https://aetherart.app/`, privacy `https://aetherart.app/privacy.html`, English (U.S.) only.
-- App Privacy (published 16 Nov): Other User Content, Device ID and Product Interaction, linked to the user, for App Functionality and Analytics. This matches the opt-in usage sharing and community features described in the website privacy policy.
-- Content Rights declaration: "does not contain, show, or access third-party content". **Owner review needed:** the publisher-pack importer (preview) opens third-party manifests.
-
-Plan approved by the owner on 2 Dec 2026: replace 0.53 with **0.54 (46)** (merged to `main`), submitted together with the in-app purchase. Removing 0.53 from review and pressing Submit require the owner's explicit go-ahead at that moment. Uploading the signed 0.54 build from Xcode is pending on the owner's Mac.
-
+- **0.54 (46) submitted for App Review together with the in-app purchase** "Aether Engine Support This Art" (`com.bahja90.aether.removeWatermark`). Release option: Manual. 0.53 (45) was cancelled from review (it lacked the purchase and had the Dark-mode bug); the same version record was renumbered to 0.54.
+- Build 46: export compliance answered "None of the algorithms" (Apple OS encryption only: HTTPS and CryptoKit AES-GCM). Also submitted to TestFlight beta review.
+- Store screenshots replaced with 0.54 captures (Discover, Studio; 1280×800) from the CI store-screenshot pass. Description adds the display map, Apply to All Displays and German/Arabic interface. Review notes name 0.54 (46) and the purchase.
+- Age ratings: answered Apple's new Shared Location and Dating questions (No). Result unchanged (13+ global; regional variants).
+- Availability: **China mainland removed** (174 regions). It requires an ICP filing, a security assessment and an AI-generated-content filing that the publisher does not have.
+- App Accessibility: draft declares Dark Interface and Reduced Motion for Mac; Apple publishes it after a version is live. VoiceOver is not declared until verified end to end.
+- App Privacy (published 16 Nov): Other User Content, Device ID, Product Interaction, linked, for App Functionality and Analytics; matches the app's Settings text and the website policy.
+- **Owner decisions still open:** subtitle "Wallpaper Engine for Mac" (another product's name) and the Content Rights answer ("does not access third-party content") given the preview pack importer.
+- Follow-up for the next build: add `ITSAppUsesNonExemptEncryption = NO` to the App Store Info.plist so the export-compliance question is answered automatically.
 
 ## Published 0.43 build 22 evidence
 
