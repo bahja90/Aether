@@ -87,6 +87,8 @@ Settings are available through Aether → Settings (⌘,). Closing the main wind
 
 The minimum main window is 820 × 560 macOS points. Gallery columns adapt to width; details use a sheet when an inline inspector would squeeze the browser.
 
+App Store Connect state (versions in review, in-app purchase, privacy label) is recorded in [RELEASE_STATUS.md](RELEASE_STATUS.md#app-store-connect-status).
+
 Physical Apple Silicon acceptance, extended decoder packaging, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
 
 ## Project workflow

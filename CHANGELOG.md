@@ -9,6 +9,7 @@
 - Wallpaper menu: Refresh Catalog (⌘R), Add/Remove Favorite (⌘L), Close Details (⇧⌘W); Apply ⌘↩, Apply to All ⇧⌘↩.
 - German and Arabic localization of the interface (427 strings); catalog metadata stays untranslated.
 - New DesignBatchTests.
+- Settings privacy text now matches the App Store privacy label and website policy (optional usage sharing, ratings/reports); Quick Guide lists the new shortcuts.
 
 ## Included stability work
 

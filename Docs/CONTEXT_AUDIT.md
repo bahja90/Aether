@@ -13,7 +13,7 @@ Baseline: main commit `6ce9cad73c08f1bb632c167b8e794c54715945bf`. Reviewed the c
 | `Docs/Development-Pipeline.md` | Historical 0.50 email-report description predates direct CommunityStore reports; code posts `/api/reports` |
 | `VERSIONING.md` | Says SwiftPM artifacts retain workflow-run build identifier; current workflow reads build from Packaging/Info.plist (45), shared with Xcode metadata |
 | `RELEASE_CHECKLIST.md` branding wording | Early gate says implementation not claimed; later gate and current branding doc indicate Monogram source integrated, with physical/collateral review still pending |
-| Owner reports Apple submission completed | Repository README/release notes still call declaration/submission unresolved; actual App Store Connect state is **UNVERIFIED** from this checkout; do not undo or infer it |
+| Owner reports Apple submission completed | Verified 2 Dec 2026: 0.53 (45) Waiting for Review, in-app purchase not in that submission. See RELEASE_STATUS.md › App Store Connect status |
 | Blank project-facts template | Platform/build/services inferred only where supported by code. User audience inferred from product behavior, not independently validated research |
 | Separate website/backend | Client and docs mention API/D1/Access; no backend source, schema, admin authorization or deployment config here. Those details remain **UNVERIFIED** |
 

@@ -1,5 +1,18 @@
 # Aether release status
 
+## App Store Connect status
+
+Verified read-only in App Store Connect on 2 December 2026 (app ID 6832689357, bundle `com.bahja90.aether`):
+
+- macOS **0.53 (45)**, uploaded 16 Nov 2026, submitted 16 Nov 2026 18:58 and **Waiting for Review**; release option is Manual. An earlier 16 Nov submission with two items (app + in-app purchase) was removed by the developer.
+- In-app purchase **Aether Engine Support This Art** (`com.bahja90.aether.removeWatermark`, non-consumable, Apple ID 6833741246): status **Developer Rejected**, so it is *not* part of the pending review. It must be added to the next version's submission.
+- Store metadata: name "Aether Engine", subtitle "Wallpaper Engine for Mac", Utilities / Graphics & Design, support `https://aetherart.app/support.html`, marketing `https://aetherart.app/`, privacy `https://aetherart.app/privacy.html`, English (U.S.) only.
+- App Privacy (published 16 Nov): Other User Content, Device ID and Product Interaction, linked to the user, for App Functionality and Analytics. This matches the opt-in usage sharing and community features described in the website privacy policy.
+- Content Rights declaration: "does not contain, show, or access third-party content". **Owner review needed:** the publisher-pack importer (preview) opens third-party manifests.
+
+Plan approved by the owner on 2 Dec 2026: replace 0.53 with **0.54 (46)** (merged to `main`), submitted together with the in-app purchase. Removing 0.53 from review and pressing Submit require the owner's explicit go-ahead at that moment. Uploading the signed 0.54 build from Xcode is pending on the owner's Mac.
+
+
 ## Published 0.43 build 22 evidence
 
 - Source commit `434221f8f92433cdabf491d41576812800afd62d`; Actions run `42410771528` succeeded on macOS 15.
