@@ -13,11 +13,10 @@ struct ContentView: View {
     @State private var didRestore = false
     @State private var isDropTargeted = false
     @State private var importAfterOnboarding = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openWindow) private var openWindow
 
     private var palette: [Color] {
-        guard preferences.useWallpaperColors else { return [Color(nsColor: .windowBackgroundColor)] }
+        guard preferences.useWallpaperColors else { return [] }
         return library.previewedWallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]
     }
 
@@ -111,13 +110,7 @@ struct ContentView: View {
     private var windowLayout: some View {
         VStack(spacing: 0) {
         ZStack {
-            LinearGradient(
-                colors: palette.map { $0.opacity(0.28) } + [Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.55), value: library.previewedWallpaper?.id)
+            AetherBackground(palette: palette, animationKey: library.previewedWallpaper?.id)
 
             NavigationSplitView {
                 Sidebar(selection: $section)
@@ -197,6 +190,20 @@ enum SidebarSection: Hashable, Identifiable {
     }
 
     var id: String { title }
+
+    /// Short, section-specific line under the page title.
+    var subtitle: LocalizedStringKey {
+        switch self {
+        case .discover: "Hand-picked wallpapers from the Aether catalog"
+        case .newContent: "The latest additions to the catalog. New badges clear once you open a wallpaper."
+        case .category: "Wallpapers from the Aether catalog in this category"
+        case .favorites: "Wallpapers you have marked with a heart"
+        case .library: "Your own images and videos, plus downloaded wallpapers"
+        case .studio: "Prepare imported media for your displays"
+        case .automation: "Rotate wallpapers with playlists and schedules"
+        case .history: "Wallpapers you have applied recently"
+        }
+    }
     var title: String {
         switch self {
         case .discover: "Discover"
