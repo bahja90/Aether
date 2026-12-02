@@ -32,6 +32,18 @@ jobs:
             echo "END_THUMB"
             echo "::endgroup::"
           done
+      - name: Capture and print App Store screenshots
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          AETHER_STORE_SCREENSHOTS=YES python3 Packaging/capture-layouts.py "$(swift build --show-bin-path)/Aether" build/store-screenshots
+          for f in build/store-screenshots/*.png; do
+            sips -g pixelWidth -g pixelHeight "$f"
+            echo "::group::STORE $(basename "$f")"
+            echo "BEGIN_STORE $(basename "$f")"
+            base64 -i "$f" | tr -d '\n'; echo
+            echo "END_STORE"
+            echo "::endgroup::"
+          done
       - name: Upload native layout review
         if: always()
         uses: actions/upload-artifact@v4
