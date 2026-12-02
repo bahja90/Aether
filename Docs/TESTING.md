@@ -39,3 +39,7 @@ For an authorized unsigned build use the command in AGENTS.md. Native fixture ca
 | Optional update feed / extended decoder | No full production integration tests; both unconfigured/unbundled | Review security/redistribution and build-specific behavior before enabling |
 
 Before any release run the applicable automated suite and physical acceptance above, then resolve [release gates](../RELEASE_CHECKLIST.md) against the [known stale entries](CONTEXT_AUDIT.md). Historical test counts and screenshots do not certify a newer binary or live backend. Record exact commit, artifact version/build, hardware, pass/fail/skip and remaining gaps. Never use real user data as fixtures.
+
+## Launch smoke and memory check
+
+`Packaging/launch-smoke-test.py` launches the real executable twice (System + menu bar, Dark without menu bar) for 30 s each. It fails if the main run loop stops producing heartbeats, if resident memory exceeds `AETHER_MAX_RSS_MB` (default 1024) or grows more than `AETHER_MAX_RSS_GROWTH_MB` (default 256) between 10 s and 30 s. It runs on pull requests (`community-validation.yml`, debug build) and in the release workflow (packaged build). It does not exercise a large personal library or long-running playback.

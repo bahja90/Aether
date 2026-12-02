@@ -18,7 +18,7 @@ Views, engine restoration, automation and pack installation depend on stable wal
 
 ## Gotchas
 
-JSON backup must succeed before corrupt-state recovery writes. Session files are recreated on launch; never persist them as portable backups. Catalog metadata stays locked even if origin is forged. Deletion checks resolved parent ownership; personal copies go to Trash. Preview caches downsample rather than retaining full 6K images.
+JSON backup must succeed before corrupt-state recovery writes. Session files are recreated on launch; never persist them as portable backups. Catalog metadata stays locked even if origin is forged. Deletion checks resolved parent ownership; personal copies go to Trash. Preview caches downsample rather than retaining full 6K images. Rediscovery after a missing/corrupt library runs at launch on the main actor, so it reads image headers only; exact video dimensions and palettes are refreshed asynchronously (`refreshRediscoveredMetadata`). Palettes always sample a ≤512-pixel thumbnail.
 
 ## Change together
 

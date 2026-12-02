@@ -41,10 +41,14 @@ xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine -configuration R
 
 These commands are documented for authorized development; they do not authorize CI, signing or release execution. Linux cannot validate AppKit/AVFoundation/Metal behavior. See [testing](Docs/TESTING.md).
 
+## Ownership
+
+On 2026-12-02 the owner (Mohamed Babiker) delegated day-to-day responsibility for Aether and the Aether website to Claude. The owner approves work in batches; Claude proposes each batch, implements it on a branch, validates it and reports back.
+
 ## Non-negotiable rules
 
-1. Don't implement changes without the owner's explicit approval; propose a plan first. A specific approved task authorizes its stated scope. This documentation task does not authorize app changes.
-2. Don't run, trigger or edit CI/CD, deployment or release pipelines without the owner's permission. Opening a PR can trigger CI: inspect triggers first. This documentation PR uses `[skip ci]` in its head commit. Never add `[release-build]`, dispatch a workflow, publish R2 objects, submit to Apple or merge without authorization.
+1. Don't implement changes without the owner's explicit approval; propose a plan first. An approved batch authorizes its stated scope, including branches, commits, PRs and the validation runs that scope needs.
+2. Within an approved batch, validation CI may run: PR checks and `workflow_dispatch` of `community-validation.yml`. Batch work to limit macOS runner minutes. Never add `[release-build]`, dispatch `macos-build.yml` or `appstore-archive.yml`, publish R2 objects, submit to Apple, merge to `main` or deploy the website without the owner's explicit go-ahead for that step.
 3. Never commit secrets, keys, tokens or real user data. Use environment variables and the existing secret store; signing keys/notarization credentials belong in the signing Mac's Keychain or approved secret storage.
 4. Don't delete or migrate user data, or change data storage, without a written plan the owner has approved.
 5. Keep docs true: behavior changes update relevant docs in the same PR. Add an ADR for significant decisions. Mark missing evidence `UNVERIFIED`.

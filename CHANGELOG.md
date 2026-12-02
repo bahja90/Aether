@@ -1,3 +1,11 @@
+# Unreleased — Stability batch 1
+
+- Launch-time library rediscovery reads image headers only; video dimensions and palettes are filled in asynchronously after launch instead of decoding every file on the main thread.
+- Import palettes sample a 512-pixel thumbnail/frame with one Core Image context instead of full-resolution media.
+- Replace deprecated synchronous AVFoundation track access and remove the Swift 6 Sendable warning in the compatibility exporter (warning-free app sources).
+- PR validation now runs the packaged launch smoke test, which also fails on excessive resident memory or memory growth during the first 30 seconds.
+- New StabilityBatchTests; AGENTS.md records delegated ownership and batch-scoped validation CI. Website unchanged. No version bump until release.
+
 # 0.53 (45) — Toolbar and rotation controls
 
 - Remove the centre toolbar icon and duplicate top Settings action; open sort choices directly from the arrows.

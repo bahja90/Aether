@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import CoreImage
+import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -161,6 +162,8 @@ final class WallpaperLibrary: ObservableObject {
     private let supportedImageExtensions = ["jpg", "jpeg", "png", "heic", "tiff", "webp"]
     private let stateURL: URL
     private var canSaveState = true
+    /// Rediscovered imports receive placeholder metadata at launch; exact values are filled in off the main thread.
+    private var pendingMetadataRefresh: [UUID] = []
 
     init(storageDirectory: URL? = nil) {
         let support = (try? FileManager.default.url(
@@ -178,6 +181,32 @@ final class WallpaperLibrary: ObservableObject {
         registerCatalogEntries()
         save()
         previewedWallpaper = wallpapers.first
+        if !pendingMetadataRefresh.isEmpty {
+            Task { [weak self] in await self?.refreshRediscoveredMetadata() }
+        }
+    }
+
+    /// Replace placeholder dimensions/palettes of rediscovered imports without blocking launch.
+    func refreshRediscoveredMetadata() async {
+        let ids = pendingMetadataRefresh
+        pendingMetadataRefresh = []
+        for id in ids {
+            guard let item = wallpaper(id: id), let url = item.sourceURL else { continue }
+            let kind = item.kind
+            let report = try? await WallpaperAssetInspector.inspect(item)
+            let palette = await Self.mediaPalette(for: url, kind: kind)
+            guard wallpaper(id: id) != nil else { continue }
+            update(id: id) { current in
+                current.palette = palette
+                if let report, report.pixelWidth > 0, report.pixelHeight > 0 {
+                    current.variants = [.init(
+                        pixelWidth: report.pixelWidth,
+                        pixelHeight: report.pixelHeight,
+                        label: Self.resolutionLabel(width: report.pixelWidth, height: report.pixelHeight)
+                    )]
+                }
+            }
+        }
     }
 
     var filtered: [Wallpaper] {
@@ -241,14 +270,12 @@ final class WallpaperLibrary: ObservableObject {
             try await Task.detached(priority: .userInitiated) {
                 try FileManager.default.copyItem(at: input, to: destination)
             }.value
-            let palette = await Task.detached(priority: .userInitiated) {
-                Self.mediaPalette(for: destination, kind: kind)
-            }.value
+            let palette = await Self.mediaPalette(for: destination, kind: kind)
 
             let variant = WallpaperVariant(
                 pixelWidth: report.pixelWidth,
                 pixelHeight: report.pixelHeight,
-                label: resolutionLabel(width: report.pixelWidth, height: report.pixelHeight)
+                label: Self.resolutionLabel(width: report.pixelWidth, height: report.pixelHeight)
             )
             let item = Wallpaper(
                 title: safeName,
@@ -444,6 +471,8 @@ final class WallpaperLibrary: ObservableObject {
         return []
     }
 
+    /// Runs at launch on the main actor, so it only reads image headers; video
+    /// dimensions and palettes are refreshed asynchronously afterwards.
     private func discoverExistingImports() -> [Wallpaper] {
         guard let folder = try? wallpaperFolder(),
               let files = try? FileManager.default.contentsOfDirectory(
@@ -451,11 +480,11 @@ final class WallpaperLibrary: ObservableObject {
                 includingPropertiesForKeys: [.contentModificationDateKey],
                 options: [.skipsHiddenFiles]
               ) else { return [] }
-        return files.compactMap { url in
+        let found: [Wallpaper] = files.compactMap { url in
             let ext = url.pathExtension.lowercased()
             guard supportedVideoExtensions.contains(ext) || supportedImageExtensions.contains(ext) else { return nil }
             let kind: WallpaperKind = supportedVideoExtensions.contains(ext) ? .animated : .staticImage
-            let dimensions = mediaDimensions(for: url, kind: kind)
+            let dimensions = (kind == .staticImage ? Self.imageDimensions(for: url) : nil) ?? (3840, 2160)
             var title = url.deletingPathExtension().lastPathComponent
             if let range = title.range(of: #"-[A-F0-9]{8}$"#, options: .regularExpression) {
                 title.removeSubrange(range)
@@ -466,16 +495,18 @@ final class WallpaperLibrary: ObservableObject {
                 category: .unspecified,
                 kind: kind,
                 sourceURL: url,
-                palette: Self.mediaPalette(for: url, kind: kind),
+                palette: Self.placeholderPalette,
                 variants: [.init(
                     pixelWidth: dimensions.width,
                     pixelHeight: dimensions.height,
-                    label: resolutionLabel(width: dimensions.width, height: dimensions.height)
+                    label: Self.resolutionLabel(width: dimensions.width, height: dimensions.height)
                 )],
                 importedAt: (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             )
         }
         .sorted { ($0.importedAt ?? .distantPast) > ($1.importedAt ?? .distantPast) }
+        pendingMetadataRefresh.append(contentsOf: found.map(\.id))
+        return found
     }
 
     private func save() {
@@ -508,23 +539,20 @@ final class WallpaperLibrary: ObservableObject {
         return folder
     }
 
-    private func mediaDimensions(for url: URL, kind: WallpaperKind) -> (width: Int, height: Int) {
-        if kind == .staticImage,
-           let image = NSImage(contentsOf: url),
-           let representation = image.representations.max(by: { $0.pixelsWide < $1.pixelsWide }) {
-            return (max(representation.pixelsWide, 1), max(representation.pixelsHigh, 1))
-        }
-        if kind == .animated {
-            let asset = AVURLAsset(url: url)
-            if let track = asset.tracks(withMediaType: .video).first {
-                let size = track.naturalSize.applying(track.preferredTransform)
-                return (max(Int(abs(size.width)), 1), max(Int(abs(size.height)), 1))
-            }
-        }
-        return (3840, 2160)
+    nonisolated static let placeholderPalette = WallpaperPalette(primary: "222632", secondary: "58667A", accent: "B9C8D8")
+
+    /// Pixel size from the image header (orientation-aware) without decoding the bitmap.
+    nonisolated static func imageDimensions(for url: URL) -> (width: Int, height: Int)? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              width > 0, height > 0 else { return nil }
+        let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
+        return (5...8).contains(orientation) ? (height, width) : (width, height)
     }
 
-    private func resolutionLabel(width: Int, height: Int) -> String {
+    nonisolated static func resolutionLabel(width: Int, height: Int) -> String {
         let long = max(width, height)
         if long >= 7600 { return "8K" }
         if long >= 6000 { return "6K" }
@@ -533,33 +561,43 @@ final class WallpaperLibrary: ObservableObject {
         return "\(width) × \(height)"
     }
 
-    nonisolated private static func mediaPalette(for url: URL, kind: WallpaperKind) -> WallpaperPalette {
-        let image: CIImage?
+    /// Samples a downscaled frame; never decodes full-resolution media for three average colours.
+    nonisolated static func mediaPalette(for url: URL, kind: WallpaperKind) async -> WallpaperPalette {
+        let maxPixelSize = 512
+        let cgImage: CGImage?
         if kind == .staticImage {
-            image = CIImage(contentsOf: url)
+            // A nonisolated async function already runs off the main actor.
+            cgImage = CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { source in
+                CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                    kCGImageSourceCreateThumbnailFromImageAlways: true,
+                    kCGImageSourceCreateThumbnailWithTransform: true,
+                    kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+                ] as CFDictionary)
+            }
         } else {
             let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
             generator.appliesPreferredTrackTransform = true
-            let cgImage = try? generator.copyCGImage(
-                at: CMTime(seconds: 0.15, preferredTimescale: 600),
-                actualTime: nil
-            )
-            image = cgImage.map { CIImage(cgImage: $0) }
+            generator.maximumSize = CGSize(width: maxPixelSize, height: maxPixelSize)
+            cgImage = try? await generator.image(at: CMTime(seconds: 0.15, preferredTimescale: 600)).image
         }
-        guard let image, !image.extent.isEmpty else {
-            return .init(primary: "222632", secondary: "58667A", accent: "B9C8D8")
-        }
+        guard let cgImage else { return placeholderPalette }
+        return palette(from: CIImage(cgImage: cgImage))
+    }
+
+    nonisolated private static func palette(from image: CIImage) -> WallpaperPalette {
+        guard !image.extent.isEmpty else { return placeholderPalette }
+        let context = CIContext(options: [.workingColorSpace: NSNull()])
         let extent = image.extent
         let samples = [
             CGRect(x: extent.minX, y: extent.midY, width: extent.width / 2, height: extent.height / 2),
             CGRect(x: extent.midX - extent.width / 4, y: extent.midY - extent.height / 4, width: extent.width / 2, height: extent.height / 2),
             CGRect(x: extent.midX, y: extent.minY, width: extent.width / 2, height: extent.height / 2)
         ]
-        let hex = samples.map { averageHex(image: image, extent: $0) }
+        let hex = samples.map { averageHex(image: image, extent: $0, context: context) }
         return .init(primary: hex[0], secondary: hex[1], accent: hex[2])
     }
 
-    nonisolated private static func averageHex(image: CIImage, extent: CGRect) -> String {
+    nonisolated private static func averageHex(image: CIImage, extent: CGRect, context: CIContext) -> String {
         guard let filter = CIFilter(name: "CIAreaAverage", parameters: [
             kCIInputImageKey: image,
             kCIInputExtentKey: CIVector(cgRect: extent)
@@ -567,7 +605,7 @@ final class WallpaperLibrary: ObservableObject {
         var pixel = [UInt8](repeating: 0, count: 4)
         pixel.withUnsafeMutableBytes { buffer in
             guard let address = buffer.baseAddress else { return }
-            CIContext(options: [.workingColorSpace: NSNull()]).render(
+            context.render(
                 output,
                 toBitmap: address,
                 rowBytes: 4,
