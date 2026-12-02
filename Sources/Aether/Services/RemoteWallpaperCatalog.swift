@@ -18,7 +18,9 @@ enum RemoteWallpaperCatalog {
     static let legacyBaseURL = URL(string: "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev")!
     static let trustedHosts: Set<String> = [baseURL.host!, legacyBaseURL.host!]
     static let manifestURL = baseURL.appendingPathComponent("catalog.json")
-    static let maximumAssetBytes: Int64 = 512 * 1024 * 1024
+    /// 0.56 accepts 2 GB assets. Publish anything above 512 MiB only once 0.54/0.55 are rarely used:
+    /// those versions reject the whole catalog when one asset is larger.
+    static let maximumAssetBytes: Int64 = 2 * 1024 * 1024 * 1024
 
     static func isAllowed(_ url: URL) -> Bool {
         url.scheme == "https" && url.host.map(trustedHosts.contains) == true && url.port == nil
@@ -37,10 +39,16 @@ enum RemoteWallpaperCatalog {
     }
 
     private static func transferPreferringCDN(_ url: URL, maximum: Int64, expected: RemoteWallpaperAsset? = nil,
+                                              resumeFile: URL? = nil,
                                               progress: @escaping @Sendable (Double) async -> Void = { _ in }) async throws -> URL {
         var lastError: Error = Failure.download
         for candidate in deliveryCandidates(for: url) {
-            do { return try await transfer(candidate, maximum: maximum, expected: expected, progress: progress) }
+            do {
+                if let resumeFile, let expected {
+                    return try await resumableTransfer(candidate, expected: expected, partial: resumeFile, progress: progress)
+                }
+                return try await transfer(candidate, maximum: maximum, expected: expected, progress: progress)
+            }
             catch is CancellationError { throw CancellationError() }
             catch { lastError = error }
         }
@@ -54,6 +62,7 @@ enum RemoteWallpaperCatalog {
             guard let asset = item.remoteAsset, item.sourceURL == nil, item.previewResource == nil,
                   item.contentOrigin == .catalog, !item.title.isEmpty, item.title.count <= 200,
                   item.collection.count <= 200, (item.author?.count ?? 0) <= 100,
+                  item.authorURL.map({ $0.scheme == "https" && $0.host != nil && $0.absoluteString.count <= 200 }) ?? true,
                   (item.tags?.count ?? 0) <= 5, item.tags?.allSatisfy({ $0.count <= 40 }) ?? true,
                   isAllowed(asset.url), isAllowed(asset.thumbnailURL),
                   (1...maximumAssetBytes).contains(asset.byteCount), asset.sha256.count == 64,
@@ -91,7 +100,10 @@ enum RemoteWallpaperCatalog {
         guard isAllowed(asset.url), asset.sha256.count == 64, asset.sha256.allSatisfy({ $0.isHexDigit && $0.isASCII }), (1...maximumAssetBytes).contains(asset.byteCount) else { throw Failure.invalidCatalog }
         let destination = folder.appendingPathComponent(asset.sha256).appendingPathExtension(asset.url.pathExtension)
         if FileManager.default.fileExists(atPath: destination.path), try verify(destination, asset: asset) { return destination }
-        let temporary = try await transferPreferringCDN(asset.url, maximum: asset.byteCount, expected: asset, progress: progress)
+        // Content-addressed partial file: an interrupted or paused download continues where it stopped.
+        let partial = folder.appendingPathComponent(asset.sha256).appendingPathExtension("partial")
+        let temporary = try await transferPreferringCDN(asset.url, maximum: asset.byteCount, expected: asset,
+                                                        resumeFile: partial, progress: progress)
         defer { try? FileManager.default.removeItem(at: temporary) }
         try Task.checkCancellation()
         // Replace only this verified content-addressed cache entry; never a user's import.
@@ -153,6 +165,64 @@ enum RemoteWallpaperCatalog {
         return file
     }
 
+    /// Downloads into `partial`, continuing with an HTTP Range request when part of the file exists.
+    /// The finished file is verified against the catalog SHA-256; a corrupt partial is discarded.
+    private static func resumableTransfer(_ url: URL, expected: RemoteWallpaperAsset, partial: URL,
+                                          progress: @escaping @Sendable (Double) async -> Void) async throws -> URL {
+        guard isAllowed(url) else { throw Failure.invalidCatalog }
+        let total = expected.byteCount
+        var existing = Int64((try? partial.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+        if existing > total { try? FileManager.default.removeItem(at: partial); existing = 0 }
+        if existing == total {
+            if try verify(partial, asset: expected) { return try handOver(partial) }
+            try? FileManager.default.removeItem(at: partial); existing = 0
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 30
+        configuration.timeoutIntervalForResource = 3 * 3600
+        let session = URLSession(configuration: configuration, delegate: CatalogRedirectPolicy(), delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        if existing > 0 { request.setValue("bytes=\(existing)-", forHTTPHeaderField: "Range") }
+        let (bytes, response) = try await session.bytes(for: request)
+        guard let http = response as? HTTPURLResponse, http.url.map(isAllowed) == true else { throw Failure.download }
+        guard let offset = ResumePlan.startOffset(requested: existing, status: http.statusCode,
+                                                  contentRange: http.value(forHTTPHeaderField: "Content-Range"), total: total)
+        else { throw Failure.download }
+        if offset == 0 { FileManager.default.createFile(atPath: partial.path, contents: nil) }
+        let handle = try FileHandle(forWritingTo: partial)
+        defer { try? handle.close() }
+        try handle.truncate(atOffset: UInt64(offset))
+        try handle.seekToEnd()
+        var count = offset; var lastProgress = offset
+        var buffer = Data(); buffer.reserveCapacity(1024 * 1024)
+        await progress(Double(count) / Double(total))
+        for try await byte in bytes {
+            count += 1
+            guard count <= total else { try? FileManager.default.removeItem(at: partial); throw Failure.integrity }
+            buffer.append(byte)
+            if buffer.count >= 1024 * 1024 {
+                try Task.checkCancellation() // partial data stays on disk for the next attempt
+                try handle.write(contentsOf: buffer); buffer.removeAll(keepingCapacity: true)
+                if count - lastProgress >= 2 * 1024 * 1024 { lastProgress = count; await progress(Double(count) / Double(total)) }
+            }
+        }
+        if !buffer.isEmpty { try handle.write(contentsOf: buffer) }
+        try handle.close()
+        guard count == total, try verify(partial, asset: expected) else {
+            try? FileManager.default.removeItem(at: partial); throw Failure.integrity
+        }
+        await progress(1)
+        return try handOver(partial)
+    }
+
+    /// Moves a verified partial file to a temporary name owned by the caller.
+    private static func handOver(_ partial: URL) throws -> URL {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.moveItem(at: partial, to: file)
+        return file
+    }
+
     enum Failure: LocalizedError {
         case invalidCatalog, download, integrity
         var errorDescription: String? {
@@ -172,3 +242,18 @@ private final class CatalogRedirectPolicy: NSObject, URLSessionTaskDelegate, @un
     }
 }
 
+
+
+/// Decides where a (possibly resumed) download continues, from the server's answer.
+enum ResumePlan {
+    /// Returns the byte offset to write from, or nil if the response cannot be used.
+    static func startOffset(requested: Int64, status: Int, contentRange: String?, total: Int64) -> Int64? {
+        if status == 200 { return 0 } // server ignored the range: start over
+        guard status == 206, requested > 0, let contentRange else { return nil }
+        // "bytes 1000-1999/2000"
+        let parts = contentRange.replacingOccurrences(of: "bytes ", with: "").split(separator: "/")
+        guard parts.count == 2, Int64(parts[1]) == total,
+              let start = parts[0].split(separator: "-").first.flatMap({ Int64($0) }), start == requested else { return nil }
+        return start
+    }
+}

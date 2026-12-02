@@ -6,15 +6,24 @@ A native macOS wallpaper engine for Apple Silicon, with static artwork, animated
 
 Website: [aetherart.app](https://aetherart.app) · Business and support: [contact@aetherart.app](mailto:contact@aetherart.app)
 
-## Current test build
+## Current version
 
-**0.54 (46)** — use the latest successful [Build macOS App run](https://github.com/bahja90/Aether/actions/workflows/macos-build.yml). Its `Aether-0.54-46-downloads` artifact contains both the Apple Silicon app ZIP and a matching Xcode source ZIP from the same commit. The source ZIP includes `AetherEngine.xcodeproj`, `Package.swift`, code, resources and packaging files; open the Xcode project after extracting it. Git archive's ZIP comment records the source commit.
-
-Check the run's tests, archive, release build and launch results before installing its artifacts. Private test builds use ad-hoc signing and are not notarized production releases. The preceding 0.52 (44) build passed 89 tests and is [available here](https://github.com/bahja90/Aether/actions/runs/43788529628).
-
-When downloading through GitHub Actions, extract the artifact ZIP and the versioned app ZIP inside it. Quit the older app before moving `Aether.app` into Applications. GitHub artifact downloads require repository access and expire according to the run's retention period; if expired, use a newer successful versioned build.
+**0.56 (48)**: open `AetherEngine.xcodeproj` from a ZIP of `main` (https://github.com/bahja90/Aether/archive/refs/heads/main.zip), then Product → Archive → Distribute → App Store Connect. 0.54 (46) was submitted to App Store review; all 0.55 changes are included in 0.56.
 
 See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONING.md](VERSIONING.md) for version/build rules.
+
+## What's new in 0.56
+
+- **Try before you apply:** "Try for 15 Seconds" with Keep/Revert, plus Undo for any wallpaper change (⌥⌘Z).
+- **Pause for a while:** 1 hour, until tomorrow, or until next login.
+- **System-wide shortcuts** for Next, Previous and Pause (customizable in Settings → Shortcuts).
+- **Community:** artist wallpapers, author pages, and Submit Your Art.
+- **Downloads:** Download All, a Downloads panel, downloads that resume where they stopped, and support for files up to 2 GB.
+- **Storage clean-up**, optional notifications, What's New, and a clear message for files that aren't images or videos.
+
+## What's new in 0.55
+
+- Next/Previous wallpaper, Apple Shortcuts, Span Across Displays, new displays mirroring the main one, a two-display fix, signed updates and anonymous diagnostics.
 
 ## What's new in 0.54
 

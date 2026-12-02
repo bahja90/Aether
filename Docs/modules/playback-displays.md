@@ -6,6 +6,11 @@ Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. 
 
 Desktop NSWindows render native stills, AVQueuePlayer/AVPlayerLayer video or Metal scene effects. Video Apply stages a candidate and waits for display readiness or a decoded poster before replacing the prior wallpaper. A true return from apply can mean preparation was accepted, not completed.
 
+## Undo, trials and timed pauses (0.56)
+- `WallpaperEngine` keeps up to 20 snapshots of `assignments`. A snapshot is captured on a user change (`recordHistory: true`); applies within 1.5 s share one snapshot. `undoLastChange` restores a snapshot with history and snapshot capture switched off.
+- `startTrial` applies without history and reverts after 15 s unless `keepTrial` is called. Keeping records history and an undo step. Any normal apply during a trial keeps the trial wallpaper.
+- `pause(for:)` sets `isManuallyPaused`. Timed pauses persist in `Aether.PauseUntil` and resume through a polling task that survives sleep. "Until next login" is not persisted, so the next launch resumes. Resuming by hand clears the timer.
+
 ## Key files and interfaces
 
 Paths without a prefix below are under `Sources/Aether/Services/`: WallpaperEngine.swift, OriginalVideoPlayback.swift, DisplayManager.swift, SystemStateMonitor.swift, MetalSceneView.swift; Models/DisplayProfile.swift, CropPosition.swift and PlaybackPolicy.swift.

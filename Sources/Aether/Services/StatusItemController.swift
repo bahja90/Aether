@@ -56,11 +56,26 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             menu.addItem(row)
         }
         menu.addItem(.separator())
+        if let trial = engine.trial {
+            let note = NSMenuItem(title: String(localized: "Trying “\(trial.title)”"), action: nil, keyEquivalent: "")
+            note.isEnabled = false; menu.addItem(note)
+            add(String(localized: "Keep This Wallpaper"), to: menu, action: #selector(keepTrial))
+            add(String(localized: "Revert"), to: menu, action: #selector(revertTrial))
+            menu.addItem(.separator())
+        }
         add(String(localized: "Open Aether Engine"), to: menu, action: #selector(openApp))
         add(String(localized: "Next Wallpaper"), to: menu, action: #selector(nextWallpaper))
         add(String(localized: "Previous Wallpaper"), to: menu, action: #selector(previousWallpaper), enabled: !engine.history.isEmpty)
         add(engine.isManuallyPaused ? String(localized: "Resume Animation") : String(localized: "Pause Animation"), to: menu,
             action: #selector(togglePause), enabled: !engine.assignments.isEmpty)
+        let pauses = NSMenu()
+        for duration in PauseDuration.allCases {
+            let row = add(duration.title, to: pauses, action: #selector(pauseFor(_:)))
+            row.representedObject = duration.rawValue
+        }
+        let pauseParent = NSMenuItem(title: String(localized: "Pause For"), action: nil, keyEquivalent: "")
+        pauseParent.submenu = pauses; pauseParent.isEnabled = !engine.assignments.isEmpty; menu.addItem(pauseParent)
+        add(String(localized: "Undo Wallpaper Change"), to: menu, action: #selector(undoChange), enabled: engine.canUndo)
         let wallpapers = NSMenu()
         for wallpaper in library.wallpapers where wallpaper.playableURL != nil {
             let row = add(wallpaper.title, to: wallpapers, action: #selector(applyWallpaper(_:)))
@@ -103,6 +118,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func togglePause() {
         engine.isManuallyPaused.toggle(); engine.updatePlaybackPolicy(system: system)
     }
+    @objc private func pauseFor(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let duration = PauseDuration(rawValue: raw) else { return }
+        engine.pause(for: duration, system: system)
+    }
+    @objc private func undoChange() { engine.undoLastChange(library: library, displayManager: displays) }
+    @objc private func keepTrial() { engine.keepTrial() }
+    @objc private func revertTrial() { engine.revertTrial(library: library, displayManager: displays) }
     @objc private func stopAll() { engine.removeCurrentWallpaper() }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func stopPlaylist() { automation.stop() }

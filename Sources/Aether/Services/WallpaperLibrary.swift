@@ -21,6 +21,18 @@ final class WallpaperLibrary: ObservableObject {
     @Published private(set) var catalogStatus = "R2 wallpaper library"
     @Published private(set) var downloadingID: UUID?
     @Published private(set) var downloadProgress: Double = 0
+    /// Waiting downloads, oldest first; the running one is `downloadingID`.
+    @Published private(set) var downloadQueue: [UUID] = []
+    /// Asks the main window to show a section (e.g. an author's page from wallpaper details).
+    @Published var navigationRequest: SidebarSection?
+    /// Catalog wallpapers that appeared in the latest refresh (for notifications).
+    @Published private(set) var newlyArrived: [Wallpaper] = []
+    @Published private(set) var isDownloadQueuePaused = false
+    @Published private(set) var finishedDownloads: [UUID] = []
+    @Published private(set) var failedDownloads: [UUID: String] = [:]
+    private var queueWorker: Task<Void, Never>?
+    private var runningDownload: Task<Wallpaper?, Never>?
+    private let downloadDatesKey = "Aether.CatalogDownloadDates.v1"
 
     @Published private(set) var viewedCatalogIDs: Set<UUID> = []
     @Published private(set) var firstSeenCatalogDates: [String: Date] = [:]
@@ -68,7 +80,10 @@ final class WallpaperLibrary: ObservableObject {
             throw RemoteWallpaperCatalog.Failure.invalidCatalog
         }
         try data.write(to: catalogCacheURL, options: .atomic)
+        let known = Set(firstSeenCatalogDates.keys)
         mergeCatalog(manifest.wallpapers)
+        // Only report arrivals after the first catalog this Mac has seen.
+        newlyArrived = known.isEmpty ? [] : manifest.wallpapers.filter { !known.contains($0.id.uuidString) }
         catalogStatus = "R2 · \(manifest.wallpapers.count) wallpapers · Up to date"
         registerCatalogEntries()
         save()
@@ -147,9 +162,124 @@ final class WallpaperLibrary: ObservableObject {
             if playbackURL != url { try? FileManager.default.removeItem(at: url) }
             update(id: wallpaper.id) { $0.sourceURL = playbackURL; $0.contentOrigin = .catalog }
             Task { await CommunityStore.shared.recordDownload(wallpaper.id) }
+            markDownloaded(wallpaper.id)
             return self.wallpaper(id: wallpaper.id)
         } catch is CancellationError { return nil }
         catch { operationError = error.localizedDescription; return nil }
+    }
+
+    // MARK: Download queue
+
+    var hasDownloadActivity: Bool { downloadingID != nil || !downloadQueue.isEmpty }
+
+    /// Queues catalog wallpapers that are not downloaded yet; they download one after another.
+    func enqueueDownloads(_ items: [Wallpaper]) {
+        let fresh = items.filter { $0.remoteAsset != nil && $0.playableURL == nil
+            && $0.id != downloadingID && !downloadQueue.contains($0.id) }.map(\.id)
+        guard !fresh.isEmpty else { return }
+        downloadQueue.append(contentsOf: fresh)
+        for id in fresh { failedDownloads[id] = nil }
+        startQueueIfNeeded()
+    }
+
+    func cancelDownload(_ id: UUID) {
+        if downloadingID == id, queueWorker != nil { runningDownload?.cancel() }
+        downloadQueue.removeAll { $0 == id }
+    }
+
+    func cancelAllDownloads() {
+        downloadQueue.removeAll()
+        if queueWorker != nil { runningDownload?.cancel() }
+    }
+
+    /// Stops after cancelling the running download, which goes back to the front of the queue.
+    func pauseDownloads() {
+        guard !isDownloadQueuePaused else { return }
+        isDownloadQueuePaused = true
+        if let current = downloadingID, queueWorker != nil {
+            downloadQueue.insert(current, at: 0)
+            runningDownload?.cancel()
+        }
+    }
+
+    func resumeDownloads() {
+        isDownloadQueuePaused = false
+        startQueueIfNeeded()
+    }
+
+    func clearFinishedDownloads() { finishedDownloads.removeAll(); failedDownloads.removeAll() }
+
+    private func startQueueIfNeeded() {
+        guard queueWorker == nil, !isDownloadQueuePaused, !downloadQueue.isEmpty else { return }
+        queueWorker = Task { [weak self] in
+            var completedInRun = 0
+            while let self, !self.isDownloadQueuePaused, !self.downloadQueue.isEmpty {
+                // A single download started from the detail view runs first.
+                while self.downloadingID != nil { try? await Task.sleep(for: .milliseconds(300)) }
+                guard !self.isDownloadQueuePaused, !self.downloadQueue.isEmpty else { break }
+                let id = self.downloadQueue.removeFirst()
+                guard let item = self.wallpaper(id: id), item.playableURL == nil else { continue }
+                self.operationError = nil
+                let task = Task { await self.downloadWallpaper(item) }
+                self.runningDownload = task
+                let result = await task.value
+                self.runningDownload = nil
+                if result?.playableURL != nil {
+                    completedInRun += 1
+                    self.finishedDownloads.insert(id, at: 0)
+                    if self.finishedDownloads.count > 50 { self.finishedDownloads.removeLast() }
+                } else if !task.isCancelled, let message = self.operationError {
+                    self.failedDownloads[id] = message
+                }
+            }
+            self?.queueWorker = nil
+            if let self, self.downloadQueue.isEmpty, !self.isDownloadQueuePaused {
+                NotificationService.shared.announceDownloadsFinished(count: completedInRun)
+            }
+        }
+    }
+
+    // MARK: Storage cleanup
+
+    private func downloadDates() -> [String: Date] {
+        (UserDefaults.standard.dictionary(forKey: downloadDatesKey) as? [String: Date]) ?? [:]
+    }
+
+    private func markDownloaded(_ id: UUID, at date: Date = Date()) {
+        var dates = downloadDates(); dates[id.uuidString] = date
+        UserDefaults.standard.set(dates, forKey: downloadDatesKey)
+    }
+
+    /// Catalog downloads that can be removed safely: re-downloadable, not shown now, not a favourite
+    /// and not used recently. Personal imports are never included.
+    func unusedCatalogDownloads(applied: Set<UUID>, lastUsed: [UUID: Date], olderThanDays days: Int,
+                                now: Date = Date()) -> [Wallpaper] {
+        var dates = downloadDates(); var changed = false
+        for item in wallpapers where item.remoteAsset != nil && item.sourceURL != nil && dates[item.id.uuidString] == nil {
+            dates[item.id.uuidString] = now; changed = true // first seen: keep for a full period
+        }
+        if changed { UserDefaults.standard.set(dates, forKey: downloadDatesKey) }
+        return StorageCleanup.candidates(wallpapers, applied: applied, lastUsed: lastUsed,
+                                         downloadedAt: dates, olderThanDays: days, now: now)
+    }
+
+    @discardableResult
+    func removeDownloads(_ items: [Wallpaper]) -> Int {
+        var removed = 0
+        for item in items where item.remoteAsset != nil {
+            if (try? delete(item)) != nil { removed += 1 }
+        }
+        return removed
+    }
+
+    /// Partial downloads are kept so they can resume; forget ones untouched for a week.
+    func removeStalePartialDownloads(olderThanDays days: Int = 7, now: Date = Date()) {
+        guard let folder = try? catalogFolder(),
+              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        for file in files where file.pathExtension == "partial" {
+            let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? now
+            if now.timeIntervalSince(modified) > Double(days) * 86_400 { try? FileManager.default.removeItem(at: file) }
+        }
     }
 
     private func catalogFolder() throws -> URL {
@@ -245,9 +375,10 @@ final class WallpaperLibrary: ObservableObject {
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
 
         do {
-            let ext = url.pathExtension.lowercased()
             let contentType = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
-            let kind: WallpaperKind = supportedImageExtensions.contains(ext) || contentType?.conforms(to: .image) == true ? .staticImage : .animated
+            // Decide the kind from the file itself; anything that is neither image nor video is refused
+            // here, before the video converter can report a misleading codec error.
+            let kind = try ImportFileType.classify(url, contentType: contentType)
             let candidate = Wallpaper(
                 title: url.deletingPathExtension().lastPathComponent,
                 collection: "My Wallpapers", category: .unspecified, kind: kind,
@@ -641,3 +772,49 @@ private enum ImportFailure: LocalizedError {
     }
 }
 
+
+
+/// Decides whether a file can become a wallpaper, before any decoding is attempted.
+enum ImportFileType {
+    static let imageExtensions: Set<String> = ["jpg", "jpeg", "png", "heic", "heif", "tiff", "tif", "webp"]
+    static let videoExtensions: Set<String> = Set(VideoCompatibility.extensions)
+
+    enum Failure: LocalizedError, Equatable {
+        case unsupported(String)
+        var errorDescription: String? {
+            switch self {
+            case .unsupported(let name):
+                String(localized: "“\(name)” isn’t a supported wallpaper file. Choose an image (PNG, JPEG, HEIC, WebP) or a video (MP4, MOV). Your current wallpaper is unchanged.")
+            }
+        }
+    }
+
+    static func classify(_ url: URL, contentType: UTType?) throws -> WallpaperKind {
+        let ext = url.pathExtension.lowercased()
+        if let contentType {
+            if contentType.conforms(to: .image) { return .staticImage }
+            if contentType.conforms(to: .movie) || contentType.conforms(to: .video) { return .animated }
+            // A known non-media type (text, PDF, archive…) is refused even if renamed to a media extension.
+            if contentType != .data, contentType.isDeclared,
+               !imageExtensions.contains(ext), !videoExtensions.contains(ext) {
+                throw Failure.unsupported(url.lastPathComponent)
+            }
+        }
+        if imageExtensions.contains(ext) { return .staticImage }
+        if videoExtensions.contains(ext) { return .animated }
+        throw Failure.unsupported(url.lastPathComponent)
+    }
+}
+
+
+enum StorageCleanup {
+    static func candidates(_ items: [Wallpaper], applied: Set<UUID>, lastUsed: [UUID: Date],
+                           downloadedAt: [String: Date], olderThanDays days: Int, now: Date) -> [Wallpaper] {
+        let cutoff = now.addingTimeInterval(-Double(days) * 86_400)
+        return items.filter { item in
+            guard item.remoteAsset != nil, item.sourceURL != nil, !applied.contains(item.id), !item.isFavorite else { return false }
+            let used = max(lastUsed[item.id] ?? .distantPast, downloadedAt[item.id.uuidString] ?? now)
+            return used < cutoff
+        }
+    }
+}

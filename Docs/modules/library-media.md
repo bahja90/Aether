@@ -6,6 +6,11 @@ Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. 
 
 Owns local library state and validates readable media before accepting it. Imports copy into Wallpapers; unsupported native media can be normalized with AVFoundation. The extended converter hook is present but its binary is not bundled. Catalog media is validated and AES-GCM encrypted with a device-only Keychain key, then materialized into private session files.
 
+## Import type check, download queue and cleanup (0.56)
+- `ImportFileType.classify` runs before any decoding. Known non-media types are refused with a clear message; known image or video extensions are accepted when the type is unknown.
+- The download queue (`enqueueDownloads`) downloads one item at a time through `downloadWallpaper`. Pausing cancels the running item and puts it first in the queue; partial data is not resumed.
+- `StorageCleanup.candidates` only ever selects catalog downloads (re-downloadable) that are not applied, not in a playlist, not favourites, and unused for 30 days. Download dates live in `Aether.CatalogDownloadDates.v1`. Downloads that existed before 0.56 get a full 30 days from first check.
+
 ## Key files and interfaces
 
 Paths without a prefix below are under `Sources/Aether/Services/`: WallpaperLibrary.swift, ProtectedCatalogCache.swift, VideoCompatibility.swift, WallpaperAssetInspector.swift, PreviewImageCache.swift.

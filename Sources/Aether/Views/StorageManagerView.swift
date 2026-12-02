@@ -20,6 +20,10 @@ struct StorageManagerView: View {
             }
             Text("Largest files first. Use ⌘-click or Shift-click to select multiple wallpapers.")
                 .font(.callout).foregroundStyle(.secondary)
+            HStack(spacing: 18) {
+                summary(String(localized: "My imports"), items.filter { $0.remoteAsset == nil })
+                summary(String(localized: "Catalog downloads"), items.filter { $0.remoteAsset != nil })
+            }
             List(selection: $selected) {
                 ForEach(items) { wallpaper in
                     HStack(spacing: 12) {
@@ -53,6 +57,13 @@ struct StorageManagerView: View {
                 Button(selected.count == items.count ? "Deselect All" : "Select All") {
                     selected = selected.count == items.count ? [] : Set(items.map(\.id))
                 }.disabled(items.isEmpty)
+                Button("Select Unused Downloads") {
+                    let lastUsed = Dictionary(engine.history.map { ($0.assignment.wallpaperID, $0.date) }, uniquingKeysWith: { max($0, $1) })
+                    let unused = library.unusedCatalogDownloads(applied: Set(engine.assignments.values.map(\.wallpaperID)),
+                                                                lastUsed: lastUsed, olderThanDays: 30)
+                    selected = Set(unused.map(\.id))
+                }
+                .help("Catalog downloads not shown, not favourites and not used for 30 days. They can be downloaded again.")
                 Text("\(selectedItems.count) selected · \(size(selectedItems.reduce(0) { $0 + bytes($1) }))")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
@@ -69,6 +80,13 @@ struct StorageManagerView: View {
         .alert("Some Files Could Not Be Removed", isPresented: Binding(
             get: { deletionError != nil }, set: { if !$0 { deletionError = nil } }
         )) { Button("OK") { deletionError = nil } } message: { Text(deletionError ?? "") }
+    }
+
+    private func summary(_ title: String, _ group: [Wallpaper]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text("\(group.count) · \(size(group.reduce(0) { $0 + bytes($1) }))").font(.headline.monospacedDigit())
+        }
     }
 
     private func bytes(_ item: Wallpaper) -> Int64 {

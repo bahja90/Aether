@@ -16,6 +16,8 @@ final class AppPreferences: ObservableObject {
     @Published var animatePreviews: Bool { didSet { defaults.set(animatePreviews, forKey: "Aether.AnimatePreviews") } }
     @Published var restoreOnLaunch: Bool { didSet { defaults.set(restoreOnLaunch, forKey: "Aether.RestoreOnLaunch") } }
     @Published private var menuBarVisible: Bool
+    /// Removes catalog downloads unused for 30 days at launch (re-downloadable; personal imports never).
+    @Published var autoCleanDownloads: Bool { didSet { defaults.set(autoCleanDownloads, forKey: "Aether.AutoCleanDownloads") } }
     var showMenuBar: Bool {
         get { menuBarVisible }
         set {
@@ -34,6 +36,7 @@ final class AppPreferences: ObservableObject {
         animatePreviews = defaults.object(forKey: "Aether.AnimatePreviews") == nil ? true : defaults.bool(forKey: "Aether.AnimatePreviews")
         restoreOnLaunch = defaults.object(forKey: "Aether.RestoreOnLaunch") == nil ? true : defaults.bool(forKey: "Aether.RestoreOnLaunch")
         menuBarVisible = defaults.object(forKey: "Aether.ShowMenuBar") == nil ? true : defaults.bool(forKey: "Aether.ShowMenuBar")
+        autoCleanDownloads = defaults.bool(forKey: "Aether.AutoCleanDownloads")
         defaults.removeObject(forKey: "Aether.SceneFPS")
     }
 

@@ -182,6 +182,10 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     // Optional storage keeps older catalogs and personal libraries decodable.
     var tags: [String]?
     var author: String?
+    /// Artist's website (https), published with community wallpapers.
+    var authorURL: URL? = nil
+    /// Published through the artist submission flow (aetherart.app/submit).
+    var isCommunity: Bool { remoteAsset != nil && collection == "Community" }
 
     static func normalizedTags(_ values: [String]) -> [String] {
         var seen = Set<String>()
@@ -326,4 +330,11 @@ extension WallpaperCategory {
     var localizedBrowsingTitle: String {
         String(localized: String.LocalizationValue(browsingTitle))
     }
+}
+
+
+enum AetherLinks {
+    static let submitArt = URL(string: "https://aetherart.app/submit.html")!
+    static let website = URL(string: "https://aetherart.app")!
+    static let support = URL(string: "https://aetherart.app/support.html")!
 }

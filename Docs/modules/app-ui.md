@@ -11,6 +11,8 @@ SwiftUI browser, responsive inspector/sheet, Studio, automation, history and Set
 Paths without a prefix below are under `Sources/Aether/Services/`: App/AetherApp.swift; Services/AppLifecycleDelegate.swift, MainWindowCoordinator.swift, StatusItemController.swift, LaunchAtLoginManager.swift, AudioReactiveMonitor.swift and LayoutCaptureRunner.swift; Models/AppPreferences.swift, AppLayout.swift; Views/.
 
 App dependency injection; `MainWindowCoordinator.show`; `AudioReactiveMonitor.start/stop`; preference setters; views invoke library/engine/service methods.
+- `Views/QuickControlsViews.swift`: undo toast, trial banner, Downloads toolbar panel and the global-shortcut recorder.
+- `Services/HotKeyManager.swift`: system-wide shortcuts via Carbon `RegisterEventHotKey`. This is sandbox-safe and needs no Accessibility permission. Every combination must include ⌘, ⌥ or ⌃. Bindings are stored in `Aether.GlobalHotKeys.v1`.
 
 ## Dependencies
 
@@ -31,3 +33,8 @@ Minimum main window is 820×560 points, not physical pixels. Keep Apply under Au
 If changing layout, inspect Light/Dark, short/narrow windows and sheet/inline details, keyboard/VoiceOver and Reduce Motion. If changing menu visibility, check repeated preference writes and reopen reuse. If changing microphone or diagnostics, check entitlements/privacy strings and no unsolicited uploads. Use approved Monogram identity.
 
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
+
+## 0.56 additions
+- Sidebar: Community, plus author pages (`SidebarSection.author`) opened from wallpaper details through `WallpaperLibrary.navigationRequest`.
+- `WhatsNewView` appears when `Aether.LastSeenVersion` differs from the bundle version after onboarding. New installs record the version when onboarding finishes. It is hidden during layout or store captures.
+- `NotificationService`: opt-in notifications for arrivals (computed in `acceptCatalog`) and for queue downloads finishing while the app is inactive.

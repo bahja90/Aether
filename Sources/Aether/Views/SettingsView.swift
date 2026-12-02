@@ -22,6 +22,8 @@ struct SettingsView: View {
                 .tabItem { Label("Performance", systemImage: "gauge.with.dots.needle.67percent") }
             displaySettings
                 .tabItem { Label("Displays", systemImage: "display.2") }
+            shortcutSettings
+                .tabItem { Label("Shortcuts", systemImage: "command") }
             storage
                 .tabItem { Label("Storage", systemImage: "internaldrive") }
             about
@@ -58,6 +60,14 @@ struct SettingsView: View {
         Form {
             Section("Purchase") { PurchaseControls() }
             Section("Community & Privacy") { CommunityPrivacyControls() }
+            Section("Notifications") {
+                Toggle("Tell me when new wallpapers arrive", isOn: $notifications.notifyNewWallpapers)
+                Toggle("Tell me when downloads finish (while Aether is in the background)", isOn: $notifications.notifyDownloads)
+                if notifications.permissionDenied {
+                    Text("Notifications are turned off for Aether Engine in System Settings → Notifications.")
+                        .font(.caption).foregroundStyle(.orange)
+                }
+            }
             Section("Startup") {
                 Toggle("Launch Aether Engine at login", isOn: Binding(
                     get: { launchAtLogin.isEnabled },
@@ -138,13 +148,33 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 LabeledContent("Imported wallpapers", value: "\(library.wallpapers.filter { $0.sourceURL != nil }.count)")
                 LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: library.libraryStorageBytes, countStyle: .file))
-
+                Toggle("Remove catalog downloads not used for 30 days", isOn: $preferences.autoCleanDownloads)
+                    .help("Runs when Aether opens. Never removes your own imports, favourites, wallpapers on screen or in a playlist. Removed catalog wallpapers can be downloaded again.")
             }
             Section("Diagnostics") {
                 Button("Export Diagnostic Log…") { exportDiagnostics() }
                 Text("Logs use anonymous identifiers instead of wallpaper titles and display names, and hide your user folder. Media files are not included.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ObservedObject private var hotKeys = HotKeyManager.shared
+    @ObservedObject private var notifications = NotificationService.shared
+
+    private var shortcutSettings: some View {
+        Form {
+            Section {
+                Toggle("Use keyboard shortcuts everywhere", isOn: $hotKeys.isEnabled)
+                Text("These work even when Aether Engine is in the background. Click a shortcut, then press a new key combination with ⌘, ⌥ or ⌃. Press Esc to cancel.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Shortcuts") {
+                ForEach(HotKeyManager.Action.allCases) { action in ShortcutRecorder(action: action) }
+                Button("Restore Defaults") { hotKeys.resetToDefaults() }
+            }
+            .disabled(!hotKeys.isEnabled)
         }
         .formStyle(.grouped)
     }

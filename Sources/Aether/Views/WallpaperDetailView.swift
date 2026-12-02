@@ -61,7 +61,26 @@ struct WallpaperDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                LabeledContent("Author", value: current.displayAuthor)
+                if current.remoteAsset != nil {
+                    LabeledContent("Author") {
+                        HStack(spacing: 8) {
+                            Button {
+                                library.navigationRequest = .author(current.displayAuthor)
+                                library.selection = nil
+                            } label: {
+                                Text(current.displayAuthor).underline()
+                            }
+                            .buttonStyle(.link)
+                            .help("See all wallpapers by \(current.displayAuthor)")
+                            if let site = current.authorURL {
+                                Link(destination: site) { Image(systemName: "safari") }
+                                    .help("Artist’s website: \(site.host ?? site.absoluteString)")
+                            }
+                        }
+                    }
+                } else {
+                    LabeledContent("Author", value: current.displayAuthor)
+                }
                 Button {
                     guard let display = selectedDisplay else { return }
                     apply(to: [display])
@@ -74,6 +93,17 @@ struct WallpaperDetailView: View {
                 .keyboardShortcut(.return, modifiers: .command)
                 .help(selectedDisplay.map { "Apply to \($0.name) (⌘↩)" } ?? "Choose a display")
                 .disabled(!canApply || selectedDisplay == nil)
+
+                Button {
+                    tryOut()
+                } label: {
+                    Label(engine.trial?.wallpaperID == current.id ? "Trying…" : "Try for 15 Seconds", systemImage: "timer")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .keyboardShortcut("t", modifiers: .command)
+                .help("Show it on your desktop for 15 seconds, then decide: Keep or Revert (⌘T)")
+                .disabled(!canApply || selectedDisplay == nil || engine.trial?.wallpaperID == current.id)
 
                 let shownOn = displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == current.id }.map(\.name)
                 if !shownOn.isEmpty {
@@ -297,6 +327,21 @@ struct WallpaperDetailView: View {
                 }
                 downloadTask = nil
             }
+        }
+    }
+
+    /// Shows the wallpaper briefly on the selected display; downloads first if needed.
+    private func tryOut() {
+        guard let display = selectedDisplay else { return }
+        let start: (Wallpaper) -> Void = { item in
+            engine.startTrial(item, on: [display], scalingMode: scalingMode, cropPosition: crop,
+                              library: library, displayManager: displays)
+        }
+        if current.playableURL != nil { start(current); return }
+        let item = current
+        downloadTask = Task {
+            if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled { start(downloaded) }
+            downloadTask = nil
         }
     }
 

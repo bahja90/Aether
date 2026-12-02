@@ -1,3 +1,17 @@
+# 0.56 (48) — Try, undo, community and shortcuts everywhere
+
+- Import: files that are not images or videos (text, PDF, archives…) are refused with a clear "isn't a supported wallpaper file" message instead of a video-decoder error. This applies to the file picker, drag and drop, and wallpaper packs.
+- Try before applying: "Try for 15 Seconds" (⌘T) shows a wallpaper on the chosen display with a countdown, then Keep or Revert. It also appears in the menu bar during a trial.
+- Undo: a toast after each change ("Applied … · Undo", ⌘Z while visible). Wallpaper → Undo Wallpaper Change (⌥⌘Z), the menu bar and Shortcuts are also available. Up to 20 steps; applying to several displays at once counts as one step; Stop All Wallpapers is undoable.
+- Pause for a while: 1 hour, until 7:00 tomorrow, or until next login. Available from the footer (right-click), the Wallpaper menu, the menu bar and Shortcuts. It resumes automatically, including after sleep or relaunch.
+- Global keyboard shortcuts: Next / Previous / Pause work while Aether is in the background. The defaults are ⌃⌥⌘→, ⌃⌥⌘← and ⌃⌥⌘P, customizable in Settings → Shortcuts. Conflicts with other apps are flagged.
+- Downloads: "Download All (n)" in galleries, plus a Downloads toolbar panel with progress, queue, pause/resume, cancel and retry.
+- Storage: totals for imports versus catalog downloads, and "Select Unused Downloads". Optional automatic removal of catalog downloads unused for 30 days (off by default; never removes imports, favourites, wallpapers on screen or in a playlist).
+- Community: a new sidebar section for artist wallpapers (catalog collection "Community") with a Submit Your Art banner. Author names in wallpaper details open an author page; an optional https artist website (`authorURL`) is shown.
+- What's New: shown once to people updating (never on a fresh install). Help menu: Welcome to Aether, What's New, Submit Your Art, Aether Support.
+- Optional notifications (Settings → General): new catalog wallpapers, and downloads finished while Aether is in the background. The catalog refreshes every 6 hours while Aether runs.
+- Downloads resume where they stopped (HTTP Range into a content-addressed `.partial`, verified by SHA-256). Catalog assets up to 2 GB are accepted. Publish files above 512 MiB only once 0.54/0.55 are rarely used, because those versions reject the whole catalog. Stale partial files are removed after 7 days.
+
 # 0.55 (47) — Multi-display, Shortcuts and safer updates
 
 - Next / Previous Wallpaper: menu bar, Wallpaper menu (⌥⌘→ / ⌥⌘←) and Apple Shortcuts. Next follows the active playlist, then favorites, then all downloaded wallpapers.

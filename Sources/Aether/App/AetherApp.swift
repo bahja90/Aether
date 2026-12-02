@@ -30,6 +30,24 @@ struct AetherApp: App {
                 .task {
                     AetherIntentBridge.shared.connect(library: library, engine: engine, displays: displays,
                                                       automation: automation, system: system)
+                    engine.restoreTimedPause(system: system)
+                    library.removeStalePartialDownloads()
+                    HotKeyManager.shared.start { [library, engine, displays, automation, system] action in
+                        switch action {
+                        case .next: automation.skip(.next, library: library, engine: engine, displayManager: displays)
+                        case .previous: automation.skip(.previous, library: library, engine: engine, displayManager: displays)
+                        case .pause:
+                            engine.isManuallyPaused.toggle()
+                            engine.updatePlaybackPolicy(system: system)
+                        }
+                    }
+                    if preferences.autoCleanDownloads {
+                        let lastUsed = Dictionary(engine.history.map { ($0.assignment.wallpaperID, $0.date) },
+                                                  uniquingKeysWith: { max($0, $1) })
+                        let unused = library.unusedCatalogDownloads(applied: Set(engine.assignments.values.map(\.wallpaperID)).union(automation.playlists.flatMap(\.wallpaperIDs)),
+                                                                    lastUsed: lastUsed, olderThanDays: 30)
+                        library.removeDownloads(unused)
+                    }
                     if statusItem == nil {
                         statusItem = StatusItemController(preferences: preferences, engine: engine,
                             library: library, displays: displays, system: system, automation: automation)
@@ -67,6 +85,19 @@ private struct WallpaperCommands: Commands {
         CommandGroup(after: .newItem) {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
         }
+        CommandGroup(replacing: .help) {
+            Button("Welcome to Aether") {
+                MainWindowCoordinator.shared.show()
+                UserDefaults.standard.set(false, forKey: "Aether.CompletedOnboarding")
+            }
+            Button("What’s New in Aether") {
+                MainWindowCoordinator.shared.show()
+                UserDefaults.standard.set("", forKey: WhatsNew.lastSeenKey)
+            }
+            Divider()
+            Button("Submit Your Art…") { NSWorkspace.shared.open(AetherLinks.submitArt) }
+            Button("Aether Support") { NSWorkspace.shared.open(AetherLinks.support) }
+        }
         CommandMenu("Wallpaper") {
             Button("Next Wallpaper") {
                 automation.skip(.next, library: library, engine: engine, displayManager: displays)
@@ -96,6 +127,15 @@ private struct WallpaperCommands: Commands {
             }
             .keyboardShortcut("p", modifiers: [.command, .option])
             .disabled(engine.assignments.isEmpty)
+            Menu("Pause For") {
+                ForEach(PauseDuration.allCases) { duration in
+                    Button(duration.title) { engine.pause(for: duration, system: system) }
+                }
+            }
+            .disabled(engine.assignments.isEmpty)
+            Button("Undo Wallpaper Change") { engine.undoLastChange(library: library, displayManager: displays) }
+                .keyboardShortcut("z", modifiers: [.command, .option])
+                .disabled(!engine.canUndo && engine.trial == nil)
             Button("Stop All Wallpapers") { engine.removeCurrentWallpaper() }
                 .keyboardShortcut(".", modifiers: [.command, .option])
                 .disabled(engine.assignments.isEmpty)
