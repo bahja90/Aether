@@ -1,4 +1,4 @@
-# 0.58 (50) — Aurora redesign and test fixes
+# 0.58 (51) — Aurora redesign and test fixes
 
 - Fixes from owner testing of 0.57 (3 Dec):
   - Depth uses one tuned strength and softened depth edges, so outlines no longer tear; the strength slider is gone (depth is on or off). Depth maps regenerate once (cache v2).
