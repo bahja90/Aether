@@ -136,7 +136,7 @@ final class SystemStateMonitor: ObservableObject {
         return result
     }
 
-    static func isCovered(_ area: CGRect, by windows: [CGRect]) -> Bool {
+    nonisolated static func isCovered(_ area: CGRect, by windows: [CGRect]) -> Bool {
         guard area.width > 0, area.height > 0 else { return false }
         let target = area.width * area.height * 0.97
         return windows.contains { rect in
