@@ -12,6 +12,13 @@
   - The blue selection ring around wallpaper cards is removed.
   - The downloads badge stays inside the toolbar instead of being cut off.
   - Delete Wallpaper is a red button under Try for 15 Seconds; the ⋯ menu is gone and Rename is a pencil next to the title of imports.
+- Aurora redesign (owner approved 3 Dec; the classic design is kept on branch `design/classic-0.57`):
+  - The window glows with the selected or hovered wallpaper's colours as two slowly drifting lights on the brand's night colour (still in light mode; motion off with Reduce Motion).
+  - Sidebar: Discover, Community, Library and Automation, then Your displays with a mini preview of each screen (click to open its wallpaper), Support This Art, Import, and the live status with pause. New Arrivals, Favorites and categories are now filter chips above the gallery; History and Studio are chips in Library.
+  - The footer is gone: status and pause are in the sidebar, Settings is in the toolbar, Restore Purchases is in Settings, and a slim bar appears only for imports or playback problems.
+  - Cards glow in their own colours on hover, show "On <display>" for running wallpapers and a heart on hover; selection is a thin light edge.
+  - Details are always a floating side panel (beside the gallery in wide windows, over it in narrow ones): preview, title, a gradient Apply button with Try and Favorite, then Display / Living / Info tabs, with Delete at the bottom. Living holds depth for this wallpaper plus the cursor trail and clock settings.
+  - Logo-gradient buttons, switches and selected sidebar item.
 - New Release057Tests.
 
 # 0.56 (48) — Try, undo, community and shortcuts everywhere

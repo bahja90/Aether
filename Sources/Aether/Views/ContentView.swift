@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import UniformTypeIdentifiers
 
 struct ContentView: View {
@@ -151,10 +152,12 @@ struct ContentView: View {
                     Group {
                         if section == .automation {
                             AutomationView()
-                        } else if section == .studio {
-                            WallpaperStudioView()
-                        } else if section == .history {
-                            WallpaperHistoryView()
+                        } else if section == .studio || section == .history {
+                            VStack(alignment: .leading, spacing: 0) {
+                                SectionChips(section: section)
+                                    .padding(.horizontal, 28).padding(.top, 14)
+                                if section == .studio { WallpaperStudioView() } else { WallpaperHistoryView() }
+                            }
 
                         } else {
                             DiscoverView(section: section)
@@ -162,31 +165,40 @@ struct ContentView: View {
                     }
                     .frame(minWidth: min(AppLayout.minimumBrowserWidth, geometry.size.width), maxWidth: .infinity, maxHeight: .infinity)
 
+                    // Aurora: details are always a floating side panel. In a wide window it sits
+                    // beside the gallery; in a narrow one it floats over the gallery's right edge.
                     if section.isGallery,
                        AppLayout.showsInlineDetails(detailWidth: geometry.size.width), let wallpaper = library.selection {
-                        Divider()
                         WallpaperDetailView(wallpaper: wallpaper)
-                            .frame(width: 360)
+                            .frame(width: 340)
                             .frame(maxHeight: .infinity)
-                            .background(.regularMaterial)
+                            .glassPanel()
+                            .padding(10)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .sheet(isPresented: Binding(
-                    get: { completedOnboarding && section.isGallery
-                        && !AppLayout.showsInlineDetails(detailWidth: geometry.size.width) && library.selection != nil },
-                    set: { if !$0 { library.selection = nil } }
-                )) {
-                    if let wallpaper = library.selection {
+                .overlay(alignment: .trailing) {
+                    if completedOnboarding, section.isGallery,
+                       !AppLayout.showsInlineDetails(detailWidth: geometry.size.width), let wallpaper = library.selection {
                         WallpaperDetailView(wallpaper: wallpaper)
-                            .frame(width: 420, height: AppLayout.detailsSheetHeight(availableHeight: geometry.size.height))
+                            .frame(width: min(340, geometry.size.width - 40))
+                            .frame(maxHeight: .infinity)
+                            .glassPanel()
+                            .shadow(color: .black.opacity(0.35), radius: 30, x: -8)
+                            .padding(10)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }
+                .animation(.spring(duration: 0.35), value: library.selection?.id)
                 }
             }
             .background(.clear)
         }
-        PlaybackStatusView()
+        if library.isImporting || engine.playbackIssue != nil {
+            // Status and pause live in the sidebar; this bar appears only for imports and problems.
+            PlaybackStatusView(issuesOnly: true)
+        }
         }
     }
 
@@ -194,6 +206,8 @@ struct ContentView: View {
     private var mainToolbar: some ToolbarContent {
             ToolbarItemGroup(placement: .primaryAction) {
                 DownloadsToolbarButton()
+                SettingsLink { Label("Settings", systemImage: "gearshape") }
+                    .help("Settings (⌘,)")
                 Button { Task { await library.refreshCatalog() } } label: {
                     Label("Refresh Library", systemImage: "arrow.clockwise")
                 }
@@ -215,6 +229,18 @@ enum SidebarSection: Hashable, Identifiable {
     case studio
     case automation
     case history
+
+    enum NavGroup { case discover, community, library, automation }
+
+    /// Which sidebar destination is lit for this section.
+    var navGroup: NavGroup {
+        switch self {
+        case .discover, .newContent, .favorites, .category: .discover
+        case .community, .author: .community
+        case .library, .history, .studio: .library
+        case .automation: .automation
+        }
+    }
 
     var isGallery: Bool {
         switch self {
@@ -273,51 +299,211 @@ enum SidebarSection: Hashable, Identifiable {
     }
 }
 
+/// Aurora sidebar: four destinations, your displays with live mini previews, and the
+/// live status with pause at the bottom. New Arrivals, Favorites and categories are chips
+/// in the gallery; History and Studio are chips in Library.
 private struct Sidebar: View {
     @Binding var selection: SidebarSection
     @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var engine: WallpaperEngine
+    @EnvironmentObject private var displays: DisplayManager
+    @EnvironmentObject private var system: SystemStateMonitor
 
     var body: some View {
-        VStack(spacing: 0) {
-            List(selection: $selection) {
-                Section("Explore") {
-                    Label("Discover", systemImage: "sparkles").tag(SidebarSection.discover)
-                    Label("New Arrivals", systemImage: "sparkle").tag(SidebarSection.newContent)
-                    Label("Community", systemImage: "person.2").tag(SidebarSection.community)
-                }
-                Section("Yours") {
-                    Label("Favorites", systemImage: "heart").tag(SidebarSection.favorites)
-                    Label("My Library", systemImage: "square.stack").tag(SidebarSection.library)
-                    Label("History", systemImage: "clock.arrow.circlepath").tag(SidebarSection.history)
-                    Label("Wallpaper Studio", systemImage: "slider.horizontal.3").tag(SidebarSection.studio)
-                    Label("Automation", systemImage: "calendar.badge.clock").tag(SidebarSection.automation)
-                }
-                Section("Categories") {
-                    ForEach(WallpaperCategory.browsingCategories) { category in
-                        Label(category.localizedBrowsingTitle, systemImage: category.symbol)
-                            .tag(SidebarSection.category(category))
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 9) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable().frame(width: 26, height: 26)
+                    .accessibilityHidden(true)
+                Text("Aether").font(.headline)
+            }
+            .padding(.horizontal, 8).padding(.bottom, 12)
+
+            SidebarNavButton(title: "Discover", icon: "sparkles", isOn: selection.navGroup == .discover) { selection = .discover }
+            SidebarNavButton(title: "Community", icon: "person.2", isOn: selection.navGroup == .community) { selection = .community }
+            SidebarNavButton(title: "Library", icon: "square.stack", isOn: selection.navGroup == .library) { selection = .library }
+            SidebarNavButton(title: "Automation", icon: "calendar.badge.clock", isOn: selection.navGroup == .automation) { selection = .automation }
+
+            Text("Your displays")
+                .font(.caption).foregroundStyle(.secondary)
+                .padding(.horizontal, 10).padding(.top, 16).padding(.bottom, 4)
+            ScrollView {
+                VStack(spacing: 2) {
+                    ForEach(displays.displays) { display in
+                        SidebarDisplayRow(display: display) { wallpaper in
+                            if !selection.isGallery { selection = .discover }
+                            library.select(wallpaper)
+                        }
                     }
                 }
             }
-            .listStyle(.sidebar)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxHeight: 220)
+            .fixedSize(horizontal: false, vertical: true)
 
-            Divider()
-
+            Spacer(minLength: 12)
+            SidebarSupportButton()
             Button { library.presentImporter = true } label: {
                 Label("Import Wallpaper", systemImage: "plus")
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10).padding(.vertical, 7)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(16)
-            .background(.regularMaterial)
+            .foregroundStyle(.secondary)
             .disabled(library.isImporting)
             .accessibilityHint("Choose a local image or video")
+            LiveStatusCard()
         }
-        .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 270)
+        .padding(10)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 270)
     }
 }
 
+private struct SidebarNavButton: View {
+    let title: LocalizedStringKey
+    let icon: String
+    let isOn: Bool
+    let action: () -> Void
+    @State private var hovering = false
 
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(.body.weight(.medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10).frame(height: 34)
+                .foregroundStyle(isOn ? AetherTheme.onRibbon : (hovering ? Color.primary : Color.secondary))
+                .background {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(isOn ? AnyShapeStyle(AetherTheme.ribbon) : AnyShapeStyle(Color.primary.opacity(hovering ? 0.07 : 0)))
+                        .shadow(color: AetherTheme.violet.opacity(isOn ? 0.35 : 0), radius: 10, y: 4)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+}
 
+/// A display with a mini preview of what it shows. Clicking it opens that wallpaper.
+private struct SidebarDisplayRow: View {
+    let display: DisplayProfile
+    let open: (Wallpaper) -> Void
+    @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var engine: WallpaperEngine
+    @State private var hovering = false
+
+    private var wallpaper: Wallpaper? {
+        engine.assignments[display.id].flatMap { library.wallpaper(id: $0.wallpaperID) }
+    }
+
+    var body: some View {
+        Button { if let wallpaper { open(wallpaper) } } label: {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(0.08))
+                    if let wallpaper {
+                        WallpaperMediaView(wallpaper: wallpaper, isPlaybackEnabled: false)
+                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                    } else {
+                        Image(systemName: display.isPortrait ? "rectangle.portrait" : "display").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(width: 42, height: display.isPortrait ? 34 : 27)
+                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.2)))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(display.name).font(.callout).lineLimit(1)
+                    Text(wallpaper?.title ?? String(localized: "Nothing applied"))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(6)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(hovering ? 0.07 : 0)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(wallpaper.map { "\(display.name): \($0.title)" } ?? display.name)
+    }
+}
+
+/// Live status with pause, replacing the old footer row.
+private struct LiveStatusCard: View {
+    @EnvironmentObject private var engine: WallpaperEngine
+    @EnvironmentObject private var system: SystemStateMonitor
+
+    private var paused: Bool { engine.isManuallyPaused || engine.suspensionReason != nil }
+
+    private var text: String {
+        if engine.playbackIssue != nil { return String(localized: "Needs attention") }
+        if let until = engine.pauseUntil, engine.isManuallyPaused {
+            return String(localized: "Paused until \(until.formatted(date: Calendar.current.isDateInToday(until) ? .omitted : .abbreviated, time: .shortened))")
+        }
+        if engine.isManuallyPaused { return String(localized: "Paused") }
+        if let reason = engine.suspensionReason { return String(localized: "Paused for \(reason)") }
+        let count = engine.assignments.count
+        if count == 0 { return String(localized: "No wallpaper running") }
+        return count == 1 ? String(localized: "Live on 1 display") : String(localized: "Live on \(count) displays")
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(engine.playbackIssue != nil ? Color.orange : (paused || engine.assignments.isEmpty ? Color.secondary : AetherTheme.live))
+                .frame(width: 8, height: 8)
+                .shadow(color: paused ? .clear : AetherTheme.live, radius: 5)
+            Text(text).font(.caption).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            if !engine.assignments.isEmpty {
+                Button {
+                    engine.isManuallyPaused.toggle()
+                    engine.updatePlaybackPolicy(system: system)
+                } label: {
+                    Image(systemName: engine.isManuallyPaused ? "play.fill" : "pause.fill")
+                }
+                .buttonStyle(GlassIconButtonStyle(size: 28))
+                .help(engine.isManuallyPaused ? "Resume animation (⌥⌘P)" : "Pause animation (⌥⌘P). Right-click to pause for a while.")
+                .accessibilityLabel(engine.isManuallyPaused ? "Resume animation" : "Pause animation")
+                .contextMenu {
+                    ForEach(PauseDuration.allCases) { duration in
+                        Button(duration.title) { engine.pause(for: duration, system: system) }
+                    }
+                }
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.18)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.08)))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Support This Art (or a quiet thank-you) at the bottom of the sidebar. Restore lives in Settings.
+private struct SidebarSupportButton: View {
+    @ObservedObject private var store = PurchaseStore.shared
+
+    var body: some View {
+        if store.isWatermarkRemoved {
+            Label("Thank you for your support", systemImage: "heart.fill")
+                .font(.caption).foregroundStyle(.secondary)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+        } else {
+            Button {
+                Task {
+                    if store.product == nil { await store.loadProduct() }
+                    if store.product != nil { await store.purchase() }
+                }
+            } label: {
+                Text(store.isBusy ? "Processing…" : (store.product.map { "Support This Art · \($0.displayPrice)" } ?? "Support This Art"))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(RibbonButtonStyle(compact: true))
+            .disabled(store.isBusy)
+            .help("One-time purchase to remove the watermark from catalog wallpapers. Restore Purchases is in Settings.")
+            .padding(.bottom, 4)
+        }
+    }
+}

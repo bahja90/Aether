@@ -35,6 +35,7 @@
 "Aether is up to date" = "Aether ist aktuell";
 "Aether will not move a file outside its own wallpaper library to Trash. Your source file was preserved." = "Aether legt keine Dateien außerhalb seiner eigenen Mediathek in den Papierkorb. Deine Quelldatei bleibt erhalten.";
 "Aether works out which parts of a picture are near and far, on this Mac, and gently tilts the scene as the pointer moves. The first time takes a few seconds per wallpaper. You can switch depth off for a single wallpaper in its details." = "Aether ermittelt direkt auf diesem Mac, welche Teile eines Bildes nah und fern sind, und neigt die Szene sanft, wenn sich der Zeiger bewegt. Beim ersten Mal dauert das einige Sekunden pro Hintergrundbild. In den Details eines Hintergrundbilds kannst du die Tiefe einzeln ausschalten.";
+"All" = "Alle";
 "All Wallpapers" = "Alle Hintergrundbilder";
 "All catalog wallpapers are watermark-free." = "Alle Katalog-Hintergrundbilder sind ohne Wasserzeichen.";
 "All effects added. Remove a layer to add it again." = "Alle Effekte hinzugefügt. Entferne eine Ebene, um sie erneut hinzuzufügen.";
@@ -122,6 +123,7 @@
 "Close Wallpaper Details" = "Details schließen";
 "Close the window and your wallpapers keep playing. Click Aether Engine in the Dock to return; quit it to stop." = "Schließe das Fenster und deine Hintergrundbilder laufen weiter. Klicke im Dock auf Aether Engine, um zurückzukehren; beende die App, um sie zu stoppen.";
 "Close wallpaper details" = "Details schließen";
+"Close wallpaper details (Esc)" = "Details schließen (Esc)";
 "Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit." = "Beim Schließen des Fensters laufen die Hintergrundbilder weiter. Beende Aether Engine über das App-Menü.";
 "Community" = "Community";
 "Community & Privacy" = "Community & Datenschutz";
@@ -138,9 +140,11 @@
 "Crossfade static wallpaper changes" = "Wechsel statischer Bilder überblenden";
 "Current status" = "Aktueller Status";
 "Cursor" = "Zeiger";
+"Cursor trail" = "Zeigerspur";
 "Day / Night" = "Tag / Nacht";
 "Day / Night Profile" = "Tag-/Nacht-Profil";
 "Delete %@?" = "%@ löschen?";
+"Delete Download" = "Download löschen";
 "Delete My Community Data" = "Meine Community-Daten löschen";
 "Delete Playlist" = "Wiedergabeliste löschen";
 "Delete Wallpaper" = "Hintergrundbild löschen";
@@ -154,6 +158,7 @@
 "Depth tilt" = "Tiefen-Neigung";
 "Depth tilt for still wallpapers" = "Tiefen-Neigung für Standbilder";
 "Depth tilt is off for all wallpapers in Settings → Living Scenes." = "Die Tiefen-Neigung ist in Einstellungen → Living Scenes für alle Hintergrundbilder aus.";
+"Depth, the cursor trail and the clock work with still wallpapers for now." = "Tiefe, Zeigerspur und Uhr funktionieren vorerst mit Standbildern.";
 "Deselect All" = "Auswahl aufheben";
 "Diagnostic Export Failed" = "Export der Diagnose fehlgeschlagen";
 "Diagnostics" = "Diagnose";
@@ -206,9 +211,12 @@
 "Favorited" = "Favorisiert";
 "Favorites" = "Favoriten";
 "Favorites · every %@" = "Favoriten · alle %@";
+"Featured" = "Empfohlen";
 "Featured: %@" = "Empfohlen: %@";
 "File size" = "Dateigröße";
 "Files that aren’t images or videos are now explained plainly instead of showing a video error." = "Dateien, die keine Bilder oder Videos sind, werden jetzt klar erklärt statt mit einem Videofehler.";
+"Filters" = "Filter";
+"For all still wallpapers" = "Für alle Standbilder";
 "Format" = "Format";
 "Four clock styles that follow your language and 12/24-hour setting. With depth, a character in front can overlap the clock." = "Vier Uhrstile, die deiner Sprache und 12/24-Stunden-Einstellung folgen. Mit Tiefe kann eine Figur im Vordergrund die Uhr überlappen.";
 "Frame rate" = "Bildrate";
@@ -236,6 +244,7 @@
 "Imported wallpapers" = "Importierte Hintergrundbilder";
 "Importing %@…" = "%@ wird importiert …";
 "Include ⌘, ⌥ or ⌃" = "⌘, ⌥ oder ⌃ verwenden";
+"Info" = "Info";
 "Installed" = "Installiert";
 "Installed %lld wallpapers from %@." = "%lld Hintergrundbilder von %@ installiert.";
 "Intensity" = "Intensität";
@@ -252,8 +261,12 @@
 "Left to right" = "Links nach rechts";
 "Length" = "Dauer";
 "Let the main subject cover the clock" = "Hauptmotiv darf die Uhr verdecken";
+"Library" = "Mediathek";
 "License: %@" = "Lizenz: %@";
 "Live App Diagnostics" = "Live-Diagnose";
+"Live on %lld displays" = "Live auf %lld Bildschirmen";
+"Live on 1 display" = "Live auf 1 Bildschirm";
+"Living" = "Lebendig";
 "Living Scenes" = "Living Scenes";
 "Living Scenes apply to still wallpapers. Everything pauses with your other pause settings and when Reduce Motion is on." = "Living Scenes gelten für Standbilder. Alles pausiert mit deinen anderen Pause-Einstellungen und wenn „Bewegung reduzieren“ aktiv ist.";
 "Living Scenes: depth" = "Living Scenes: Tiefe";
@@ -297,6 +310,7 @@
 "Name" = "Name";
 "Native quality for connected displays" = "Native Qualität für angeschlossene Bildschirme";
 "Nature" = "Natur";
+"Needs attention" = "Braucht Aufmerksamkeit";
 "New" = "Neu";
 "New Arrivals" = "Neuzugänge";
 "New Playlist" = "Neue Wiedergabeliste";
@@ -321,6 +335,7 @@
 "Not rated" = "Nicht bewertet";
 "Not set" = "Nicht festgelegt";
 "Not viewed yet" = "Noch nicht angesehen";
+"Nothing applied" = "Nichts angewendet";
 "Notifications" = "Mitteilungen";
 "Notifications are turned off for Aether Engine in System Settings → Notifications." = "Mitteilungen für Aether Engine sind in Systemeinstellungen → Mitteilungen ausgeschaltet.";
 "Number" = "Zahl";
@@ -328,7 +343,9 @@
 "Off" = "Aus";
 "Off by default. When enabled, Aether receives a random installation identifier, active days and completed catalog downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits." = "Standardmäßig aus. Wenn aktiviert, erhält Aether eine zufällige Installationskennung, aktive Tage und abgeschlossene Katalog-Downloads. Lokale Dateinamen, Bilder oder Audio werden nicht gesendet. Das hilft, Downloads und wiederkehrende Nutzung zu messen.";
 "On" = "Ein";
+"On %@" = "Auf %@";
 "One-time purchase to remove the watermark from catalog wallpapers" = "Einmaliger Kauf, um das Wasserzeichen von Katalog-Hintergrundbildern zu entfernen";
+"One-time purchase to remove the watermark from catalog wallpapers. Restore Purchases is in Settings." = "Einmaliger Kauf, der das Wasserzeichen von Katalog-Hintergrundbildern entfernt. „Käufe wiederherstellen“ findest du in den Einstellungen.";
 "One-time purchase · No subscription" = "Einmaliger Kauf · Kein Abo";
 "One-time purchase. Removes the watermark from all current and future catalog wallpapers. No subscription." = "Einmaliger Kauf. Entfernt das Wasserzeichen von allen aktuellen und künftigen Katalog-Hintergrundbildern. Kein Abo.";
 "Only Aether’s imported copy is moved. Your original source file is preserved." = "Nur die von Aether importierte Kopie wird verschoben. Deine Originaldatei bleibt erhalten.";
@@ -460,6 +477,7 @@
 "Sci-Fi & Technology" = "Sci-Fi & Technik";
 "Search titles, tags, authors, collections and categories (⌘F)" = "Titel, Tags, Urheber, Sammlungen und Kategorien durchsuchen (⌘F)";
 "Search wallpapers" = "Hintergrundbilder suchen";
+"Section" = "Bereich";
 "See all wallpapers by %@" = "Alle Hintergrundbilder von %@ ansehen";
 "See any wallpaper on your desktop for 15 seconds, then Keep or Revert. Undo any change with ⌥⌘Z." = "Sieh dir jedes Hintergrundbild 15 Sekunden auf dem Schreibtisch an und entscheide dann: Behalten oder Zurücksetzen. Jede Änderung mit ⌥⌘Z widerrufen.";
 "Select All" = "Alle auswählen";
@@ -467,6 +485,7 @@
 "Send Report" = "Meldung senden";
 "Sending…" = "Wird gesendet …";
 "Set Wallpaper" = "Hintergrundbild festlegen";
+"Settings" = "Einstellungen";
 "Settings (⌘,)" = "Einstellungen (⌘,)";
 "Share usage statistics" = "Nutzungsstatistiken teilen";
 "Share your 4K stills or animated wallpapers. Every submission is reviewed and credited to you." = "Teile deine 4K-Standbilder oder animierten Hintergrundbilder. Jede Einreichung wird geprüft und dir zugeschrieben.";
@@ -511,6 +530,7 @@
 "Stop wallpaper on %@" = "Hintergrundbild auf %@ stoppen";
 "Storage" = "Speicher";
 "Storage used" = "Belegter Speicher";
+"Studio" = "Studio";
 "Style" = "Stil";
 "Submit Your Art" = "Eigene Kunst einreichen";
 "Submit Your Art…" = "Eigene Kunst einreichen …";
@@ -526,6 +546,7 @@
 "Tell me when downloads finish (while Aether is in the background)" = "Benachrichtigen, wenn Downloads fertig sind (wenn Aether im Hintergrund ist)";
 "Tell me when new wallpapers arrive" = "Benachrichtigen, wenn neue Hintergrundbilder erscheinen";
 "Thank You for Your Support" = "Danke für deine Unterstützung";
+"Thank you for your support" = "Danke für deine Unterstützung";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "Dieses Hintergrundbild ist noch nicht geladen. Lade es zuerst in Aether Engine.";
 "The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it." = "Die Uhr folgt der Sprache und der 12- oder 24-Stunden-Einstellung deines Mac und hält Abstand zu Menüleiste, Notch und Dock. Mit Tiefe kann eine Figur oder ein Objekt im Vordergrund sie überlappen.";
 "The download was incomplete or changed. Please refresh the catalog and try again." = "Der Download war unvollständig oder wurde verändert. Aktualisiere den Katalog und versuche es erneut.";
@@ -556,6 +577,7 @@
 "This video contains no frame that macOS can decode. Export it as H.264 MP4, or Apple-compatible HEVC with the hvc1 tag, then import it again. Renaming the extension will not fix the encoding. Your existing wallpaper was kept." = "Dieses Video enthält kein Bild, das macOS decodieren kann. Exportiere es als H.264-MP4 oder Apple-kompatibles HEVC mit hvc1-Tag und importiere es erneut. Das Umbenennen der Endung behebt die Kodierung nicht. Dein bisheriges Hintergrundbild wurde beibehalten.";
 "This video could not be converted. It may be damaged, encrypted or contain an unsupported codec. Try an unprotected H.264 MP4 export. Your current wallpaper is unchanged." = "Dieses Video konnte nicht konvertiert werden. Es ist möglicherweise beschädigt, verschlüsselt oder nutzt einen nicht unterstützten Codec. Versuche einen ungeschützten H.264-MP4-Export. Dein aktuelles Hintergrundbild bleibt unverändert.";
 "This video could not be decoded. The previous wallpaper was kept." = "Dieses Video konnte nicht decodiert werden. Das bisherige Hintergrundbild wurde beibehalten.";
+"This wallpaper follows your pointer" = "Dieses Hintergrundbild folgt deinem Zeiger";
 "Top" = "Oben";
 "Top Left" = "Oben links";
 "Top Right" = "Oben rechts";
@@ -564,9 +586,11 @@
 "Trial ended; previous wallpaper restored" = "Test beendet; vorheriges Hintergrundbild wiederhergestellt";
 "Try before you apply" = "Erst testen, dann anwenden";
 "Try for 15 Seconds" = "15 Sekunden testen";
+"Try for 15 seconds, then keep it or go back (⌘T)" = "15 Sekunden ausprobieren, dann behalten oder zurück (⌘T)";
 "Trying “%@”" = "„%@“ wird getestet";
 "Trying…" = "Wird getestet …";
 "Turn each effect on or off in Settings → Living Scenes, or switch depth off for a single wallpaper in its details." = "Schalte jeden Effekt in Einstellungen → Living Scenes ein oder aus, oder deaktiviere die Tiefe für ein einzelnes Hintergrundbild in seinen Details.";
+"Type" = "Typ";
 "Unavailable" = "Nicht verfügbar";
 "Unavailable wallpaper" = "Nicht verfügbares Hintergrundbild";
 "Undo" = "Widerrufen";
@@ -618,12 +642,15 @@
 "What’s New in Aether" = "Neu in Aether";
 "What’s New in Aether %@" = "Neu in Aether %@";
 "Whole numbers only. Up to 365 days; changing the unit uses the number shown." = "Nur ganze Zahlen. Bis zu 365 Tage; beim Ändern der Einheit wird die angezeigte Zahl verwendet.";
+"Your Files" = "Deine Dateien";
 "Your Wallpaper Studio" = "Dein Wallpaper Studio";
 "Your choice" = "Du entscheidest";
 "Your desktop, reimagined." = "Dein Schreibtisch, neu gedacht.";
+"Your displays" = "Deine Bildschirme";
 "Your library, display assignments, login registration and playback quality settings are preserved." = "Mediathek, Bildschirmzuweisungen, Anmeldestart und Wiedergabequalität bleiben erhalten.";
 "Your library, preferences and diagnostics stay on this Mac. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded." = "Mediathek, Einstellungen und Diagnosen bleiben auf diesem Mac. Kein App-Konto erforderlich. Bewertungen und Meldungen werden nur gesendet, wenn du sie abschickst. Optionales Teilen der Nutzung (aktive Tage und abgeschlossene Katalog-Downloads) ist standardmäßig aus. Käufe und Wiederherstellung laufen über Apples App Store. Katalog-, Update- und Paket-Downloads kontaktieren die jeweiligen Server. Der optionale Mikrofoneingang wird lokal nur als Lautstärke verarbeitet und nie aufgenommen oder hochgeladen.";
 "Your own images and videos, plus downloaded wallpapers" = "Deine eigenen Bilder und Videos sowie geladene Hintergrundbilder";
+"Your own imports are always watermark-free. Restore Purchases is in Settings." = "Deine eigenen Importe sind immer ohne Wasserzeichen. „Käufe wiederherstellen“ findest du in den Einstellungen.";
 "Your own imports are always watermark-free. Restore Purchases is in the footer and in Settings." = "Eigene Importe sind immer ohne Wasserzeichen. „Käufe wiederherstellen“ findest du in der Fußleiste und in den Einstellungen.";
 "Your personal image and video imports are always watermark-free." = "Deine eigenen importierten Bilder und Videos sind immer ohne Wasserzeichen.";
 "Your previous wallpaper returns in %lld s" = "Dein vorheriges Hintergrundbild kehrt in %lld s zurück";

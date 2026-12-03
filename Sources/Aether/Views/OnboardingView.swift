@@ -74,7 +74,7 @@ struct OnboardingView: View {
             Text("Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription.")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
-            Text("Your own imports are always watermark-free. Restore Purchases is in the footer and in Settings.")
+            Text("Your own imports are always watermark-free. Restore Purchases is in Settings.")
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
         }

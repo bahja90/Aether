@@ -35,6 +35,7 @@
 "Aether is up to date" = "Aether محدّث";
 "Aether will not move a file outside its own wallpaper library to Trash. Your source file was preserved." = "لن ينقل Aether ملفًا خارج مكتبة خلفياته إلى سلة المهملات. تم الاحتفاظ بملفك الأصلي.";
 "Aether works out which parts of a picture are near and far, on this Mac, and gently tilts the scene as the pointer moves. The first time takes a few seconds per wallpaper. You can switch depth off for a single wallpaper in its details." = "يحدد Aether على هذا الماك الأجزاء القريبة والبعيدة من الصورة، ويميل المشهد بلطف عند تحريك المؤشر. تستغرق المرة الأولى بضع ثوانٍ لكل خلفية. يمكنك إيقاف العمق لخلفية واحدة من تفاصيلها.";
+"All" = "الكل";
 "All Wallpapers" = "كل الخلفيات";
 "All catalog wallpapers are watermark-free." = "جميع خلفيات الكتالوج بدون علامة مائية.";
 "All effects added. Remove a layer to add it again." = "تمت إضافة كل التأثيرات. احذف طبقة لإضافتها مجددًا.";
@@ -122,6 +123,7 @@
 "Close Wallpaper Details" = "إغلاق تفاصيل الخلفية";
 "Close the window and your wallpapers keep playing. Click Aether Engine in the Dock to return; quit it to stop." = "أغلق النافذة وستستمر خلفياتك في العمل. انقر على Aether Engine في Dock للعودة، وأنهِ التطبيق لإيقافها.";
 "Close wallpaper details" = "إغلاق تفاصيل الخلفية";
+"Close wallpaper details (Esc)" = "إغلاق تفاصيل الخلفية (Esc)";
 "Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit." = "إغلاق النافذة يُبقي الخلفيات تعمل. أنهِ Aether Engine من قائمة التطبيق للخروج.";
 "Community" = "المجتمع";
 "Community & Privacy" = "المجتمع والخصوصية";
@@ -138,9 +140,11 @@
 "Crossfade static wallpaper changes" = "تلاشٍ متقاطع عند تغيير الخلفيات الثابتة";
 "Current status" = "الحالة الحالية";
 "Cursor" = "المؤشر";
+"Cursor trail" = "أثر المؤشر";
 "Day / Night" = "نهار / ليل";
 "Day / Night Profile" = "ملف النهار/الليل";
 "Delete %@?" = "حذف %@؟";
+"Delete Download" = "حذف التنزيل";
 "Delete My Community Data" = "حذف بيانات المجتمع الخاصة بي";
 "Delete Playlist" = "حذف قائمة التشغيل";
 "Delete Wallpaper" = "حذف الخلفية";
@@ -154,6 +158,7 @@
 "Depth tilt" = "إمالة العمق";
 "Depth tilt for still wallpapers" = "إمالة العمق للخلفيات الثابتة";
 "Depth tilt is off for all wallpapers in Settings → Living Scenes." = "إمالة العمق متوقفة لجميع الخلفيات في الإعدادات ← المشاهد الحية.";
+"Depth, the cursor trail and the clock work with still wallpapers for now." = "العمق وأثر المؤشر والساعة تعمل حاليًا مع الخلفيات الثابتة.";
 "Deselect All" = "إلغاء تحديد الكل";
 "Diagnostic Export Failed" = "فشل تصدير التشخيص";
 "Diagnostics" = "التشخيص";
@@ -206,9 +211,12 @@
 "Favorited" = "في المفضلة";
 "Favorites" = "المفضلة";
 "Favorites · every %@" = "المفضلة · كل %@";
+"Featured" = "مميز";
 "Featured: %@" = "مميّزة: %@";
 "File size" = "حجم الملف";
 "Files that aren’t images or videos are now explained plainly instead of showing a video error." = "الملفات التي ليست صورًا أو فيديو تُشرح الآن بوضوح بدلًا من عرض خطأ فيديو.";
+"Filters" = "عوامل التصفية";
+"For all still wallpapers" = "لجميع الخلفيات الثابتة";
 "Format" = "الصيغة";
 "Four clock styles that follow your language and 12/24-hour setting. With depth, a character in front can overlap the clock." = "أربعة أنماط للساعة تتبع لغتك وإعداد 12/24 ساعة. مع العمق، يمكن لشخصية في المقدمة أن تتداخل مع الساعة.";
 "Frame rate" = "معدل الإطارات";
@@ -236,6 +244,7 @@
 "Imported wallpapers" = "الخلفيات المستوردة";
 "Importing %@…" = "جارٍ استيراد %@…";
 "Include ⌘, ⌥ or ⌃" = "استخدم ⌘ أو ⌥ أو ⌃";
+"Info" = "معلومات";
 "Installed" = "مثبّتة";
 "Installed %lld wallpapers from %@." = "تم تثبيت %lld خلفيات من %@.";
 "Intensity" = "الشدة";
@@ -252,8 +261,12 @@
 "Left to right" = "من اليسار إلى اليمين";
 "Length" = "المدة";
 "Let the main subject cover the clock" = "السماح للعنصر الرئيسي بتغطية الساعة";
+"Library" = "المكتبة";
 "License: %@" = "الترخيص: %@";
 "Live App Diagnostics" = "تشخيص التطبيق المباشر";
+"Live on %lld displays" = "يعمل على %lld شاشات";
+"Live on 1 display" = "يعمل على شاشة واحدة";
+"Living" = "حي";
 "Living Scenes" = "المشاهد الحية";
 "Living Scenes apply to still wallpapers. Everything pauses with your other pause settings and when Reduce Motion is on." = "تنطبق المشاهد الحية على الخلفيات الثابتة. يتوقف كل شيء مع إعدادات الإيقاف الأخرى وعند تفعيل تقليل الحركة.";
 "Living Scenes: depth" = "المشاهد الحية: العمق";
@@ -297,6 +310,7 @@
 "Name" = "الاسم";
 "Native quality for connected displays" = "جودة أصلية للشاشات المتصلة";
 "Nature" = "طبيعة";
+"Needs attention" = "يحتاج إلى انتباه";
 "New" = "جديد";
 "New Arrivals" = "وصل حديثًا";
 "New Playlist" = "قائمة تشغيل جديدة";
@@ -321,6 +335,7 @@
 "Not rated" = "غير مقيّمة";
 "Not set" = "غير محدد";
 "Not viewed yet" = "لم تُعرض بعد";
+"Nothing applied" = "لا شيء مطبق";
 "Notifications" = "الإشعارات";
 "Notifications are turned off for Aether Engine in System Settings → Notifications." = "الإشعارات متوقفة لـ Aether Engine في إعدادات النظام ← الإشعارات.";
 "Number" = "العدد";
@@ -328,7 +343,9 @@
 "Off" = "متوقف";
 "Off by default. When enabled, Aether receives a random installation identifier, active days and completed catalog downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits." = "متوقف افتراضيًا. عند تفعيله يتلقى Aether معرّف تثبيت عشوائيًا وأيام النشاط وتنزيلات الكتالوج المكتملة. لا تُرسل أسماء ملفات محلية أو صور خلفيات أو صوت. يساعد ذلك على قياس التنزيلات والعودة للاستخدام.";
 "On" = "مفعّل";
+"On %@" = "على %@";
 "One-time purchase to remove the watermark from catalog wallpapers" = "شراء لمرة واحدة لإزالة العلامة المائية من خلفيات الكتالوج";
+"One-time purchase to remove the watermark from catalog wallpapers. Restore Purchases is in Settings." = "شراء لمرة واحدة لإزالة العلامة المائية من خلفيات الكتالوج. استعادة المشتريات موجودة في الإعدادات.";
 "One-time purchase · No subscription" = "شراء لمرة واحدة · بلا اشتراك";
 "One-time purchase. Removes the watermark from all current and future catalog wallpapers. No subscription." = "شراء لمرة واحدة. يزيل العلامة المائية من جميع خلفيات الكتالوج الحالية والمستقبلية. بلا اشتراك.";
 "Only Aether’s imported copy is moved. Your original source file is preserved." = "تُنقل نسخة Aether المستوردة فقط. يبقى ملفك الأصلي محفوظًا.";
@@ -460,6 +477,7 @@
 "Sci-Fi & Technology" = "خيال علمي وتقنية";
 "Search titles, tags, authors, collections and categories (⌘F)" = "ابحث في العناوين والوسوم والمؤلفين والمجموعات والفئات (⌘F)";
 "Search wallpapers" = "البحث في الخلفيات";
+"Section" = "القسم";
 "See all wallpapers by %@" = "عرض كل خلفيات %@";
 "See any wallpaper on your desktop for 15 seconds, then Keep or Revert. Undo any change with ⌥⌘Z." = "شاهد أي خلفية على سطح المكتب لمدة 15 ثانية ثم احتفظ بها أو تراجع. تراجع عن أي تغيير بـ ⌥⌘Z.";
 "Select All" = "تحديد الكل";
@@ -467,6 +485,7 @@
 "Send Report" = "إرسال البلاغ";
 "Sending…" = "جارٍ الإرسال…";
 "Set Wallpaper" = "تعيين الخلفية";
+"Settings" = "الإعدادات";
 "Settings (⌘,)" = "الإعدادات (⌘,)";
 "Share usage statistics" = "مشاركة إحصاءات الاستخدام";
 "Share your 4K stills or animated wallpapers. Every submission is reviewed and credited to you." = "شارك صورك الثابتة أو خلفياتك المتحركة بدقة 4K. تُراجع كل مشاركة وتُنسب إليك.";
@@ -511,6 +530,7 @@
 "Stop wallpaper on %@" = "إيقاف الخلفية على %@";
 "Storage" = "التخزين";
 "Storage used" = "التخزين المستخدم";
+"Studio" = "الاستوديو";
 "Style" = "النمط";
 "Submit Your Art" = "أرسل أعمالك الفنية";
 "Submit Your Art…" = "أرسل أعمالك الفنية…";
@@ -526,6 +546,7 @@
 "Tell me when downloads finish (while Aether is in the background)" = "أعلمني عند اكتمال التنزيلات (عندما يكون Aether في الخلفية)";
 "Tell me when new wallpapers arrive" = "أعلمني عند وصول خلفيات جديدة";
 "Thank You for Your Support" = "شكرًا لدعمك";
+"Thank you for your support" = "شكرًا لدعمك";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "لم يتم تنزيل هذه الخلفية بعد. نزّلها في Aether Engine أولًا.";
 "The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it." = "تتبع الساعة لغة الماك وإعداد 12 أو 24 ساعة، وتبتعد عن شريط القوائم والنتوء والـDock. مع تفعيل العمق، يمكن لشخصية أو عنصر في المقدمة أن يتداخل معها.";
 "The download was incomplete or changed. Please refresh the catalog and try again." = "التنزيل غير مكتمل أو تغيّر. يُرجى تحديث الكتالوج والمحاولة مرة أخرى.";
@@ -556,6 +577,7 @@
 "This video contains no frame that macOS can decode. Export it as H.264 MP4, or Apple-compatible HEVC with the hvc1 tag, then import it again. Renaming the extension will not fix the encoding. Your existing wallpaper was kept." = "لا يحتوي هذا الفيديو على أي إطار يستطيع macOS فك ترميزه. صدّره بصيغة H.264 MP4 أو HEVC متوافقة مع Apple بوسم hvc1 ثم استورده مجددًا. تغيير الامتداد لا يصلح الترميز. تم الاحتفاظ بخلفيتك الحالية.";
 "This video could not be converted. It may be damaged, encrypted or contain an unsupported codec. Try an unprotected H.264 MP4 export. Your current wallpaper is unchanged." = "تعذّر تحويل هذا الفيديو. قد يكون تالفًا أو مشفّرًا أو يستخدم ترميزًا غير مدعوم. جرّب تصديرًا غير محمي بصيغة H.264 MP4. لم تتغير خلفيتك الحالية.";
 "This video could not be decoded. The previous wallpaper was kept." = "تعذّر فك ترميز هذا الفيديو. تم الاحتفاظ بالخلفية السابقة.";
+"This wallpaper follows your pointer" = "هذه الخلفية تتبع مؤشرك";
 "Top" = "أعلى";
 "Top Left" = "أعلى اليسار";
 "Top Right" = "أعلى اليمين";
@@ -564,9 +586,11 @@
 "Trial ended; previous wallpaper restored" = "انتهت التجربة؛ تمت استعادة الخلفية السابقة";
 "Try before you apply" = "جرّب قبل التطبيق";
 "Try for 15 Seconds" = "تجربة لمدة 15 ثانية";
+"Try for 15 seconds, then keep it or go back (⌘T)" = "جرّبها 15 ثانية ثم احتفظ بها أو ارجع (⌘T)";
 "Trying “%@”" = "تجربة \"%@\"";
 "Trying…" = "جارٍ التجربة…";
 "Turn each effect on or off in Settings → Living Scenes, or switch depth off for a single wallpaper in its details." = "شغّل كل تأثير أو أوقفه من الإعدادات ← المشاهد الحية، أو أوقف العمق لخلفية واحدة من تفاصيلها.";
+"Type" = "النوع";
 "Unavailable" = "غير متاح";
 "Unavailable wallpaper" = "خلفية غير متاحة";
 "Undo" = "تراجع";
@@ -618,12 +642,15 @@
 "What’s New in Aether" = "ما الجديد في Aether";
 "What’s New in Aether %@" = "ما الجديد في Aether %@";
 "Whole numbers only. Up to 365 days; changing the unit uses the number shown." = "أعداد صحيحة فقط. حتى 365 يومًا؛ يستخدم تغيير الوحدة العدد المعروض.";
+"Your Files" = "ملفاتك";
 "Your Wallpaper Studio" = "استوديو الخلفيات الخاص بك";
 "Your choice" = "الخيار لك";
 "Your desktop, reimagined." = "سطح مكتبك بحلّة جديدة.";
+"Your displays" = "شاشاتك";
 "Your library, display assignments, login registration and playback quality settings are preserved." = "تبقى مكتبتك وتخصيصات الشاشات والتشغيل عند تسجيل الدخول وإعدادات جودة التشغيل محفوظة.";
 "Your library, preferences and diagnostics stay on this Mac. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded." = "تبقى مكتبتك وتفضيلاتك وبيانات التشخيص على جهاز Mac هذا. لا حاجة إلى حساب في التطبيق. تُرسل التقييمات والبلاغات فقط عندما تختار إرسالها. مشاركة الاستخدام الاختيارية (أيام النشاط وتنزيلات الكتالوج المكتملة) متوقفة افتراضيًا. تتم المشتريات واستعادتها عبر App Store من Apple. تتصل تنزيلات الكتالوج والتحديثات والحزم بخوادمها. يُعالَج إدخال الميكروفون الاختياري محليًا كشدة صوت فقط، ولا يُسجَّل أو يُرفع أبدًا.";
 "Your own images and videos, plus downloaded wallpapers" = "صورك ومقاطع الفيديو الخاصة بك، إضافة إلى الخلفيات المنزّلة";
+"Your own imports are always watermark-free. Restore Purchases is in Settings." = "وارداتك الخاصة دائمًا بدون علامة مائية. استعادة المشتريات موجودة في الإعدادات.";
 "Your own imports are always watermark-free. Restore Purchases is in the footer and in Settings." = "ملفاتك المستوردة دائمًا بلا علامة مائية. تجد «استعادة المشتريات» في الشريط السفلي وفي الإعدادات.";
 "Your personal image and video imports are always watermark-free." = "الصور والفيديوهات التي تستوردها دائمًا بلا علامة مائية.";
 "Your previous wallpaper returns in %lld s" = "تعود خلفيتك السابقة خلال %lld ث";

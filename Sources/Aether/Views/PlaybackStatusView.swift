@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct PlaybackStatusView: View {
+    /// Aurora layout: show only import progress and playback problems (status and pause are in the sidebar).
+    var issuesOnly = false
     @Environment(\.openSettings) private var openSettings
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var library: WallpaperLibrary
@@ -51,7 +53,7 @@ struct PlaybackStatusView: View {
                 }
                 Divider()
             }
-            if expanded {
+            if expanded, !issuesOnly {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(engine.assignments.values.sorted(by: { $0.displayID < $1.displayID }), id: \.displayID) { assignment in
@@ -78,6 +80,7 @@ struct PlaybackStatusView: View {
                 .frame(height: min(160, CGFloat(max(1, engine.assignments.count)) * 44))
                 Divider()
             }
+            if !issuesOnly {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: AetherTheme.Spacing.m) {
                     statusToggle
@@ -88,6 +91,7 @@ struct PlaybackStatusView: View {
                     statusToggle
                     playbackControls
                 }
+            }
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 8)

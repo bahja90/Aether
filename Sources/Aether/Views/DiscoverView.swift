@@ -72,6 +72,7 @@ struct DiscoverView: View {
                 if section == .discover, let featured = Self.featured(from: wallpapers) {
                     FeaturedCard(wallpaper: featured)
                 }
+                SectionChips(section: section)
                 if section == .community { CommunityBanner() }
                 if case .author(let name) = section { AuthorBanner(name: name, wallpapers: wallpapers) }
                 filterHeader
@@ -278,18 +279,15 @@ private struct FeaturedCard: View {
             LinearGradient(colors: [.black.opacity(0.78), .black.opacity(0.15), .clear],
                            startPoint: .bottom, endPoint: .top)
             VStack(alignment: .leading, spacing: AetherTheme.Spacing.s) {
-                Text("FEATURED").font(.caption.bold()).tracking(1.6)
-                    .foregroundStyle(.white.opacity(0.8))
+                Text("Featured").font(.callout.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.85))
                 Text(wallpaper.title).font(AetherTheme.Font.heroTitle)
                     .lineLimit(2)
                 Text("\(wallpaper.category.localizedBrowsingTitle) · \(wallpaper.displayAuthor) · \(wallpaper.resolution)")
                     .foregroundStyle(.white.opacity(0.85))
                     .lineLimit(1)
-                Button { library.select(wallpaper) } label: {
-                    Label("View Wallpaper", systemImage: "arrow.right")
-                }
-                .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
-                .controlSize(.large)
+                Button { library.select(wallpaper) } label: { Text("View Wallpaper") }
+                .buttonStyle(RibbonButtonStyle())
                 .padding(.top, AetherTheme.Spacing.s)
             }
             .padding(AetherTheme.Spacing.xl)
@@ -323,8 +321,14 @@ struct WallpaperCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
 
+    @EnvironmentObject private var displays: DisplayManager
     private var isSelected: Bool { library.selection?.id == wallpaper.id }
     private var isAssigned: Bool { engine.assignments.values.contains { $0.wallpaperID == wallpaper.id } }
+    /// Names of the displays showing this wallpaper ("Built-in", "Studio Display").
+    private var shownOn: [String] {
+        displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == wallpaper.id }.map(\.name)
+    }
+    private var glow: Color { wallpaper.colors.last ?? AetherTheme.violet }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -336,11 +340,43 @@ struct WallpaperCard: View {
                     .aspectRatio(16 / 10, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous))
                     .overlay {
+                        // Selection is a thin light edge (no blue ring); hover brightens the edge.
                         RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(hovering ? 0.18 : 0.08), lineWidth: 1)
+                            .strokeBorder(isSelected ? Color.white.opacity(0.85) : Color.primary.opacity(hovering ? 0.2 : 0.08),
+                                          lineWidth: isSelected ? 1.5 : 1)
                     }
-                    .shadow(color: .black.opacity(hovering && !reduceMotion ? 0.28 : 0.12),
-                            radius: hovering && !reduceMotion ? 14 : 6, y: hovering && !reduceMotion ? 6 : 3)
+                    // Aurora: the card glows in its own colours on hover.
+                    .shadow(color: hovering && !reduceMotion ? glow.opacity(0.55) : .black.opacity(0.12),
+                            radius: hovering && !reduceMotion ? 18 : 6, y: hovering && !reduceMotion ? 8 : 3)
+                    .overlay(alignment: .bottomLeading) {
+                        if !shownOn.isEmpty {
+                            HStack(spacing: 6) {
+                                Circle().fill(AetherTheme.live).frame(width: 6, height: 6)
+                                    .shadow(color: AetherTheme.live, radius: 4)
+                                Text("On \(shownOn.joined(separator: ", "))").lineLimit(1)
+                            }
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 9).padding(.vertical, 4)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .environment(\.colorScheme, .dark)
+                            .foregroundStyle(.white)
+                            .padding(9)
+                        }
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        if hovering || wallpaper.isFavorite {
+                            Button { library.toggleFavorite(wallpaper) } label: {
+                                Image(systemName: wallpaper.isFavorite ? "heart.fill" : "heart")
+                                    .foregroundStyle(wallpaper.isFavorite ? AetherTheme.orchid : .white)
+                            }
+                            .buttonStyle(GlassIconButtonStyle(size: 28))
+                            .environment(\.colorScheme, .dark)
+                            .padding(9)
+                            .help(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite")
+                            .accessibilityLabel(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite")
+                            .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                        }
+                    }
                 AetherBadge(text: wallpaper.kind == .animated ? "Animated" : "Static",
                             systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")
                     .padding(10)
@@ -354,16 +390,9 @@ struct WallpaperCard: View {
             HStack {
                 Text(wallpaper.title).font(.headline)
                     .lineLimit(1).truncationMode(.middle).help(wallpaper.title)
-                if isAssigned {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                        .accessibilityLabel("Assigned to a display")
-                }
                 if library.isNew(wallpaper) {
-                    Text("New").font(.caption.bold()).foregroundStyle(Color.accentColor)
+                    Text("New").font(.caption.bold()).foregroundStyle(AetherTheme.orchid)
                         .accessibilityLabel("Not viewed yet")
-                }
-                if wallpaper.isFavorite {
-                    Image(systemName: "heart.fill").foregroundStyle(.pink).accessibilityLabel("Favorite")
                 }
             }
             HStack(spacing: 8) {
@@ -401,3 +430,40 @@ struct WallpaperCard: View {
 }
 
 
+
+/// Filter chips under the page title. In the Discover group they switch between all
+/// wallpapers, New, Favorites and each category; in Library between your files, History
+/// and Studio. They replace the long sidebar list of the classic design.
+struct SectionChips: View {
+    let section: SidebarSection
+    @EnvironmentObject private var library: WallpaperLibrary
+
+    private var items: [(String, SidebarSection)] {
+        switch section.navGroup {
+        case .discover:
+            return [(String(localized: "All"), .discover), (String(localized: "New"), .newContent),
+                    (String(localized: "Favorites"), .favorites)]
+                + WallpaperCategory.browsingCategories.map { ($0.localizedBrowsingTitle, .category($0)) }
+        case .library:
+            return [(String(localized: "Your Files"), .library), (String(localized: "History"), .history),
+                    (String(localized: "Studio"), .studio)]
+        case .community, .automation:
+            return []
+        }
+    }
+
+    var body: some View {
+        if !items.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 7) {
+                    ForEach(items, id: \.1) { title, target in
+                        AuroraChip(title: title, isOn: target == section) { library.navigationRequest = target }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Filters")
+        }
+    }
+}
