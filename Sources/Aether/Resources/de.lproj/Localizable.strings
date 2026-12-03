@@ -145,6 +145,7 @@
 "Delete Playlist" = "Wiedergabeliste löschen";
 "Delete Wallpaper" = "Hintergrundbild löschen";
 "Delete schedule %@" = "Zeitplan %@ löschen";
+"Delete the download; you can download it again later" = "Den Download löschen; du kannst ihn später erneut laden";
 "Deleted imported wallpaper %@" = "Importiertes Hintergrundbild %@ gelöscht";
 "Depth" = "Tiefe";
 "Depth for Living Scenes uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac." = "Die Tiefe in Living Scenes nutzt Depth Anything V2 Small (Lihe Yang et al.) in Apples Core-ML-Fassung unter der Apache License 2.0. Es läuft nur auf diesem Mac.";
@@ -283,6 +284,7 @@
 "Move layer earlier" = "Ebene nach vorne";
 "Move layer later" = "Ebene nach hinten";
 "Move the artwork within Fill. Changes are saved for the selected display when you apply." = "Verschiebe das Bild innerhalb von „Füllen“. Änderungen werden beim Anwenden für den gewählten Bildschirm gespeichert.";
+"Move the imported copy to the Trash" = "Die importierte Kopie in den Papierkorb legen";
 "Move the pointer over the preview to feel the depth." = "Bewege den Zeiger über die Vorschau, um die Tiefe zu spüren.";
 "Move to Trash" = "In den Papierkorb";
 "Move to Trash…" = "In den Papierkorb …";

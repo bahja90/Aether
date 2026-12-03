@@ -13,7 +13,10 @@ struct LivingSceneSettings: Codable, Equatable, Sendable {
     /// Something on the desktop needs the scene renderer for a still image.
     var needsRenderer: Bool { depthEnabled || trailEnabled || clock.isEnabled }
 
-    var safeDepthStrength: Float { depthStrength.isFinite ? min(max(depthStrength, 0), 1) : 0.5 }
+    /// Depth uses one tuned strength. Stronger settings stretched edges, so the slider was removed
+    /// (0.57 testing); `depthStrength` stays in storage only for compatibility.
+    static let fixedDepthStrength: Float = 0.15
+    var safeDepthStrength: Float { Self.fixedDepthStrength }
 
     static let storageKey = "Aether.LivingScene.v1"
     static let disabledDepthKey = "Aether.DepthDisabled.v1"

@@ -21,12 +21,6 @@ struct LivingSceneSettingsView: View {
         Form {
             Section {
                 Toggle("Depth tilt for still wallpapers", isOn: binding(\.depthEnabled))
-                LabeledContent("Depth strength") {
-                    Slider(value: binding(\.depthStrength), in: 0.1...1)
-                        .frame(maxWidth: 260)
-                        .accessibilityLabel("Depth strength")
-                }
-                .disabled(!engine.livingScene.depthEnabled)
                 Text("Aether works out which parts of a picture are near and far, on this Mac, and gently tilts the scene as the pointer moves. The first time takes a few seconds per wallpaper. You can switch depth off for a single wallpaper in its details.")
                     .font(.caption).foregroundStyle(.secondary)
             } header: { Text("Depth") }

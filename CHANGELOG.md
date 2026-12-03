@@ -6,6 +6,12 @@
   - Desktop clock (off by default): four styles (Thin, Bold Aurora, Rounded, Editorial), six positions, size, seconds and date. It follows the Mac's language and 12/24-hour setting, keeps clear of the menu bar, notch and Dock, and with depth on the main subject can overlap it.
 - Living stills render only when something changes (pointer, clock, animated layer), so a resting desktop costs almost nothing. Everything pauses with the existing pause rules and Reduce Motion. Spanned stills keep the plain image path.
 - What's New updated for 0.57; "Full release notes" and the new Help → Release Notes open aetherart.app/changelog.html at this version. New strings in German and Arabic.
+- Owner test feedback (3 Dec):
+  - Depth uses one tuned strength and softened depth edges, so outlines no longer tear; the strength slider is gone (depth is on or off). Depth maps regenerate once (cache v2).
+  - The details preview of the running wallpaper no longer turns black: paused scene previews redraw when resized or when their depth map arrives.
+  - The blue selection ring around wallpaper cards is removed.
+  - The downloads badge stays inside the toolbar instead of being cut off.
+  - Delete Wallpaper is a red button under Try for 15 Seconds; the ⋯ menu is gone and Rename is a pencil next to the title of imports.
 - New Release057Tests.
 
 # 0.56 (48) — Try, undo, community and shortcuts everywhere

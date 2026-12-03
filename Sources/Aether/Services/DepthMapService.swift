@@ -20,7 +20,7 @@ actor DepthMapService {
     enum Source: String, Sendable { case model, subject, gradient }
 
     /// Bumping this invalidates every cached map.
-    static let cacheVersion = "depth-v1"
+    static let cacheVersion = "depth-v2"
     static let modelResourceName = "DepthAnythingV2Small"
     static let modelResourceExtension = "aethermodel"
     /// Analysis size; the renderer samples the map with linear filtering.
@@ -78,7 +78,8 @@ actor DepthMapService {
         } else if let result = Self.subjectMask(image) {
             map = result; source = .subject
         }
-        let final = map ?? Self.gradient(width: image.width, height: image.height)
+        // Softening the depth edges keeps outlines from stretching when the scene tilts.
+        let final = (map.flatMap(Self.smoothed) ?? map) ?? Self.gradient(width: image.width, height: image.height)
         guard let final, Self.writePNG(final, to: output) else { return nil }
         await DiagnosticsService.shared.record("Depth map created (\(source.rawValue), \(final.width)x\(final.height))")
         return output
@@ -237,6 +238,16 @@ actor DepthMapService {
         ])?.outputImage?.cropped(to: subject.extent) ?? CIImage(color: .black).cropped(to: subject.extent)
         let combined = subject.applyingFilter("CIMaximumCompositing", parameters: [kCIInputBackgroundImageKey: ground])
         guard let rgb = context.createCGImage(combined, from: subject.extent) else { return nil }
+        return toGray(rgb)
+    }
+
+    static func smoothed(_ image: CGImage) -> CGImage? {
+        let input = CIImage(cgImage: image)
+        let radius = Double(max(image.width, image.height)) * 0.006
+        let blurred = input.clampedToExtent()
+            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: radius])
+            .cropped(to: input.extent)
+        guard let rgb = CIContext().createCGImage(blurred, from: input.extent) else { return nil }
         return toGray(rgb)
     }
 

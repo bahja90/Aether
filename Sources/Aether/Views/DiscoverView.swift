@@ -337,8 +337,7 @@ struct WallpaperCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous)
-                            .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.08),
-                                          lineWidth: isSelected ? 3 : 1)
+                            .strokeBorder(Color.primary.opacity(hovering ? 0.18 : 0.08), lineWidth: 1)
                     }
                     .shadow(color: .black.opacity(hovering && !reduceMotion ? 0.28 : 0.12),
                             radius: hovering && !reduceMotion ? 14 : 6, y: hovering && !reduceMotion ? 6 : 3)

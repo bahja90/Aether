@@ -44,8 +44,8 @@ final class MetalSceneView: MTKView {
     }
 
     deinit { NotificationCenter.default.removeObserver(self) }
-    var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop; sceneRenderer?.invalidate() } }
-    var layers: [SceneLayer] = [] { didSet { sceneRenderer?.layers = layers; sceneRenderer?.invalidate() } }
+    var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop; requestRedraw() } }
+    var layers: [SceneLayer] = [] { didSet { sceneRenderer?.layers = layers; requestRedraw() } }
     var speed: Float = 1 {
         didSet { sceneRenderer?.speed = speed }
     }
@@ -71,11 +71,26 @@ final class MetalSceneView: MTKView {
     func setPlaying(_ playing: Bool) {
         if isPaused == playing { sceneRenderer?.lastFrame = nil }
         isPaused = !playing
+        // A paused view must still redraw when it is resized or its depth map arrives;
+        // otherwise a preview created before layout stays black.
+        enableSetNeedsDisplay = !playing
         sceneRenderer?.invalidate()
         if !playing {
             sceneRenderer?.clearInteraction()
-            draw()
+            requestRedraw()
         }
+    }
+
+    /// Draws once more while paused (a running view picks changes up on its next frame).
+    func requestRedraw() {
+        sceneRenderer?.invalidate()
+        guard isPaused else { return }
+        needsDisplay = true
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        requestRedraw()
     }
 
     private var depthRequested = false
@@ -92,11 +107,12 @@ final class MetalSceneView: MTKView {
             Task { @MainActor [weak self] in
                 guard let map = await DepthMapService.shared.depthMap(for: url) else { return }
                 self?.sceneRenderer?.loadDepth(from: map)
+                self?.requestRedraw()
             }
         }
         if old?.clock != living.clock { renderer.resetClock() }
         if !living.trailEnabled { renderer.clearInteraction() }
-        renderer.invalidate()
+        requestRedraw()
     }
 }
 
@@ -330,6 +346,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
                                        reduceMotion: reduceMotion, now: now, dt: dt) {
             wantsFrame = true
         }
+        if paused { tilt = TiltFollower() }
         if refreshClock(size: boundsSize, drawableSize: drawableSize, insets: insets) { wantsFrame = true }
         guard wantsFrame else { return }
 
@@ -417,7 +434,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         float focus=u[9].w;
         // Pointer up is +y; screen v grows downward.
         float2 off=float2(dset.x,-dset.y)*strength*0.03;
-        float zoom=1.0+strength*0.065;
+        float zoom=1.0+strength*0.05;
         float2 screen=(v.uv-0.5)/zoom+0.5;
         float2 uv=fill ? screen*scale+(1.0-scale)*u[2].xy : (screen-0.5)*scale+0.5;
         float near=0.0;

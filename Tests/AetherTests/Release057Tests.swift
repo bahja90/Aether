@@ -39,10 +39,11 @@ final class Release057Tests: XCTestCase {
 
     func testStrengthAndSizeAreClamped() {
         var settings = LivingSceneSettings()
+        // Depth strength is fixed so edges never stretch, whatever an older setting says.
         settings.depthStrength = .nan
-        XCTAssertEqual(settings.safeDepthStrength, 0.5)
+        XCTAssertEqual(settings.safeDepthStrength, LivingSceneSettings.fixedDepthStrength)
         settings.depthStrength = 7
-        XCTAssertEqual(settings.safeDepthStrength, 1)
+        XCTAssertEqual(settings.safeDepthStrength, LivingSceneSettings.fixedDepthStrength)
         settings.clock.size = 0.01
         XCTAssertEqual(settings.clock.safeSize, 0.5)
     }

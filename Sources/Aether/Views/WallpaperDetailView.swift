@@ -53,8 +53,19 @@ struct WallpaperDetailView: View {
                     .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(current.title).font(.title2.bold())
-                        .lineLimit(2).truncationMode(.middle).help(current.title)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(current.title).font(.title2.bold())
+                            .lineLimit(2).truncationMode(.middle).help(current.title)
+                        if current.sourceURL != nil, current.canEditMetadata {
+                            Button {
+                                editedName = current.title
+                                showingRename = true
+                            } label: { Image(systemName: "pencil") }
+                            .buttonStyle(.borderless)
+                            .help("Rename")
+                            .accessibilityLabel("Rename")
+                        }
+                    }
                     Text(current.collection.contains(current.resolution)
                          ? current.collection
                          : "\(current.collection) · \(current.resolution)")
@@ -105,6 +116,18 @@ struct WallpaperDetailView: View {
                 .keyboardShortcut("t", modifiers: .command)
                 .help("Show it on your desktop for 15 seconds, then decide: Keep or Revert (⌘T)")
                 .disabled(!canApply || selectedDisplay == nil || engine.trial?.wallpaperID == current.id)
+
+                if current.sourceURL != nil {
+                    Button(role: .destructive) {
+                        showingDeleteConfirmation = true
+                    } label: {
+                        Label("Delete Wallpaper", systemImage: "trash")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.red)
+                    .help(current.remoteAsset == nil ? "Move the imported copy to the Trash" : "Delete the download; you can download it again later")
+                }
 
                 let shownOn = displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == current.id }.map(\.name)
                 if !shownOn.isEmpty {
@@ -171,24 +194,6 @@ struct WallpaperDetailView: View {
                     Spacer()
                     Label(current.kind.rawValue, systemImage: current.kind == .animated ? "play.fill" : "photo")
                         .foregroundStyle(.secondary)
-                    if current.sourceURL != nil {
-                        Menu {
-                            if current.canEditMetadata {
-                                Button("Rename…") {
-                                    editedName = current.title
-                                    showingRename = true
-                                }
-                            }
-                            Divider()
-                            Button("Delete Wallpaper", role: .destructive) {
-                                showingDeleteConfirmation = true
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
-                        }
-                        .menuStyle(.borderlessButton)
-                        .accessibilityLabel("Wallpaper actions")
-                    }
                 }
 
                 Divider()
