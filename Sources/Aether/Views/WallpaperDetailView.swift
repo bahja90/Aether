@@ -24,7 +24,7 @@ struct WallpaperDetailView: View {
     }
 
     enum InspectorTab: String, CaseIterable, Identifiable {
-        case display = "Display", living = "Living", info = "Info"
+        case display = "Display", living = "Effects", info = "Details"
         var id: Self { self }
     }
     @State private var tab: InspectorTab = .display
@@ -36,6 +36,7 @@ struct WallpaperDetailView: View {
                 previewBox(panelHeight: geometry.size.height)
                 titleBlock
                 actionRow
+                if current.remoteAsset != nil { WallpaperQuickRating(wallpaper: current) }
                 downloadStatus
                 let shownOn = displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == current.id }.map(\.name)
                 if !shownOn.isEmpty {
@@ -63,14 +64,14 @@ struct WallpaperDetailView: View {
             Button(role: .destructive) {
                 showingDeleteConfirmation = true
             } label: {
-                Label(current.remoteAsset == nil ? "Delete Wallpaper" : "Delete Download", systemImage: "trash")
+                Label(current.remoteAsset == nil ? "Delete Wallpaper" : "Remove Download", systemImage: "trash")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             .tint(.red)
             .controlSize(.large)
             .padding(.horizontal, 16).padding(.vertical, 12)
-            .help(current.remoteAsset == nil ? "Move the imported copy to the Trash" : "Delete the download; you can download it again later")
+            .help(current.remoteAsset == nil ? "Move the imported copy to the Trash" : "Remove the downloaded file; you can download it again at any time")
         }
         }
         }
@@ -162,15 +163,14 @@ struct WallpaperDetailView: View {
                 guard let display = selectedDisplay else { return }
                 apply(to: [display])
             } label: {
-                Text(current.playableURL != nil
-                     ? (selectedDisplay.map { String(localized: "Apply to \($0.name)") } ?? String(localized: "Apply Wallpaper"))
-                     : String(localized: "Download & Apply"))
+                Text(applyTitle)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(RibbonButtonStyle())
             .keyboardShortcut(.return, modifiers: .command)
-            .help(selectedDisplay.map { "Apply to \($0.name) (⌘↩)" } ?? "Choose a display")
+            .disabled(isAppliedAsShown)
+            .help(selectedDisplay.map { "Show this wallpaper on \($0.name) (⌘↩)" } ?? "Choose a display")
             .disabled(!canApply || selectedDisplay == nil)
 
             Button { tryOut() } label: { Image(systemName: "timer") }
@@ -215,14 +215,14 @@ struct WallpaperDetailView: View {
             if let display = selectedDisplay {
                 LabeledContent("Resolution", value: display.resolutionLabel)
                 if let variant = current.bestVariant(for: display) {
-                    LabeledContent("Best variant", value: variant.label)
+                    LabeledContent("Best version", value: variant.label)
                 }
                 if display.isPortrait {
                     Text("Portrait display: Fit shows the whole image; Fill crops the sides of landscape artwork.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Picker("Presentation", selection: $scalingMode) {
+            Picker("Scaling", selection: $scalingMode) {
                 ForEach(WallpaperScalingMode.allCases) { mode in Text(mode.rawValue).tag(mode) }
             }
             .pickerStyle(.segmented)
@@ -273,17 +273,17 @@ struct WallpaperDetailView: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Depth tilt")
-                        Text("This wallpaper follows your pointer").font(.caption).foregroundStyle(.secondary)
+                        Text("3D depth")
+                        Text("The picture shifts gently with your pointer").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .toggleStyle(AuroraToggleStyle())
             } else {
-                Text("Depth, the cursor trail and the clock work with still wallpapers for now.")
+                Text("3D depth, the cursor trail and the clock work with still wallpapers for now.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Divider()
-            Text("For all still wallpapers").font(.caption).foregroundStyle(.secondary)
+            Text("These apply to all still wallpapers").font(.caption).foregroundStyle(.secondary)
             Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
                 .toggleStyle(AuroraToggleStyle())
             if engine.livingScene.trailEnabled {
@@ -302,7 +302,7 @@ struct WallpaperDetailView: View {
                 }
                 Toggle(isOn: living(\.clock.showsDate)) { Text("Show weekday and date") }
                     .toggleStyle(AuroraToggleStyle())
-                Toggle(isOn: living(\.clock.behindSubject)) { Text("Let the main subject cover the clock") }
+                Toggle(isOn: living(\.clock.behindSubject)) { Text("Place the clock behind the main subject") }
                     .toggleStyle(AuroraToggleStyle())
             }
             if current.kind == .staticImage, current.playableURL != nil {
@@ -332,7 +332,7 @@ struct WallpaperDetailView: View {
             } else {
                 LabeledContent("Author", value: current.displayAuthor)
             }
-            WallpaperCommunityControls(wallpaper: current)
+            WallpaperCommunityControls(wallpaper: current, includesRating: false)
             if current.canEditMetadata {
                 WallpaperTagsEditor(wallpaper: current)
                 Picker("Category", selection: Binding(
@@ -355,6 +355,25 @@ struct WallpaperDetailView: View {
             }
             Text(engine.status).font(.caption).foregroundStyle(.secondary)
         }
+    }
+
+    /// "Applied" when this wallpaper already shows on the chosen display with these settings.
+    private var isAppliedAsShown: Bool {
+        guard let display = selectedDisplay, let assignment = engine.assignments[display.id],
+              assignment.wallpaperID == current.id else { return false }
+        return assignment.scalingMode == scalingMode && (assignment.cropPosition ?? .center) == crop
+    }
+
+    private var isOnSelectedDisplay: Bool {
+        guard let display = selectedDisplay else { return false }
+        return engine.assignments[display.id]?.wallpaperID == current.id
+    }
+
+    private var applyTitle: String {
+        if current.playableURL == nil { return String(localized: "Download & Apply") }
+        if isAppliedAsShown { return String(localized: "Applied") }
+        if isOnSelectedDisplay { return String(localized: "Apply Changes") }
+        return String(localized: "Apply")
     }
 
     private var canApply: Bool {

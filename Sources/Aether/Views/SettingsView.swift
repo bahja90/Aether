@@ -21,7 +21,7 @@ struct SettingsView: View {
             performance
                 .tabItem { Label("Performance", systemImage: "gauge.with.dots.needle.67percent") }
             LivingSceneSettingsView()
-                .tabItem { Label("Living Scenes", systemImage: "sparkles") }
+                .tabItem { Label("Effects", systemImage: "sparkles") }
             displaySettings
                 .tabItem { Label("Displays", systemImage: "display.2") }
             shortcutSettings
@@ -236,7 +236,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Section("Acknowledgements") {
-                Text("Depth for Living Scenes uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")
+                Text("The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")
                     .font(.callout).foregroundStyle(.secondary)
                 Link("Apache License 2.0", destination: URL(string: "https://www.apache.org/licenses/LICENSE-2.0")!)
             }

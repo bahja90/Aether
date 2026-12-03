@@ -10,6 +10,10 @@
 "%lld wallpapers · every %@" = "%lld خلفيات · كل %@";
 "%lld/5 · Searchable in your library" = "%lld/5 · قابلة للبحث في مكتبتك";
 "1 wallpaper is ready to use offline." = "خلفية واحدة جاهزة للاستخدام دون اتصال.";
+"3D depth" = "عمق ثلاثي الأبعاد";
+"3D depth for still wallpapers" = "عمق ثلاثي الأبعاد للخلفيات الثابتة";
+"3D depth is off for all wallpapers in Settings → Effects." = "العمق ثلاثي الأبعاد متوقف لجميع الخلفيات في الإعدادات ← التأثيرات.";
+"3D depth, the cursor trail and the clock work with still wallpapers for now." = "العمق ثلاثي الأبعاد وأثر المؤشر والساعة تعمل حاليًا مع الخلفيات الثابتة.";
 "A bigger update. Here are the highlights." = "تحديث أكبر. إليك أبرز الميزات.";
 "A clock on your wallpaper" = "ساعة على خلفيتك";
 "A glowing cursor trail" = "أثر مضيء للمؤشر";
@@ -36,6 +40,7 @@
 "Aether is up to date" = "Aether محدّث";
 "Aether will not move a file outside its own wallpaper library to Trash. Your source file was preserved." = "لن ينقل Aether ملفًا خارج مكتبة خلفياته إلى سلة المهملات. تم الاحتفاظ بملفك الأصلي.";
 "Aether works out which parts of a picture are near and far, on this Mac, and gently tilts the scene as the pointer moves. The first time takes a few seconds per wallpaper. You can switch depth off for a single wallpaper in its details." = "يحدد Aether على هذا الماك الأجزاء القريبة والبعيدة من الصورة، ويميل المشهد بلطف عند تحريك المؤشر. تستغرق المرة الأولى بضع ثوانٍ لكل خلفية. يمكنك إيقاف العمق لخلفية واحدة من تفاصيلها.";
+"Aether works out which parts of a picture are near and far, on this Mac, and the picture shifts gently with your pointer. The first time takes a few seconds per wallpaper. You can turn it off for one wallpaper in its Effects tab." = "يحدد Aether على هذا الماك الأجزاء القريبة والبعيدة من الصورة، وتتحرك الصورة بلطف مع مؤشرك. تستغرق المرة الأولى بضع ثوانٍ لكل خلفية. يمكنك إيقافه لخلفية واحدة من تبويب التأثيرات الخاص بها.";
 "All" = "الكل";
 "All Wallpapers" = "كل الخلفيات";
 "All catalog wallpapers are watermark-free." = "جميع خلفيات الكتالوج بدون علامة مائية.";
@@ -53,12 +58,14 @@
 "Another app already uses this combination. Choose a different one." = "يستخدم تطبيق آخر هذا الاختصار بالفعل. اختر اختصارًا آخر.";
 "Apache License 2.0" = "ترخيص Apache 2.0";
 "Appearance" = "المظهر";
-"Applied" = "مطبّقة";
+"Applied" = "مُطبَّقة";
 "Applied %@ to %@ using %@" = "تم تطبيق %@ على %@ باستخدام %@";
 "Applied to %@" = "تم التطبيق على %@";
 "Applied “%@”" = "تم تطبيق \"%@\"";
 "Applies a downloaded wallpaper to every display." = "يطبّق خلفية منزّلة على كل شاشة.";
+"Apply" = "تطبيق";
 "Apply %@" = "تطبيق %@";
+"Apply Changes" = "تطبيق التغييرات";
 "Apply Wallpaper" = "تطبيق الخلفية";
 "Apply to" = "تطبيق على";
 "Apply to %@" = "تطبيق على %@";
@@ -72,6 +79,7 @@
 "Asset Inspection" = "فحص الوسائط";
 "Assigned to a display" = "مخصصة لشاشة";
 "Assignments" = "التخصيصات";
+"Atmosphere (experimental)" = "الأجواء (تجريبي)";
 "Audio input could not start: %@" = "تعذّر بدء إدخال الصوت: %@";
 "Audio-Reactive Layers · Experimental" = "طبقات تتفاعل مع الصوت · تجريبية";
 "Aurora" = "شفق";
@@ -83,6 +91,7 @@
 "Balanced" = "متوازن";
 "Battery" = "البطارية";
 "Best variant" = "أفضل إصدار";
+"Best version" = "أفضل إصدار";
 "Bold Aurora" = "شفق عريض";
 "Bottom Left" = "أسفل اليسار";
 "Bottom Right" = "أسفل اليمين";
@@ -100,6 +109,7 @@
 "Change every" = "التغيير كل";
 "Characters" = "شخصيات";
 "Check for Updates" = "التحقق من التحديثات";
+"Check your imported images and videos, and trim video loops" = "افحص صورك ومقاطعك المستوردة واقتطع حلقات الفيديو";
 "Checking…" = "جارٍ التحقق…";
 "Choose Another" = "اختيار أخرى";
 "Choose a display" = "اختر شاشة";
@@ -161,6 +171,7 @@
 "Depth tilt is off for all wallpapers in Settings → Living Scenes." = "إمالة العمق متوقفة لجميع الخلفيات في الإعدادات ← المشاهد الحية.";
 "Depth, the cursor trail and the clock work with still wallpapers for now." = "العمق وأثر المؤشر والساعة تعمل حاليًا مع الخلفيات الثابتة.";
 "Deselect All" = "إلغاء تحديد الكل";
+"Details" = "التفاصيل";
 "Diagnostic Export Failed" = "فشل تصدير التشخيص";
 "Diagnostics" = "التشخيص";
 "Disable Microphone Input" = "تعطيل إدخال الميكروفون";
@@ -189,7 +200,10 @@
 "Downloads finished" = "اكتملت التنزيلات";
 "Downloads that keep going" = "تنزيلات تستمر";
 "Duration" = "المدة";
+"Edit Imports" = "تحرير الواردات";
 "Editorial" = "كلاسيكي";
+"Effects" = "التأثيرات";
+"Effects apply to still wallpapers. They pause with your other pause settings and when Reduce Motion is on." = "تنطبق التأثيرات على الخلفيات الثابتة. وتتوقف مع إعدادات الإيقاف الأخرى وعند تفعيل تقليل الحركة.";
 "Effects automatically follow each display’s refresh rate at any animation speed. Efficient mode limits desktop effects to 15 fps to save power." = "تتبع التأثيرات تلقائيًا معدل تحديث كل شاشة بأي سرعة حركة. يحدّ الوضع الموفّر تأثيرات سطح المكتب بـ 15 إطارًا في الثانية لتوفير الطاقة.";
 "Efficient" = "موفّر";
 "Ember" = "جمر";
@@ -244,6 +258,7 @@
 "Import failed after %lld files: %@. Successfully imported files were kept." = "فشل الاستيراد بعد %lld ملفات: %@. تم الاحتفاظ بالملفات المستوردة بنجاح.";
 "Imported wallpapers" = "الخلفيات المستوردة";
 "Importing %@…" = "جارٍ استيراد %@…";
+"Imports & Downloads" = "الواردات والتنزيلات";
 "Include ⌘, ⌥ or ⌃" = "استخدم ⌘ أو ⌥ أو ⌃";
 "Info" = "معلومات";
 "Installed" = "مثبّتة";
@@ -328,7 +343,7 @@
 "No downloads. Use “Download All” in a category to save several wallpapers for offline use." = "لا توجد تنزيلات. استخدم \"تنزيل الكل\" في أي فئة لحفظ عدة خلفيات للاستخدام دون اتصال.";
 "No microphone input is available" = "لا يتوفر إدخال ميكروفون";
 "No tags" = "لا وسوم";
-"No wallpaper" = "لا خلفية";
+"No wallpaper" = "لا توجد خلفية";
 "No wallpaper assigned" = "لا توجد خلفية مخصصة";
 "No wallpaper is running. Choose one in the gallery and press Apply." = "لا توجد خلفية قيد التشغيل. اختر واحدة من المعرض واضغط «تطبيق».";
 "No wallpaper running" = "لا توجد خلفية قيد التشغيل";
@@ -357,6 +372,7 @@
 "Open Pack Manifest…" = "فتح بيان الحزمة…";
 "Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "افتح بيان JSON من ناشر تثق به. راجع المؤلف والترخيص وقائمة الملفات قبل التنزيل. البيانات الوصفية والمجاميع الاختبارية مقدمة من الناشر وليست دليلًا على الملكية أو الهوية.";
 "Open wallpaper controls" = "فتح عناصر التحكم بالخلفية";
+"Opens the wallpaper's details" = "يفتح تفاصيل الخلفية";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "تتحكم شدة صوت الميكروفون الاختيارية في طبقات المشهد التفاعلية. لا يُسجَّل الصوت أو يُحفظ أو يُرفع أبدًا، ولا يُلتقط صوت النظام. يتوقف الإدخال عند الإيقاف المؤقت التلقائي أو اليدوي؛ فعّله مجددًا عند الحاجة.";
 "Optional notifications" = "إشعارات اختيارية";
 "Pack Could Not Be Opened" = "تعذّر فتح الحزمة";
@@ -383,6 +399,7 @@
 "Pauses animated wallpapers and resumes them automatically." = "يوقف الخلفيات المتحركة مؤقتًا ويستأنفها تلقائيًا.";
 "Pauses or resumes animated wallpapers. Power-saving pauses still apply." = "يوقف الخلفيات المتحركة مؤقتًا أو يستأنفها. تظل إيقافات توفير الطاقة سارية.";
 "Performance" = "الأداء";
+"Place the clock behind the main subject" = "وضع الساعة خلف العنصر الرئيسي";
 "Playback" = "التشغيل";
 "Playback Speed" = "سرعة التشغيل";
 "Playback quality" = "جودة التشغيل";
@@ -416,6 +433,7 @@
 "Quick Guide" = "دليل سريع";
 "Quit Aether Engine" = "إنهاء Aether Engine";
 "Rate %lld out of 5 stars" = "التقييم بـ %lld من 5 نجوم";
+"Rate this wallpaper" = "قيّم هذه الخلفية";
 "Ratings and reports are sent to Aether with a random installation identifier. No account is required." = "تُرسل التقييمات والبلاغات إلى Aether مع معرّف تثبيت عشوائي. لا حاجة إلى حساب.";
 "Ratings unavailable" = "التقييمات غير متاحة";
 "React to microphone loudness" = "التفاعل مع شدة صوت الميكروفون";
@@ -427,16 +445,19 @@
 "Refresh Library" = "تحديث المكتبة";
 "Refresh the published wallpaper catalog" = "تحديث كتالوج الخلفيات المنشور";
 "Release Notes" = "ملاحظات الإصدار";
+"Remove Download" = "إزالة التنزيل";
 "Remove Favorite" = "إزالة من المفضلة";
 "Remove catalog downloads not used for 30 days" = "إزالة تنزيلات الكتالوج غير المستخدمة منذ 30 يومًا";
 "Remove from Favorites" = "إزالة من المفضلة";
 "Remove from queue" = "إزالة من قائمة الانتظار";
 "Remove layer" = "إزالة الطبقة";
 "Remove shortcut" = "إزالة الاختصار";
+"Remove the downloaded file; you can download it again at any time" = "إزالة الملف المنزَّل؛ يمكنك تنزيله مرة أخرى في أي وقت";
 "Rename" = "إعادة تسمية";
 "Rename Wallpaper" = "إعادة تسمية الخلفية";
 "Rename…" = "إعادة تسمية…";
 "Report Wallpaper" = "الإبلاغ عن الخلفية";
+"Report a Problem…" = "الإبلاغ عن مشكلة…";
 "Report…" = "إبلاغ…";
 "Requesting Permission…" = "جارٍ طلب الإذن…";
 "Reset Appearance and Startup Preferences…" = "إعادة تعيين تفضيلات المظهر وبدء التشغيل…";
@@ -472,6 +493,7 @@
 "Save Tags" = "حفظ الوسوم";
 "Save these %lld wallpapers for offline use. Progress appears under Downloads in the toolbar." = "حفظ هذه الخلفيات الـ %lld للاستخدام دون اتصال. يظهر التقدم في \"التنزيلات\" بشريط الأدوات.";
 "Saved wallpaper unavailable" = "الخلفية المحفوظة غير متاحة";
+"Scaling" = "التحجيم";
 "Scene Layers · Experimental" = "طبقات المشهد · تجريبية";
 "Schedule name" = "اسم الجدول";
 "Schedules" = "الجداول";
@@ -500,10 +522,12 @@
 "Show it on your desktop for 15 seconds, then decide: Keep or Revert (⌘T)" = "اعرضها على سطح المكتب لمدة 15 ثانية ثم قرر: الاحتفاظ أو التراجع (⌘T)";
 "Show menu-bar icon" = "إظهار أيقونة شريط القوائم";
 "Show seconds" = "إظهار الثواني";
+"Show this wallpaper on %@ (⌘↩)" = "عرض هذه الخلفية على %@ (⌘↩)";
 "Show weekday and date" = "إظهار اليوم والتاريخ";
 "Show which wallpaper runs on each display" = "عرض الخلفية التي تعمل على كل شاشة";
 "Showing %@" = "يعرض %@";
 "Showing on %@" = "معروضة على %@";
+"Showing on a display" = "معروضة على شاشة";
 "Shuffle" = "ترتيب عشوائي";
 "Single wallpaper" = "خلفية واحدة";
 "Size" = "الحجم";
@@ -549,12 +573,14 @@
 "Thank You for Your Support" = "شكرًا لدعمك";
 "Thank you for your support" = "شكرًا لدعمك";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "لم يتم تنزيل هذه الخلفية بعد. نزّلها في Aether Engine أولًا.";
+"The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac." = "يستخدم تأثير العمق ثلاثي الأبعاد نموذج Depth Anything V2 Small (Lihe Yang وآخرون) بنسخة Core ML من Apple، بموجب ترخيص Apache 2.0. ويعمل فقط على هذا الماك.";
 "The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it." = "تتبع الساعة لغة الماك وإعداد 12 أو 24 ساعة، وتبتعد عن شريط القوائم والنتوء والـDock. مع تفعيل العمق، يمكن لشخصية أو عنصر في المقدمة أن يتداخل معها.";
 "The download was incomplete or changed. Please refresh the catalog and try again." = "التنزيل غير مكتمل أو تغيّر. يُرجى تحديث الكتالوج والمحاولة مرة أخرى.";
 "The image cannot be decoded. Choose another wallpaper." = "لا يمكن فك ترميز الصورة. اختر خلفية أخرى.";
 "The imported copy moves to Trash. Your original source file is preserved." = "تُنقل النسخة المستوردة إلى سلة المهملات. يبقى ملفك الأصلي محفوظًا.";
 "The latest additions to the catalog. New badges clear once you open a wallpaper." = "أحدث الإضافات إلى الكتالوج. تختفي شارة «جديد» عند فتح الخلفية.";
 "The operation could not be completed." = "تعذّر إكمال العملية.";
+"The picture shifts gently with your pointer" = "تتحرك الصورة بلطف مع مؤشرك";
 "The poster frame could not be exported." = "تعذّر تصدير إطار الملصق.";
 "The protected download is deleted. You can download it again from the library." = "يُحذف التنزيل المحمي. يمكنك تنزيله مرة أخرى من المكتبة.";
 "The selected display is no longer connected" = "الشاشة المحددة لم تعد متصلة";
@@ -569,9 +595,11 @@
 "The wallpaper file is missing." = "ملف الخلفية مفقود.";
 "The wallpaper server returned an invalid response." = "أعاد خادم الخلفيات استجابة غير صالحة.";
 "The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and Living Scenes settings are one click away." = "تتوهج النافذة بألوان خلفيتك، وشاشاتك في الشريط الجانبي، والفلاتر والتفاصيل وإعدادات المشاهد الحية على بُعد نقرة واحدة.";
+"The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and effects are one click away." = "تتوهج النافذة بألوان خلفيتك، وشاشاتك في الشريط الجانبي، والفلاتر والتفاصيل والتأثيرات على بُعد نقرة واحدة.";
 "Theme" = "السمة";
 "There is no other wallpaper to switch to." = "لا توجد خلفية أخرى للتبديل إليها.";
 "Thermal protection" = "الحماية الحرارية";
+"These apply to all still wallpapers" = "تنطبق هذه على جميع الخلفيات الثابتة";
 "These work even when Aether Engine is in the background. Click a shortcut, then press a new key combination with ⌘, ⌥ or ⌃. Press Esc to cancel." = "تعمل حتى عندما يكون Aether Engine في الخلفية. انقر اختصارًا ثم اضغط تركيبة جديدة تتضمن ⌘ أو ⌥ أو ⌃. اضغط Esc للإلغاء.";
 "Thin" = "رفيع";
 "This encoding needs the extended video decoder, which is not included in this build. Export H.264 MP4 and retry. Your original file and current wallpaper are unchanged." = "يحتاج هذا الترميز إلى مفكك الفيديو الموسّع غير المضمّن في هذا الإصدار. صدّر بصيغة H.264 MP4 وأعد المحاولة. لم يتغير ملفك الأصلي ولا خلفيتك الحالية.";
@@ -592,6 +620,7 @@
 "Trying “%@”" = "تجربة \"%@\"";
 "Trying…" = "جارٍ التجربة…";
 "Turn each effect on or off in Settings → Living Scenes, or switch depth off for a single wallpaper in its details." = "شغّل كل تأثير أو أوقفه من الإعدادات ← المشاهد الحية، أو أوقف العمق لخلفية واحدة من تفاصيلها.";
+"Turn each effect on or off in a wallpaper's Effects tab, or for everything in Settings → Effects." = "شغّل كل تأثير أو أوقفه من تبويب التأثيرات في أي خلفية، أو للجميع من الإعدادات ← التأثيرات.";
 "Type" = "النوع";
 "Unavailable" = "غير متاح";
 "Unavailable wallpaper" = "خلفية غير متاحة";
@@ -656,6 +685,7 @@
 "Your own imports are always watermark-free. Restore Purchases is in the footer and in Settings." = "ملفاتك المستوردة دائمًا بلا علامة مائية. تجد «استعادة المشتريات» في الشريط السفلي وفي الإعدادات.";
 "Your personal image and video imports are always watermark-free." = "الصور والفيديوهات التي تستوردها دائمًا بلا علامة مائية.";
 "Your previous wallpaper returns in %lld s" = "تعود خلفيتك السابقة خلال %lld ث";
+"Your rating" = "تقييمك";
 "Your wallpapers come alive. Here are the highlights." = "خلفياتك تنبض بالحياة. إليك أبرز الميزات.";
 "Yours" = "الخاص بك";
 "unreadable media" = "وسائط غير قابلة للقراءة";

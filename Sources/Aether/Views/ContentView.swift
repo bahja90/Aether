@@ -209,7 +209,7 @@ struct ContentView: View {
                 SettingsLink { Label("Settings", systemImage: "gearshape") }
                     .help("Settings (⌘,)")
                 Button { Task { await library.refreshCatalog() } } label: {
-                    Label("Refresh Library", systemImage: "arrow.clockwise")
+                    Label("Refresh Catalog", systemImage: "arrow.clockwise")
                 }
                 .disabled(library.isRefreshingCatalog)
                 .help("Refresh the published wallpaper catalog")
@@ -264,7 +264,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category: "Wallpapers from the Aether catalog in this category"
         case .favorites: "Wallpapers you have marked with a heart"
         case .library: "Your own images and videos, plus downloaded wallpapers"
-        case .studio: "Prepare imported media for your displays"
+        case .studio: "Check your imported images and videos, and trim video loops"
         case .automation: "Rotate wallpapers with playlists and schedules"
         case .history: "Wallpapers you have applied recently"
         }
@@ -277,8 +277,8 @@ enum SidebarSection: Hashable, Identifiable {
         case .author(let name): name
         case .category(let category): category.browsingTitle
         case .favorites: "Favorites"
-        case .library: "My Library"
-        case .studio: "Wallpaper Studio"
+        case .library: "Library"
+        case .studio: "Edit Imports"
         case .automation: "Automation"
         case .history: "History"
         }
@@ -415,7 +415,7 @@ private struct SidebarDisplayRow: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.2)))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(display.name).font(.callout).lineLimit(1)
-                    Text(wallpaper?.title ?? String(localized: "Nothing applied"))
+                    Text(wallpaper?.title ?? String(localized: "No wallpaper"))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength: 0)
@@ -446,7 +446,7 @@ private struct LiveStatusCard: View {
         if let reason = engine.suspensionReason { return String(localized: "Paused for \(reason)") }
         let count = engine.assignments.count
         if count == 0 { return String(localized: "No wallpaper running") }
-        return count == 1 ? String(localized: "Live on 1 display") : String(localized: "Live on \(count) displays")
+        return count == 1 ? String(localized: "Running on 1 display") : String(localized: "Running on \(count) displays")
     }
 
     var body: some View {

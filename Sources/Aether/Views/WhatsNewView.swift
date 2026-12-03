@@ -36,7 +36,7 @@ struct WhatsNewView: View {
         }
         .padding(28)
         .frame(width: 560, height: 560)
-        .background(AetherBackground(palette: [.indigo, .purple, .orange]))
+        .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
     }
 }
 
@@ -58,14 +58,14 @@ enum WhatsNew {
 
     static let highlights: [Item] = [
         Item(symbol: "paintpalette", title: String(localized: "A new look"),
-             detail: String(localized: "The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and Living Scenes settings are one click away.")),
-        Item(symbol: "cube.transparent", title: String(localized: "Living Scenes: depth"),
+             detail: String(localized: "The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and effects are one click away.")),
+        Item(symbol: "cube.transparent", title: String(localized: "3D depth"),
              detail: String(localized: "Still wallpapers now have depth. Aether works out what is near and far on your Mac, and the scene tilts gently as you move the pointer.")),
         Item(symbol: "sparkles", title: String(localized: "A glowing cursor trail"),
              detail: String(localized: "A soft ribbon of light with sparks follows the pointer over the desktop. Choose Aurora, Ember, Frost or Moonlight.")),
         Item(symbol: "clock", title: String(localized: "A clock on your wallpaper"),
              detail: String(localized: "Four clock styles that follow your language and 12/24-hour setting. With depth, a character in front can overlap the clock.")),
         Item(symbol: "slider.horizontal.3", title: String(localized: "Your choice"),
-             detail: String(localized: "Turn each effect on or off in Settings → Living Scenes, or switch depth off for a single wallpaper in its details.")),
+             detail: String(localized: "Turn each effect on or off in a wallpaper's Effects tab, or for everything in Settings → Effects.")),
     ]
 }

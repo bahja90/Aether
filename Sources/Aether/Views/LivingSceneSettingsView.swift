@@ -20,8 +20,8 @@ struct LivingSceneSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Depth tilt for still wallpapers", isOn: binding(\.depthEnabled))
-                Text("Aether works out which parts of a picture are near and far, on this Mac, and gently tilts the scene as the pointer moves. The first time takes a few seconds per wallpaper. You can switch depth off for a single wallpaper in its details.")
+                Toggle("3D depth for still wallpapers", isOn: binding(\.depthEnabled))
+                Text("Aether works out which parts of a picture are near and far, on this Mac, and the picture shifts gently with your pointer. The first time takes a few seconds per wallpaper. You can turn it off for one wallpaper in its Effects tab.")
                     .font(.caption).foregroundStyle(.secondary)
             } header: { Text("Depth") }
 
@@ -51,7 +51,7 @@ struct LivingSceneSettingsView: View {
                     }
                     Toggle("Show seconds", isOn: binding(\.clock.showsSeconds))
                     Toggle("Show weekday and date", isOn: binding(\.clock.showsDate))
-                    Toggle("Let the main subject cover the clock", isOn: binding(\.clock.behindSubject))
+                    Toggle("Place the clock behind the main subject", isOn: binding(\.clock.behindSubject))
                 }
                 .disabled(!engine.livingScene.clock.isEnabled)
                 Text("The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it.")
@@ -59,7 +59,7 @@ struct LivingSceneSettingsView: View {
             } header: { Text("Clock") }
 
             Section {
-                Text("Living Scenes apply to still wallpapers. Everything pauses with your other pause settings and when Reduce Motion is on.")
+                Text("Effects apply to still wallpapers. They pause with your other pause settings and when Reduce Motion is on.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Clear Depth Cache") {
                     Task { await DepthMapService.shared.clearCache() }
@@ -78,14 +78,14 @@ struct LivingDepthToggle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle("Depth tilt", isOn: Binding(
+            Toggle("3D depth", isOn: Binding(
                 get: { engine.isDepthEnabled(for: wallpaperID) },
                 set: { engine.setDepth($0, for: wallpaperID) }
             ))
             .disabled(!engine.livingScene.depthEnabled)
             Text(engine.livingScene.depthEnabled
                  ? "Move the pointer over the preview to feel the depth."
-                 : "Depth tilt is off for all wallpapers in Settings → Living Scenes.")
+                 : "3D depth is off for all wallpapers in Settings → Effects.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

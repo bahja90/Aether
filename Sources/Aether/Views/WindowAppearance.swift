@@ -17,15 +17,17 @@ final class AppearanceAnchor: NSView {
         super.viewDidMoveToWindow()
         applyAppearance()
     }
+    /// Applies the choice to the whole app (every window, Settings, sheets and menus), and
+    /// clears any per-window override so windows simply inherit it. Setting a single window
+    /// asynchronously, as before, left some windows and SwiftUI's colour scheme out of step.
     func applyAppearance() {
-        let requested: NSAppearance.Name?
-        switch desired { case .system: requested = nil; case .light: requested = .aqua; case .dark: requested = .darkAqua }
-        guard let window, window.appearance?.name != requested else { return }
-        DispatchQueue.main.async { [weak self, weak window] in
-            guard let self, let window else { return }
-            let name: NSAppearance.Name?
-            switch self.desired { case .system: name = nil; case .light: name = .aqua; case .dark: name = .darkAqua }
-            if window.appearance?.name != name { window.appearance = name.flatMap { NSAppearance(named: $0) } }
+        let target: NSAppearance?
+        switch desired {
+        case .system: target = nil
+        case .light: target = NSAppearance(named: .aqua)
+        case .dark: target = NSAppearance(named: .darkAqua)
         }
+        if NSApp.appearance?.name != target?.name { NSApp.appearance = target }
+        for window in NSApp.windows where window.appearance != nil { window.appearance = nil }
     }
 }

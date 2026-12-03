@@ -10,6 +10,10 @@
 "%lld wallpapers · every %@" = "%lld Hintergrundbilder · alle %@";
 "%lld/5 · Searchable in your library" = "%lld/5 · In deiner Mediathek durchsuchbar";
 "1 wallpaper is ready to use offline." = "1 Hintergrundbild ist offline bereit.";
+"3D depth" = "3D-Tiefe";
+"3D depth for still wallpapers" = "3D-Tiefe für Standbilder";
+"3D depth is off for all wallpapers in Settings → Effects." = "3D-Tiefe ist in Einstellungen → Effekte für alle Hintergrundbilder aus.";
+"3D depth, the cursor trail and the clock work with still wallpapers for now." = "3D-Tiefe, Zeigerspur und Uhr funktionieren vorerst mit Standbildern.";
 "A bigger update. Here are the highlights." = "Ein größeres Update. Hier die Highlights.";
 "A clock on your wallpaper" = "Eine Uhr auf deinem Hintergrundbild";
 "A glowing cursor trail" = "Eine leuchtende Zeigerspur";
@@ -36,6 +40,7 @@
 "Aether is up to date" = "Aether ist aktuell";
 "Aether will not move a file outside its own wallpaper library to Trash. Your source file was preserved." = "Aether legt keine Dateien außerhalb seiner eigenen Mediathek in den Papierkorb. Deine Quelldatei bleibt erhalten.";
 "Aether works out which parts of a picture are near and far, on this Mac, and gently tilts the scene as the pointer moves. The first time takes a few seconds per wallpaper. You can switch depth off for a single wallpaper in its details." = "Aether ermittelt direkt auf diesem Mac, welche Teile eines Bildes nah und fern sind, und neigt die Szene sanft, wenn sich der Zeiger bewegt. Beim ersten Mal dauert das einige Sekunden pro Hintergrundbild. In den Details eines Hintergrundbilds kannst du die Tiefe einzeln ausschalten.";
+"Aether works out which parts of a picture are near and far, on this Mac, and the picture shifts gently with your pointer. The first time takes a few seconds per wallpaper. You can turn it off for one wallpaper in its Effects tab." = "Aether ermittelt auf diesem Mac, welche Teile eines Bildes nah und fern sind, und das Bild bewegt sich sanft mit deinem Zeiger. Beim ersten Mal dauert das einige Sekunden pro Hintergrundbild. Im Tab „Effekte“ eines Hintergrundbilds kannst du es einzeln ausschalten.";
 "All" = "Alle";
 "All Wallpapers" = "Alle Hintergrundbilder";
 "All catalog wallpapers are watermark-free." = "Alle Katalog-Hintergrundbilder sind ohne Wasserzeichen.";
@@ -58,7 +63,9 @@
 "Applied to %@" = "Auf %@ angewendet";
 "Applied “%@”" = "„%@“ angewendet";
 "Applies a downloaded wallpaper to every display." = "Wendet ein geladenes Hintergrundbild auf jeden Bildschirm an.";
+"Apply" = "Anwenden";
 "Apply %@" = "%@ anwenden";
+"Apply Changes" = "Änderungen anwenden";
 "Apply Wallpaper" = "Hintergrundbild anwenden";
 "Apply to" = "Anwenden auf";
 "Apply to %@" = "Auf %@ anwenden";
@@ -72,6 +79,7 @@
 "Asset Inspection" = "Medienprüfung";
 "Assigned to a display" = "Einem Bildschirm zugewiesen";
 "Assignments" = "Zuweisungen";
+"Atmosphere (experimental)" = "Atmosphäre (experimentell)";
 "Audio input could not start: %@" = "Audioeingang konnte nicht starten: %@";
 "Audio-Reactive Layers · Experimental" = "Audio-reaktive Ebenen · Experimentell";
 "Aurora" = "Aurora";
@@ -83,6 +91,7 @@
 "Balanced" = "Ausgewogen";
 "Battery" = "Akku";
 "Best variant" = "Beste Variante";
+"Best version" = "Beste Version";
 "Bold Aurora" = "Kräftige Aurora";
 "Bottom Left" = "Unten links";
 "Bottom Right" = "Unten rechts";
@@ -100,6 +109,7 @@
 "Change every" = "Wechseln alle";
 "Characters" = "Figuren";
 "Check for Updates" = "Nach Updates suchen";
+"Check your imported images and videos, and trim video loops" = "Prüfe deine importierten Bilder und Videos und kürze Videoschleifen";
 "Checking…" = "Wird geprüft …";
 "Choose Another" = "Anderes wählen";
 "Choose a display" = "Wähle einen Bildschirm";
@@ -161,6 +171,7 @@
 "Depth tilt is off for all wallpapers in Settings → Living Scenes." = "Die Tiefen-Neigung ist in Einstellungen → Living Scenes für alle Hintergrundbilder aus.";
 "Depth, the cursor trail and the clock work with still wallpapers for now." = "Tiefe, Zeigerspur und Uhr funktionieren vorerst mit Standbildern.";
 "Deselect All" = "Auswahl aufheben";
+"Details" = "Details";
 "Diagnostic Export Failed" = "Export der Diagnose fehlgeschlagen";
 "Diagnostics" = "Diagnose";
 "Disable Microphone Input" = "Mikrofoneingang deaktivieren";
@@ -189,7 +200,10 @@
 "Downloads finished" = "Downloads abgeschlossen";
 "Downloads that keep going" = "Downloads, die weiterlaufen";
 "Duration" = "Dauer";
+"Edit Imports" = "Importe bearbeiten";
 "Editorial" = "Editorial";
+"Effects" = "Effekte";
+"Effects apply to still wallpapers. They pause with your other pause settings and when Reduce Motion is on." = "Effekte gelten für Standbilder. Sie pausieren mit deinen anderen Pause-Einstellungen und wenn „Bewegung reduzieren“ aktiv ist.";
 "Effects automatically follow each display’s refresh rate at any animation speed. Efficient mode limits desktop effects to 15 fps to save power." = "Effekte folgen bei jeder Animationsgeschwindigkeit automatisch der Bildwiederholrate des Bildschirms. Der Sparmodus begrenzt Effekte auf 15 fps, um Energie zu sparen.";
 "Efficient" = "Sparsam";
 "Ember" = "Glut";
@@ -244,6 +258,7 @@
 "Import failed after %lld files: %@. Successfully imported files were kept." = "Import nach %lld Dateien fehlgeschlagen: %@. Erfolgreich importierte Dateien wurden behalten.";
 "Imported wallpapers" = "Importierte Hintergrundbilder";
 "Importing %@…" = "%@ wird importiert …";
+"Imports & Downloads" = "Importe und Downloads";
 "Include ⌘, ⌥ or ⌃" = "⌘, ⌥ oder ⌃ verwenden";
 "Info" = "Info";
 "Installed" = "Installiert";
@@ -357,6 +372,7 @@
 "Open Pack Manifest…" = "Paketmanifest öffnen …";
 "Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Öffne ein JSON-Manifest eines Herausgebers, dem du vertraust. Prüfe Urheber, Lizenz und Dateiliste vor dem Download. Metadaten und Prüfsummen stammen vom Herausgeber und sind kein Nachweis von Eigentum oder Identität.";
 "Open wallpaper controls" = "Steuerung öffnen";
+"Opens the wallpaper's details" = "Öffnet die Details des Hintergrundbilds";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "Die optionale Mikrofonlautstärke steuert reaktive Szenenebenen. Audio wird nie aufgenommen, gespeichert oder hochgeladen. Systemaudio wird nicht erfasst. Der Eingang schaltet sich beim automatischen/manuellen Pausieren ab; aktiviere ihn bei Bedarf erneut.";
 "Optional notifications" = "Optionale Mitteilungen";
 "Pack Could Not Be Opened" = "Paket konnte nicht geöffnet werden";
@@ -383,6 +399,7 @@
 "Pauses animated wallpapers and resumes them automatically." = "Pausiert animierte Hintergrundbilder und setzt sie automatisch fort.";
 "Pauses or resumes animated wallpapers. Power-saving pauses still apply." = "Pausiert animierte Hintergrundbilder oder setzt sie fort. Energiespar-Pausen gelten weiterhin.";
 "Performance" = "Leistung";
+"Place the clock behind the main subject" = "Uhr hinter dem Hauptmotiv platzieren";
 "Playback" = "Wiedergabe";
 "Playback Speed" = "Wiedergabegeschwindigkeit";
 "Playback quality" = "Wiedergabequalität";
@@ -416,6 +433,7 @@
 "Quick Guide" = "Kurzanleitung";
 "Quit Aether Engine" = "Aether Engine beenden";
 "Rate %lld out of 5 stars" = "Mit %lld von 5 Sternen bewerten";
+"Rate this wallpaper" = "Dieses Hintergrundbild bewerten";
 "Ratings and reports are sent to Aether with a random installation identifier. No account is required." = "Bewertungen und Meldungen werden mit einer zufälligen Installationskennung an Aether gesendet. Kein Konto erforderlich.";
 "Ratings unavailable" = "Bewertungen nicht verfügbar";
 "React to microphone loudness" = "Auf Mikrofonlautstärke reagieren";
@@ -427,16 +445,19 @@
 "Refresh Library" = "Mediathek aktualisieren";
 "Refresh the published wallpaper catalog" = "Veröffentlichten Katalog aktualisieren";
 "Release Notes" = "Versionshinweise";
+"Remove Download" = "Download entfernen";
 "Remove Favorite" = "Aus Favoriten entfernen";
 "Remove catalog downloads not used for 30 days" = "Katalog-Downloads entfernen, die 30 Tage nicht genutzt wurden";
 "Remove from Favorites" = "Aus Favoriten entfernen";
 "Remove from queue" = "Aus der Warteschlange entfernen";
 "Remove layer" = "Ebene entfernen";
 "Remove shortcut" = "Kurzbefehl entfernen";
+"Remove the downloaded file; you can download it again at any time" = "Die geladene Datei entfernen; du kannst sie jederzeit erneut laden";
 "Rename" = "Umbenennen";
 "Rename Wallpaper" = "Hintergrundbild umbenennen";
 "Rename…" = "Umbenennen …";
 "Report Wallpaper" = "Hintergrundbild melden";
+"Report a Problem…" = "Problem melden…";
 "Report…" = "Melden …";
 "Requesting Permission…" = "Berechtigung wird angefragt …";
 "Reset Appearance and Startup Preferences…" = "Erscheinungsbild und Starteinstellungen zurücksetzen …";
@@ -472,6 +493,7 @@
 "Save Tags" = "Tags sichern";
 "Save these %lld wallpapers for offline use. Progress appears under Downloads in the toolbar." = "Diese %lld Hintergrundbilder offline speichern. Der Fortschritt erscheint unter „Downloads“ in der Symbolleiste.";
 "Saved wallpaper unavailable" = "Gespeichertes Hintergrundbild nicht verfügbar";
+"Scaling" = "Skalierung";
 "Scene Layers · Experimental" = "Szenenebenen · Experimentell";
 "Schedule name" = "Name des Zeitplans";
 "Schedules" = "Zeitpläne";
@@ -500,10 +522,12 @@
 "Show it on your desktop for 15 seconds, then decide: Keep or Revert (⌘T)" = "15 Sekunden auf dem Schreibtisch zeigen, dann entscheiden: Behalten oder Zurücksetzen (⌘T)";
 "Show menu-bar icon" = "Symbol in der Menüleiste zeigen";
 "Show seconds" = "Sekunden anzeigen";
+"Show this wallpaper on %@ (⌘↩)" = "Dieses Hintergrundbild auf %@ zeigen (⌘↩)";
 "Show weekday and date" = "Wochentag und Datum anzeigen";
 "Show which wallpaper runs on each display" = "Zeigen, welches Hintergrundbild auf welchem Bildschirm läuft";
 "Showing %@" = "Zeigt %@";
 "Showing on %@" = "Angezeigt auf %@";
+"Showing on a display" = "Wird auf einem Bildschirm gezeigt";
 "Shuffle" = "Zufällig";
 "Single wallpaper" = "Einzelnes Hintergrundbild";
 "Size" = "Größe";
@@ -549,12 +573,14 @@
 "Thank You for Your Support" = "Danke für deine Unterstützung";
 "Thank you for your support" = "Danke für deine Unterstützung";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "Dieses Hintergrundbild ist noch nicht geladen. Lade es zuerst in Aether Engine.";
+"The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac." = "Der 3D-Tiefeneffekt nutzt Depth Anything V2 Small (Lihe Yang et al.) in Apples Core-ML-Fassung unter der Apache License 2.0. Er läuft nur auf diesem Mac.";
 "The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it." = "Die Uhr folgt der Sprache und der 12- oder 24-Stunden-Einstellung deines Mac und hält Abstand zu Menüleiste, Notch und Dock. Mit Tiefe kann eine Figur oder ein Objekt im Vordergrund sie überlappen.";
 "The download was incomplete or changed. Please refresh the catalog and try again." = "Der Download war unvollständig oder wurde verändert. Aktualisiere den Katalog und versuche es erneut.";
 "The image cannot be decoded. Choose another wallpaper." = "Das Bild kann nicht decodiert werden. Wähle ein anderes Hintergrundbild.";
 "The imported copy moves to Trash. Your original source file is preserved." = "Die importierte Kopie wird in den Papierkorb gelegt. Deine Originaldatei bleibt erhalten.";
 "The latest additions to the catalog. New badges clear once you open a wallpaper." = "Die neuesten Ergänzungen im Katalog. „Neu“-Markierungen verschwinden, sobald du ein Hintergrundbild öffnest.";
 "The operation could not be completed." = "Der Vorgang konnte nicht abgeschlossen werden.";
+"The picture shifts gently with your pointer" = "Das Bild bewegt sich sanft mit deinem Zeiger";
 "The poster frame could not be exported." = "Das Standbild konnte nicht exportiert werden.";
 "The protected download is deleted. You can download it again from the library." = "Der geschützte Download wird gelöscht. Du kannst ihn erneut aus der Mediathek laden.";
 "The selected display is no longer connected" = "Der gewählte Bildschirm ist nicht mehr angeschlossen";
@@ -569,9 +595,11 @@
 "The wallpaper file is missing." = "Die Datei des Hintergrundbilds fehlt.";
 "The wallpaper server returned an invalid response." = "Der Server hat eine ungültige Antwort gesendet.";
 "The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and Living Scenes settings are one click away." = "Das Fenster leuchtet in den Farben deines Hintergrundbilds, deine Bildschirme stehen in der Seitenleiste, und Filter, Details und Living-Scenes-Einstellungen sind nur einen Klick entfernt.";
+"The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and effects are one click away." = "Das Fenster leuchtet in den Farben deines Hintergrundbilds, deine Bildschirme stehen in der Seitenleiste, und Filter, Details und Effekte sind nur einen Klick entfernt.";
 "Theme" = "Design";
 "There is no other wallpaper to switch to." = "Es gibt kein anderes Hintergrundbild zum Wechseln.";
 "Thermal protection" = "Überhitzungsschutz";
+"These apply to all still wallpapers" = "Diese gelten für alle Standbilder";
 "These work even when Aether Engine is in the background. Click a shortcut, then press a new key combination with ⌘, ⌥ or ⌃. Press Esc to cancel." = "Sie funktionieren auch, wenn Aether Engine im Hintergrund läuft. Klicke auf einen Kurzbefehl und drücke eine neue Tastenkombination mit ⌘, ⌥ oder ⌃. Esc bricht ab.";
 "Thin" = "Fein";
 "This encoding needs the extended video decoder, which is not included in this build. Export H.264 MP4 and retry. Your original file and current wallpaper are unchanged." = "Diese Kodierung benötigt den erweiterten Videodecoder, der in diesem Build nicht enthalten ist. Exportiere als H.264-MP4 und versuche es erneut. Deine Originaldatei und dein aktuelles Hintergrundbild bleiben unverändert.";
@@ -592,6 +620,7 @@
 "Trying “%@”" = "„%@“ wird getestet";
 "Trying…" = "Wird getestet …";
 "Turn each effect on or off in Settings → Living Scenes, or switch depth off for a single wallpaper in its details." = "Schalte jeden Effekt in Einstellungen → Living Scenes ein oder aus, oder deaktiviere die Tiefe für ein einzelnes Hintergrundbild in seinen Details.";
+"Turn each effect on or off in a wallpaper's Effects tab, or for everything in Settings → Effects." = "Schalte jeden Effekt im Tab „Effekte“ eines Hintergrundbilds oder für alles unter Einstellungen → Effekte ein oder aus.";
 "Type" = "Typ";
 "Unavailable" = "Nicht verfügbar";
 "Unavailable wallpaper" = "Nicht verfügbares Hintergrundbild";
@@ -656,6 +685,7 @@
 "Your own imports are always watermark-free. Restore Purchases is in the footer and in Settings." = "Eigene Importe sind immer ohne Wasserzeichen. „Käufe wiederherstellen“ findest du in der Fußleiste und in den Einstellungen.";
 "Your personal image and video imports are always watermark-free." = "Deine eigenen importierten Bilder und Videos sind immer ohne Wasserzeichen.";
 "Your previous wallpaper returns in %lld s" = "Dein vorheriges Hintergrundbild kehrt in %lld s zurück";
+"Your rating" = "Deine Bewertung";
 "Your wallpapers come alive. Here are the highlights." = "Deine Hintergrundbilder werden lebendig. Hier die Highlights.";
 "Yours" = "Deins";
 "unreadable media" = "nicht lesbare Medien";

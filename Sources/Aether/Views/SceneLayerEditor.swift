@@ -14,7 +14,7 @@ struct SceneLayerEditor: View {
     }
 
     var body: some View {
-        GroupBox("Scene Layers · Experimental") {
+        GroupBox("Atmosphere (experimental)") {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Add each atmospheric effect once over your image. Saved automatically; apply the wallpaper to update the desktop.")
                     .font(.caption).foregroundStyle(.secondary)

@@ -45,6 +45,8 @@ enum AetherTheme {
 struct AetherBackground: View {
     let palette: [Color]
     var animationKey: UUID?
+    /// Only the main window drifts; sheets get a still glow so their layout never moves.
+    var drifts = true
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -63,19 +65,26 @@ struct AetherBackground: View {
                     RadialGradient(colors: [first.opacity(glow), .clear], center: .center,
                                    startRadius: 0, endRadius: max(size.width, size.height) * 0.45)
                         .offset(x: size.width * (drift ? -0.18 : -0.24), y: size.height * (drift ? -0.26 : -0.2))
+                        .animation(driftAnimation, value: drift)
                     RadialGradient(colors: [second.opacity(glow * 0.85), .clear], center: .center,
                                    startRadius: 0, endRadius: max(size.width, size.height) * 0.4)
                         .offset(x: size.width * (drift ? 0.3 : 0.24), y: size.height * (drift ? 0.22 : 0.3))
+                        .animation(driftAnimation, value: drift)
                 }
             }
         }
         .ignoresSafeArea()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.8), value: animationKey)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 16).repeatForever(autoreverses: true)) { drift = true }
-        }
+        // The drift is attached to the two lights only (not a global transaction), so it can
+        // never animate the layout of the content in front of it.
+        .onAppear { if drifts && !reduceMotion { drift = true } }
         .accessibilityHidden(true)
+    }
+}
+
+extension AetherBackground {
+    fileprivate var driftAnimation: Animation? {
+        drifts && !reduceMotion ? .easeInOut(duration: 16).repeatForever(autoreverses: true) : nil
     }
 }
 

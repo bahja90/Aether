@@ -98,7 +98,7 @@ struct DiscoverView: View {
                                 .onHover { hovering in
                                     if hovering { library.previewedWallpaper = wallpaper }
                                 }
-                                .accessibilityHint("Open wallpaper controls")
+                                .accessibilityHint("Opens the wallpaper's details")
                                 .contextMenu {
                                     Button("Show Details") { library.select(wallpaper) }
                                     Button(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { library.toggleFavorite(wallpaper) }
@@ -169,6 +169,7 @@ struct DiscoverView: View {
             .focused($searchFocused)
             .help("Search titles, tags, authors, collections and categories (⌘F)")
             .textFieldStyle(.roundedBorder)
+            .focusEffectDisabled()
     }
 
     private var filterHeader: some View {
@@ -309,7 +310,7 @@ struct WallpaperCard: View {
     private var accessibilitySummary: String {
         var parts = [wallpaper.title, wallpaper.kind == .animated ? String(localized: "Animated") : String(localized: "Static"),
                      wallpaper.category.localizedBrowsingTitle, wallpaper.resolution]
-        if isAssigned { parts.append(String(localized: "Assigned to a display")) }
+        if isAssigned { parts.append(String(localized: "Showing on a display")) }
         if wallpaper.isFavorite { parts.append(String(localized: "Favorite")) }
         if library.isNew(wallpaper) { parts.append(String(localized: "New")) }
         return parts.joined(separator: ", ")
@@ -419,6 +420,8 @@ struct WallpaperCard: View {
         .onHover { hovering = $0 }
         .onTapGesture { library.select(wallpaper) }
         .focusable()
+        // Keyboard focus still works; the blue system ring is hidden (owner request).
+        .focusEffectDisabled()
         .onKeyPress(.return) { library.select(wallpaper); return .handled }
         .onKeyPress(.space) { library.select(wallpaper); return .handled }
         .accessibilityElement(children: .combine)
@@ -445,8 +448,8 @@ struct SectionChips: View {
                     (String(localized: "Favorites"), .favorites)]
                 + WallpaperCategory.browsingCategories.map { ($0.localizedBrowsingTitle, .category($0)) }
         case .library:
-            return [(String(localized: "Your Files"), .library), (String(localized: "History"), .history),
-                    (String(localized: "Studio"), .studio)]
+            return [(String(localized: "Imports & Downloads"), .library), (String(localized: "History"), .history),
+                    (String(localized: "Edit Imports"), .studio)]
         case .community, .automation:
             return []
         }

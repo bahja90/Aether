@@ -29,7 +29,7 @@ struct OnboardingView: View {
         }
         .padding(36)
         .frame(width: 660, height: 520)
-        .background(AetherBackground(palette: [.indigo, .purple, .orange]))
+        .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
         .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: page)
     }

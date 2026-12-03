@@ -1,3 +1,22 @@
+# 0.59 (52) — Polish from Aurora testing
+
+- What's New and the welcome screens no longer move: the background glow only drifts in the main window, and the drift is attached to the lights alone, so it can't shift the content in front of it.
+- No blue focus rings around a clicked wallpaper card or the search field (keyboard focus still works).
+- Light, Dark and System appearance now applies to the whole app at once (every window, Settings, sheets and menus) instead of one window later, which made it unreliable.
+- The details button says **Apply**, **Applied** when this wallpaper already shows on the chosen display with these settings, **Apply Changes** when only the scaling or position changed, or **Download & Apply**. The display name moved out of the button, so it is never cut off.
+- Rating stars sit right under Apply. Report a Problem and the privacy note stay in the Details tab.
+- Clearer wording:
+  - the details tabs are Display, Effects and Details;
+  - "Living Scenes" is now **Effects** (Settings → Effects);
+  - "Depth tilt" is **3D depth**;
+  - "Let the main subject cover the clock" is "Place the clock behind the main subject";
+  - "Presentation" is **Scaling**, and "Best variant" is **Best version**;
+  - "Delete Download" is **Remove Download**;
+  - "Scene Layers · Experimental" is "Atmosphere (experimental)";
+  - "Report…" is "Report a Problem…";
+  - the Library chips are Imports & Downloads, History and Edit Imports;
+  - "My Library" is **Library**, "Refresh Library" is **Refresh Catalog**, and the sidebar status says "Running on …".
+
 # 0.58 (51) — Aurora redesign and test fixes
 
 - Fixes from owner testing of 0.57 (3 Dec):
