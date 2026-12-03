@@ -73,6 +73,9 @@ enum AppResources {
         candidates.append(
             packageRoot.appendingPathComponent("Sources/Aether/Resources", isDirectory: true)
         )
+        candidates.append(
+            packageRoot.appendingPathComponent("Sources/Aether/DepthModel", isDirectory: true)
+        )
 #endif
 
         var seen = Set<String>()

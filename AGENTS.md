@@ -1,6 +1,6 @@
 # Aether agent entry point
 
-Aether Engine is a native Apple Silicon macOS wallpaper app for people who want static artwork, animated videos and personal media on individual displays. It uses SwiftUI/AppKit, AVFoundation, optional Metal atmosphere layers, a publisher-managed R2 catalog and StoreKit watermark removal. There are no Aether user accounts or cloud library sync in this repository.
+Aether Engine is a native Apple Silicon macOS wallpaper app for people who want static artwork, animated videos and personal media on individual displays. It uses SwiftUI/AppKit, AVFoundation, optional Metal atmosphere layers, a publisher-managed R2 catalog and StoreKit watermark removal. There are no Aether user accounts. Optional iCloud key-value sync (off by default) covers favourites, playlists and effect settings only; wallpaper files never leave the Mac. A WidgetKit extension lives in `Extensions/AetherWidgets/`.
 
 ## Repository map
 
@@ -11,6 +11,7 @@ Aether Engine is a native Apple Silicon macOS wallpaper app for people who want 
 | `Sources/Aether/Services/` | Persistence, rendering, imports, downloads, purchases and OS integration |
 | `Sources/Aether/Views/` | SwiftUI browsing, Studio, settings and controls |
 | `Sources/Aether/Resources/` | Bootstrap catalog and privacy manifest |
+| `Extensions/AetherWidgets/` | Desktop widget (Xcode target only; shares state through the app group) |
 | `Tests/AetherTests/` | XCTest model, service and native playback checks |
 | `Content/` | Publisher catalog, provenance, rights-review register and inventory tool |
 | `Packaging/` | Plists, entitlements, branding and build/distribution utilities |
@@ -54,7 +55,7 @@ On 2026-12-02 the owner (Mohamed Babiker) delegated day-to-day responsibility fo
 5. Keep docs true: behavior changes update relevant docs in the same PR. Add an ADR for significant decisions. Mark missing evidence `UNVERIFIED`.
 6. Preserve original imports, last working wallpapers and valid saved state on errors. Keep stable catalog IDs, hashes and provenance; catalog metadata stays publisher-managed, local tags are bounded to five, and StoreKit verified entitlements alone grant the unlock.
 7. Use the approved Aether Monogram consistently. For future wallpaper creation use franchise/brand (when applicable) followed by a distinct scene description; naming never establishes publication rights. Preserve existing title mappings unless explicitly asked to change them.
-8. App updates advance version/build together under [VERSIONING.md](VERSIONING.md); documentation-only changes do not bump them. Respect task-specific app/website and preview/publication boundaries. Do not claim universal codec support, interpolation, DRM or an Apple submission based on a build.
+8. App updates advance version/build together under [VERSIONING.md](VERSIONING.md); documentation-only changes do not bump them. Every new version also updates README.md (Current version, What's new, Current features), the top CHANGELOG.md entry and RELEASE_STATUS.md in the same change; `Packaging/release-version.py --check` fails otherwise and runs on every push. Respect task-specific app/website and preview/publication boundaries. Do not claim universal codec support, interpolation, DRM or an Apple submission based on a build.
 
 ## Read by task
 

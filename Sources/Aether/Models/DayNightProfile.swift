@@ -1,5 +1,11 @@
 import Foundation
 
+/// Parts of the day a time-of-day wallpaper can follow. Dawn and dusk are optional.
+enum DayPhase: String, Codable, CaseIterable, Identifiable, Sendable {
+    case dawn = "Dawn", day = "Day", dusk = "Dusk", night = "Night"
+    var id: Self { self }
+}
+
 struct DayNightProfile: Codable, Equatable {
     var isEnabled = false
     var dayWallpaperID: UUID?
@@ -9,15 +15,50 @@ struct DayNightProfile: Codable, Equatable {
     var displayID: String?
     var dayPlaylistID: UUID? = nil
     var nightPlaylistID: UUID? = nil
+    // 0.61: optional dawn and dusk. Optional so older saved profiles still decode.
+    var dawnWallpaperID: UUID? = nil
+    var duskWallpaperID: UUID? = nil
+    var dawnMinute: Int? = nil
+    var duskMinute: Int? = nil
 
     func isDay(at minute: Int) -> Bool {
         if dayMinute < nightMinute { return minute >= dayMinute && minute < nightMinute }
         return minute >= dayMinute || minute < nightMinute
     }
+
+    /// Which part of the day `minute` (0..<1440) falls in. Each phase starts at its own time and
+    /// lasts until the next phase starts; dawn and dusk count only when they have a wallpaper.
+    func phase(at minute: Int) -> DayPhase {
+        var starts: [(minute: Int, phase: DayPhase)] = [(dayMinute, .day), (nightMinute, .night)]
+        if dawnWallpaperID != nil, let dawnMinute, (0..<1440).contains(dawnMinute) { starts.append((dawnMinute, .dawn)) }
+        if duskWallpaperID != nil, let duskMinute, (0..<1440).contains(duskMinute) { starts.append((duskMinute, .dusk)) }
+        // Two phases at the same minute: keep the first one listed (day and night win).
+        var seen = Set<Int>()
+        starts = starts.filter { seen.insert($0.minute).inserted }.sorted { $0.minute < $1.minute }
+        return (starts.last { $0.minute <= minute } ?? starts.last)?.phase ?? .day
+    }
+
+    func wallpaperID(for phase: DayPhase) -> UUID? {
+        switch phase {
+        case .dawn: dawnWallpaperID
+        case .day: dayWallpaperID
+        case .dusk: duskWallpaperID
+        case .night: nightWallpaperID
+        }
+    }
+
+    /// Playlists can follow day and night; dawn and dusk show one wallpaper.
+    func playlistID(for phase: DayPhase) -> UUID? {
+        switch phase {
+        case .day: dayPlaylistID
+        case .night: nightPlaylistID
+        case .dawn, .dusk: nil
+        }
+    }
+
     var isValid: Bool {
         (0..<1440).contains(dayMinute) && (0..<1440).contains(nightMinute)
         && dayMinute != nightMinute && (dayWallpaperID != nil || dayPlaylistID != nil)
         && (nightWallpaperID != nil || nightPlaylistID != nil) && displayID != nil
     }
 }
-

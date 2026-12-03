@@ -12,6 +12,10 @@
         <string>en</string>
         <string>de</string>
         <string>ar</string>
+        <string>fr</string>
+        <string>es</string>
+        <string>tr</string>
+        <string>ja</string>
     </array>
     <key>CFBundleExecutable</key>
     <string>Aether</string>
@@ -32,9 +36,9 @@
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.56</string>
+    <string>0.61</string>
     <key>CFBundleVersion</key>
-    <string>48</string>
+    <string>54</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSArchitecturePriority</key>

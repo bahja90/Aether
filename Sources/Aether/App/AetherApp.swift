@@ -32,7 +32,7 @@ struct AetherApp: App {
                                                       automation: automation, system: system)
                     engine.restoreTimedPause(system: system)
                     library.removeStalePartialDownloads()
-                    HotKeyManager.shared.start { [library, engine, displays, automation, system] action in
+                    let perform: (HotKeyManager.Action) -> Void = { [library, engine, displays, automation, system] action in
                         switch action {
                         case .next: automation.skip(.next, library: library, engine: engine, displayManager: displays)
                         case .previous: automation.skip(.previous, library: library, engine: engine, displayManager: displays)
@@ -41,6 +41,10 @@ struct AetherApp: App {
                             engine.updatePlaybackPolicy(system: system)
                         }
                     }
+                    HotKeyManager.shared.start(handler: perform)
+                    // The desktop widget's Next and Pause buttons.
+                    WidgetBridge.shared.start(perform)
+                    CloudSyncService.shared.connect(library: library, automation: automation, engine: engine, displays: displays)
                     if preferences.autoCleanDownloads {
                         let lastUsed = Dictionary(engine.history.map { ($0.assignment.wallpaperID, $0.date) },
                                                   uniquingKeysWith: { max($0, $1) })
@@ -60,8 +64,18 @@ struct AetherApp: App {
             WallpaperCommands(library: library, engine: engine, system: system, displays: displays, automation: automation)
         }
 
+        Window("Report a Problem", id: "report-problem") {
+            ReportProblemView()
+                .environmentObject(preferences)
+                .environmentObject(engine)
+                .environmentObject(displays)
+                .environmentObject(library)
+        }
+        .windowResizability(.contentSize)
+
         Settings {
             SettingsView()
+                .environmentObject(automation)
                 .environmentObject(preferences)
                 .environmentObject(engine)
                 .environmentObject(displays)
@@ -75,6 +89,7 @@ struct AetherApp: App {
 }
 
 private struct WallpaperCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
     @ObservedObject var library: WallpaperLibrary
     @ObservedObject var engine: WallpaperEngine
     let system: SystemStateMonitor
@@ -96,7 +111,9 @@ private struct WallpaperCommands: Commands {
             }
             Divider()
             Button("Submit Your Art…") { NSWorkspace.shared.open(AetherLinks.submitArt) }
+            Button("Release Notes") { NSWorkspace.shared.open(AetherLinks.releaseNotes(for: WhatsNew.currentVersion)) }
             Button("Aether Support") { NSWorkspace.shared.open(AetherLinks.support) }
+            Button("Report a Problem…") { openWindow(id: "report-problem") }
         }
         CommandMenu("Wallpaper") {
             Button("Next Wallpaper") {
@@ -117,6 +134,9 @@ private struct WallpaperCommands: Commands {
             }
             .keyboardShortcut("l")
             .disabled(library.selection == nil)
+            Button("Quick Look") { library.quickLook = library.selection }
+                .keyboardShortcut("y")
+                .disabled(library.selection == nil)
             Button("Close Wallpaper Details") { library.selection = nil }
                 .keyboardShortcut("w", modifiers: [.command, .shift])
                 .disabled(library.selection == nil)
@@ -136,6 +156,9 @@ private struct WallpaperCommands: Commands {
             Button("Undo Wallpaper Change") { engine.undoLastChange(library: library, displayManager: displays) }
                 .keyboardShortcut("z", modifiers: [.command, .option])
                 .disabled(!engine.canUndo && engine.trial == nil)
+            Button("Show Wallpaper Over Everything") { engine.showIdleScreenNow() }
+                .disabled(engine.assignments.isEmpty)
+                .help("Screen saver mode: move the pointer or press a key to return.")
             Button("Stop All Wallpapers") { engine.removeCurrentWallpaper() }
                 .keyboardShortcut(".", modifiers: [.command, .option])
                 .disabled(engine.assignments.isEmpty)

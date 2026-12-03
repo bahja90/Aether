@@ -25,6 +25,17 @@ struct MenuBarView: View {
                 Text("Import a wallpaper in Aether Engine")
             }
         }
+        let favorites = library.wallpapers.filter { $0.isFavorite && $0.playableURL != nil }
+        if !favorites.isEmpty {
+            Menu("Favorites") {
+                ForEach(favorites.prefix(20)) { wallpaper in
+                    Button(wallpaper.title) {
+                        guard let display = displays.displays.first else { return }
+                        engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays)
+                    }
+                }
+            }
+        }
         Menu("Playlist") {
             ForEach(automation.playlists) { playlist in
                 Button(playlist.name) { automation.activate(playlist) }
@@ -53,6 +64,8 @@ struct MenuBarView: View {
             engine.updatePlaybackPolicy(system: system)
         }
         .disabled(engine.assignments.isEmpty)
+        Button("Show Wallpaper Over Everything") { engine.showIdleScreenNow() }
+            .disabled(engine.assignments.isEmpty)
         Button("Open Aether Engine") {
             MainWindowCoordinator.shared.show()
         }

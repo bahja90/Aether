@@ -11,7 +11,12 @@ private enum KindFilter: String, CaseIterable, Identifiable {
 struct DiscoverView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
+    @EnvironmentObject private var automation: AutomationManager
     @State private var kindFilter: KindFilter = .all
+    @State private var colorFilter: ColorFamily?
+    @FocusState private var focusedID: UUID?
+    @AppStorage("Aether.RecentSearches") private var recentSearches = ""
+    @State private var confirmingBulkDelete = false
     @AppStorage("Aether.LibrarySort") private var librarySort = LibrarySort.newest.rawValue
     @State private var renaming: Wallpaper?
     @State private var deleting: Wallpaper?
@@ -35,6 +40,10 @@ struct DiscoverView: View {
                 sectionMatches = category.includes(wallpaper.category)
             case .favorites:
                 sectionMatches = wallpaper.isFavorite
+            case .downloaded:
+                sectionMatches = wallpaper.remoteAsset != nil && wallpaper.playableURL != nil
+            case .scenes:
+                sectionMatches = wallpaper.isScene
             case .library:
                 sectionMatches = wallpaper.sourceURL != nil
             case .studio:
@@ -48,7 +57,8 @@ struct DiscoverView: View {
             case .animated: kindMatches = wallpaper.kind == .animated
             case .staticImage: kindMatches = wallpaper.kind == .staticImage
             }
-            return sectionMatches && kindMatches
+            let colorMatches = colorFilter.map { ColorFamily.families(of: wallpaper.palette).contains($0) } ?? true
+            return sectionMatches && kindMatches && colorMatches
         }
         let order = LibrarySort(rawValue: librarySort) ?? .newest
         let ratings = community.summaries.mapValues(\.average)
@@ -69,8 +79,16 @@ struct DiscoverView: View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: AetherTheme.Spacing.l) {
                 PageHeader(LocalizedStringKey(section.title), subtitle: section.subtitle)
-                if section == .discover, let featured = Self.featured(from: wallpapers) {
-                    FeaturedCard(wallpaper: featured)
+                if section == .discover, !isFiltering {
+                    let featured = Self.featuredSet(from: wallpapers)
+                    if !featured.isEmpty { FeaturedCarousel(wallpapers: featured) }
+                }
+                SectionChips(section: section)
+                if !recentSearchList.isEmpty, library.searchText.isEmpty, searchFocused {
+                    recentSearchRow
+                }
+                if section == .discover, !isFiltering {
+                    collectionRows
                 }
                 if section == .community { CommunityBanner() }
                 if case .author(let name) = section { AuthorBanner(name: name, wallpapers: wallpapers) }
@@ -83,8 +101,8 @@ struct DiscoverView: View {
                             systemImage: section == .favorites ? "heart" : "photo.on.rectangle.angled",
                             description: Text(emptyMessage)
                         )
-                        if !library.searchText.isEmpty || kindFilter != .all {
-                            Button("Clear Search and Filters") { library.searchText = ""; kindFilter = .all }
+                        if isFiltering {
+                            Button("Clear Search and Filters") { library.searchText = ""; kindFilter = .all; colorFilter = nil }
                         }
                         Button("Import Wallpaper…") { library.presentImporter = true }
                             .buttonStyle(.borderedProminent)
@@ -94,13 +112,16 @@ struct DiscoverView: View {
                     LazyVGrid(columns: columns, spacing: 20) {
                         ForEach(wallpapers) { wallpaper in
                             WallpaperCard(wallpaper: wallpaper)
+                                .focused($focusedID, equals: wallpaper.id)
                                 .onHover { hovering in
                                     if hovering { library.previewedWallpaper = wallpaper }
                                 }
-                                .accessibilityHint("Open wallpaper controls")
+                                .accessibilityHint("Opens the wallpaper's details")
                                 .contextMenu {
                                     Button("Show Details") { library.select(wallpaper) }
+                                    Button("Quick Look") { library.quickLook = wallpaper }
                                     Button(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { library.toggleFavorite(wallpaper) }
+                                    Button("Select Several…") { library.multiSelection = [wallpaper.id] }
                                     if !wallpaper.requiresWatermark, let url = wallpaper.sourceURL {
                                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                                         Button("Rename…") { editedTitle = wallpaper.title; renaming = wallpaper }
@@ -109,12 +130,19 @@ struct DiscoverView: View {
                                 }
                         }
                     }
+                    // Arrow keys move between cards; Return opens details, Space opens Quick Look.
+                    .onMoveCommand { direction in
+                        moveFocus(direction, columns: columns.count)
+                    }
                 }
             }
             .frame(width: contentWidth, alignment: .leading)
             .padding(padding)
         }
         .frame(width: geometry.size.width, height: geometry.size.height)
+        .overlay(alignment: .bottom) {
+            if library.multiSelection != nil { selectionBar.padding(16) }
+        }
         }
         .toolbar {
             ToolbarItem(placement: .automatic) { searchField.frame(width: 180) }
@@ -132,7 +160,21 @@ struct DiscoverView: View {
                 } label: { Label("Sort by", systemImage: "arrow.up.arrow.down") }
                 .help("Sort by \(librarySort)")
             }
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    library.multiSelection = library.multiSelection == nil ? [] : nil
+                } label: {
+                    Label(LocalizedStringKey(library.multiSelection == nil ? "Select" : "Done"),
+                          systemImage: library.multiSelection == nil ? "checkmark.circle" : "checkmark.circle.fill")
+                }
+                .help("Select several wallpapers to favourite, add to a playlist or remove them together")
+            }
         }
+        .onDisappear { library.multiSelection = nil }
+        .confirmationDialog("Move the selected imports to Trash?", isPresented: $confirmingBulkDelete, titleVisibility: .visible) {
+            Button("Move to Trash", role: .destructive) { deleteSelected() }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Only Aether’s imported copies are moved; catalog downloads are removed and can be downloaded again. Your original files are preserved.") }
         .task { await community.refresh() }
         .navigationTitle(section.localizedTitle)
         .background(Button("") { searchFocused = true }.keyboardShortcut("f").hidden().accessibilityHidden(true))
@@ -163,11 +205,140 @@ struct DiscoverView: View {
             ?? wallpapers.first
     }
 
+    /// Up to five catalog wallpapers for the carousel: the first still, then a mix.
+    static func featuredSet(from wallpapers: [Wallpaper]) -> [Wallpaper] {
+        let catalog = wallpapers.filter { $0.remoteAsset != nil }
+        var picks: [Wallpaper] = []
+        if let first = featured(from: wallpapers) { picks.append(first) }
+        for item in catalog where picks.count < 5 && !picks.contains(where: { $0.id == item.id }) {
+            if picks.count % 2 == 1 ? item.kind == .animated : item.kind == .staticImage { picks.append(item) }
+        }
+        for item in catalog where picks.count < 5 && !picks.contains(where: { $0.id == item.id }) { picks.append(item) }
+        return picks
+    }
+
+    private var isFiltering: Bool { !library.searchText.isEmpty || kindFilter != .all || colorFilter != nil }
+
     private var searchField: some View {
         TextField("Search wallpapers", text: $library.searchText)
             .focused($searchFocused)
-            .help("Search titles, tags, authors, collections and categories (⌘F)")
+            .help("Search titles, tags, authors, colours, collections and categories (⌘F)")
             .textFieldStyle(.roundedBorder)
+            .focusEffectDisabled()
+            .onSubmit { rememberSearch(library.searchText) }
+    }
+
+    private var recentSearchList: [String] {
+        recentSearches.split(separator: "\n").map(String.init).filter { !$0.isEmpty }
+    }
+
+    private func rememberSearch(_ text: String) {
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+        let list = [clean] + recentSearchList.filter { $0.caseInsensitiveCompare(clean) != .orderedSame }
+        recentSearches = list.prefix(6).joined(separator: "\n")
+    }
+
+    private var recentSearchRow: some View {
+        HStack(spacing: 7) {
+            Text("Recent").font(.caption).foregroundStyle(.secondary)
+            ForEach(recentSearchList, id: \.self) { term in
+                AuroraChip(title: term, isOn: false) { library.searchText = term }
+            }
+            Button("Clear") { recentSearches = "" }
+                .buttonStyle(.borderless).font(.caption)
+        }
+    }
+
+    /// Curated rows on Discover: scenes, top rated, animated and recent additions.
+    @ViewBuilder private var collectionRows: some View {
+        let ratings = community.summaries.mapValues(\.average)
+        let scenes = wallpapers.filter(\.isScene)
+        let topRated = Array(LibrarySort.rating.sorted(wallpapers.filter { ratings[$0.id] != nil }, ratings: ratings).prefix(10))
+        let animated = Array(wallpapers.filter { $0.kind == .animated && $0.remoteAsset != nil }.prefix(10))
+        let recent = Array(library.recentCatalog.filter { item in wallpapers.contains { $0.id == item.id } }.prefix(10))
+        if !scenes.isEmpty {
+            CollectionRow(title: "Scenes", subtitle: "With built-in effects or their own clock", wallpapers: Array(scenes.prefix(10))) {
+                library.navigationRequest = .scenes
+            }
+        }
+        if topRated.count >= 3 {
+            CollectionRow(title: "Top Rated", subtitle: "Loved by the Aether community", wallpapers: topRated, seeAll: nil)
+        }
+        if animated.count >= 3 {
+            CollectionRow(title: "In Motion", subtitle: "Animated wallpapers", wallpapers: animated) { kindFilter = .animated }
+        }
+        if recent.count >= 3 {
+            CollectionRow(title: "Just Added", subtitle: "New in the catalog", wallpapers: recent) {
+                library.navigationRequest = .newContent
+            }
+        }
+    }
+
+    private func moveFocus(_ direction: MoveCommandDirection, columns: Int) {
+        let list = wallpapers
+        guard !list.isEmpty else { return }
+        let index = focusedID.flatMap { id in list.firstIndex { $0.id == id } } ?? -1
+        var next = index
+        switch direction {
+        case .left: next = index - 1
+        case .right: next = index + 1
+        case .up: next = index - max(columns, 1)
+        case .down: next = index < 0 ? 0 : index + max(columns, 1)
+        @unknown default: return
+        }
+        guard list.indices.contains(next) else { return }
+        focusedID = list[next].id
+        library.previewedWallpaper = list[next]
+    }
+
+    // MARK: Several at once
+
+    private var selected: [Wallpaper] {
+        let ids = library.multiSelection ?? []
+        return wallpapers.filter { ids.contains($0.id) }
+    }
+
+    private var selectionBar: some View {
+        HStack(spacing: 10) {
+            Text(selected.isEmpty ? String(localized: "Click wallpapers to select them") : String(localized: "\(selected.count) selected"))
+                .font(.callout.weight(.medium))
+            Spacer(minLength: 8)
+            Button("Select All") { library.multiSelection = Set(wallpapers.map(\.id)) }
+                .disabled(wallpapers.isEmpty)
+            Button {
+                let makeFavorite = selected.contains { !$0.isFavorite }
+                for item in selected where item.isFavorite != makeFavorite { library.toggleFavorite(item) }
+            } label: { Label("Favourite", systemImage: "heart") }
+                .disabled(selected.isEmpty)
+            Menu {
+                ForEach(automation.playlists) { playlist in
+                    Button(playlist.name) {
+                        var updated = playlist
+                        updated.wallpaperIDs += selected.map(\.id).filter { !playlist.wallpaperIDs.contains($0) }
+                        automation.updatePlaylist(updated)
+                    }
+                }
+                if automation.playlists.isEmpty { Text("Create a playlist in Automation first") }
+            } label: { Label("Add to Playlist", systemImage: "text.badge.plus") }
+                .fixedSize()
+                .disabled(selected.isEmpty)
+            Button(role: .destructive) { confirmingBulkDelete = true } label: { Label("Remove", systemImage: "trash") }
+                .disabled(!selected.contains { $0.sourceURL != nil })
+            Button("Done") { library.multiSelection = nil }
+                .buttonStyle(RibbonButtonStyle(compact: true))
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .glassPanel()
+        .frame(maxWidth: 760)
+    }
+
+    private func deleteSelected() {
+        for item in selected where item.sourceURL != nil && (item.remoteAsset != nil || !item.requiresWatermark) {
+            do { try library.delete(item); engine.removeAssignments(for: item.id) }
+            catch { library.operationError = error.localizedDescription }
+        }
+        library.multiSelection = []
     }
 
     private var filterHeader: some View {
@@ -177,7 +348,7 @@ struct DiscoverView: View {
                     .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: 0)
                 kindPicker
-                    .frame(width: 230)
+                    .frame(width: 270)
             }
             VStack(alignment: .leading, spacing: AetherTheme.Spacing.m) {
                 filterTitle
@@ -214,11 +385,34 @@ struct DiscoverView: View {
     }
 
     private var kindPicker: some View {
-        Picker("Wallpaper type", selection: $kindFilter) {
-            ForEach(KindFilter.allCases) { filter in Text(filter.rawValue).tag(filter) }
+        HStack(spacing: 10) {
+            Picker("Wallpaper type", selection: $kindFilter) {
+                ForEach(KindFilter.allCases) { filter in Text(LocalizedStringKey(filter.rawValue)).tag(filter) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            colorMenu
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+    }
+
+    private var colorMenu: some View {
+        Menu {
+            Button("Any Colour") { colorFilter = nil }
+            Divider()
+            ForEach(ColorFamily.allCases) { family in
+                Button { colorFilter = family } label: {
+                    Label { Text(family.title) } icon: { Image(systemName: "circle.fill").foregroundStyle(family.swatch) }
+                }
+            }
+        } label: {
+            Image(systemName: "circle.fill")
+                .foregroundStyle(colorFilter?.swatch ?? Color.secondary.opacity(0.6))
+                .overlay(Circle().strokeBorder(.white.opacity(0.4)))
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help(colorFilter.map { "Colour: \($0.title)" } ?? "Filter by colour")
+        .accessibilityLabel("Colour filter")
     }
 
     private var emptyMessage: String {
@@ -278,18 +472,15 @@ private struct FeaturedCard: View {
             LinearGradient(colors: [.black.opacity(0.78), .black.opacity(0.15), .clear],
                            startPoint: .bottom, endPoint: .top)
             VStack(alignment: .leading, spacing: AetherTheme.Spacing.s) {
-                Text("FEATURED").font(.caption.bold()).tracking(1.6)
-                    .foregroundStyle(.white.opacity(0.8))
+                Text("Featured").font(.callout.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.85))
                 Text(wallpaper.title).font(AetherTheme.Font.heroTitle)
                     .lineLimit(2)
                 Text("\(wallpaper.category.localizedBrowsingTitle) · \(wallpaper.displayAuthor) · \(wallpaper.resolution)")
                     .foregroundStyle(.white.opacity(0.85))
                     .lineLimit(1)
-                Button { library.select(wallpaper) } label: {
-                    Label("View Wallpaper", systemImage: "arrow.right")
-                }
-                .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
-                .controlSize(.large)
+                Button { library.select(wallpaper) } label: { Text("View Wallpaper") }
+                .buttonStyle(RibbonButtonStyle())
                 .padding(.top, AetherTheme.Spacing.s)
             }
             .padding(AetherTheme.Spacing.xl)
@@ -311,7 +502,7 @@ struct WallpaperCard: View {
     private var accessibilitySummary: String {
         var parts = [wallpaper.title, wallpaper.kind == .animated ? String(localized: "Animated") : String(localized: "Static"),
                      wallpaper.category.localizedBrowsingTitle, wallpaper.resolution]
-        if isAssigned { parts.append(String(localized: "Assigned to a display")) }
+        if isAssigned { parts.append(String(localized: "Showing on a display")) }
         if wallpaper.isFavorite { parts.append(String(localized: "Favorite")) }
         if library.isNew(wallpaper) { parts.append(String(localized: "New")) }
         return parts.joined(separator: ", ")
@@ -323,8 +514,14 @@ struct WallpaperCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
 
+    @EnvironmentObject private var displays: DisplayManager
     private var isSelected: Bool { library.selection?.id == wallpaper.id }
     private var isAssigned: Bool { engine.assignments.values.contains { $0.wallpaperID == wallpaper.id } }
+    /// Names of the displays showing this wallpaper ("Built-in", "Studio Display").
+    private var shownOn: [String] {
+        displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == wallpaper.id }.map(\.name)
+    }
+    private var glow: Color { wallpaper.colors.last ?? AetherTheme.violet }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -336,12 +533,43 @@ struct WallpaperCard: View {
                     .aspectRatio(16 / 10, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous))
                     .overlay {
+                        // Selection is a thin light edge (no blue ring); hover brightens the edge.
                         RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous)
-                            .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(hovering ? 0.18 : 0.08),
-                                          lineWidth: isSelected ? 3 : 1)
+                            .strokeBorder(isSelected ? Color.white.opacity(0.85) : Color.primary.opacity(hovering ? 0.2 : 0.08),
+                                          lineWidth: isSelected ? 1.5 : 1)
                     }
-                    .shadow(color: .black.opacity(hovering && !reduceMotion ? 0.28 : 0.12),
-                            radius: hovering && !reduceMotion ? 14 : 6, y: hovering && !reduceMotion ? 6 : 3)
+                    // Aurora: the card glows in its own colours on hover.
+                    .shadow(color: hovering && !reduceMotion ? glow.opacity(0.55) : .black.opacity(0.12),
+                            radius: hovering && !reduceMotion ? 18 : 6, y: hovering && !reduceMotion ? 8 : 3)
+                    .overlay(alignment: .bottomLeading) {
+                        if !shownOn.isEmpty {
+                            HStack(spacing: 6) {
+                                Circle().fill(AetherTheme.live).frame(width: 6, height: 6)
+                                    .shadow(color: AetherTheme.live, radius: 4)
+                                Text("On \(shownOn.joined(separator: ", "))").lineLimit(1)
+                            }
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 9).padding(.vertical, 4)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .environment(\.colorScheme, .dark)
+                            .foregroundStyle(.white)
+                            .padding(9)
+                        }
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        if hovering || wallpaper.isFavorite {
+                            Button { library.toggleFavorite(wallpaper) } label: {
+                                Image(systemName: wallpaper.isFavorite ? "heart.fill" : "heart")
+                                    .foregroundStyle(wallpaper.isFavorite ? AetherTheme.orchid : .white)
+                            }
+                            .buttonStyle(GlassIconButtonStyle(size: 28))
+                            .environment(\.colorScheme, .dark)
+                            .padding(9)
+                            .help(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite")
+                            .accessibilityLabel(wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite")
+                            .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                        }
+                    }
                 AetherBadge(text: wallpaper.kind == .animated ? "Animated" : "Static",
                             systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")
                     .padding(10)
@@ -355,16 +583,9 @@ struct WallpaperCard: View {
             HStack {
                 Text(wallpaper.title).font(.headline)
                     .lineLimit(1).truncationMode(.middle).help(wallpaper.title)
-                if isAssigned {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                        .accessibilityLabel("Assigned to a display")
-                }
                 if library.isNew(wallpaper) {
-                    Text("New").font(.caption.bold()).foregroundStyle(Color.accentColor)
+                    Text("New").font(.caption.bold()).foregroundStyle(AetherTheme.orchid)
                         .accessibilityLabel("Not viewed yet")
-                }
-                if wallpaper.isFavorite {
-                    Image(systemName: "heart.fill").foregroundStyle(.pink).accessibilityLabel("Favorite")
                 }
             }
             HStack(spacing: 8) {
@@ -389,10 +610,31 @@ struct WallpaperCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .onTapGesture { library.select(wallpaper) }
+        .onTapGesture {
+            if var picked = library.multiSelection {
+                if picked.contains(wallpaper.id) { picked.remove(wallpaper.id) } else { picked.insert(wallpaper.id) }
+                library.multiSelection = picked
+            } else {
+                library.select(wallpaper)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if let picked = library.multiSelection {
+                Image(systemName: picked.contains(wallpaper.id) ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(picked.contains(wallpaper.id) ? AetherTheme.orchid : .white)
+                    .shadow(radius: 3)
+                    .padding(10)
+                    .accessibilityHidden(true)
+            }
+        }
+        // Drag onto a display in the sidebar to show it there.
+        .draggable(WallpaperDrag.payload(for: wallpaper.id))
         .focusable()
+        // Keyboard focus still works; the blue system ring is hidden (owner request).
+        .focusEffectDisabled()
         .onKeyPress(.return) { library.select(wallpaper); return .handled }
-        .onKeyPress(.space) { library.select(wallpaper); return .handled }
+        .onKeyPress(.space) { library.quickLook = wallpaper; return .handled }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilitySummary))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -402,3 +644,121 @@ struct WallpaperCard: View {
 }
 
 
+
+/// Filter chips under the page title. In the Discover group they switch between all
+/// wallpapers, New, Favorites and each category; in Library between your files, History
+/// and Studio. They replace the long sidebar list of the classic design.
+struct SectionChips: View {
+    let section: SidebarSection
+    @EnvironmentObject private var library: WallpaperLibrary
+
+    private var items: [(String, SidebarSection)] {
+        switch section.navGroup {
+        case .discover:
+            return [(String(localized: "All"), .discover), (String(localized: "New"), .newContent),
+                    (String(localized: "Scenes"), .scenes),
+                    (String(localized: "Favorites"), .favorites), (String(localized: "Downloaded"), .downloaded)]
+                + WallpaperCategory.browsingCategories.map { ($0.localizedBrowsingTitle, .category($0)) }
+        case .library:
+            return [(String(localized: "Imports & Downloads"), .library), (String(localized: "History"), .history),
+                    (String(localized: "Studio"), .studio)]
+        case .community, .automation:
+            return []
+        }
+    }
+
+    var body: some View {
+        if !items.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 7) {
+                    ForEach(items, id: \.1) { title, target in
+                        AuroraChip(title: title, isOn: target == section) { library.navigationRequest = target }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Filters")
+        }
+    }
+}
+
+
+/// The Discover hero: up to five wallpapers that change every eight seconds (paused while
+/// the pointer is over it or with Reduce Motion), with dots to pick one.
+private struct FeaturedCarousel: View {
+    let wallpapers: [Wallpaper]
+    @State private var index = 0
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let safe = wallpapers.isEmpty ? 0 : index % wallpapers.count
+        ZStack(alignment: .bottomTrailing) {
+            if wallpapers.indices.contains(safe) {
+                FeaturedCard(wallpaper: wallpapers[safe])
+                    .id(wallpapers[safe].id)
+                    .transition(.opacity)
+            }
+            if wallpapers.count > 1 {
+                HStack(spacing: 7) {
+                    ForEach(wallpapers.indices, id: \.self) { item in
+                        Button { withAnimation(.easeInOut(duration: 0.4)) { index = item } } label: {
+                            Capsule().fill(.white.opacity(item == safe ? 0.95 : 0.4))
+                                .frame(width: item == safe ? 18 : 7, height: 7)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Featured wallpaper \(item + 1)"))
+                    }
+                }
+                .padding(.horizontal, 10).padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+                .environment(\.colorScheme, .dark)
+                .padding(AetherTheme.Spacing.l)
+            }
+        }
+        .onHover { hovering = $0 }
+        .task(id: wallpapers.map(\.id)) {
+            while !Task.isCancelled, wallpapers.count > 1 {
+                try? await Task.sleep(for: .seconds(8))
+                guard !Task.isCancelled, !hovering, !reduceMotion else { continue }
+                withAnimation(.easeInOut(duration: 0.6)) { index = (index + 1) % wallpapers.count }
+            }
+        }
+    }
+}
+
+/// A titled horizontal row of cards on Discover.
+private struct CollectionRow: View {
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let wallpapers: [Wallpaper]
+    var seeAll: (() -> Void)?
+    @EnvironmentObject private var library: WallpaperLibrary
+
+    init(title: LocalizedStringKey, subtitle: LocalizedStringKey, wallpapers: [Wallpaper], seeAll: (() -> Void)? = nil) {
+        self.title = title; self.subtitle = subtitle; self.wallpapers = wallpapers; self.seeAll = seeAll
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(AetherTheme.Font.sectionTitle)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                if let seeAll { Button("See All", action: seeAll).buttonStyle(.borderless) }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 16) {
+                    ForEach(wallpapers) { wallpaper in
+                        WallpaperCard(wallpaper: wallpaper)
+                            .frame(width: 230)
+                            .onHover { if $0 { library.previewedWallpaper = wallpaper } }
+                    }
+                }
+                .padding(.vertical, 8)
+                .padding(.horizontal, 4)
+            }
+        }
+    }
+}

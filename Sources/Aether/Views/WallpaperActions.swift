@@ -172,8 +172,39 @@ struct WallpaperRatingSummary: View {
     }
 }
 
+/// Compact rating shown right under Apply: the average and your own five stars.
+struct WallpaperQuickRating: View {
+    let wallpaper: Wallpaper
+    @ObservedObject private var community = CommunityStore.shared
+
+    var body: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 3) {
+                ForEach(1...5, id: \.self) { stars in
+                    Button { Task { await community.rate(wallpaper, stars: stars) } } label: {
+                        Image(systemName: stars <= (community.ownRatings[wallpaper.id.uuidString] ?? 0) ? "star.fill" : "star")
+                            .foregroundStyle(.yellow)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Rate \(stars) out of 5 stars")
+                    .accessibilityLabel("Rate \(stars) out of 5 stars")
+                    .disabled(community.busy)
+                }
+            }
+            Text((community.ownRatings[wallpaper.id.uuidString] ?? 0) > 0 ? "Your rating" : "Rate this wallpaper")
+                .font(.caption).foregroundStyle(.secondary)
+            Spacer(minLength: 4)
+            WallpaperRatingSummary(wallpaper: wallpaper, compact: true)
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize()
+        }
+    }
+}
+
 struct WallpaperCommunityControls: View {
     let wallpaper: Wallpaper
+    /// The stars sit under Apply in the details panel; the Details tab keeps Report and the privacy note.
+    var includesRating = true
     @ObservedObject private var community = CommunityStore.shared
     @State private var showingReport = false
     @State private var reason = "Broken playback"
@@ -183,9 +214,9 @@ struct WallpaperCommunityControls: View {
         if wallpaper.remoteAsset != nil {
             GroupBox("Community") {
                 VStack(alignment: .leading, spacing: 12) {
-                    WallpaperRatingSummary(wallpaper: wallpaper)
+                    if includesRating { WallpaperRatingSummary(wallpaper: wallpaper) }
                     HStack {
-                        ForEach(1...5, id: \.self) { stars in
+                        if includesRating { ForEach(1...5, id: \.self) { stars in
                             Button { Task { await community.rate(wallpaper, stars: stars) } } label: {
                                 Image(systemName: stars <= (community.ownRatings[wallpaper.id.uuidString] ?? 0) ? "star.fill" : "star")
                                     .foregroundStyle(.yellow)
@@ -193,9 +224,9 @@ struct WallpaperCommunityControls: View {
                             .buttonStyle(.plain)
                             .accessibilityLabel("Rate \(stars) out of 5 stars")
                             .disabled(community.busy)
-                        }
+                        } }
                         Spacer()
-                        Button("Report…") { showingReport = true }
+                        Button("Report a Problem…") { showingReport = true }
                     }
                     Text("Ratings and reports are sent to Aether with a random installation identifier. No account is required.")
                         .font(.caption).foregroundStyle(.secondary)

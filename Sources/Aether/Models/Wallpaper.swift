@@ -184,6 +184,15 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var author: String?
     /// Artist's website (https), published with community wallpapers.
     var authorURL: URL? = nil
+    /// The author's clock design for this wallpaper (from a scene package). Settings only, never code.
+    var clockDesign: ClockSettings? = nil
+    /// Effects and clock published with a catalog scene (catalog key `scene`, which older app
+    /// versions ignore). Unknown effects from newer catalogs are skipped, never fatal.
+    var scene: CatalogScene? = nil
+    /// The artist's clock: from an imported scene, or from the catalog.
+    var authorClock: ClockSettings? { clockDesign ?? scene?.clock }
+    /// A wallpaper with built-in effects or their own clock design.
+    var isScene: Bool { effectiveSceneLayers.contains(where: \.isEnabled) || authorClock != nil }
     /// Published through the artist submission flow (aetherart.app/submit).
     var isCommunity: Bool { remoteAsset != nil && collection == "Community" }
 
@@ -197,8 +206,9 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
     var displayTags: [String] { Self.normalizedTags(tags ?? []) }
     var displayAuthor: String {
-        guard requiresWatermark else { return "Local" }
         let clean = author?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // Your own imports say "Local"; an imported scene keeps its artist's credit.
+        guard requiresWatermark else { return collection == "Scenes" && !clean.isEmpty ? String(clean.prefix(100)) : "Local" }
         return clean.isEmpty ? "Aether" : String(clean.prefix(100))
     }
     static func safePlaybackRate(_ rate: Float) -> Float {
@@ -228,6 +238,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
     var effectiveSceneLayers: [SceneLayer] {
         if let sceneLayers { return SceneLayer.normalized(sceneLayers) }
+        if let layers = scene?.layers, !layers.isEmpty { return SceneLayer.normalized(layers) }
         switch sceneEffect ?? .none {
         case .none: return []
         case .fog: return [SceneLayer(id: id, kind: .fog, intensity: 1)]
@@ -280,6 +291,35 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         let missing = max(0, display.pixelWidth - variant.pixelWidth) + max(0, display.pixelHeight - variant.pixelHeight)
         let excess = max(0, variant.pixelWidth - display.pixelWidth) + max(0, variant.pixelHeight - display.pixelHeight)
         return ratioPenalty + Double(missing * 20 + excess)
+    }
+}
+
+/// Scene settings carried by a catalog entry.
+struct CatalogScene: Codable, Hashable, Sendable {
+    var layers: [SceneLayer] = []
+    var clock: ClockSettings?
+
+    init(layers: [SceneLayer] = [], clock: ClockSettings? = nil) {
+        self.layers = layers
+        self.clock = clock
+    }
+
+    private struct Skip: Decodable { init(from decoder: Decoder) throws {} }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        var result: [SceneLayer] = []
+        if var list = try? container.nestedUnkeyedContainer(forKey: .layers) {
+            while !list.isAtEnd {
+                if let layer = try? list.decode(SceneLayer.self) {
+                    result.append(layer)
+                } else if (try? list.decode(Skip.self)) == nil {
+                    break
+                }
+            }
+        }
+        layers = Array(result.prefix(SceneLayer.limit))
+        clock = try? container.decode(ClockSettings.self, forKey: .clock)
     }
 }
 
@@ -337,4 +377,9 @@ enum AetherLinks {
     static let submitArt = URL(string: "https://aetherart.app/submit.html")!
     static let website = URL(string: "https://aetherart.app")!
     static let support = URL(string: "https://aetherart.app/support.html")!
+    /// Release notes for every version; the fragment jumps to one version (`#v0.57`).
+    static func releaseNotes(for version: String) -> URL {
+        let safe = version.filter { $0.isNumber || $0 == "." }
+        return URL(string: "https://aetherart.app/changelog.html" + (safe.isEmpty ? "" : "#v\(safe)"))!
+    }
 }

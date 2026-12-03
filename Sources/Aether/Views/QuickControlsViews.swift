@@ -81,7 +81,8 @@ struct DownloadsToolbarButton: View {
             if count > 0 {
                 Text("\(count)").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
                     .padding(.horizontal, 4).background(Color.accentColor, in: Capsule())
-                    .offset(x: 6, y: -4).allowsHitTesting(false)
+                    // Stays inside the toolbar's bounds so it is never clipped.
+                    .offset(x: 3, y: 1).allowsHitTesting(false)
             }
         }
         .popover(isPresented: $showing, arrowEdge: .bottom) { DownloadsPanel() }

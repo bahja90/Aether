@@ -27,8 +27,11 @@ def main():
     builds = re.findall(r'CURRENT_PROJECT_VERSION = (\d+);', project)
     info_path = ROOT / 'Packaging/Info.plist'
     info = plistlib.loads(info_path.read_bytes())
-    if len(versions) != 2 or set(versions) != {version} or len(builds) != 2 or len(set(builds)) != 1 or info['CFBundleShortVersionString'] != version:
-        parser.error('VERSION, both Xcode configurations and packaged Info.plist must agree before releasing')
+    # Two configurations for the app and two for the widget extension; App Store Connect requires
+    # every bundle in the app to carry the same version and build.
+    if (len(versions) not in (2, 4) or set(versions) != {version} or len(builds) != len(versions)
+            or len(set(builds)) != 1 or info['CFBundleShortVersionString'] != version):
+        parser.error('VERSION, every Xcode configuration and packaged Info.plist must agree before releasing')
     if args.previous:
         if not re.fullmatch(r'\d+\.\d+(?:\.\d+)?', args.previous):
             parser.error('Previous version must have two or three integer components')
@@ -37,7 +40,16 @@ def main():
         if current_parts <= previous_parts:
             parser.error('A new app update must increase the marketing version, not only the build number')
     if args.check:
-        print(f'Release metadata consistent: {version} ({builds[0]})')
+        # The README and changelog must describe the version being built, so GitHub never shows an old release.
+        label = f'{version} ({builds[0]})'
+        readme = (ROOT / 'README.md').read_text()
+        current = re.search(r'## Current version\s+\*\*([^*]+)\*\*', readme)
+        if not current or current.group(1).strip() != label:
+            parser.error(f'README.md "Current version" must say **{label}**')
+        changelog = (ROOT / 'CHANGELOG.md').read_text().lstrip()
+        if not changelog.startswith(f'# {label}'):
+            parser.error(f'CHANGELOG.md must start with a "# {label}" entry')
+        print(f'Release metadata consistent: {label}; README and changelog match')
         return
     parts = version.split('.')
     parts[-1] = str(int(parts[-1]) + 1)

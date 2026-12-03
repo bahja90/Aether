@@ -11,7 +11,7 @@ struct WhatsNewView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("What’s New in Aether \(WhatsNew.currentVersion)").font(.title2.bold())
-                    Text("A bigger update. Here are the highlights.").foregroundStyle(.secondary)
+                    Text("Your wallpapers come alive. Here are the highlights.").foregroundStyle(.secondary)
                 }
             }
             ScrollView {
@@ -29,14 +29,14 @@ struct WhatsNewView: View {
                 }
             }
             HStack {
-                Link("Full release notes", destination: AetherLinks.website)
+                Link("Full release notes", destination: AetherLinks.releaseNotes(for: WhatsNew.currentVersion))
                 Spacer()
                 Button("Continue", action: dismiss).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
             }
         }
         .padding(28)
         .frame(width: 560, height: 560)
-        .background(AetherBackground(palette: [.indigo, .purple, .orange]))
+        .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
     }
 }
 
@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.56"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.61"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -57,17 +57,21 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
-        Item(symbol: "timer", title: String(localized: "Try before you apply"),
-             detail: String(localized: "See any wallpaper on your desktop for 15 seconds, then Keep or Revert. Undo any change with ⌥⌘Z.")),
-        Item(symbol: "person.2", title: String(localized: "Community"),
-             detail: String(localized: "Wallpapers by independent artists, credited to them, with author pages and a way to submit your own.")),
-        Item(symbol: "command", title: String(localized: "Shortcuts everywhere"),
-             detail: String(localized: "Next, Previous and Pause from any app (⌃⌥⌘→, ⌃⌥⌘←, ⌃⌥⌘P), plus Pause for 1 hour or until tomorrow.")),
-        Item(symbol: "arrow.down.circle", title: String(localized: "Downloads that keep going"),
-             detail: String(localized: "Download whole categories, pause and resume where you stopped, and tidy storage automatically.")),
-        Item(symbol: "bell.badge", title: String(localized: "Optional notifications"),
-             detail: String(localized: "Hear about new wallpapers and finished downloads. Turn them on in Settings → General.")),
-        Item(symbol: "exclamationmark.bubble", title: String(localized: "Clearer messages"),
-             detail: String(localized: "Files that aren’t images or videos are now explained plainly instead of showing a video error.")),
+        Item(symbol: "play.rectangle.on.rectangle", title: String(localized: "Effects on videos"),
+             detail: String(localized: "The cursor trail, the light that follows the pointer, the clock and effects such as snow now work over video wallpapers too.")),
+        Item(symbol: "drop", title: String(localized: "Seven new effects"),
+             detail: String(localized: "Water ripple, heat shimmer, gentle sway, lightning, colour pulse, soft bloom and vignette join snow, rain, fireflies and more.")),
+        Item(symbol: "clock.badge", title: String(localized: "Clocks your way"),
+             detail: String(localized: "Colours and gradients, a greeting, presets, a position for each display, and a clock just for one wallpaper.")),
+        Item(symbol: "sun.and.horizon", title: String(localized: "Dawn, day, dusk and night"),
+             detail: String(localized: "Wallpapers that follow the time of day, and a wallpaper for each Focus in System Settings → Focus.")),
+        Item(symbol: "moon.stars", title: String(localized: "Screen saver mode and smooth changes"),
+             detail: String(localized: "Your wallpaper fills the screen when the Mac is idle. Wallpapers fade, dissolve or slide when they change, and pause while windows cover them.")),
+        Item(symbol: "eye", title: String(localized: "Quick Look and faster browsing"),
+             detail: String(localized: "Press Space to see a wallpaper full size, use the arrow keys, drag a card onto a display, search by colour and select several at once.")),
+        Item(symbol: "paintbrush.pointed", title: String(localized: "Studio and scenes"),
+             detail: String(localized: "Give your own pictures and videos effects and a clock design, then export them as a scene anyone with Aether can open.")),
+        Item(symbol: "icloud", title: String(localized: "Widgets, iCloud and backups"),
+             detail: String(localized: "A Now Showing widget with Next and Pause, optional iCloud sync, backup and restore, and Help → Report a Problem.")),
     ]
 }

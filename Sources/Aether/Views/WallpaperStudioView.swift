@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import AVFoundation
 import SwiftUI
 import UniformTypeIdentifiers
@@ -19,8 +20,8 @@ struct WallpaperStudioView: View {
     var body: some View {
         GeometryReader { geometry in
             if imported.isEmpty {
-                ContentUnavailableView("Your Wallpaper Studio", systemImage: "slider.horizontal.3",
-                    description: Text("Import an image or video with Import Wallpaper in the sidebar to prepare it for your displays. Your imported media will appear here."))
+                ContentUnavailableView("Your Studio", systemImage: "slider.horizontal.3",
+                    description: Text("Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if geometry.size.width < AppLayout.studioSidebarBreakpoint {
                 VStack(spacing: 0) {
@@ -50,11 +51,11 @@ struct WallpaperStudioView: View {
     private var wideWorkspace: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Wallpaper Studio")
+                Text("Studio")
                     .font(.title2.bold())
                     .padding(.horizontal, 16)
                     .padding(.top, 18)
-                Text("Prepare imported media for your displays.")
+                Text("Make scenes from your own images and videos.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -118,6 +119,9 @@ private struct WallpaperStudioEditor: View {
     @State private var isExporting = false
     @State private var crop = CropPosition.center
     @State private var previewLoop: ClosedRange<Double>?
+    @State private var authorName = ""
+    @State private var sceneMessage: String?
+    @State private var isExportingScene = false
     private var preview: Wallpaper {
         var item = current
         item.cropPosition = crop
@@ -152,7 +156,9 @@ private struct WallpaperStudioEditor: View {
                     validationBadge
                 }
 
-                WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
+                WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode,
+                                   living: designPreviewLiving, depthAllowed: engine.isDepthEnabled(for: current.id),
+                                   showsClock: current.clockDesign != nil)
                     .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
                     .frame(maxHeight: 420)
                     .frame(maxWidth: .infinity)
@@ -161,7 +167,9 @@ private struct WallpaperStudioEditor: View {
 
                 inspectionPanel
 
-                if current.kind == .staticImage { SceneLayerEditor(wallpaper: current) }
+                SceneLayerEditor(wallpaper: current)
+                clockDesigner
+                scenePanel
 
                 if current.kind == .animated {
                     PlaybackSpeedControl(wallpaper: current)
@@ -205,6 +213,12 @@ private struct WallpaperStudioEditor: View {
         .onAppear {
             if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
         }
+        .onAppear { authorName = current.author ?? "" }
+        .alert("Scene", isPresented: Binding(
+            get: { sceneMessage != nil }, set: { if !$0 { sceneMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { sceneMessage = nil }
+        } message: { Text(sceneMessage ?? "") }
         .alert("Export Failed", isPresented: Binding(
             get: { exportError != nil },
             set: { if !$0 { exportError = nil } }
@@ -235,6 +249,128 @@ private struct WallpaperStudioEditor: View {
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(selectedDisplay == nil || isInspecting || inspectionError != nil)
+    }
+
+    // MARK: Scene authoring
+
+    /// The global effects with this wallpaper's clock design switched on, for the preview.
+    private var designPreviewLiving: LivingSceneSettings {
+        var living = engine.livingScene
+        if var design = current.clockDesign {
+            design.isEnabled = true
+            living.clock = design
+        }
+        return living
+    }
+
+    private var clockDesign: Binding<ClockSettings> {
+        Binding(get: { current.clockDesign ?? ClockSettings() },
+                set: { library.setClockDesign($0, for: current) })
+    }
+
+    private var clockDesigner: some View {
+        GroupBox("Clock Design") {
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle("Include a clock design with this wallpaper", isOn: Binding(
+                    get: { current.clockDesign != nil },
+                    set: { on in
+                        var design = engine.livingScene.clock
+                        design.isEnabled = true
+                        library.setClockDesign(on ? design : nil, for: current)
+                    }
+                ))
+                if current.clockDesign != nil {
+                    ClockPresetMenu(clock: clockDesign).fixedSize()
+                    ClockDesignControls(clock: clockDesign, showsBehindSubject: current.kind == .staticImage)
+                    Text(current.kind == .staticImage
+                         ? "The preview above shows your clock. People who turn on the clock in Aether see your design with this wallpaper."
+                         : "People who turn on the clock in Aether see your design over this video.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.top, 5)
+        }
+    }
+
+    private var scenePanel: some View {
+        GroupBox("Share as a Scene") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("A scene is your picture or video plus its effects and clock, in one .aetherscene file. It holds settings only, never code, so anyone with Aether can open it safely.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                TextField("Artist name", text: $authorName)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 300)
+                    .onSubmit { library.setAuthor(authorName, for: current) }
+                submissionChecks
+                HStack {
+                    Button(isExportingScene ? "Exporting…" : "Export Scene…") { Task { await exportScene() } }
+                        .disabled(isExportingScene || isInspecting || inspectionError != nil)
+                    Link(destination: AetherLinks.submitArt) { Label("Submit to the Community", systemImage: "arrow.up.right") }
+                }
+            }
+            .padding(.top, 5)
+        }
+    }
+
+    /// The community rules, checked before submitting.
+    @ViewBuilder private var submissionChecks: some View {
+        if let report {
+            let longSide = max(report.pixelWidth, report.pixelHeight)
+            let shortSide = min(report.pixelWidth, report.pixelHeight)
+            checkRow(longSide >= 3840 && shortSide >= 2160, "4K or larger (3840 × 2160)",
+                     "\(report.pixelWidth) × \(report.pixelHeight): the community catalog needs 4K.")
+            checkRow(report.warnings.isEmpty, "Plays smoothly on every Mac", report.warnings.first ?? "")
+            checkRow(!authorName.trimmingCharacters(in: .whitespaces).isEmpty, "Credited to you", "Add your artist name.")
+        }
+    }
+
+    private func checkRow(_ ok: Bool, _ title: LocalizedStringKey, _ problem: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.circle")
+                .foregroundStyle(ok ? Color.green : Color.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                if !ok, !problem.isEmpty { Text(problem).font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+        .font(.callout)
+    }
+
+    @MainActor
+    private func exportScene() async {
+        guard let media = current.sourceURL, !current.requiresWatermark else { return }
+        library.setAuthor(authorName, for: current)
+        let item = library.wallpaper(id: current.id) ?? current
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: SceneArchive.fileExtension) ?? .data]
+        panel.nameFieldStringValue = SceneArchive.safeName(item.title) + "." + SceneArchive.fileExtension
+        guard panel.runModal() == .OK, let destination = panel.url else { return }
+        isExportingScene = true
+        defer { isExportingScene = false }
+        let isVideo = item.kind == .animated
+        let still: CGImage? = isVideo ? await WidgetBridge.videoFrame(media) : WidgetBridge.imageThumbnail(media, maximum: 1600)
+        let previewData = still.flatMap(Self.jpegData)
+        let manifest = SceneManifest(
+            title: item.title, author: authorName.trimmingCharacters(in: .whitespacesAndNewlines),
+            authorURL: nil, kind: item.kind, layers: item.effectiveSceneLayers, clock: item.clockDesign,
+            depth: item.kind == .staticImage && engine.isDepthEnabled(for: item.id),
+            files: [], createdWith: "Aether \(ProblemReporter.appVersion())")
+        do {
+            try await Task.detached(priority: .userInitiated) {
+                try SceneArchive.write(manifest: manifest, media: media, preview: previewData, to: destination)
+            }.value
+            sceneMessage = String(localized: "Scene exported. Anyone with Aether can open it with Import Wallpaper.")
+        } catch {
+            sceneMessage = error.localizedDescription
+        }
+    }
+
+    private static func jpegData(_ image: CGImage) -> Data? {
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
+        return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 
     @ViewBuilder

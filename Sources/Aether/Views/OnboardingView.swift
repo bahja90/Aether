@@ -29,7 +29,7 @@ struct OnboardingView: View {
         }
         .padding(36)
         .frame(width: 660, height: 520)
-        .background(AetherBackground(palette: [.indigo, .purple, .orange]))
+        .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
         .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: page)
     }
@@ -74,7 +74,7 @@ struct OnboardingView: View {
             Text("Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription.")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
-            Text("Your own imports are always watermark-free. Restore Purchases is in the footer and in Settings.")
+            Text("Your own imports are always watermark-free. Restore Purchases is in Settings.")
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
         }

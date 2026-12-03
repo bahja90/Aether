@@ -11,6 +11,8 @@ These are retrospective records of observed implementation, not invented histori
 | [0005-community-participation](0005-community-participation.md) | Pseudonymous community participation |
 | [0006-content-provenance](0006-content-provenance.md) | Separate provenance from rights decisions |
 | [0007-localization-and-design-tokens](0007-localization-and-design-tokens.md) | German/Arabic localization and shared design tokens (Accepted) |
+| [0008-living-scenes-depth](0008-living-scenes-depth.md) | Living Scenes depth, cursor trail and clock (Accepted) |
+| [0009-release-0.61-scenes-sync-widget](0009-release-0.61-scenes-sync-widget.md) | Scene packages, iCloud sync, widget, screen saver mode and backups (Accepted) |
 
 ## Template for the next numbered record
 

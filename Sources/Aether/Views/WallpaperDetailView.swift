@@ -23,256 +23,60 @@ struct WallpaperDetailView: View {
         displays.displays.first { $0.id == displayID }
     }
 
+    enum InspectorTab: String, CaseIterable, Identifiable {
+        case display = "Display", living = "Effects", info = "Details"
+        var id: Self { self }
+    }
+    @State private var tab: InspectorTab = .display
     var body: some View {
         GeometryReader { geometry in
+        VStack(spacing: 0) {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                // The black backing, corners and controls belong to the display-shaped box;
-                // centring it afterwards avoids black bars when the panel is wider than the
-                // height cap allows (narrow window or sheet presentation).
-                WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode)
-                    .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
-                    .background(.black)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(alignment: .topTrailing) {
-                        Button { library.selection = nil } label: {
-                            Image(systemName: "xmark")
-                                .padding(7)
-                                .background(.ultraThinMaterial, in: Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .padding(10)
-                        .help("Close wallpaper details")
-                        .accessibilityLabel("Close wallpaper details")
-                    }
-                    .overlay(alignment: .topLeading) {
-                        WallpaperDownloadButton(wallpaper: preview, displayID: displayID, scalingMode: scalingMode, crop: crop).padding(10)
-                    }
-                    .frame(maxHeight: WallpaperDetailLayout.previewMaxHeight(panelHeight: geometry.size.height))
-                    .frame(maxWidth: .infinity)
-
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(current.title).font(.title2.bold())
-                        .lineLimit(2).truncationMode(.middle).help(current.title)
-                    Text(current.collection.contains(current.resolution)
-                         ? current.collection
-                         : "\(current.collection) · \(current.resolution)")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                if current.remoteAsset != nil {
-                    LabeledContent("Author") {
-                        HStack(spacing: 8) {
-                            Button {
-                                library.navigationRequest = .author(current.displayAuthor)
-                                library.selection = nil
-                            } label: {
-                                Text(current.displayAuthor).underline()
-                            }
-                            .buttonStyle(.link)
-                            .help("See all wallpapers by \(current.displayAuthor)")
-                            if let site = current.authorURL {
-                                Link(destination: site) { Image(systemName: "safari") }
-                                    .help("Artist’s website: \(site.host ?? site.absoluteString)")
-                            }
-                        }
-                    }
-                } else {
-                    LabeledContent("Author", value: current.displayAuthor)
-                }
-                Button {
-                    guard let display = selectedDisplay else { return }
-                    apply(to: [display])
-                } label: {
-                    Text(current.playableURL != nil ? "Apply Wallpaper" : "Download & Apply")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .keyboardShortcut(.return, modifiers: .command)
-                .help(selectedDisplay.map { "Apply to \($0.name) (⌘↩)" } ?? "Choose a display")
-                .disabled(!canApply || selectedDisplay == nil)
-
-                Button {
-                    tryOut()
-                } label: {
-                    Label(engine.trial?.wallpaperID == current.id ? "Trying…" : "Try for 15 Seconds", systemImage: "timer")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .keyboardShortcut("t", modifiers: .command)
-                .help("Show it on your desktop for 15 seconds, then decide: Keep or Revert (⌘T)")
-                .disabled(!canApply || selectedDisplay == nil || engine.trial?.wallpaperID == current.id)
-
+            VStack(alignment: .leading, spacing: 14) {
+                previewBox(panelHeight: geometry.size.height)
+                titleBlock
+                actionRow
+                if current.remoteAsset != nil { WallpaperQuickRating(wallpaper: current) }
+                downloadStatus
                 let shownOn = displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == current.id }.map(\.name)
                 if !shownOn.isEmpty {
-                    Label("Showing on \(shownOn.joined(separator: ", "))", systemImage: "checkmark.circle.fill")
+                    Label("Showing on \(shownOn.joined(separator: ", "))", systemImage: "circle.fill")
                         .font(.callout)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(AetherTheme.live)
+                        .symbolRenderingMode(.monochrome)
+                        .imageScale(.small)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-
-                if displays.displays.count > 1 {
-                    Button {
-                        apply(to: displays.displays)
-                    } label: {
-                        Label("Apply to All Displays", systemImage: "rectangle.on.rectangle")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .keyboardShortcut(.return, modifiers: [.command, .shift])
-                    .help("Use this wallpaper on every connected display (⇧⌘↩)")
-                    .disabled(!canApply)
-
-                    if current.kind == .staticImage, !current.usesScene {
-                        Button {
-                            span()
-                        } label: {
-                            Label("Span Across Displays", systemImage: "rectangle.split.3x1")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .help("Spread one image across all displays, following their arrangement")
-                        .disabled(!canApply)
-                    }
+                Picker("Section", selection: $tab) {
+                    ForEach(InspectorTab.allCases) { item in Text(LocalizedStringKey(item.rawValue)).tag(item) }
                 }
-
-                if library.downloadingID == current.id {
-                    ProgressView(value: library.downloadProgress)
-                    HStack {
-                        Text("Downloading \(Int(library.downloadProgress * 100))%")
-                        Spacer()
-                        Button("Cancel") { downloadTask?.cancel() }
-                    }.font(.caption)
-                } else if current.playableURL == nil, let asset = current.remoteAsset {
-                    Text("\(ByteCountFormatter.string(fromByteCount: asset.byteCount, countStyle: .file)) download · Saved for offline playback")
-                        .font(.caption).foregroundStyle(.secondary)
-                    if current.kind == .animated {
-                        Text("Poster preview · Download to play the animation")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                switch tab {
+                case .display: displayTab
+                case .living: livingTab
+                case .info: infoTab
                 }
-
-                WallpaperCommunityControls(wallpaper: current)
-                if current.canEditMetadata {
-                    WallpaperTagsEditor(wallpaper: current)
-                } else {
-                    LabeledContent("Tags", value: current.displayTags.isEmpty ? "No tags" : current.displayTags.joined(separator: ", "))
-                }
-                if current.kind == .animated { PlaybackSpeedControl(wallpaper: current) }
-
-                HStack {
-                    Button { library.toggleFavorite(current) } label: {
-                        Label(current.isFavorite ? "Favorited" : "Favorite", systemImage: current.isFavorite ? "heart.fill" : "heart")
-                    }
-                    .buttonStyle(.bordered)
-                    Spacer()
-                    Label(current.kind.rawValue, systemImage: current.kind == .animated ? "play.fill" : "photo")
-                        .foregroundStyle(.secondary)
-                    if current.sourceURL != nil {
-                        Menu {
-                            if current.canEditMetadata {
-                                Button("Rename…") {
-                                    editedName = current.title
-                                    showingRename = true
-                                }
-                            }
-                            Divider()
-                            Button("Delete Wallpaper", role: .destructive) {
-                                showingDeleteConfirmation = true
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
-                        }
-                        .menuStyle(.borderlessButton)
-                        .accessibilityLabel("Wallpaper actions")
-                    }
-                }
-
-                Divider()
-
-                GroupBox("Display") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Apply to").font(.caption).foregroundStyle(.secondary)
-                        if displays.displays.count > 1 {
-                            DisplayMapPicker(selection: $displayID)
-                            Text("Click a display in the arrangement to choose it.")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Picker("Apply to", selection: $displayID) {
-                            ForEach(displays.displays) { display in
-                                Text(display.name).tag(display.id)
-                            }
-                        }
-                        .labelsHidden()
-                        .frame(maxWidth: .infinity)
-                        if let display = selectedDisplay {
-                            LabeledContent("Resolution", value: display.resolutionLabel)
-                            if display.isPortrait {
-                                Text("Portrait display: Fit shows the whole image; Fill crops the sides of landscape artwork.")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            if let variant = current.bestVariant(for: display) {
-                                LabeledContent("Best variant", value: variant.label)
-                            }
-                        }
-                        Text("Presentation").font(.caption).foregroundStyle(.secondary)
-                        Picker("Presentation", selection: $scalingMode) {
-                            ForEach(WallpaperScalingMode.allCases) { mode in
-                                Text(mode.rawValue).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                    }
-                    .padding(.top, 4)
-                }
-
-                if scalingMode == .fill { CropControls(position: $crop) }
-
-                if current.kind == .staticImage, current.playableURL != nil {
-                    SceneLayerEditor(wallpaper: current)
-
-                }
-
-                if current.canEditMetadata {
-                    Picker("Category", selection: Binding(
-                        get: { current.category.browsingCategory },
-                        set: { library.setCategory($0, for: current) }
-                    )) {
-                        ForEach(WallpaperCategory.browsingCategories) { category in
-                            Label(category.localizedBrowsingTitle, systemImage: category.symbol).tag(category)
-                        }
-                    }
-                }
-
-                if !current.canEditMetadata {
-                    LabeledContent("Category", value: current.category.localizedBrowsingTitle)
-                }
-
-                if current.previewResource != nil, let variant = current.variants.first {
-                    Text("Concept artwork · \(variant.pixelWidth) × \(variant.pixelHeight). May appear soft on higher-resolution displays.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Text(engine.status)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
-            .padding(18)
+            .padding(16)
+        }
+        if current.sourceURL != nil {
+            Button(role: .destructive) {
+                showingDeleteConfirmation = true
+            } label: {
+                Label(current.remoteAsset == nil ? "Delete Wallpaper" : "Remove Download", systemImage: "trash")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(.red)
+            .controlSize(.large)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .help(current.remoteAsset == nil ? "Move the imported copy to the Trash" : "Remove the downloaded file; you can download it again at any time")
+        }
         }
         }
         .contentShape(Rectangle())
-        .safeAreaInset(edge: .top) {
-            HStack {
-                Text("Wallpaper Details").font(.headline)
-                Spacer()
-                Button("Done") { library.selection = nil }
-                    .keyboardShortcut(.cancelAction)
-            }
-            .padding(12)
-            .background(.regularMaterial)
-        }
+        .background(Button("") { library.selection = nil }.keyboardShortcut(.cancelAction).hidden().accessibilityHidden(true))
         .onAppear {
             if displayID.isEmpty { displayID = displays.displays.first?.id ?? "" }
             loadDisplayCrop()
@@ -306,6 +110,314 @@ struct WallpaperDetailView: View {
         }
     }
 
+
+    // MARK: Inspector parts
+
+    private func previewBox(panelHeight: CGFloat) -> some View {
+        // The black backing, corners and controls belong to the display-shaped box.
+        WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode,
+                           living: engine.livingScene, depthAllowed: engine.isDepthEnabled(for: current.id))
+            .aspectRatio(selectedDisplay?.aspectRatio ?? (16.0 / 9.0), contentMode: .fit)
+            .background(.black)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.12)))
+            .overlay(alignment: .topTrailing) {
+                Button { library.selection = nil } label: { Image(systemName: "xmark") }
+                    .buttonStyle(GlassIconButtonStyle(size: 28))
+                    .environment(\.colorScheme, .dark)
+                    .padding(8)
+                    .help("Close wallpaper details (Esc)")
+                    .accessibilityLabel("Close wallpaper details")
+            }
+            .overlay(alignment: .topLeading) {
+                WallpaperDownloadButton(wallpaper: preview, displayID: displayID, scalingMode: scalingMode, crop: crop).padding(8)
+            }
+            .frame(maxHeight: WallpaperDetailLayout.previewMaxHeight(panelHeight: panelHeight))
+            .frame(maxWidth: .infinity)
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(current.title).font(.title3.bold())
+                    .lineLimit(2).truncationMode(.middle).help(current.title)
+                if current.sourceURL != nil, current.canEditMetadata {
+                    Button {
+                        editedName = current.title
+                        showingRename = true
+                    } label: { Image(systemName: "pencil") }
+                    .buttonStyle(.borderless)
+                    .help("Rename")
+                    .accessibilityLabel("Rename")
+                }
+            }
+            Text("\(current.category.localizedBrowsingTitle) · \(current.displayAuthor) · \(current.resolution)")
+                .font(.callout).foregroundStyle(.secondary)
+                .lineLimit(2)
+        }
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                guard let display = selectedDisplay else { return }
+                apply(to: [display])
+            } label: {
+                Text(applyTitle)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(RibbonButtonStyle())
+            .keyboardShortcut(.return, modifiers: .command)
+            .disabled(isAppliedAsShown)
+            .help(selectedDisplay.map { "Show this wallpaper on \($0.name) (⌘↩)" } ?? "Choose a display")
+            .disabled(!canApply || selectedDisplay == nil)
+
+            Button { tryOut() } label: { Image(systemName: "timer") }
+                .buttonStyle(GlassIconButtonStyle())
+                .keyboardShortcut("t", modifiers: .command)
+                .help("Try for 15 seconds, then keep it or go back (⌘T)")
+                .accessibilityLabel("Try for 15 Seconds")
+                .disabled(!canApply || selectedDisplay == nil || engine.trial?.wallpaperID == current.id)
+
+            Button { library.quickLook = current } label: { Image(systemName: "eye") }
+                .buttonStyle(GlassIconButtonStyle())
+                .help("Quick Look: see it full size (Space or ⌘Y)")
+                .accessibilityLabel("Quick Look")
+
+            Button { library.toggleFavorite(current) } label: {
+                Image(systemName: current.isFavorite ? "heart.fill" : "heart")
+                    .foregroundStyle(current.isFavorite ? AetherTheme.orchid : Color.primary)
+            }
+            .buttonStyle(GlassIconButtonStyle())
+            .help(current.isFavorite ? "Remove Favorite" : "Add Favorite")
+            .accessibilityLabel(current.isFavorite ? "Remove Favorite" : "Add Favorite")
+        }
+    }
+
+    @ViewBuilder private var downloadStatus: some View {
+        if library.downloadingID == current.id {
+            ProgressView(value: library.downloadProgress).tint(AetherTheme.violet)
+            HStack {
+                Text("Downloading \(Int(library.downloadProgress * 100))%")
+                Spacer()
+                Button("Cancel") { downloadTask?.cancel() }
+            }.font(.caption)
+        } else if current.playableURL == nil, let asset = current.remoteAsset {
+            Text("\(ByteCountFormatter.string(fromByteCount: asset.byteCount, countStyle: .file)) download · Saved for offline playback")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private var displayTab: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if displays.displays.count > 1 {
+                DisplayMapPicker(selection: $displayID)
+                Picker("Display", selection: $displayID) {
+                    ForEach(displays.displays) { display in Text(display.name).tag(display.id) }
+                }
+            }
+            if let display = selectedDisplay {
+                LabeledContent("Resolution", value: display.resolutionLabel)
+                if let variant = current.bestVariant(for: display) {
+                    LabeledContent("Best version", value: variant.label)
+                }
+                if display.isPortrait {
+                    Text("Portrait display: Fit shows the whole image; Fill crops the sides of landscape artwork.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Picker("Scaling", selection: $scalingMode) {
+                ForEach(WallpaperScalingMode.allCases) { mode in Text(mode.rawValue).tag(mode) }
+            }
+            .pickerStyle(.segmented)
+            if scalingMode == .fill { CropControls(position: $crop) }
+            if displays.displays.count > 1 {
+                Button { apply(to: displays.displays) } label: {
+                    Label("Apply to All Displays", systemImage: "rectangle.on.rectangle").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .keyboardShortcut(.return, modifiers: [.command, .shift])
+                .help("Use this wallpaper on every connected display (⇧⌘↩)")
+                .disabled(!canApply)
+                if current.kind == .staticImage, !current.usesScene {
+                    Button { span() } label: {
+                        Label("Span Across Displays", systemImage: "rectangle.split.3x1").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .help("Spread one image across all displays, following their arrangement")
+                    .disabled(!canApply)
+                }
+            }
+        }
+    }
+
+    private func living<T>(_ key: WritableKeyPath<LivingSceneSettings, T>) -> Binding<T> {
+        Binding(
+            get: { engine.livingScene[keyPath: key] },
+            set: { value in
+                var settings = engine.livingScene
+                settings[keyPath: key] = value
+                engine.setLivingScene(settings, library: library, displayManager: displays)
+            }
+        )
+    }
+
+    /// This wallpaper's own clock (saved per wallpaper), if any.
+    private var ownClock: Binding<ClockSettings>? {
+        guard let saved = engine.wallpaperClock(for: current.id) else { return nil }
+        return Binding(get: { engine.wallpaperClock(for: current.id) ?? saved },
+                       set: { engine.setWallpaperClock($0, for: current.id) })
+    }
+
+    private var livingTab: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if current.kind == .staticImage {
+                Toggle(isOn: Binding(
+                    get: { engine.livingScene.depthEnabled && engine.isDepthEnabled(for: current.id) },
+                    set: { on in
+                        if on && !engine.livingScene.depthEnabled {
+                            var settings = engine.livingScene
+                            settings.depthEnabled = true
+                            engine.setLivingScene(settings, library: library, displayManager: displays)
+                        }
+                        engine.setDepth(on, for: current.id)
+                    }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("3D depth")
+                        Text("The picture shifts gently with your pointer").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .toggleStyle(AuroraToggleStyle())
+                Divider()
+            } else if !engine.livingScene.effectsOnVideos {
+                Text("The cursor trail, light and clock are turned off for videos in Settings → Effects.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Text("These apply to every wallpaper").font(.caption).foregroundStyle(.secondary)
+            Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
+                .toggleStyle(AuroraToggleStyle())
+            if engine.livingScene.trailEnabled {
+                Picker("Trail colours", selection: living(\.trailStyle)) {
+                    ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
+                }
+            }
+            Toggle(isOn: living(\.pointerLight)) { Text("Light that follows the pointer") }
+                .toggleStyle(AuroraToggleStyle())
+            Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
+                .toggleStyle(AuroraToggleStyle())
+            if engine.livingScene.clock.isEnabled {
+                clockSection
+            }
+            if current.playableURL != nil {
+                Divider()
+                SceneLayerEditor(wallpaper: current)
+            }
+        }
+    }
+
+    @ViewBuilder private var clockSection: some View {
+        Toggle(isOn: Binding(
+            get: { ownClock != nil },
+            set: { on in
+                if on {
+                    var start = current.authorClock ?? engine.livingScene.clock
+                    start.isEnabled = true
+                    engine.setWallpaperClock(start, for: current.id)
+                } else {
+                    engine.setWallpaperClock(nil, for: current.id)
+                }
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Its own clock")
+                Text("A clock look just for this wallpaper").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .toggleStyle(AuroraToggleStyle())
+        if let ownClock {
+            ClockPresetMenu(clock: ownClock).fixedSize()
+            Toggle("Show the clock on this wallpaper", isOn: ownClock.isEnabled)
+            if ownClock.wrappedValue.isEnabled {
+                ClockDesignControls(clock: ownClock, showsBehindSubject: current.kind == .staticImage)
+            }
+        } else if current.authorClock != nil {
+            Label("Uses the artist’s clock design", systemImage: "paintbrush.pointed")
+                .font(.caption).foregroundStyle(.secondary)
+        } else {
+            HStack {
+                Text("Uses your clock from Settings → Effects").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                ClockPresetMenu(clock: living(\.clock)).fixedSize()
+            }
+        }
+    }
+
+    private var infoTab: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if current.remoteAsset != nil {
+                LabeledContent("Author") {
+                    HStack(spacing: 8) {
+                        Button {
+                            library.navigationRequest = .author(current.displayAuthor)
+                            library.selection = nil
+                        } label: { Text(current.displayAuthor).underline() }
+                        .buttonStyle(.link)
+                        .help("See all wallpapers by \(current.displayAuthor)")
+                        if let site = current.authorURL {
+                            Link(destination: site) { Image(systemName: "safari") }
+                                .help("Artist’s website: \(site.host ?? site.absoluteString)")
+                        }
+                    }
+                }
+            } else {
+                LabeledContent("Author", value: current.displayAuthor)
+            }
+            WallpaperCommunityControls(wallpaper: current, includesRating: false)
+            if current.canEditMetadata {
+                WallpaperTagsEditor(wallpaper: current)
+                Picker("Category", selection: Binding(
+                    get: { current.category.browsingCategory },
+                    set: { library.setCategory($0, for: current) }
+                )) {
+                    ForEach(WallpaperCategory.browsingCategories) { category in
+                        Label(category.localizedBrowsingTitle, systemImage: category.symbol).tag(category)
+                    }
+                }
+            } else {
+                LabeledContent("Tags", value: current.displayTags.isEmpty ? "No tags" : current.displayTags.joined(separator: ", "))
+                LabeledContent("Category", value: current.category.localizedBrowsingTitle)
+            }
+            LabeledContent("Type", value: current.kind.rawValue)
+            if current.kind == .animated { PlaybackSpeedControl(wallpaper: current) }
+            if current.previewResource != nil, let variant = current.variants.first {
+                Text("Concept artwork · \(variant.pixelWidth) × \(variant.pixelHeight). May appear soft on higher-resolution displays.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Text(engine.status).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    /// "Applied" when this wallpaper already shows on the chosen display with these settings.
+    private var isAppliedAsShown: Bool {
+        guard let display = selectedDisplay, let assignment = engine.assignments[display.id],
+              assignment.wallpaperID == current.id else { return false }
+        return assignment.scalingMode == scalingMode && (assignment.cropPosition ?? .center) == crop
+    }
+
+    private var isOnSelectedDisplay: Bool {
+        guard let display = selectedDisplay else { return false }
+        return engine.assignments[display.id]?.wallpaperID == current.id
+    }
+
+    private var applyTitle: String {
+        if current.playableURL == nil { return String(localized: "Download & Apply") }
+        if isAppliedAsShown { return String(localized: "Applied") }
+        if isOnSelectedDisplay { return String(localized: "Apply Changes") }
+        return String(localized: "Apply")
+    }
+
     private var canApply: Bool {
         (current.playableURL != nil || current.remoteAsset != nil) && library.downloadingID == nil
     }
@@ -313,6 +425,7 @@ struct WallpaperDetailView: View {
     /// Applies with the current presentation and crop; downloads first if needed.
     private func apply(to targets: [DisplayProfile]) {
         guard !targets.isEmpty else { return }
+        ReviewPrompt.noteApply()
         if current.playableURL != nil {
             for display in targets {
                 engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)

@@ -1,11 +1,26 @@
 import AppKit
 import MetalKit
+import simd
 
-/// First scene-renderer prototype: image compositing with procedural atmosphere.
-/// Time advances only while playing; no catch-up jump after a pause.
+/// Metal scene renderer for still images: atmosphere layers, Living Scenes depth tilt,
+/// the cursor trail with sparks, and the desktop clock.
+///
+/// Frames are drawn only when something changes (pointer, clock, an animated layer), so a
+/// living still costs almost nothing while the mouse rests. Time advances only while playing.
 final class MetalSceneView: MTKView {
     private var sceneRenderer: SceneRenderer?
+    private let imageURL: URL?
+    /// A transparent effects layer over a video wallpaper (no picture of its own).
+    let isOverlay: Bool
     var frameRateLimit = 0 { didSet { refreshFrameRate() } }
+
+    /// Desktop windows show the cursor trail and the clock; previews only tilt with the pointer.
+    var isDesktop = false { didSet { sceneRenderer?.isDesktop = isDesktop } }
+    /// Draws the clock in a preview (Studio); desktops always draw it when it is on.
+    var showsClock = false { didSet { if showsClock != oldValue { sceneRenderer?.showsClock = showsClock; sceneRenderer?.resetClock(); requestRedraw() } } }
+    var living = LivingSceneSettings() { didSet { if living != oldValue || !livingApplied { applyLiving(oldValue) } } }
+    /// Per-wallpaper depth switch (Settings can turn depth off for one wallpaper).
+    var depthAllowed = true { didSet { if depthAllowed != oldValue { applyLiving(nil) } } }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
@@ -19,10 +34,12 @@ final class MetalSceneView: MTKView {
                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
         }
         refreshFrameRate()
+        sceneRenderer?.invalidate()
     }
 
     @objc private func screenDidChange(_ notification: Notification) {
         refreshFrameRate()
+        sceneRenderer?.invalidate()
     }
 
     private func refreshFrameRate() {
@@ -31,14 +48,16 @@ final class MetalSceneView: MTKView {
     }
 
     deinit { NotificationCenter.default.removeObserver(self) }
-    var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop } }
-    var layers: [SceneLayer] = [] { didSet { sceneRenderer?.layers = layers } }
+    var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop; requestRedraw() } }
+    var layers: [SceneLayer] = [] { didSet { sceneRenderer?.layers = layers; requestRedraw() } }
     var speed: Float = 1 {
         didSet { sceneRenderer?.speed = speed }
     }
 
     init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode) throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw SceneFailure.unavailable }
+        imageURL = url
+        isOverlay = false
         super.init(frame: .zero, device: device)
         colorPixelFormat = .bgra8Unorm
         framebufferOnly = true
@@ -49,23 +68,100 @@ final class MetalSceneView: MTKView {
         delegate = renderer
     }
 
+    /// Effects drawn over a video: cursor trail, sparks, pointer light, clock and the particle
+    /// effects (picture effects such as ripple need a still image and are skipped).
+    private init(overlayOn device: MTLDevice) throws {
+        imageURL = nil
+        isOverlay = true
+        super.init(frame: .zero, device: device)
+        colorPixelFormat = .bgra8Unorm
+        framebufferOnly = true
+        clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        layer?.isOpaque = false
+        layer?.backgroundColor = NSColor.clear.cgColor
+        refreshFrameRate()
+        enableSetNeedsDisplay = false
+        let renderer = try SceneRenderer(device: device, url: nil, effect: .none, mode: .fill)
+        sceneRenderer = renderer
+        delegate = renderer
+    }
+
+    static func makeOverlay() -> MetalSceneView? {
+        guard let device = MTLCreateSystemDefaultDevice() else { return nil }
+        return try? MetalSceneView(overlayOn: device)
+    }
+
+    override var isOpaque: Bool { !isOverlay }
+
     required init(coder: NSCoder) {
+        imageURL = nil
+        isOverlay = false
         super.init(frame: .zero, device: MTLCreateSystemDefaultDevice())
     }
 
     func setPlaying(_ playing: Bool) {
         if isPaused == playing { sceneRenderer?.lastFrame = nil }
         isPaused = !playing
-        if !playing { draw() }
+        // A paused view must still redraw when it is resized or its depth map arrives;
+        // otherwise a preview created before layout stays black.
+        enableSetNeedsDisplay = !playing
+        sceneRenderer?.invalidate()
+        if !playing {
+            sceneRenderer?.clearInteraction()
+            requestRedraw()
+        }
+    }
+
+    /// Draws once more while paused (a running view picks changes up on its next frame).
+    func requestRedraw() {
+        sceneRenderer?.invalidate()
+        guard isPaused else { return }
+        needsDisplay = true
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        requestRedraw()
+    }
+
+    private var depthRequested = false
+    private var livingApplied = false
+
+    private func applyLiving(_ old: LivingSceneSettings?) {
+        guard let renderer = sceneRenderer else { return }
+        livingApplied = true
+        renderer.living = living
+        renderer.depthActive = living.depthEnabled && depthAllowed && !isOverlay
+        if renderer.depthActive, !depthRequested, let url = imageURL {
+            depthRequested = true
+            Task { @MainActor [weak self] in
+                guard let map = await DepthMapService.shared.depthMap(for: url) else { return }
+                self?.sceneRenderer?.loadDepth(from: map)
+                self?.requestRedraw()
+            }
+        }
+        if old?.clock != living.clock { renderer.resetClock() }
+        if !living.trailEnabled { renderer.clearInteraction() }
+        requestRedraw()
     }
 }
 
 private enum SceneFailure: Error { case unavailable }
 
 private final class SceneRenderer: NSObject, MTKViewDelegate {
+    private let device: MTLDevice
     private let queue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
+    private let trailPipeline: MTLRenderPipelineState
+    private let sparkPipeline: MTLRenderPipelineState
     private let texture: MTLTexture
+    private let fallbackTexture: MTLTexture
+    private var depthTexture: MTLTexture?
+    private var clockTexture: MTLTexture?
+    private var clockRect = CGRect.zero
+    private var clockLines: ClockFace.Lines?
+    private var clockSecond = -1
+    private var clockKey = ""
     private let effect: SceneEffect
     var layers: [SceneLayer]?
     private let mode: WallpaperScalingMode
@@ -73,44 +169,258 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     var lastFrame: TimeInterval?
     var speed: Float = 1
     var crop: CropPosition = .center
+    var living = LivingSceneSettings()
+    var depthActive = false
+    var isDesktop = false
+    var showsClock = false
 
-    init(device: MTLDevice, url: URL, effect: SceneEffect, mode: WallpaperScalingMode) throws {
+    private var tilt = TiltFollower()
+    private var trail = CursorTrail()
+    private var sparks = SparkField()
+    private var lastPointer: SIMD2<Float>?
+    private var lastPointerTime: Double = 0
+    private var needsFrame = true
+    private var depthBlend: Float = 0
+    private var lastDrawableSize = CGSize.zero
+    private var pointerUV = SIMD2<Float>(0.5, 0.5)
+    private var pointerLightOn = false
+    private let overlay: Bool
+
+    init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode) throws {
         guard let queue = device.makeCommandQueue() else { throw SceneFailure.unavailable }
+        self.device = device
         self.queue = queue
         self.effect = effect
         self.mode = mode
+        overlay = url == nil
         let library = try device.makeLibrary(source: Self.shader, options: nil)
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "sceneVertex")
         descriptor.fragmentFunction = library.makeFunction(name: "sceneFragment")
         descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
         pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
-        texture = try MTKTextureLoader(device: device).newTexture(URL: url, options: [
-            .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
-        ])
+        trailPipeline = try Self.additivePipeline(device: device, library: library, vertex: "trailVertex", fragment: "trailFragment")
+        sparkPipeline = try Self.additivePipeline(device: device, library: library, vertex: "sparkVertex", fragment: "sparkFragment")
+        // A 1×1 placeholder keeps the shader's texture slots valid when there is no depth map or clock.
+        let placeholder = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
+        placeholder.usage = .shaderRead
+        guard let fallback = device.makeTexture(descriptor: placeholder) else { throw SceneFailure.unavailable }
+        var pixel: [UInt8] = [128, 128, 128, 0]
+        fallback.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: &pixel, bytesPerRow: 4)
+        fallbackTexture = fallback
+        if let url {
+            let loader = MTKTextureLoader(device: device)
+            texture = try loader.newTexture(URL: url, options: [
+                .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
+            ])
+        } else {
+            texture = fallback
+        }
     }
 
-    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+    private static func additivePipeline(device: MTLDevice, library: MTLLibrary, vertex: String, fragment: String) throws -> MTLRenderPipelineState {
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = library.makeFunction(name: vertex)
+        descriptor.fragmentFunction = library.makeFunction(name: fragment)
+        let attachment = descriptor.colorAttachments[0]!
+        attachment.pixelFormat = .bgra8Unorm
+        attachment.isBlendingEnabled = true
+        attachment.rgbBlendOperation = .add
+        attachment.alphaBlendOperation = .add
+        attachment.sourceRGBBlendFactor = .one
+        attachment.destinationRGBBlendFactor = .one
+        attachment.sourceAlphaBlendFactor = .zero
+        attachment.destinationAlphaBlendFactor = .one
+        return try device.makeRenderPipelineState(descriptor: descriptor)
+    }
+
+    func invalidate() { needsFrame = true }
+
+    func clearInteraction() {
+        trail.clear()
+        sparks.clear()
+        lastPointer = nil
+    }
+
+    func resetClock() {
+        clockKey = ""
+        clockSecond = -1
+        clockTexture = nil
+    }
+
+    /// Loads the 8-bit depth map into a single-channel texture (read from the red channel in the shader).
+    func loadDepth(from url: URL) {
+        guard let image = DepthMapService.loadImage(url, maximum: 4096),
+              let gray = DepthMapService.toGray(image),
+              let data = gray.dataProvider?.data as Data? else { return }
+        let width = gray.width, height = gray.height, rowBytes = gray.bytesPerRow
+        guard data.count >= rowBytes * height else { return }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: width, height: height, mipmapped: false)
+        descriptor.usage = .shaderRead
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return }
+        data.withUnsafeBytes { bytes in
+            if let base = bytes.baseAddress {
+                texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: base, bytesPerRow: rowBytes)
+            }
+        }
+        depthTexture = texture
+        needsFrame = true
+    }
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
+        needsFrame = true
+        resetClock()
+    }
+
+    // MARK: Per-frame state
+
+    /// Advances tilt, trail and sparks from the pointer position (view points, y up).
+    /// Returns true when a new frame is needed.
+    private func advanceInteraction(local: CGPoint?, size: CGSize, drawableSize: CGSize,
+                                    reduceMotion: Bool, now: Double, dt: Float) -> Bool {
+        var changed = false
+        guard size.width > 0, size.height > 0 else { return false }
+        let wantsTilt = depthActive && depthTexture != nil && !reduceMotion
+        if wantsTilt, let local {
+            tilt.target = TiltFollower.normalized(x: Float(local.x), y: Float(local.y),
+                                                  width: Float(size.width), height: Float(size.height))
+        } else if !wantsTilt {
+            tilt.target = .zero
+        }
+        if tilt.step(dt: dt) { changed = true }
+        // Fade depth in when the map arrives instead of popping.
+        let targetBlend: Float = wantsTilt ? 1 : 0
+        if abs(depthBlend - targetBlend) > 0.001 {
+            depthBlend += (targetBlend - depthBlend) * (1 - exp(-dt * 4))
+            if abs(depthBlend - targetBlend) <= 0.001 { depthBlend = targetBlend }
+            changed = true
+        }
+
+        if isDesktop, living.trailEnabled, !reduceMotion {
+            let scale = Float(drawableSize.width / size.width)
+            if let local, local.x >= 0, local.y >= 0, local.x <= size.width, local.y <= size.height {
+                let pixel = SIMD2(Float(local.x) * scale, Float(size.height - local.y) * scale)
+                if let lastPointer, now > lastPointerTime {
+                    let velocity = (pixel - lastPointer) / Float(now - lastPointerTime)
+                    if simd_length(pixel - lastPointer) > 0.5 {
+                        trail.add(pixel, at: now)
+                        sparks.emit(at: pixel, pointerVelocity: velocity, scale: scale, dt: dt)
+                        changed = true
+                    }
+                } else {
+                    trail.add(pixel, at: now)
+                }
+                lastPointer = pixel
+                lastPointerTime = now
+            } else {
+                lastPointer = nil
+            }
+            let wasAlive = trail.isAlive || sparks.isAlive
+            trail.prune(now: now)
+            sparks.update(dt: dt)
+            if wasAlive { changed = true }
+        }
+        return changed
+    }
+
+    /// Re-renders the clock image when its text changes (once a minute, or every second).
+    private func refreshClock(size: CGSize, drawableSize: CGSize, insets: NSEdgeInsets) -> Bool {
+        guard isDesktop || showsClock, living.clock.isEnabled else {
+            if clockTexture != nil { clockTexture = nil; return true }
+            return false
+        }
+        let now = Date()
+        let second = Int(now.timeIntervalSince1970)
+        guard second != clockSecond else { return false }
+        clockSecond = second
+        let lines = ClockFace.lines(for: now, settings: living.clock)
+        let key = "\(lines.time)|\(lines.date ?? "")|\(lines.greeting ?? "")|\(drawableSize.width)x\(drawableSize.height)"
+        guard key != clockKey else { return false }
+        clockKey = key
+        clockLines = lines
+        let scale = size.width > 0 ? drawableSize.width / size.width : 2
+        guard let rendered = ClockFace.render(lines, settings: living.clock, pointHeight: size.height, scale: scale) else {
+            clockTexture = nil
+            return true
+        }
+        let (image, pointSize) = rendered
+        clockRect = ClockFace.frame(for: living.clock.placement, clockSize: pointSize, viewSize: size, insets: insets)
+        clockTexture = try? MTKTextureLoader(device: device).newTexture(cgImage: image, options: [
+            .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
+        ])
+        return true
+    }
 
     func draw(in view: MTKView) {
+        let now = ProcessInfo.processInfo.systemUptime
+        let elapsed = lastFrame.map { now - $0 } ?? 0
+        let dt = Float(min(max(elapsed, 0), 0.1))
+        if lastFrame != nil { time += SceneFrameTiming.animationStep(elapsed: elapsed, speed: speed) }
+        lastFrame = now
+        let activeLayers = Array((layers ?? (effect == .fog ? [SceneLayer(kind: .fog, intensity: 1)] :
+            effect == .embers ? [SceneLayer(kind: .embers, intensity: 1)] : []))
+            .filter { $0.isEnabled && !(overlay && $0.kind.needsPicture) }.prefix(SceneLayer.limit))
+
+        // Read everything from AppKit here, then work with plain values.
+        let boundsSize = view.bounds.size
+        let drawableSize = view.drawableSize
+        let paused = view.isPaused
+        var pointer: CGPoint?
+        var insets = NSEdgeInsets()
+        if let window = view.window {
+            pointer = view.convert(window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
+            if isDesktop, let screen = window.screen {
+                let frame = screen.frame, visible = screen.visibleFrame
+                // A hidden menu bar still reserves the notch area via safeAreaInsets.
+                insets = NSEdgeInsets(top: max(frame.maxY - visible.maxY, screen.safeAreaInsets.top),
+                                      left: visible.minX - frame.minX,
+                                      bottom: visible.minY - frame.minY,
+                                      right: frame.maxX - visible.maxX)
+            }
+        }
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+
+        var wantsFrame = needsFrame || !activeLayers.isEmpty || paused
+        if drawableSize != lastDrawableSize { lastDrawableSize = drawableSize; wantsFrame = true }
+        if !paused, advanceInteraction(local: pointer, size: boundsSize, drawableSize: drawableSize,
+                                       reduceMotion: reduceMotion, now: now, dt: dt) {
+            wantsFrame = true
+        }
+        if paused { tilt = TiltFollower() }
+        if refreshClock(size: boundsSize, drawableSize: drawableSize, insets: insets) { wantsFrame = true }
+        // Pointer light: a soft spotlight that follows the pointer over the desktop.
+        let lightWanted = isDesktop && living.pointerLight && !reduceMotion && !paused
+        if let pointer, lightWanted, boundsSize.width > 0, boundsSize.height > 0,
+           pointer.x >= 0, pointer.y >= 0, pointer.x <= boundsSize.width, pointer.y <= boundsSize.height {
+            let uv = SIMD2(Float(pointer.x / boundsSize.width), Float(1 - pointer.y / boundsSize.height))
+            if !pointerLightOn || simd_distance(uv, pointerUV) > 0.0005 { wantsFrame = true }
+            pointerUV = uv
+            pointerLightOn = true
+        } else if pointerLightOn {
+            pointerLightOn = false
+            wantsFrame = true
+        }
+        guard wantsFrame else { return }
+
         guard let drawable = view.currentDrawable,
               let descriptor = view.currentRenderPassDescriptor,
               let command = queue.makeCommandBuffer(),
               let encoder = command.makeRenderCommandEncoder(descriptor: descriptor) else { return }
-        let now = ProcessInfo.processInfo.systemUptime
-        if let lastFrame { time += SceneFrameTiming.animationStep(elapsed: now - lastFrame, speed: speed) }
-        lastFrame = now
-        let activeLayers = Array((layers ?? (effect == .fog ? [SceneLayer(kind: .fog, intensity: 1)] :
-            effect == .embers ? [SceneLayer(kind: .embers, intensity: 1)] : [])).filter(\.isEnabled).prefix(SceneLayer.limit))
+        needsFrame = false
         let audio = AudioLevelBus.shared.level
-        // Aligned float4 values, matching the shader's constant buffer.
+        let strength = living.safeDepthStrength * depthBlend
+        // Aligned float4 values, matching the shader's constant buffer (indices 0…9).
         var uniforms: [SIMD4<Float>] = [
-            SIMD4(time, Float(view.drawableSize.width), Float(view.drawableSize.height), effect.shaderIndex),
-            SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, 0),
+            SIMD4(time, Float(drawableSize.width), Float(drawableSize.height), effect.shaderIndex),
+            SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, overlay ? 1 : 0),
             SIMD4(Float(crop.horizontal), Float(crop.vertical), Float(activeLayers.count), audio)
         ]
         uniforms += activeLayers.map { SIMD4($0.kind.shaderIndex, $0.safeIntensity, $0.safeSpeed, $0.reactsToAudio ? 1 : 0) }
         while uniforms.count < 3 + SceneLayer.limit { uniforms.append(.zero) }
+        uniforms.append(SIMD4(tilt.current.x, tilt.current.y, depthTexture == nil ? 0 : strength, depthTexture == nil ? 0 : 1))
+        uniforms.append(SIMD4(Float(clockRect.minX), Float(clockRect.minY), Float(clockRect.width), Float(clockRect.height)))
+        uniforms.append(SIMD4(clockTexture == nil ? 0 : 1, 0.62, living.clock.behindSubject ? 1 : 0, 0.5))
+        uniforms.append(SIMD4(pointerUV.x, pointerUV.y, pointerLightOn ? 1 : 0, 0))
         encoder.setRenderPipelineState(pipeline)
         uniforms.withUnsafeMutableBytes { bytes in
             if let address = bytes.baseAddress {
@@ -118,7 +428,29 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             }
         }
         encoder.setFragmentTexture(texture, index: 0)
+        encoder.setFragmentTexture(depthTexture ?? fallbackTexture, index: 1)
+        encoder.setFragmentTexture(clockTexture ?? fallbackTexture, index: 2)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+
+        if isDesktop, living.trailEnabled {
+            let pixels = SIMD2(Float(drawableSize.width), Float(drawableSize.height))
+            let scale = boundsSize.width > 0 ? Float(drawableSize.width / boundsSize.width) : 2
+            var palette = living.trailStyle.colors.map { SIMD4($0.x, $0.y, $0.z, 1) }
+            let strip = trail.stripVertices(now: now, drawable: pixels, width: 7 * scale)
+            if strip.count >= 4, let buffer = device.makeBuffer(bytes: strip, length: MemoryLayout<SIMD4<Float>>.stride * strip.count) {
+                encoder.setRenderPipelineState(trailPipeline)
+                encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+                encoder.setFragmentBytes(&palette, length: MemoryLayout<SIMD4<Float>>.stride * palette.count, index: 0)
+                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: strip.count)
+            }
+            let points = sparks.vertices(drawable: pixels)
+            if !points.isEmpty, let buffer = device.makeBuffer(bytes: points, length: MemoryLayout<SIMD4<Float>>.stride * points.count) {
+                encoder.setRenderPipelineState(sparkPipeline)
+                encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+                encoder.setFragmentBytes(&palette, length: MemoryLayout<SIMD4<Float>>.stride * palette.count, index: 0)
+                encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: points.count / 2)
+            }
+        }
         encoder.endEncoding()
         command.present(drawable)
         command.commit()
@@ -139,8 +471,15 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         return mix(mix(hash(i),hash(i+float2(1,0)),f.x),
                    mix(hash(i+float2(0,1)),hash(i+float2(1,1)),f.x),f.y);
     }
+    // Premultiplied "over": with alpha 1 (a still picture) this is a plain mix.
+    void blendOver(thread float3 &c, thread float &a, float3 col, float amount) {
+        float k=clamp(amount,0.0,1.0);
+        c=c*(1.0-k)+col*k;
+        a=a*(1.0-k)+k;
+    }
     fragment float4 sceneFragment(Vertex v [[stage_in]],
-        constant float4 *u [[buffer(0)]], texture2d<float> image [[texture(0)]]) {
+        constant float4 *u [[buffer(0)]], texture2d<float> image [[texture(0)]],
+        texture2d<float> depth [[texture(1)]], texture2d<float> clock [[texture(2)]]) {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
         float t=u[0].x, aspect=u[0].y/max(u[0].z,1.0);
         float source=u[1].x/max(u[1].y,1.0);
@@ -148,29 +487,185 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         bool fill=u[1].z>0.5;
         if ((aspect>source)==fill) scale.y=source/aspect;
         else scale.x=aspect/source;
-        float2 uv=fill ? v.uv*scale+(1.0-scale)*u[2].xy : (v.uv-0.5)*scale+0.5;
-        if(any(uv<0.0)||any(uv>1.0)) return float4(0,0,0,1);
-        float3 color=image.sample(s,uv).rgb;
+        // Living Scenes depth: u[7] = tilt.xy, strength, has depth.
+        float4 dset=u[7];
+        float strength=dset.z;
+        float focus=u[9].w;
+        // Pointer up is +y; screen v grows downward.
+        float2 off=float2(dset.x,-dset.y)*strength*0.03;
+        float zoom=1.0+strength*0.05;
+        float2 screen=(v.uv-0.5)/zoom+0.5;
+        float2 uv=fill ? screen*scale+(1.0-scale)*u[2].xy : (screen-0.5)*scale+0.5;
+        float near=0.0;
+        if(dset.w>0.5 && strength>0.0001) {
+            float2 base=uv;
+            float2 p=uv;
+            for(int i=0;i<5;i++){ near=depth.sample(s,p).r; p=base+off*(near-focus); }
+            uv=p;
+        } else if(dset.w>0.5) {
+            near=depth.sample(s,uv).r;
+        }
+        bool overlay=u[1].w>0.5;
+        // Picture effects move where the image is read: water ripple, heat shimmer, sway.
+        if(!overlay) {
+          for(int layer=0; layer<int(u[2].z); layer++) {
+            float4 st=u[3+layer];
+            float lt=t*st.z+float(layer)*19.7;
+            float k=st.y*(1.0+u[2].w*st.w*1.5);
+            if(st.x>8.5 && st.x<9.5) {
+              float m=smoothstep(0.62,0.8,v.uv.y);
+              uv.x+=sin(v.uv.y*140.0+lt*2.2)*0.0016*k*m;
+              uv.y+=sin(v.uv.x*90.0+lt*1.7)*0.0011*k*m;
+            } else if(st.x>9.5 && st.x<10.5) {
+              float n1=noise(v.uv*float2(9.0,6.0)+float2(0.0,lt*0.35));
+              float n2=noise(v.uv*float2(7.0,11.0)-float2(lt*0.28,0.0));
+              uv+=float2(n1-0.5,n2-0.5)*0.0035*k;
+            } else if(st.x>10.5 && st.x<11.5) {
+              float top=pow(1.0-v.uv.y,2.0);
+              uv.x+=sin(lt*0.9+v.uv.y*3.0)*0.005*k*top;
+            }
+          }
+        }
+        float3 color=float3(0.0);
+        float alpha=0.0;
+        if(!overlay) {
+          if(any(uv<0.0)||any(uv>1.0)) return float4(0,0,0,1);
+          color=image.sample(s,uv).rgb;
+          alpha=1.0;
+        }
         for(int layer=0; layer<int(u[2].z); layer++) {
           float4 settings=u[3+layer];
           float lt=t*settings.z+float(layer)*19.7;
-          float strength=settings.y*(1.0+u[2].w*settings.w*1.5);
+          float strengthL=settings.y*(1.0+u[2].w*settings.w*1.5);
           if(settings.x<1.5) {
             float n=noise(v.uv*float2(5,3)+float2(lt*0.025,0));
             n+=0.5*noise(v.uv*float2(11,7)-float2(lt*0.017,0));
             float fog=clamp((n-0.45)*0.20,0.0,0.16)*(0.3+0.7*v.uv.y);
-            color=mix(color,float3(0.65,0.72,0.76),clamp(fog*strength,0.0,0.5));
+            blendOver(color,alpha,float3(0.65,0.72,0.76),clamp(fog*strengthL,0.0,0.5));
           } else if(settings.x<2.5) {
-            float2 p=v.uv*float2(40*aspect,40)+float2(lt*0.15,lt*0.7);
-            float2 cell=floor(p); float2 f=fract(p)-0.5;
+            float2 q=v.uv*float2(40*aspect,40)+float2(lt*0.15,lt*0.7);
+            float2 cell=floor(q); float2 f=fract(q)-0.5;
             float spark=smoothstep(0.12,0.0,length(f))*step(0.975,hash(cell));
-            color+=float3(1.0,0.28,0.04)*spark*0.65*strength;
-          } else {
-            float light=(0.5+0.5*sin(lt*0.5))*0.09*strength;
+            color+=float3(1.0,0.28,0.04)*spark*0.65*strengthL;
+          } else if(settings.x<3.5) {
+            float light=(0.5+0.5*sin(lt*0.5))*0.09*strengthL;
             color+=float3(0.35,0.55,1.0)*light*(1.0-length(v.uv-0.5));
+          } else if(settings.x<4.5) {
+            for(int k=0;k<3;k++) {
+              float s=18.0+float(k)*13.0;
+              float2 q=v.uv*float2(s*aspect,s)+float2(sin(lt*0.3+float(k)*2.1)*0.6,-lt*(0.5+0.25*float(k)));
+              float2 cell=floor(q); float2 f=fract(q)-0.5;
+              float h=hash(cell+float(k)*7.0);
+              float flake=smoothstep(0.11-0.02*float(k),0.0,length(f-float2(h-0.5,0.0)*0.5))*step(0.82,h);
+              blendOver(color,alpha,float3(0.97,0.98,1.0),flake*0.75*strengthL);
+            }
+          } else if(settings.x<5.5) {
+            float2 q=v.uv*float2(70.0*aspect,7.0)+float2(v.uv.y*1.5,-lt*5.5);
+            float2 cell=floor(q); float2 f=fract(q)-0.5;
+            float h=hash(cell);
+            float streak=smoothstep(0.045,0.0,abs(f.x-(h-0.5)*0.6))*smoothstep(0.5,0.1,abs(f.y))*step(0.8,h);
+            blendOver(color,alpha,float3(0.0),0.08*strengthL);
+            color+=float3(0.75,0.82,0.9)*streak*0.35*strengthL;
+          } else if(settings.x<6.5) {
+            float2 q=v.uv*float2(55.0*aspect,55.0)+float2(lt*0.06,sin(lt*0.2)*0.4+lt*0.03);
+            float2 cell=floor(q); float2 f=fract(q)-0.5;
+            float h=hash(cell);
+            float tw=0.5+0.5*sin(lt*1.5+h*40.0);
+            float mote=smoothstep(0.07,0.0,length(f))*step(0.93,h)*tw;
+            color+=float3(1.0,0.93,0.8)*mote*0.45*strengthL;
+          } else if(settings.x<7.5) {
+            float2 q=v.uv*float2(7.0*aspect,7.0);
+            float2 cell=floor(q); float2 f=fract(q);
+            float h=hash(cell);
+            float2 pos=0.5+0.32*float2(sin(lt*0.6+h*20.0),cos(lt*0.45+h*13.0));
+            float d=length((f-pos)*float2(1.0,1.0));
+            float pulse=0.5+0.5*sin(lt*2.0+h*30.0);
+            float fly=exp(-d*d*260.0)*step(0.6,h)*pulse;
+            color+=float3(0.85,1.0,0.45)*fly*1.1*strengthL;
+          } else if(settings.x<8.5) {
+            float2 o=v.uv-float2(-0.1,-0.2);
+            float ang=atan2(o.y,o.x);
+            float r=noise(float2(ang*18.0,lt*0.08))*noise(float2(ang*7.0+3.0,lt*0.05));
+            float fall=clamp(1.0-length(o)*0.75,0.0,1.0);
+            color+=float3(1.0,0.9,0.7)*pow(r,2.0)*fall*0.35*strengthL;
+          } else if(settings.x<11.5) {
+            // Ripple, shimmer and sway already moved the picture above.
+          } else if(settings.x<12.5) {
+            float cycle=floor(lt*0.35);
+            float h=hash(float2(cycle,3.1));
+            float f=fract(lt*0.35);
+            float flash=step(0.8,h)*(exp(-f*30.0)+0.6*exp(-abs(f-0.08)*40.0));
+            color+=float3(0.75,0.82,1.0)*flash*0.45*strengthL*(1.0-0.5*v.uv.y);
+          } else if(settings.x<13.5) {
+            color*=1.0+0.07*sin(lt*0.7)*strengthL;
+            float l=dot(color,float3(0.299,0.587,0.114));
+            color=mix(float3(l),color,1.0+0.12*sin(lt*0.45)*strengthL);
+          } else if(settings.x<14.5) {
+            float3 b=float3(0.0);
+            for(int i=0;i<8;i++) {
+              float a=float(i)*0.785398;
+              b+=image.sample(s,uv+float2(cos(a),sin(a))*0.006*float2(1.0/max(aspect,0.1),1.0)).rgb;
+            }
+            b/=8.0;
+            color+=max(b-0.55,0.0)*0.9*strengthL;
+          } else {
+            float2 d=(v.uv-0.5)*float2(aspect/1.6,1.0);
+            float vg=smoothstep(0.85,0.25,length(d)*1.25);
+            color*=mix(1.0,vg,0.55*strengthL);
           }
         }
-        return float4(clamp(color,0.0,1.0),1);
+        // Pointer light: u[10] = pointer (unit, top-left origin), enabled.
+        if(u[10].z>0.5) {
+            float2 d=(v.uv-u[10].xy)*float2(aspect,1.0);
+            float l=exp(-dot(d,d)*14.0);
+            if(overlay) color+=float3(1.0,0.93,0.82)*l*0.14;
+            else color=color*(1.0+0.22*l)+float3(1.0,0.93,0.82)*l*0.08;
+        }
+        // Clock: u[8] = rect (unit, top-left origin), u[9] = enabled, clock depth, behind subject, focus.
+        float4 rect=u[8];
+        if(u[9].x>0.5 && rect.z>0.0 && rect.w>0.0) {
+            float cdepth=u[9].y;
+            float2 cscreen=v.uv+off*(cdepth-focus);
+            float2 cuv=(cscreen-rect.xy)/rect.zw;
+            if(all(cuv>=0.0) && all(cuv<=1.0)) {
+                float4 c=clock.sample(s,cuv);
+                float hide=(u[9].z>0.5 && dset.w>0.5) ? smoothstep(cdepth-0.04,cdepth+0.06,near) : 0.0;
+                c*= (1.0-hide);
+                color=color*(1.0-c.a)+c.rgb;
+                alpha=alpha*(1.0-c.a)+c.a;
+            }
+        }
+        return float4(clamp(color,0.0,1.0), overlay ? clamp(alpha,0.0,1.0) : 1.0);
+    }
+
+    struct TrailOut { float4 position [[position]]; float across; float along; };
+    vertex TrailOut trailVertex(uint id [[vertex_id]], const device float4 *points [[buffer(0)]]) {
+        float4 p=points[id];
+        TrailOut o; o.position=float4(p.xy,0,1); o.across=p.z; o.along=clamp(p.w,0.0,1.0); return o;
+    }
+    float3 palette(constant float4 *colors, float x) {
+        x=clamp(x,0.0,1.0)*3.0;
+        int i=min(int(x),2);
+        return mix(colors[i].rgb,colors[i+1].rgb,x-float(i));
+    }
+    fragment float4 trailFragment(TrailOut in [[stage_in]], constant float4 *colors [[buffer(0)]]) {
+        float a=in.across;
+        float glow=exp(-a*a*2.5);
+        float core=exp(-a*a*28.0);
+        float fade=pow(1.0-in.along,1.6);
+        float3 c=palette(colors,in.along)*(glow*0.55+core*1.1)*fade;
+        return float4(c,0);
+    }
+
+    struct SparkOut { float4 position [[position]]; float size [[point_size]]; float alpha; float hue; };
+    vertex SparkOut sparkVertex(uint id [[vertex_id]], const device float4 *points [[buffer(0)]]) {
+        float4 p=points[id*2]; float4 extra=points[id*2+1];
+        SparkOut o; o.position=float4(p.xy,0,1); o.size=p.z; o.alpha=p.w; o.hue=extra.x; return o;
+    }
+    fragment float4 sparkFragment(SparkOut in [[stage_in]], float2 pc [[point_coord]], constant float4 *colors [[buffer(0)]]) {
+        float r=length(pc-0.5)*2.0;
+        float g=exp(-r*r*5.0)*in.alpha;
+        return float4(palette(colors,in.hue)*g*1.2,0);
     }
     """
 }

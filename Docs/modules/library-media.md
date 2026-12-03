@@ -30,3 +30,12 @@ JSON backup must succeed before corrupt-state recovery writes. Session files are
 If changing Codable fields, check legacy round trips, duplicate recovery, offline catalog merges and favorites. If changing storage or crypto, obtain an approved migration plan and verify Keychain, sandbox and failure paths. See ProductPolish, Pipeline, ContentProtection and Watermark tests.
 
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
+
+
+## 0.61 additions
+
+- **Scenes:** `SceneArchive` reads and writes `.aetherscene` packages (ADR 0009). Import goes through `importWallpaper(from:)`; Studio exports with a preview still and checks the 4K community rule.
+- **Duplicates:** `DuplicateFinder` (size, then SHA-256 of size + first/last MB). Importing an identical file opens the existing wallpaper; Storage → Select Duplicates selects extra copies.
+- **Backup:** `BackupService` (`.aetherbackup` property list). Never includes media or this Mac's identity.
+- **Several at once:** `WallpaperLibrary.multiSelection` drives favourite, add to playlist and remove for a selection.
+- **Search:** colour words and the colour filter use `ColorFamily` from each palette; recent searches are kept in `Aether.RecentSearches`.

@@ -1,3 +1,117 @@
+# 0.61 (54) — The whole roadmap in one update
+
+Effects and scenes
+- The cursor trail, the light that follows the pointer, the clock and particle effects (snow, rain, embers, dust, fireflies, light rays, lightning) now work over video wallpapers too (Settings → Effects, on by default).
+- Seven new effects: Water Ripple, Heat Shimmer, Gentle Sway, Lightning, Colour Pulse, Soft Bloom and Vignette. Effects that move the picture itself work on still images.
+- Effects draw at no more than 30 frames per second on battery (can be turned off).
+
+Clocks
+- Clock colours: White, Warm White, Aurora, Sunset, Ice, Gold and Dark Ink.
+- An optional greeting ("Good morning", with your name if you add it).
+- Clock presets: five built-in looks, plus looks you save.
+- A different clock position for each display.
+- A clock just for one wallpaper (its Effects tab), and artists' clock designs in scenes.
+
+Changing wallpapers
+- Transitions for every wallpaper, including videos and playlists: Fade, Slow Dissolve or Slide.
+- A display pauses its animation while a window covers all of it, and resumes when you can see it again.
+- Screen saver mode: after the idle time you choose, your wallpapers, effects and clock fill the screen until you move the pointer or press a key. It never starts during full-screen video or presentations. App Store apps can't install a real macOS screen saver, so this lives in Aether.
+
+Time of day and Focus
+- Optional dawn and dusk wallpapers alongside day and night (Automation → Time of Day).
+- A wallpaper for each Focus: System Settings → Focus → choose a Focus → Add Filter → Aether Engine. The previous wallpaper comes back when the Focus ends.
+
+Browsing
+- Quick Look: press Space on a wallpaper to see it full size; arrow keys move to the next one, Return applies it.
+- Arrow keys move between wallpapers in the gallery.
+- Drag a wallpaper card onto a display in the sidebar to show it there.
+- Discover has a rotating featured carousel and rows for Scenes, Top Rated, In Motion and Just Added.
+- New Scenes filter; colour filter and colour search ("blue", "Blau"); recent searches.
+- Select several wallpapers to favourite them, add them to a playlist or remove them together.
+
+Studio (formerly Edit Imports)
+- Add effects and a clock design to your own pictures and videos, with a live preview.
+- Export as an .aetherscene file that anyone with Aether can import. Scenes contain only your picture or video and settings, never code; every file is checked before it is used.
+- Submission checklist (4K, smooth playback, credit) and a link to submit to the community.
+
+Library and sync
+- Importing a file that is already in your library opens the existing wallpaper instead of copying it again. Storage → Select Duplicates finds extra copies.
+- Back up and restore favourites, effects, clocks, playlists, schedules and preferences (Settings → General).
+- Optional iCloud sync of favourites, playlists and effect settings (off by default; no Aether account).
+- A Now Showing desktop widget with Next and Pause buttons.
+
+Help
+- Help → Report a Problem writes an email to Aether support, with optional anonymised diagnostics you can read first.
+
+Under the hood
+- New widget extension target; the app and widget share an app group. iCloud key-value storage entitlement.
+- CI runs the Mac checks only when asked, to stay within the free GitHub plan.
+
+# 0.60 (53) — Atmosphere effects, fixes and quality of life
+
+- Fixed: the white horizontal band across the window background. The glow lights are now soft round lights that fade out completely before any edge.
+- New atmosphere effects for still wallpapers, in the Effects tab:
+  - Snow;
+  - Rain;
+  - Floating Dust;
+  - Fireflies;
+  - Light Rays.
+  They join Fog and Embers; up to four can be combined.
+- A soft light that follows the pointer over the desktop (Effects tab and Settings → Effects, off by default).
+- Shuffle skips the last ten wallpapers it showed (or half of a small playlist), so the same ones don't come back too soon.
+- New Downloaded filter in Discover for catalog wallpapers saved on this Mac.
+- Aether reopens on the section you used last.
+- The menu-bar menu has a Favorites submenu.
+- A polite App Store rating request after real use: six applied wallpapers over at least three days, once per version. Apple decides whether it is shown.
+- Release notes page (aetherart.app/changelog.html) published with entries up to this version.
+
+# 0.59 (52) — Polish from Aurora testing
+
+- What's New and the welcome screens no longer move: the background glow only drifts in the main window, and the drift is attached to the lights alone, so it can't shift the content in front of it.
+- No blue focus rings around a clicked wallpaper card or the search field (keyboard focus still works).
+- Light, Dark and System appearance now applies to the whole app at once (every window, Settings, sheets and menus) instead of one window later, which made it unreliable.
+- The details button says **Apply**, **Applied** when this wallpaper already shows on the chosen display with these settings, **Apply Changes** when only the scaling or position changed, or **Download & Apply**. The display name moved out of the button, so it is never cut off.
+- Rating stars sit right under Apply. Report a Problem and the privacy note stay in the Details tab.
+- Clearer wording:
+  - the details tabs are Display, Effects and Details;
+  - "Living Scenes" is now **Effects** (Settings → Effects);
+  - "Depth tilt" is **3D depth**;
+  - "Let the main subject cover the clock" is "Place the clock behind the main subject";
+  - "Presentation" is **Scaling**, and "Best variant" is **Best version**;
+  - "Delete Download" is **Remove Download**;
+  - "Scene Layers · Experimental" is "Atmosphere (experimental)";
+  - "Report…" is "Report a Problem…";
+  - the Library chips are Imports & Downloads, History and Edit Imports;
+  - "My Library" is **Library**, "Refresh Library" is **Refresh Catalog**, and the sidebar status says "Running on …".
+
+# 0.58 (51) — Aurora redesign and test fixes
+
+- Fixes from owner testing of 0.57 (3 Dec):
+  - Depth uses one tuned strength and softened depth edges, so outlines no longer tear; the strength slider is gone (depth is on or off). Depth maps regenerate once (cache v2).
+  - The details preview of the running wallpaper no longer turns black: paused scene previews redraw when resized or when their depth map arrives.
+  - The blue selection ring around wallpaper cards is removed.
+  - The downloads badge stays inside the toolbar instead of being cut off.
+  - Delete Wallpaper is a red button under Try for 15 Seconds; the ⋯ menu is gone and Rename is a pencil next to the title of imports.
+- Aurora redesign (owner approved 3 Dec; the classic design is kept on branch `design/classic-0.57`):
+  - The window glows with the selected or hovered wallpaper's colours as two slowly drifting lights on the brand's night colour (still in light mode; motion off with Reduce Motion).
+  - Sidebar: Discover, Community, Library and Automation, then Your displays with a mini preview of each screen (click to open its wallpaper), Support This Art, Import, and the live status with pause. New Arrivals, Favorites and categories are now filter chips above the gallery; History and Studio are chips in Library.
+  - The footer is gone: status and pause are in the sidebar, Settings is in the toolbar, Restore Purchases is in Settings, and a slim bar appears only for imports or playback problems.
+  - Cards glow in their own colours on hover, show "On <display>" for running wallpapers and a heart on hover; selection is a thin light edge.
+  - Details are always a floating side panel (beside the gallery in wide windows, over it in narrow ones): preview, title, a gradient Apply button with Try and Favorite, then Display / Living / Info tabs, with Delete at the bottom. Living holds depth for this wallpaper plus the cursor trail and clock settings.
+  - Logo-gradient buttons, switches and selected sidebar item.
+- "Full release notes" and Help → Release Notes open aetherart.app/changelog.html at this version.
+- From this version on, every build handed over for testing gets its own version and build number.
+
+# 0.57 (49) — Living Scenes (batch 1: depth, cursor trail, clock)
+
+- Living Scenes for still wallpapers (Settings → Living Scenes, on by default except the clock):
+  - Depth tilt: Aether builds a depth map on the Mac (Depth Anything V2 Small, Apple's Core ML conversion, Apache-2.0, bundled at about 25 MB) and the scene tilts gently with the pointer. If the model can't load, macOS subject lifting (Vision) separates the subject from the background; if that fails too, a soft ground gradient is used. Maps are cached in ~/Library/Caches (regenerated if removed; "Clear Depth Cache" in Settings). Depth can be switched off per wallpaper in its details; the details preview tilts with the pointer.
+  - Cursor trail: a glowing ribbon with sparks follows the pointer where the wallpaper is visible (Aurora, Ember, Frost, Moonlight). Reading the pointer position needs no permission.
+  - Desktop clock (off by default): four styles (Thin, Bold Aurora, Rounded, Editorial), six positions, size, seconds and date. It follows the Mac's language and 12/24-hour setting, keeps clear of the menu bar, notch and Dock, and with depth on the main subject can overlap it.
+- Living stills render only when something changes (pointer, clock, animated layer), so a resting desktop costs almost nothing. Everything pauses with the existing pause rules and Reduce Motion. Spanned stills keep the plain image path.
+- What's New updated for 0.57. New strings in German and Arabic.
+- New Release057Tests.
+
 # 0.56 (48) — Try, undo, community and shortcuts everywhere
 
 - Import: files that are not images or videos (text, PDF, archives…) are refused with a clear "isn't a supported wallpaper file" message instead of a video-decoder error. This applies to the file picker, drag and drop, and wallpaper packs.
