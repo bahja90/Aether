@@ -40,7 +40,16 @@ def main():
         if current_parts <= previous_parts:
             parser.error('A new app update must increase the marketing version, not only the build number')
     if args.check:
-        print(f'Release metadata consistent: {version} ({builds[0]})')
+        # The README and changelog must describe the version being built, so GitHub never shows an old release.
+        label = f'{version} ({builds[0]})'
+        readme = (ROOT / 'README.md').read_text()
+        current = re.search(r'## Current version\s+\*\*([^*]+)\*\*', readme)
+        if not current or current.group(1).strip() != label:
+            parser.error(f'README.md "Current version" must say **{label}**')
+        changelog = (ROOT / 'CHANGELOG.md').read_text().lstrip()
+        if not changelog.startswith(f'# {label}'):
+            parser.error(f'CHANGELOG.md must start with a "# {label}" entry')
+        print(f'Release metadata consistent: {label}; README and changelog match')
         return
     parts = version.split('.')
     parts[-1] = str(int(parts[-1]) + 1)

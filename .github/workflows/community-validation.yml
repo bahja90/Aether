@@ -1,7 +1,7 @@
 name: Validate next app update
 # macOS minutes are billed at ~10x on the free plan, so pull-request pushes only
 # run the Mac checks when the newest commit message contains "[run checks]".
-# A tiny Linux job makes that decision; manual runs always go ahead.
+# A tiny Linux job checks the release metadata and makes that decision; manual runs always go ahead.
 on: [pull_request, workflow_dispatch]
 concurrency:
   group: next-update-${{ github.ref }}
@@ -14,6 +14,9 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
     steps:
+      # Cheap Linux check on every push: versions, README and changelog must agree.
+      - uses: actions/checkout@v4
+      - run: python3 Packaging/release-version.py --check
       - id: decide
         env:
           GH_TOKEN: ${{ github.token }}

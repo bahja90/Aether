@@ -8,63 +8,57 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.56 (48)**: open `AetherEngine.xcodeproj` from a ZIP of `main` (https://github.com/bahja90/Aether/archive/refs/heads/main.zip), then Product → Archive → Distribute → App Store Connect. 0.54 (46) was submitted to App Store review; all 0.55 changes are included in 0.56.
+**0.61 (54)**, built 3 December 2026. It passed the macOS check (run 47128959879: 165 tests, App Store compile including the widget, launch smoke test and layout screenshots).
 
-See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONING.md](VERSIONING.md) for version/build rules.
+- **Download for Xcode:** until 0.61 is merged into `main`, use the release branch: https://github.com/bahja90/Aether/archive/refs/heads/feature/0.57.zip (draft PR #30). Each hand-over also gives a pinned ZIP link for the exact commit.
+- **Archive:** open `AetherEngine.xcodeproj`, choose your team in Signing & Capabilities for both targets (Aether Engine and AetherWidgets), then Product → Archive → Distribute → App Store Connect.
+- **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
-## What's new in 0.56
+See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
 
-- **Try before you apply:** "Try for 15 Seconds" with Keep/Revert, plus Undo for any wallpaper change (⌥⌘Z).
-- **Pause for a while:** 1 hour, until tomorrow, or until next login.
-- **System-wide shortcuts** for Next, Previous and Pause (customizable in Settings → Shortcuts).
-- **Community:** artist wallpapers, author pages, and Submit Your Art.
-- **Downloads:** Download All, a Downloads panel, downloads that resume where they stopped, and support for files up to 2 GB.
-- **Storage clean-up**, optional notifications, What's New, and a clear message for files that aren't images or videos.
+## What's new in 0.61
 
-## What's new in 0.55
+- **Scenes:** share a picture or video together with its effects and clock as one `.aetherscene` file (Studio → Share as a Scene). Scenes contain only media and settings, never code, and every file is checked before use. Discover has a Scenes collection.
+- **Effects:** seven new effects (Water Ripple, Heat Shimmer, Gentle Sway, Lightning, Colour Pulse, Soft Bloom, Vignette). Effects, the cursor trail and the pointer light also work over videos, and draw at 30 fps on battery.
+- **Clock:** colours and gradients, an optional greeting, saved designs and a position for each display.
+- **Changing wallpapers:** Fade, Slow Dissolve and Slide transitions; a display pauses while a window covers it; screen saver mode after a chosen idle time.
+- **Time of day and Focus:** dawn and dusk wallpapers, and a wallpaper for each Focus.
+- **Browsing:** featured carousel and collections, colour search, recent searches, keyboard navigation, select several wallpapers, drag a card onto a display, Quick Look with Space.
+- **Library:** duplicate detection, backup and restore, optional iCloud sync, and a Now Showing widget with Next and Pause.
+- **Help:** Help → Report a Problem with optional anonymised diagnostics.
+- **Languages:** French, Spanish, Turkish and Japanese, alongside English, German and Arabic.
 
-- Next/Previous wallpaper, Apple Shortcuts, Span Across Displays, new displays mirroring the main one, a two-display fix, signed updates and anonymous diagnostics.
+## Earlier versions
 
-## What's new in 0.54
+- **0.60 (53):** snow, rain, floating dust, fireflies and light rays; light that follows the pointer; shuffle that skips the last 10; Downloaded filter; menu-bar Favorites; fix for the white background band.
+- **0.59 (52) and 0.58 (51):** the Aurora redesign and fixes from testing.
+- **0.57 (49):** depth tilt for every still, the cursor trail and the desktop clock.
+- **0.56 (48):** try a wallpaper for 15 seconds, undo, pause for a while, system-wide shortcuts, Community and Submit Your Art, resumable downloads.
 
-- Dark mode fixed: an opaque background under the wallpaper tint keeps text readable.
-- Redesigned gallery (Featured catalog artwork, cleaner headers, hover and selection states), one-row footer and three-step onboarding.
-- Display-arrangement map in wallpaper details and Apply to All Displays.
-- Interface available in English, German and Arabic.
-- New shortcuts: ⌘R refresh, ⌘L favorite, ⇧⌘W close details, ⌘↩ apply, ⇧⌘↩ apply to all.
-- Faster launch-time library recovery, warning-free sources and a memory check in CI.
-
-## What's new in 0.53
-
-- Removes the isolated centre toolbar icon and duplicate top Settings button. Settings stays in the footer and the macOS app menu.
-- The sort arrows open Newest First, Name, Resolution and Rating directly, with a checkmark on the selected order.
-- New and existing playlists use a number field plus Minutes, Hours or Days. Enter whole numbers from one minute to 365 days; invalid drafts keep the previous valid interval, and Create stays disabled while its interval is invalid.
-- Existing saved playlists retain their minute-based durations. Whole hours/days display in the appropriate unit.
-- Changing Shuffle no longer resets an active playlist's countdown. Interval arithmetic is bounded to prevent overflow from extreme saved values.
-- Decodable library files with duplicate/colliding IDs are backed up before recovery instead of crashing in unique-key dictionaries.
-- Download builds include both the compiled app and matching Xcode project/source ZIP.
-- Preserves 0.52 responsive cards, compact captions, Rating sort and Apply beneath Author.
+Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Current features
 
-- Published remote catalog with categories, collections, tags, authors, New Arrivals, favorites, search and wallpaper history.
-- Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is retained for offline use.
-- Catalog metadata is publisher-managed. Personal imports keep editable titles, categories and up to five tags.
-- Local image/video imports and file drops. Originals are preserved and imported copies are managed in Aether's local library.
-- Wallpaper Studio for media inspection, loop trimming, poster export, display previews and Apply controls.
-- Native AVFoundation video playback with looping and playback speeds from 0.5× to 2×.
-- Per-display assignments, Fill/Fit presentation, crop positioning, portrait-aware variants and display classification.
-- Battery, Low Power Mode, full-screen and manual playback pausing.
-- Playlists, shuffle, numeric Minutes/Hours/Days rotation intervals, schedules and local-time day/night profiles.
-- Menu-bar controls, Dock reopening, launch at login, saved settings and restored assignments.
-- System-following, Light and Dark appearance, optional wallpaper-derived interface colors and reduced-motion support.
-- Aggregate five-star ratings on catalog cards, rating submission and private reports. Personal imports have no community controls.
-- StoreKit Support This Art one-time purchase, visible Restore Purchases and watermark removal for catalog wallpapers.
-- Optional usage sharing, off by default, and deletion of community participation data.
-- Local diagnostics, storage management, recoverable Trash deletion and bounded preview caching.
-- Experimental Metal atmosphere layers for static artwork, with optional microphone-loudness reactivity. Audio is not recorded or uploaded; input requires explicit opt-in.
+- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, authors, favorites, search by name or colour, and wallpaper history.
+- Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
+- Local image and video imports and file drops, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
+- Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene.
+- Living Scenes: depth tilt for stills, 14 Metal effects (particles, light and picture effects), the cursor trail, light that follows the pointer and a desktop clock with styles, colours, greeting, presets and a position per display. Effects work over still and video wallpapers.
+- Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
+- Per-display assignments, Fill/Fit, crop positioning, Span Across Displays, Apply to All Displays and a display-arrangement map.
+- Transitions between wallpapers; pausing on battery, Low Power Mode, full-screen use, when a window covers the desktop, or for a chosen time.
+- Screen saver mode inside the app.
+- Playlists, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers and a Focus filter.
+- Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
+- Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.
+- System, Light and Dark appearance, optional wallpaper-derived interface colours and Reduce Motion support.
+- English, German, Arabic, French, Spanish, Turkish and Japanese.
+- Five-star ratings, private reports, Community artists and Submit Your Art. Personal imports have no community controls.
+- StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for catalog wallpapers.
+- Optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
+- Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
 
-The scene editor provides procedural atmosphere layers; it does not generate depth maps. Playback uses original video frames rather than frame interpolation.
+Playback uses original video frames rather than frame interpolation.
 
 ## Video compatibility
 
@@ -92,7 +86,7 @@ Settings are available through Aether → Settings (⌘,). Closing the main wind
 
 ## Validation and release status
 
-0.52 validation generated 80 responsive Light/Dark captures plus eight focused toolbar and inspector captures. Narrow/wide gallery and sheet/inline inspector screenshots were reviewed, including a long title with Apply visible beneath Author. Runner captures use isolated fixture media and do not certify every physical display, scaling mode or playback format.
+0.61 (54) passed one macOS check on 3 December 2026 (Actions run 47128959879): 165 Swift tests, the App Store compile with the widget extension, the launch smoke test and the 80 light and dark layout captures. Captures use isolated fixture media and do not certify every physical display, scaling mode or playback format.
 
 The minimum main window is 820 × 560 macOS points. Gallery columns adapt to width; details use a sheet when an inline inspector would squeeze the browser.
 
