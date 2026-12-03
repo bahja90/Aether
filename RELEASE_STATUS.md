@@ -4,7 +4,7 @@
 
 Updated 4 December 2026:
 
-- **0.61 (54)** passed its macOS check on 3 December 2026 (Actions run 47128959879, commit 80b40981fb12472b23aa775f0fb3bb21ce8bd011): 165 tests, App Store compile including the AetherWidgets extension, launch smoke test and layout captures. It is on branch `feature/0.57` (draft PR #30), not yet merged into `main`.
+- **0.61 (54)** passed its macOS check on 3 December 2026 (Actions run 47128959879, commit 80b40981fb12472b23aa775f0fb3bb21ce8bd011): 165 tests, App Store compile including the AetherWidgets extension, launch smoke test and layout captures. Merged into `main` on 4 December 2026 (PR #30, owner's go-ahead).
 - The owner built and ran it in Xcode on 3 December 2026 after choosing the same team for the widget target as for the app. 0.62 will store the team ID in the project so this step is no longer needed.
 - Upload to App Store Connect and TestFlight: not yet recorded here (UNVERIFIED).
 

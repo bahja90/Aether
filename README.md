@@ -10,7 +10,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 **0.61 (54)**, built 3 December 2026. It passed the macOS check (run 47128959879: 165 tests, App Store compile including the widget, launch smoke test and layout screenshots).
 
-- **Download for Xcode:** until 0.61 is merged into `main`, use the release branch: https://github.com/bahja90/Aether/archive/refs/heads/feature/0.57.zip (draft PR #30). Each hand-over also gives a pinned ZIP link for the exact commit.
+- **Download for Xcode:** https://github.com/bahja90/Aether/archive/refs/heads/main.zip (merged into `main` on 4 December 2026, PR #30). Each hand-over also gives a pinned ZIP link for the exact commit.
 - **Archive:** open `AetherEngine.xcodeproj`, choose your team in Signing & Capabilities for both targets (Aether Engine and AetherWidgets), then Product → Archive → Distribute → App Store Connect.
 - **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
