@@ -151,6 +151,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private var needsFrame = true
     private var depthBlend: Float = 0
     private var lastDrawableSize = CGSize.zero
+    private var pointerUV = SIMD2<Float>(0.5, 0.5)
+    private var pointerLightOn = false
 
     init(device: MTLDevice, url: URL, effect: SceneEffect, mode: WallpaperScalingMode) throws {
         guard let queue = device.makeCommandQueue() else { throw SceneFailure.unavailable }
@@ -348,6 +350,18 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         }
         if paused { tilt = TiltFollower() }
         if refreshClock(size: boundsSize, drawableSize: drawableSize, insets: insets) { wantsFrame = true }
+        // Pointer light: a soft spotlight that follows the pointer over the desktop.
+        let lightWanted = isDesktop && living.pointerLight && !reduceMotion && !paused
+        if let pointer, lightWanted, boundsSize.width > 0, boundsSize.height > 0,
+           pointer.x >= 0, pointer.y >= 0, pointer.x <= boundsSize.width, pointer.y <= boundsSize.height {
+            let uv = SIMD2(Float(pointer.x / boundsSize.width), Float(1 - pointer.y / boundsSize.height))
+            if !pointerLightOn || simd_distance(uv, pointerUV) > 0.0005 { wantsFrame = true }
+            pointerUV = uv
+            pointerLightOn = true
+        } else if pointerLightOn {
+            pointerLightOn = false
+            wantsFrame = true
+        }
         guard wantsFrame else { return }
 
         guard let drawable = view.currentDrawable,
@@ -368,6 +382,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         uniforms.append(SIMD4(tilt.current.x, tilt.current.y, depthTexture == nil ? 0 : strength, depthTexture == nil ? 0 : 1))
         uniforms.append(SIMD4(Float(clockRect.minX), Float(clockRect.minY), Float(clockRect.width), Float(clockRect.height)))
         uniforms.append(SIMD4(clockTexture == nil ? 0 : 1, 0.62, living.clock.behindSubject ? 1 : 0, 0.5))
+        uniforms.append(SIMD4(pointerUV.x, pointerUV.y, pointerLightOn ? 1 : 0, 0))
         encoder.setRenderPipelineState(pipeline)
         uniforms.withUnsafeMutableBytes { bytes in
             if let address = bytes.baseAddress {
@@ -462,10 +477,53 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             float2 cell=floor(q); float2 f=fract(q)-0.5;
             float spark=smoothstep(0.12,0.0,length(f))*step(0.975,hash(cell));
             color+=float3(1.0,0.28,0.04)*spark*0.65*strengthL;
-          } else {
+          } else if(settings.x<3.5) {
             float light=(0.5+0.5*sin(lt*0.5))*0.09*strengthL;
             color+=float3(0.35,0.55,1.0)*light*(1.0-length(v.uv-0.5));
+          } else if(settings.x<4.5) {
+            for(int k=0;k<3;k++) {
+              float s=18.0+float(k)*13.0;
+              float2 q=v.uv*float2(s*aspect,s)+float2(sin(lt*0.3+float(k)*2.1)*0.6,-lt*(0.5+0.25*float(k)));
+              float2 cell=floor(q); float2 f=fract(q)-0.5;
+              float h=hash(cell+float(k)*7.0);
+              float flake=smoothstep(0.11-0.02*float(k),0.0,length(f-float2(h-0.5,0.0)*0.5))*step(0.82,h);
+              color=mix(color,float3(0.97,0.98,1.0),flake*0.75*strengthL);
+            }
+          } else if(settings.x<5.5) {
+            float2 q=v.uv*float2(70.0*aspect,7.0)+float2(v.uv.y*1.5,-lt*5.5);
+            float2 cell=floor(q); float2 f=fract(q)-0.5;
+            float h=hash(cell);
+            float streak=smoothstep(0.045,0.0,abs(f.x-(h-0.5)*0.6))*smoothstep(0.5,0.1,abs(f.y))*step(0.8,h);
+            color=color*(1.0-0.08*strengthL)+float3(0.75,0.82,0.9)*streak*0.35*strengthL;
+          } else if(settings.x<6.5) {
+            float2 q=v.uv*float2(55.0*aspect,55.0)+float2(lt*0.06,sin(lt*0.2)*0.4+lt*0.03);
+            float2 cell=floor(q); float2 f=fract(q)-0.5;
+            float h=hash(cell);
+            float tw=0.5+0.5*sin(lt*1.5+h*40.0);
+            float mote=smoothstep(0.07,0.0,length(f))*step(0.93,h)*tw;
+            color+=float3(1.0,0.93,0.8)*mote*0.45*strengthL;
+          } else if(settings.x<7.5) {
+            float2 q=v.uv*float2(7.0*aspect,7.0);
+            float2 cell=floor(q); float2 f=fract(q);
+            float h=hash(cell);
+            float2 pos=0.5+0.32*float2(sin(lt*0.6+h*20.0),cos(lt*0.45+h*13.0));
+            float d=length((f-pos)*float2(1.0,1.0));
+            float pulse=0.5+0.5*sin(lt*2.0+h*30.0);
+            float fly=exp(-d*d*260.0)*step(0.6,h)*pulse;
+            color+=float3(0.85,1.0,0.45)*fly*1.1*strengthL;
+          } else {
+            float2 o=v.uv-float2(-0.1,-0.2);
+            float ang=atan2(o.y,o.x);
+            float r=noise(float2(ang*18.0,lt*0.08))*noise(float2(ang*7.0+3.0,lt*0.05));
+            float fall=clamp(1.0-length(o)*0.75,0.0,1.0);
+            color+=float3(1.0,0.9,0.7)*pow(r,2.0)*fall*0.35*strengthL;
           }
+        }
+        // Pointer light: u[10] = pointer (unit, top-left origin), enabled.
+        if(u[10].z>0.5) {
+            float2 d=(v.uv-u[10].xy)*float2(aspect,1.0);
+            float l=exp(-dot(d,d)*14.0);
+            color=color*(1.0+0.22*l)+float3(1.0,0.93,0.82)*l*0.08;
         }
         // Clock: u[8] = rect (unit, top-left origin), u[9] = enabled, clock depth, behind subject, focus.
         float4 rect=u[8];

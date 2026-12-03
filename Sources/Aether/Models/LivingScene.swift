@@ -8,10 +8,12 @@ struct LivingSceneSettings: Codable, Equatable, Sendable {
     var depthStrength: Float = 0.5
     var trailEnabled = true
     var trailStyle: TrailStyle = .aurora
+    /// A soft spotlight that follows the pointer over the desktop.
+    var pointerLight = false
     var clock = ClockSettings()
 
     /// Something on the desktop needs the scene renderer for a still image.
-    var needsRenderer: Bool { depthEnabled || trailEnabled || clock.isEnabled }
+    var needsRenderer: Bool { depthEnabled || trailEnabled || clock.isEnabled || pointerLight }
 
     /// Depth uses one tuned strength. Stronger settings stretched edges, so the slider was removed
     /// (0.57 testing); `depthStrength` stays in storage only for compatibility.
@@ -51,6 +53,7 @@ struct LivingSceneSettings: Codable, Equatable, Sendable {
         depthStrength = (try? c.decode(Float.self, forKey: .depthStrength)) ?? fallback.depthStrength
         trailEnabled = (try? c.decode(Bool.self, forKey: .trailEnabled)) ?? fallback.trailEnabled
         trailStyle = (try? c.decode(TrailStyle.self, forKey: .trailStyle)) ?? fallback.trailStyle
+        pointerLight = (try? c.decode(Bool.self, forKey: .pointerLight)) ?? fallback.pointerLight
         clock = (try? c.decode(ClockSettings.self, forKey: .clock)) ?? fallback.clock
     }
 }

@@ -2,10 +2,16 @@ import Foundation
 
 enum SceneLayerKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case fog = "Fog", embers = "Embers", glow = "Breathing Light"
+    case snow = "Snow", rain = "Rain", dust = "Floating Dust", fireflies = "Fireflies", rays = "Light Rays"
     // Retain the old raw value for migration, but never offer it in the editor.
-    static var allCases: [Self] { [.fog, .embers] }
+    static var allCases: [Self] { [.fog, .embers, .snow, .rain, .dust, .fireflies, .rays] }
     var id: Self { self }
-    var shaderIndex: Float { switch self { case .fog: 1; case .embers: 2; case .glow: 3 } }
+    var shaderIndex: Float {
+        switch self {
+        case .fog: 1; case .embers: 2; case .glow: 3; case .snow: 4; case .rain: 5
+        case .dust: 6; case .fireflies: 7; case .rays: 8
+        }
+    }
 }
 
 struct SceneLayer: Codable, Hashable, Identifiable, Sendable {

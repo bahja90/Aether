@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.58"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.60"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -59,6 +59,8 @@ enum WhatsNew {
     static let highlights: [Item] = [
         Item(symbol: "paintpalette", title: String(localized: "A new look"),
              detail: String(localized: "The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and effects are one click away.")),
+        Item(symbol: "snowflake", title: String(localized: "Snow, rain, fireflies and more"),
+             detail: String(localized: "Add snow, rain, floating dust, fireflies or light rays to any still wallpaper in its Effects tab, and turn on a soft light that follows your pointer.")),
         Item(symbol: "cube.transparent", title: String(localized: "3D depth"),
              detail: String(localized: "Still wallpapers now have depth. Aether works out what is near and far on your Mac, and the scene tilts gently as you move the pointer.")),
         Item(symbol: "sparkles", title: String(localized: "A glowing cursor trail"),

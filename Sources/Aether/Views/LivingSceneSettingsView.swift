@@ -31,7 +31,8 @@ struct LivingSceneSettingsView: View {
                     ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
                 }
                 .disabled(!engine.livingScene.trailEnabled)
-                Text("The trail appears only where the wallpaper is visible, never on top of your windows.")
+                Toggle("Soft light that follows the pointer", isOn: binding(\.pointerLight))
+                Text("The trail and light appear only where the wallpaper is visible, never on top of your windows.")
                     .font(.caption).foregroundStyle(.secondary)
             } header: { Text("Cursor") }
 

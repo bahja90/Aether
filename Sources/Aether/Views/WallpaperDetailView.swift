@@ -291,6 +291,8 @@ struct WallpaperDetailView: View {
                     ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
                 }
             }
+            Toggle(isOn: living(\.pointerLight)) { Text("Light that follows the pointer") }
+                .toggleStyle(AuroraToggleStyle())
             Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
                 .toggleStyle(AuroraToggleStyle())
             if engine.livingScene.clock.isEnabled {
@@ -383,6 +385,7 @@ struct WallpaperDetailView: View {
     /// Applies with the current presentation and crop; downloads first if needed.
     private func apply(to targets: [DisplayProfile]) {
         guard !targets.isEmpty else { return }
+        ReviewPrompt.noteApply()
         if current.playableURL != nil {
             for display in targets {
                 engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)

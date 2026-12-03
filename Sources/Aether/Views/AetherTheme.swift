@@ -61,14 +61,20 @@ struct AetherBackground: View {
             let size = geometry.size
             ZStack {
                 (colorScheme == .dark ? AetherTheme.night : Color(nsColor: .windowBackgroundColor))
+                    .frame(width: size.width, height: size.height)
                 if !palette.isEmpty {
-                    RadialGradient(colors: [first.opacity(glow), .clear], center: .center,
-                                   startRadius: 0, endRadius: max(size.width, size.height) * 0.45)
-                        .offset(x: size.width * (drift ? -0.18 : -0.24), y: size.height * (drift ? -0.26 : -0.2))
+                    // Soft round lights: blurred circles fade to nothing on every side, so they
+                    // never leave a hard edge (the "white band" in 0.58/0.59).
+                    let diameter = max(size.width, size.height) * 0.6
+                    Circle().fill(first.opacity(glow))
+                        .frame(width: diameter, height: diameter)
+                        .blur(radius: diameter * 0.22)
+                        .position(x: size.width * (drift ? 0.3 : 0.24), y: size.height * (drift ? 0.22 : 0.3))
                         .animation(driftAnimation, value: drift)
-                    RadialGradient(colors: [second.opacity(glow * 0.85), .clear], center: .center,
-                                   startRadius: 0, endRadius: max(size.width, size.height) * 0.4)
-                        .offset(x: size.width * (drift ? 0.3 : 0.24), y: size.height * (drift ? 0.22 : 0.3))
+                    Circle().fill(second.opacity(glow * 0.85))
+                        .frame(width: diameter * 0.9, height: diameter * 0.9)
+                        .blur(radius: diameter * 0.22)
+                        .position(x: size.width * (drift ? 0.8 : 0.74), y: size.height * (drift ? 0.74 : 0.82))
                         .animation(driftAnimation, value: drift)
                 }
             }

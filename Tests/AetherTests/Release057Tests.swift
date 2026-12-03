@@ -202,4 +202,64 @@ final class Release057Tests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: model.appendingPathComponent("Manifest.json").path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: model.appendingPathComponent("Data/com.apple.CoreML/weights/weight.bin").path))
     }
+
+    // MARK: 0.60
+    func testShuffleSkipsRecentPicksAndTheCurrentWallpaper() {
+        let pool = (0..<12).map { index in
+            Wallpaper(title: "W\(index)", collection: "Test", category: .abstract, kind: .staticImage,
+                      palette: .init(primary: "000000", secondary: "111111", accent: "222222"), variants: [])
+        }
+        var memory = ShuffleMemory()
+        var picked: [UUID] = []
+        for _ in 0..<6 {
+            guard let next = memory.pick(from: pool, current: picked.last) else { return XCTFail("no pick") }
+            XCTAssertFalse(picked.contains(next.id), "a recent wallpaper came back too soon")
+            picked.append(next.id)
+        }
+        // A two-item playlist still alternates instead of getting stuck.
+        var small = ShuffleMemory()
+        let pair = Array(pool.prefix(2))
+        let first = small.pick(from: pair, current: nil)
+        let second = small.pick(from: pair, current: first?.id)
+        XCTAssertNotEqual(first?.id, second?.id)
+        XCTAssertNil(small.pick(from: [], current: nil))
+    }
+
+    func testReviewPromptWaitsForRealUse() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertFalse(ReviewPrompt.shouldPrompt(applies: 3, firstUse: start, now: start.addingTimeInterval(10 * 86_400), promptedVersion: nil, version: "0.60"))
+        XCTAssertFalse(ReviewPrompt.shouldPrompt(applies: 9, firstUse: start, now: start.addingTimeInterval(86_400), promptedVersion: nil, version: "0.60"))
+        XCTAssertTrue(ReviewPrompt.shouldPrompt(applies: 6, firstUse: start, now: start.addingTimeInterval(4 * 86_400), promptedVersion: "0.59", version: "0.60"))
+        XCTAssertFalse(ReviewPrompt.shouldPrompt(applies: 6, firstUse: start, now: start.addingTimeInterval(4 * 86_400), promptedVersion: "0.60", version: "0.60"))
+    }
+
+    func testLastSectionRoundTrips() {
+        let sections: [SidebarSection] = [.discover, .newContent, .community, .favorites, .downloaded, .library,
+                                          .studio, .automation, .history, .category(.anime)]
+        for section in sections {
+            XCTAssertEqual(section.storageKey.flatMap(SidebarSection.init(storageKey:)), section)
+        }
+        XCTAssertNil(SidebarSection.author("Someone").storageKey)
+        XCTAssertNil(SidebarSection(storageKey: "category:nope"))
+        XCTAssertEqual(SidebarSection.downloaded.navGroup, .discover)
+        XCTAssertTrue(SidebarSection.downloaded.isGallery)
+    }
+
+    func testAtmosphereEffectsHaveDistinctShaderSlots() {
+        let kinds = SceneLayerKind.allCases
+        XCTAssertEqual(kinds.count, 7)
+        XCTAssertEqual(Set(kinds.map(\.shaderIndex)).count, kinds.count)
+        XCTAssertFalse(kinds.contains(.glow))
+    }
+
+    func testPointerLightIsOffByDefaultAndNeedsTheRenderer() throws {
+        var settings = LivingSceneSettings()
+        XCTAssertFalse(settings.pointerLight)
+        settings.depthEnabled = false; settings.trailEnabled = false; settings.clock.isEnabled = false
+        XCTAssertFalse(settings.needsRenderer)
+        settings.pointerLight = true
+        XCTAssertTrue(settings.needsRenderer)
+        let decoded = try JSONDecoder().decode(LivingSceneSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertTrue(decoded.pointerLight)
+    }
 }

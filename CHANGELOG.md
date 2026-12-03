@@ -1,3 +1,21 @@
+# 0.60 (53) — Atmosphere effects, fixes and quality of life
+
+- Fixed: the white horizontal band across the window background. The glow lights are now soft round lights that fade out completely before any edge.
+- New atmosphere effects for still wallpapers, in the Effects tab:
+  - Snow;
+  - Rain;
+  - Floating Dust;
+  - Fireflies;
+  - Light Rays.
+  They join Fog and Embers; up to four can be combined.
+- A soft light that follows the pointer over the desktop (Effects tab and Settings → Effects, off by default).
+- Shuffle skips the last ten wallpapers it showed (or half of a small playlist), so the same ones don't come back too soon.
+- New Downloaded filter in Discover for catalog wallpapers saved on this Mac.
+- Aether reopens on the section you used last.
+- The menu-bar menu has a Favorites submenu.
+- A polite App Store rating request after real use: six applied wallpapers over at least three days, once per version. Apple decides whether it is shown.
+- Release notes page (aetherart.app/changelog.html) published with entries up to this version.
+
 # 0.59 (52) — Polish from Aurora testing
 
 - What's New and the welcome screens no longer move: the background glow only drifts in the main window, and the drift is attached to the lights alone, so it can't shift the content in front of it.

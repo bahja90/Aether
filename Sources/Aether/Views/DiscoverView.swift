@@ -35,6 +35,8 @@ struct DiscoverView: View {
                 sectionMatches = category.includes(wallpaper.category)
             case .favorites:
                 sectionMatches = wallpaper.isFavorite
+            case .downloaded:
+                sectionMatches = wallpaper.remoteAsset != nil && wallpaper.playableURL != nil
             case .library:
                 sectionMatches = wallpaper.sourceURL != nil
             case .studio:
@@ -445,7 +447,7 @@ struct SectionChips: View {
         switch section.navGroup {
         case .discover:
             return [(String(localized: "All"), .discover), (String(localized: "New"), .newContent),
-                    (String(localized: "Favorites"), .favorites)]
+                    (String(localized: "Favorites"), .favorites), (String(localized: "Downloaded"), .downloaded)]
                 + WallpaperCategory.browsingCategories.map { ($0.localizedBrowsingTitle, .category($0)) }
         case .library:
             return [(String(localized: "Imports & Downloads"), .library), (String(localized: "History"), .history),

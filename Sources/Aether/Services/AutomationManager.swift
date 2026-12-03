@@ -12,6 +12,7 @@ final class AutomationManager: ObservableObject {
     private var nextDayNightRotation: Date?
     private var lastDayNightPhase: String?
     private var scheduler: Timer?
+    private var shuffleMemory: [UUID: ShuffleMemory] = [:]
 
     func start(library: WallpaperLibrary, engine: WallpaperEngine, displayManager: DisplayManager) {
         guard scheduler == nil else { return }
@@ -272,8 +273,8 @@ final class AutomationManager: ObservableObject {
     private func nextWallpaper(in playlist: WallpaperPlaylist, available: [Wallpaper], excluding currentID: UUID?) -> Wallpaper? {
         guard !available.isEmpty else { return nil }
         if playlist.shuffles {
-            let alternatives = available.filter { $0.id != currentID }
-            return (alternatives.isEmpty ? available : alternatives).randomElement()
+            // Skips the last ten picks (or half a small playlist) so the same ones don't repeat.
+            return shuffleMemory[playlist.id, default: ShuffleMemory()].pick(from: available, current: currentID)
         }
         let index = playlistIndexes[playlist.id, default: 0] % available.count
         playlistIndexes[playlist.id] = index + 1

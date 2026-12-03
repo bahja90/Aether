@@ -11,7 +11,7 @@ struct ContentView: View {
     @EnvironmentObject private var system: SystemStateMonitor
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
-    @State private var section: SidebarSection = .discover
+    @State private var section: SidebarSection = SidebarSection(storageKey: UserDefaults.standard.string(forKey: SidebarSection.lastKey) ?? "") ?? .discover
     @State private var didRestore = false
     @State private var isDropTargeted = false
     @State private var importAfterOnboarding = false
@@ -146,6 +146,9 @@ struct ContentView: View {
                     .onChange(of: library.navigationRequest) { _, request in
                         if let request { section = request; library.navigationRequest = nil }
                     }
+                    .onChange(of: section) { _, value in
+                        if let key = value.storageKey { UserDefaults.standard.set(key, forKey: SidebarSection.lastKey) }
+                    }
             } detail: {
                 GeometryReader { geometry in
                 HStack(spacing: 0) {
@@ -225,6 +228,7 @@ enum SidebarSection: Hashable, Identifiable {
     case author(String)
     case category(WallpaperCategory)
     case favorites
+    case downloaded
     case library
     case studio
     case automation
@@ -232,10 +236,47 @@ enum SidebarSection: Hashable, Identifiable {
 
     enum NavGroup { case discover, community, library, automation }
 
+    static let lastKey = "Aether.LastSection"
+
+    /// Stable key for remembering the last section between launches (authors are not remembered).
+    var storageKey: String? {
+        switch self {
+        case .discover: "discover"
+        case .newContent: "new"
+        case .community: "community"
+        case .favorites: "favorites"
+        case .downloaded: "downloaded"
+        case .library: "library"
+        case .studio: "studio"
+        case .automation: "automation"
+        case .history: "history"
+        case .category(let category): "category:" + category.rawValue
+        case .author: nil
+        }
+    }
+
+    init?(storageKey: String) {
+        switch storageKey {
+        case "discover": self = .discover
+        case "new": self = .newContent
+        case "community": self = .community
+        case "favorites": self = .favorites
+        case "downloaded": self = .downloaded
+        case "library": self = .library
+        case "studio": self = .studio
+        case "automation": self = .automation
+        case "history": self = .history
+        default:
+            guard storageKey.hasPrefix("category:"),
+                  let category = WallpaperCategory(rawValue: String(storageKey.dropFirst("category:".count))) else { return nil }
+            self = .category(category)
+        }
+    }
+
     /// Which sidebar destination is lit for this section.
     var navGroup: NavGroup {
         switch self {
-        case .discover, .newContent, .favorites, .category: .discover
+        case .discover, .newContent, .favorites, .downloaded, .category: .discover
         case .community, .author: .community
         case .library, .history, .studio: .library
         case .automation: .automation
@@ -244,7 +285,7 @@ enum SidebarSection: Hashable, Identifiable {
 
     var isGallery: Bool {
         switch self {
-        case .discover, .newContent, .community, .author, .category, .favorites, .library: true
+        case .discover, .newContent, .community, .author, .category, .favorites, .downloaded, .library: true
         default: false
         }
     }
@@ -263,6 +304,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .author: "Every wallpaper by this artist in the Aether catalog"
         case .category: "Wallpapers from the Aether catalog in this category"
         case .favorites: "Wallpapers you have marked with a heart"
+        case .downloaded: "Catalog wallpapers saved on this Mac for offline use"
         case .library: "Your own images and videos, plus downloaded wallpapers"
         case .studio: "Check your imported images and videos, and trim video loops"
         case .automation: "Rotate wallpapers with playlists and schedules"
@@ -277,6 +319,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .author(let name): name
         case .category(let category): category.browsingTitle
         case .favorites: "Favorites"
+        case .downloaded: "Downloaded"
         case .library: "Library"
         case .studio: "Edit Imports"
         case .automation: "Automation"
@@ -291,6 +334,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .author: "person.crop.square"
         case .category(let category): category.symbol
         case .favorites: "heart"
+        case .downloaded: "arrow.down.circle"
         case .library: "square.stack"
         case .studio: "slider.horizontal.3"
         case .automation: "calendar.badge.clock"

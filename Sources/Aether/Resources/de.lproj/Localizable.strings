@@ -27,6 +27,7 @@
 "Add Favorite" = "Zu Favoriten";
 "Add Layer" = "Ebene hinzufügen";
 "Add each atmospheric effect once over your image. Saved automatically; apply the wallpaper to update the desktop." = "Füge jeden Atmosphäreneffekt einmal über deinem Bild hinzu. Wird automatisch gespeichert; wende das Hintergrundbild an, um den Schreibtisch zu aktualisieren.";
+"Add snow, rain, floating dust, fireflies or light rays to any still wallpaper in its Effects tab, and turn on a soft light that follows your pointer." = "Füge jedem Standbild im Tab „Effekte“ Schnee, Regen, schwebenden Staub, Glühwürmchen oder Lichtstrahlen hinzu, und schalte ein sanftes Licht ein, das deinem Zeiger folgt.";
 "Add to Favorites" = "Zu Favoriten hinzufügen";
 "Additional details (optional, up to 1,000 characters)" = "Weitere Details (optional, bis zu 1.000 Zeichen)";
 "Aether %@ is available" = "Aether %@ ist verfügbar";
@@ -102,6 +103,7 @@
 "Catalog downloads" = "Katalog-Downloads";
 "Catalog downloads not shown, not favourites and not used for 30 days. They can be downloaded again." = "Katalog-Downloads, die nicht angezeigt werden, keine Favoriten sind und 30 Tage nicht genutzt wurden. Sie lassen sich erneut laden.";
 "Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription." = "Katalog-Hintergrundbilder sind mit einem Aether-Engine-Wasserzeichen kostenlos. „Support This Art“ entfernt es mit einem einmaligen Kauf. Kein Abo.";
+"Catalog wallpapers saved on this Mac for offline use" = "Katalog-Hintergrundbilder, die auf diesem Mac offline verfügbar sind";
 "Categories" = "Kategorien";
 "Category" = "Kategorie";
 "Center" = "Mitte";
@@ -192,6 +194,7 @@
 "Download cancelled. %lld previously imported files were kept." = "Download abgebrochen. %lld bereits importierte Dateien wurden behalten.";
 "Download wallpaper for offline use" = "Hintergrundbild für die Offline-Nutzung laden";
 "Download whole categories, pause and resume where you stopped, and tidy storage automatically." = "Ganze Kategorien laden, pausieren und dort fortsetzen, wo du aufgehört hast, und Speicher automatisch aufräumen.";
+"Downloaded" = "Geladen";
 "Downloaded media does not match its declared size or SHA-256 checksum. Nothing from this file was imported." = "Die geladenen Medien stimmen nicht mit der angegebenen Größe oder SHA-256-Prüfsumme überein. Aus dieser Datei wurde nichts importiert.";
 "Downloaded · Apply to %@" = "Geladen · Auf %@ anwenden";
 "Downloading %lld of %lld: %@" = "Lade %lld von %lld: %@";
@@ -231,6 +234,8 @@
 "File size" = "Dateigröße";
 "Files that aren’t images or videos are now explained plainly instead of showing a video error." = "Dateien, die keine Bilder oder Videos sind, werden jetzt klar erklärt statt mit einem Videofehler.";
 "Filters" = "Filter";
+"Fireflies" = "Glühwürmchen";
+"Floating Dust" = "Schwebender Staub";
 "For all still wallpapers" = "Für alle Standbilder";
 "Format" = "Format";
 "Four clock styles that follow your language and 12/24-hour setting. With depth, a character in front can overlap the clock." = "Vier Uhrstile, die deiner Sprache und 12/24-Stunden-Einstellung folgen. Mit Tiefe kann eine Figur im Vordergrund die Uhr überlappen.";
@@ -279,6 +284,8 @@
 "Let the main subject cover the clock" = "Hauptmotiv darf die Uhr verdecken";
 "Library" = "Mediathek";
 "License: %@" = "Lizenz: %@";
+"Light Rays" = "Lichtstrahlen";
+"Light that follows the pointer" = "Licht, das dem Zeiger folgt";
 "Live App Diagnostics" = "Live-Diagnose";
 "Live on %lld displays" = "Live auf %lld Bildschirmen";
 "Live on 1 display" = "Live auf 1 Bildschirm";
@@ -432,6 +439,7 @@
 "Quality" = "Qualität";
 "Quick Guide" = "Kurzanleitung";
 "Quit Aether Engine" = "Aether Engine beenden";
+"Rain" = "Regen";
 "Rate %lld out of 5 stars" = "Mit %lld von 5 Sternen bewerten";
 "Rate this wallpaper" = "Dieses Hintergrundbild bewerten";
 "Ratings and reports are sent to Aether with a random installation identifier. No account is required." = "Bewertungen und Meldungen werden mit einer zufälligen Installationskennung an Aether gesendet. Kein Konto erforderlich.";
@@ -532,6 +540,9 @@
 "Single wallpaper" = "Einzelnes Hintergrundbild";
 "Size" = "Größe";
 "Skip" = "Überspringen";
+"Snow" = "Schnee";
+"Snow, rain, fireflies and more" = "Schnee, Regen, Glühwürmchen und mehr";
+"Soft light that follows the pointer" = "Sanftes Licht, das dem Zeiger folgt";
 "Some Files Could Not Be Removed" = "Einige Dateien konnten nicht entfernt werden";
 "Sort by" = "Sortieren nach";
 "Sort by %@" = "Sortieren nach %@";
@@ -585,6 +596,7 @@
 "The protected download is deleted. You can download it again from the library." = "Der geschützte Download wird gelöscht. Du kannst ihn erneut aus der Mediathek laden.";
 "The selected display is no longer connected" = "Der gewählte Bildschirm ist nicht mehr angeschlossen";
 "The setting could not be changed." = "Die Einstellung konnte nicht geändert werden.";
+"The trail and light appear only where the wallpaper is visible, never on top of your windows." = "Spur und Licht erscheinen nur dort, wo das Hintergrundbild sichtbar ist, nie über deinen Fenstern.";
 "The trail appears only where the wallpaper is visible, never on top of your windows." = "Die Spur erscheint nur dort, wo das Hintergrundbild sichtbar ist, nie über deinen Fenstern.";
 "The update information is not signed by Aether and was ignored." = "Die Update-Informationen sind nicht von Aether signiert und wurden ignoriert.";
 "The update server returned an invalid response." = "Der Update-Server hat eine ungültige Antwort gesendet.";

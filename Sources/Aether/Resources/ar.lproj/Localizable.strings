@@ -27,6 +27,7 @@
 "Add Favorite" = "إضافة إلى المفضلة";
 "Add Layer" = "إضافة طبقة";
 "Add each atmospheric effect once over your image. Saved automatically; apply the wallpaper to update the desktop." = "أضف كل تأثير جوّي مرة واحدة فوق صورتك. يُحفظ تلقائيًا؛ طبّق الخلفية لتحديث سطح المكتب.";
+"Add snow, rain, floating dust, fireflies or light rays to any still wallpaper in its Effects tab, and turn on a soft light that follows your pointer." = "أضف الثلج أو المطر أو الغبار العائم أو اليراعات أو أشعة الضوء إلى أي خلفية ثابتة من تبويب التأثيرات، وشغّل ضوءًا ناعمًا يتبع مؤشرك.";
 "Add to Favorites" = "إضافة إلى المفضلة";
 "Additional details (optional, up to 1,000 characters)" = "تفاصيل إضافية (اختياري، حتى 1000 حرف)";
 "Aether %@ is available" = "يتوفر Aether %@";
@@ -102,6 +103,7 @@
 "Catalog downloads" = "تنزيلات الكتالوج";
 "Catalog downloads not shown, not favourites and not used for 30 days. They can be downloaded again." = "تنزيلات كتالوج غير معروضة وليست مفضلة ولم تُستخدم منذ 30 يومًا. يمكن تنزيلها مجددًا.";
 "Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription." = "خلفيات الكتالوج مجانية مع علامة Aether Engine المائية. يزيلها خيار «ادعم هذا الفن» بعملية شراء لمرة واحدة. بلا اشتراك.";
+"Catalog wallpapers saved on this Mac for offline use" = "خلفيات الكتالوج المحفوظة على هذا الماك للاستخدام دون اتصال";
 "Categories" = "الفئات";
 "Category" = "الفئة";
 "Center" = "الوسط";
@@ -192,6 +194,7 @@
 "Download cancelled. %lld previously imported files were kept." = "تم إلغاء التنزيل. تم الاحتفاظ بـ %lld ملفات مستوردة سابقًا.";
 "Download wallpaper for offline use" = "تنزيل الخلفية للاستخدام دون اتصال";
 "Download whole categories, pause and resume where you stopped, and tidy storage automatically." = "نزّل فئات كاملة، وأوقف واستأنف من حيث توقفت، ونظّم التخزين تلقائيًا.";
+"Downloaded" = "المنزَّلة";
 "Downloaded media does not match its declared size or SHA-256 checksum. Nothing from this file was imported." = "لا تطابق الوسائط المنزّلة الحجم المعلن أو المجموع الاختباري SHA-256. لم يُستورد أي شيء من هذا الملف.";
 "Downloaded · Apply to %@" = "تم التنزيل · تطبيق على %@";
 "Downloading %lld of %lld: %@" = "جارٍ تنزيل %lld من %lld: %@";
@@ -231,6 +234,8 @@
 "File size" = "حجم الملف";
 "Files that aren’t images or videos are now explained plainly instead of showing a video error." = "الملفات التي ليست صورًا أو فيديو تُشرح الآن بوضوح بدلًا من عرض خطأ فيديو.";
 "Filters" = "عوامل التصفية";
+"Fireflies" = "يراعات";
+"Floating Dust" = "غبار عائم";
 "For all still wallpapers" = "لجميع الخلفيات الثابتة";
 "Format" = "الصيغة";
 "Four clock styles that follow your language and 12/24-hour setting. With depth, a character in front can overlap the clock." = "أربعة أنماط للساعة تتبع لغتك وإعداد 12/24 ساعة. مع العمق، يمكن لشخصية في المقدمة أن تتداخل مع الساعة.";
@@ -279,6 +284,8 @@
 "Let the main subject cover the clock" = "السماح للعنصر الرئيسي بتغطية الساعة";
 "Library" = "المكتبة";
 "License: %@" = "الترخيص: %@";
+"Light Rays" = "أشعة ضوء";
+"Light that follows the pointer" = "ضوء يتبع المؤشر";
 "Live App Diagnostics" = "تشخيص التطبيق المباشر";
 "Live on %lld displays" = "يعمل على %lld شاشات";
 "Live on 1 display" = "يعمل على شاشة واحدة";
@@ -432,6 +439,7 @@
 "Quality" = "الجودة";
 "Quick Guide" = "دليل سريع";
 "Quit Aether Engine" = "إنهاء Aether Engine";
+"Rain" = "مطر";
 "Rate %lld out of 5 stars" = "التقييم بـ %lld من 5 نجوم";
 "Rate this wallpaper" = "قيّم هذه الخلفية";
 "Ratings and reports are sent to Aether with a random installation identifier. No account is required." = "تُرسل التقييمات والبلاغات إلى Aether مع معرّف تثبيت عشوائي. لا حاجة إلى حساب.";
@@ -532,6 +540,9 @@
 "Single wallpaper" = "خلفية واحدة";
 "Size" = "الحجم";
 "Skip" = "تخطٍّ";
+"Snow" = "ثلج";
+"Snow, rain, fireflies and more" = "ثلج ومطر ويراعات والمزيد";
+"Soft light that follows the pointer" = "ضوء ناعم يتبع المؤشر";
 "Some Files Could Not Be Removed" = "تعذّرت إزالة بعض الملفات";
 "Sort by" = "الترتيب حسب";
 "Sort by %@" = "الترتيب حسب %@";
@@ -585,6 +596,7 @@
 "The protected download is deleted. You can download it again from the library." = "يُحذف التنزيل المحمي. يمكنك تنزيله مرة أخرى من المكتبة.";
 "The selected display is no longer connected" = "الشاشة المحددة لم تعد متصلة";
 "The setting could not be changed." = "تعذّر تغيير الإعداد.";
+"The trail and light appear only where the wallpaper is visible, never on top of your windows." = "يظهر الأثر والضوء فقط حيث تكون الخلفية مرئية، وليس فوق نوافذك أبدًا.";
 "The trail appears only where the wallpaper is visible, never on top of your windows." = "يظهر الأثر فقط حيث تكون الخلفية مرئية، وليس فوق نوافذك أبدًا.";
 "The update information is not signed by Aether and was ignored." = "معلومات التحديث غير موقّعة من Aether وتم تجاهلها.";
 "The update server returned an invalid response." = "أعاد خادم التحديث استجابة غير صالحة.";
