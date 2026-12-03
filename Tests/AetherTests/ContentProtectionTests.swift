@@ -61,7 +61,7 @@ final class ContentProtectionTests: XCTestCase {
         let layers = [SceneLayer(kind: .glow), SceneLayer(kind: .embers),
                       SceneLayer(kind: .embers), SceneLayer(kind: .fog)]
         XCTAssertEqual(SceneLayer.normalized(layers).map(\.kind), [.embers, .fog])
-        XCTAssertEqual(SceneLayerKind.allCases, [.fog, .embers])
+        XCTAssertEqual(SceneLayerKind.allCases, [.fog, .embers, .snow, .rain, .dust, .fireflies, .rays])
         XCTAssertEqual(Wallpaper.safePlaybackRate(0.25), 0.5)
         XCTAssertEqual(Wallpaper.safePlaybackRate(20), 2)
     }
