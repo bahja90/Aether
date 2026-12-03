@@ -247,7 +247,7 @@ final class Release057Tests: XCTestCase {
 
     func testAtmosphereEffectsHaveDistinctShaderSlots() {
         let kinds = SceneLayerKind.allCases
-        XCTAssertEqual(kinds.count, 7)
+        XCTAssertEqual(kinds.count, 14)
         XCTAssertEqual(Set(kinds.map(\.shaderIndex)).count, kinds.count)
         XCTAssertFalse(kinds.contains(.glow))
     }
