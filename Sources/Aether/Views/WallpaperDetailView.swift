@@ -322,7 +322,7 @@ struct WallpaperDetailView: View {
             get: { ownClock != nil },
             set: { on in
                 if on {
-                    var start = current.clockDesign ?? engine.livingScene.clock
+                    var start = current.authorClock ?? engine.livingScene.clock
                     start.isEnabled = true
                     engine.setWallpaperClock(start, for: current.id)
                 } else {
@@ -342,7 +342,7 @@ struct WallpaperDetailView: View {
             if ownClock.wrappedValue.isEnabled {
                 ClockDesignControls(clock: ownClock, showsBehindSubject: current.kind == .staticImage)
             }
-        } else if current.clockDesign != nil {
+        } else if current.authorClock != nil {
             Label("Uses the artist’s clock design", systemImage: "paintbrush.pointed")
                 .font(.caption).foregroundStyle(.secondary)
         } else {

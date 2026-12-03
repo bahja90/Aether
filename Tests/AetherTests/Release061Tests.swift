@@ -324,4 +324,25 @@ final class Release061Tests: XCTestCase {
             }
         }
     }
+
+    func testCatalogScenesSkipUnknownEffectsInsteadOfBreakingTheCatalog() throws {
+        let json = #"""
+        {"layers":[{"id":"6C1F6D0E-8E38-4B8B-9F59-3F1C2B3C4D5E","kind":"Snow","isEnabled":true,"intensity":0.5,"speed":1,"reactsToAudio":false},
+                   {"id":"7C1F6D0E-8E38-4B8B-9F59-3F1C2B3C4D5E","kind":"Future Effect","isEnabled":true,"intensity":0.5,"speed":1,"reactsToAudio":false}],
+         "clock":{"isEnabled":true,"style":"Editorial","color":"Gold"}}
+        """#
+        let scene = try JSONDecoder().decode(CatalogScene.self, from: Data(json.utf8))
+        XCTAssertEqual(scene.layers.map(\.kind), [.snow])
+        XCTAssertEqual(scene.clock?.style, .serif)
+        XCTAssertEqual(scene.clock?.color, .gold)
+        var item = Wallpaper.samples[1]
+        XCTAssertFalse(item.isScene)
+        item.scene = scene
+        XCTAssertTrue(item.isScene)
+        XCTAssertEqual(item.effectiveSceneLayers.map(\.kind), [.snow])
+        XCTAssertEqual(item.authorClock?.style, .serif)
+        let roundTrip = try JSONDecoder().decode(Wallpaper.self, from: JSONEncoder().encode(item))
+        XCTAssertEqual(roundTrip.scene, scene)
+    }
 }
+

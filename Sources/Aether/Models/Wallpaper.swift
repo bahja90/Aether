@@ -233,6 +233,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
     var effectiveSceneLayers: [SceneLayer] {
         if let sceneLayers { return SceneLayer.normalized(sceneLayers) }
+        if let layers = scene?.layers, !layers.isEmpty { return SceneLayer.normalized(layers) }
         switch sceneEffect ?? .none {
         case .none: return []
         case .fog: return [SceneLayer(id: id, kind: .fog, intensity: 1)]
@@ -285,6 +286,35 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         let missing = max(0, display.pixelWidth - variant.pixelWidth) + max(0, display.pixelHeight - variant.pixelHeight)
         let excess = max(0, variant.pixelWidth - display.pixelWidth) + max(0, variant.pixelHeight - display.pixelHeight)
         return ratioPenalty + Double(missing * 20 + excess)
+    }
+}
+
+/// Scene settings carried by a catalog entry.
+struct CatalogScene: Codable, Hashable, Sendable {
+    var layers: [SceneLayer] = []
+    var clock: ClockSettings?
+
+    init(layers: [SceneLayer] = [], clock: ClockSettings? = nil) {
+        self.layers = layers
+        self.clock = clock
+    }
+
+    private struct Skip: Decodable { init(from decoder: Decoder) throws {} }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        var result: [SceneLayer] = []
+        if var list = try? container.nestedUnkeyedContainer(forKey: .layers) {
+            while !list.isAtEnd {
+                if let layer = try? list.decode(SceneLayer.self) {
+                    result.append(layer)
+                } else if (try? list.decode(Skip.self)) == nil {
+                    break
+                }
+            }
+        }
+        layers = Array(result.prefix(SceneLayer.limit))
+        clock = try? container.decode(ClockSettings.self, forKey: .clock)
     }
 }
 

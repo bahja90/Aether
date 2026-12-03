@@ -25,24 +25,29 @@ enum ProblemReporter {
     /// A plain-text summary. Wallpapers and displays appear only as counts and kinds.
     static func diagnostics(engine: WallpaperEngine, displays: DisplayManager, library: WallpaperLibrary) async -> String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
-        var lines = [
-            "Aether Engine \(appVersion())",
-            "macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) on \(macModel())",
-            "Language: \(Locale.preferredLanguages.first ?? "unknown")",
-            "Displays: \(displays.displays.count) — " + displays.displays.map { "\($0.pixelWidth)×\($0.pixelHeight)" }.joined(separator: ", "),
-            "Running: \(engine.assignments.count) display(s); " + engine.assignments.values.map { assignment in
-                let kind = library.wallpaper(id: assignment.wallpaperID)?.kind == .animated ? "video" : "still"
-                return "\(kind) \(assignment.scalingMode.rawValue)"
-            }.joined(separator: ", "),
-            "Status: \(engine.status)",
-            "Paused: manual=\(engine.isManuallyPaused) reason=\(engine.suspensionReason ?? "none") covered=\(engine.coveredScreens.count)",
-            "Playback quality: \(engine.performanceMode.rawValue)",
-            "Effects: depth=\(engine.livingScene.depthEnabled) trail=\(engine.livingScene.trailEnabled) light=\(engine.livingScene.pointerLight) clock=\(engine.livingScene.clock.isEnabled) onVideos=\(engine.livingScene.effectsOnVideos)",
-            "Library: \(library.wallpapers.filter { $0.sourceURL != nil && $0.remoteAsset == nil }.count) imports, \(library.wallpapers.filter { $0.remoteAsset != nil && $0.sourceURL != nil }.count) downloads",
-            "Problem: \(engine.playbackIssue?.message ?? "none")",
-            "",
-            "Recent events (anonymised):"
-        ]
+        let living = engine.livingScene
+        let sizes: [String] = displays.displays.map { display in "\(display.pixelWidth)×\(display.pixelHeight)" }
+        var running: [String] = []
+        for assignment in engine.assignments.values {
+            let isVideo = library.wallpaper(id: assignment.wallpaperID)?.kind == .animated
+            running.append((isVideo ? "video " : "still ") + assignment.scalingMode.rawValue)
+        }
+        let imports: Int = library.wallpapers.filter { $0.sourceURL != nil && $0.remoteAsset == nil }.count
+        let downloads: Int = library.wallpapers.filter { $0.remoteAsset != nil && $0.sourceURL != nil }.count
+        var lines: [String] = []
+        lines.append("Aether Engine \(appVersion())")
+        lines.append("macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) on \(macModel())")
+        lines.append("Language: \(Locale.preferredLanguages.first ?? "unknown")")
+        lines.append("Displays: \(displays.displays.count) — \(sizes.joined(separator: ", "))")
+        lines.append("Running: \(engine.assignments.count) display(s); \(running.joined(separator: ", "))")
+        lines.append("Status: \(engine.status)")
+        lines.append("Paused: manual=\(engine.isManuallyPaused) reason=\(engine.suspensionReason ?? "none") covered=\(engine.coveredScreens.count)")
+        lines.append("Playback quality: \(engine.performanceMode.rawValue)")
+        lines.append("Effects: depth=\(living.depthEnabled) trail=\(living.trailEnabled) light=\(living.pointerLight) clock=\(living.clock.isEnabled) onVideos=\(living.effectsOnVideos)")
+        lines.append("Library: \(imports) imports, \(downloads) downloads")
+        lines.append("Problem: \(engine.playbackIssue?.message ?? "none")")
+        lines.append("")
+        lines.append("Recent events (anonymised):")
         let log = await DiagnosticsService.shared.exportText()
         lines.append(contentsOf: log.split(separator: "\n").suffix(200).map(String.init))
         return lines.joined(separator: "\n")

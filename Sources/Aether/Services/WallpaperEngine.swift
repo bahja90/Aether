@@ -223,7 +223,7 @@ final class WallpaperEngine: ObservableObject {
     /// Living settings for one display: its wallpaper's own clock and the display's clock position.
     /// Over videos the trail, light and clock follow the "effects on videos" switch.
     func effectiveLiving(for wallpaper: Wallpaper?, displayID: String) -> LivingSceneSettings {
-        var living = livingScene.resolved(for: wallpaper?.id, displayID: displayID, authorClock: wallpaper?.clockDesign)
+        var living = livingScene.resolved(for: wallpaper?.id, displayID: displayID, authorClock: wallpaper?.authorClock)
         if wallpaper?.kind == .animated, !living.effectsOnVideos {
             living.trailEnabled = false
             living.pointerLight = false
