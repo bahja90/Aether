@@ -1,12 +1,8 @@
 name: Validate native playback
+# Manual only: "Validate next app update" already runs the same tests and build,
+# and duplicate macOS runs used up the free plan's Actions minutes.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'Sources/**'
-      - 'Tests/**'
-      - 'AetherEngine.xcodeproj/**'
-      - '.github/workflows/playback-tests.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
