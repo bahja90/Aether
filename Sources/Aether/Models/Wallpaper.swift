@@ -186,8 +186,13 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var authorURL: URL? = nil
     /// The author's clock design for this wallpaper (from a scene package). Settings only, never code.
     var clockDesign: ClockSettings? = nil
-    /// A wallpaper with built-in effects or its own clock design.
-    var isScene: Bool { effectiveSceneLayers.contains(where: \.isEnabled) || clockDesign != nil }
+    /// Effects and clock published with a catalog scene (catalog key `scene`, which older app
+    /// versions ignore). Unknown effects from newer catalogs are skipped, never fatal.
+    var scene: CatalogScene? = nil
+    /// The artist's clock: from an imported scene, or from the catalog.
+    var authorClock: ClockSettings? { clockDesign ?? scene?.clock }
+    /// A wallpaper with built-in effects or their own clock design.
+    var isScene: Bool { effectiveSceneLayers.contains(where: \.isEnabled) || authorClock != nil }
     /// Published through the artist submission flow (aetherart.app/submit).
     var isCommunity: Bool { remoteAsset != nil && collection == "Community" }
 
