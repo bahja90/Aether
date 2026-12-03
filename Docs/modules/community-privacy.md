@@ -25,3 +25,9 @@ DELETE participation disables sharing immediately; failure retains the ID for re
 If changing endpoints, coordinate backend response/status contracts, identifier authorization, rate limiting, deletion retention and privacy disclosures. No live API deletion/transaction tests exist here. Review local-import exclusions, opt-out traffic and malicious/oversized responses; see ../CONTEXT_AUDIT.md.
 
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
+
+
+## 0.61 additions
+
+- **iCloud sync** is off by default and uses the user's own iCloud key-value storage for favourites, playlists, effect settings and clock looks (ADR 0009). No Aether account.
+- **Help → Report a Problem** opens an email to contact@aetherart.app. Optional diagnostics contain versions, Mac model, display sizes, settings, counts and the anonymised event log; never titles, display names, paths or media. The user sees the text before sending.

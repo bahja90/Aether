@@ -164,7 +164,7 @@ struct DiscoverView: View {
                 Button {
                     library.multiSelection = library.multiSelection == nil ? [] : nil
                 } label: {
-                    Label(library.multiSelection == nil ? "Select" : "Done",
+                    Label(LocalizedStringKey(library.multiSelection == nil ? "Select" : "Done"),
                           systemImage: library.multiSelection == nil ? "checkmark.circle" : "checkmark.circle.fill")
                 }
                 .help("Select several wallpapers to favourite, add to a playlist or remove them together")

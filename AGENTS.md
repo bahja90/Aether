@@ -1,6 +1,6 @@
 # Aether agent entry point
 
-Aether Engine is a native Apple Silicon macOS wallpaper app for people who want static artwork, animated videos and personal media on individual displays. It uses SwiftUI/AppKit, AVFoundation, optional Metal atmosphere layers, a publisher-managed R2 catalog and StoreKit watermark removal. There are no Aether user accounts or cloud library sync in this repository.
+Aether Engine is a native Apple Silicon macOS wallpaper app for people who want static artwork, animated videos and personal media on individual displays. It uses SwiftUI/AppKit, AVFoundation, optional Metal atmosphere layers, a publisher-managed R2 catalog and StoreKit watermark removal. There are no Aether user accounts. Optional iCloud key-value sync (off by default) covers favourites, playlists and effect settings only; wallpaper files never leave the Mac. A WidgetKit extension lives in `Extensions/AetherWidgets/`.
 
 ## Repository map
 
@@ -11,6 +11,7 @@ Aether Engine is a native Apple Silicon macOS wallpaper app for people who want 
 | `Sources/Aether/Services/` | Persistence, rendering, imports, downloads, purchases and OS integration |
 | `Sources/Aether/Views/` | SwiftUI browsing, Studio, settings and controls |
 | `Sources/Aether/Resources/` | Bootstrap catalog and privacy manifest |
+| `Extensions/AetherWidgets/` | Desktop widget (Xcode target only; shares state through the app group) |
 | `Tests/AetherTests/` | XCTest model, service and native playback checks |
 | `Content/` | Publisher catalog, provenance, rights-review register and inventory tool |
 | `Packaging/` | Plists, entitlements, branding and build/distribution utilities |

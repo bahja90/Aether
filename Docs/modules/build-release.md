@@ -35,3 +35,10 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - Plist/configuration: `AetherUpdateFeedURL`, `CFBundleIdentifier`, `CFBundleShortVersionString`, `CFBundleVersion`; Xcode `PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`, `MACOSX_DEPLOYMENT_TARGET`, `DEVELOPMENT_TEAM`, `CODE_SIGN_ENTITLEMENTS`.
 
 Treat identifiers/paths as configuration, not credentials. Never include secret values in docs, shell output, fixtures or PR bodies.
+
+
+## 0.61 additions
+
+- **Widget target:** `AetherWidgets` (app extension) is embedded by the app target. Its version and build must match the app; `release-version.py --next` updates all four configurations and `--check` verifies them.
+- **Entitlements:** app group `$(TeamIdentifierPrefix)com.bahja90.aether.shared` (app and widget) and iCloud key-value storage (app). Select the team for both targets when archiving.
+- **CI minutes:** `community-validation.yml` runs its macOS job only on a manual run or when the newest commit message contains the run marker; `playback-tests.yml` is manual only.

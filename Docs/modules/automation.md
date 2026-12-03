@@ -25,3 +25,10 @@ Intervals stay in whole minutes in storage; Minutes/Hours/Days are UI units. Cla
 If changing persisted fields, test old JSON, ID migration, invalid intervals and overflow. Check active playlist deletion, favorites changes, no immediate shuffle repeats and day/night boundaries. DST and actual sleep/wake timer behavior need physical tests.
 
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
+
+
+## 0.61 additions
+
+- **Time of day:** `DayNightProfile` gained optional dawn and dusk wallpapers and start times. `phase(at:)` returns the phase whose start is the latest one not after the time (wrapping past midnight); dawn and dusk count only with a wallpaper. Playlists still follow day and night.
+- **Focus filter:** `AetherFocusFilter` (`SetFocusFilterIntent`) shows a wallpaper while a Focus is on and restores the previous assignments (`WallpaperEngine.applyForFocus/endFocus`).
+- **Restore and sync:** `replacePlaylists(_:knownDisplayIDs:)`, `restore(from:knownDisplayIDs:)` and `exportedState()` serve backups and iCloud.
