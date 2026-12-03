@@ -172,6 +172,43 @@ struct SetWallpaperIntent: AppIntent {
     }
 }
 
+// MARK: - Focus filter
+
+/// System Settings → Focus → (a Focus) → Focus Filters → Aether Engine. While the Focus is on,
+/// Aether shows the chosen wallpaper (and can pause animation); when it ends, the previous
+/// wallpapers come back.
+struct AetherFocusFilter: SetFocusFilterIntent {
+    static var title: LocalizedStringResource = "Set Aether Wallpaper"
+    static var description = IntentDescription("Shows a wallpaper while this Focus is on, and puts the previous one back afterwards.")
+
+    @Parameter(title: "Wallpaper")
+    var wallpaper: WallpaperEntity?
+
+    @Parameter(title: "Pause animation", default: false)
+    var pauseAnimation: Bool
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(wallpaper?.title ?? String(localized: "Keep the current wallpaper"))",
+                              subtitle: pauseAnimation ? "Animation paused" : nil)
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let c = try AetherIntentBridge.shared.context()
+        // The system runs the filter again with empty values when the Focus ends.
+        if let wallpaper, let item = c.library.wallpaper(id: wallpaper.id), item.playableURL != nil {
+            c.engine.applyForFocus(item, displayManager: c.displays)
+        } else {
+            c.engine.endFocus(library: c.library, displayManager: c.displays)
+        }
+        if c.engine.isManuallyPaused != pauseAnimation {
+            c.engine.isManuallyPaused = pauseAnimation
+            c.engine.updatePlaybackPolicy(system: c.system)
+        }
+        return .result()
+    }
+}
+
 struct AetherShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: NextWallpaperIntent(),

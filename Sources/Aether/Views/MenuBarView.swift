@@ -64,6 +64,8 @@ struct MenuBarView: View {
             engine.updatePlaybackPolicy(system: system)
         }
         .disabled(engine.assignments.isEmpty)
+        Button("Show Wallpaper Over Everything") { engine.showIdleScreenNow() }
+            .disabled(engine.assignments.isEmpty)
         Button("Open Aether Engine") {
             MainWindowCoordinator.shared.show()
         }

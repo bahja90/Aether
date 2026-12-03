@@ -99,6 +99,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
         let qualityParent = NSMenuItem(title: String(localized: "Quality"), action: nil, keyEquivalent: "")
         qualityParent.submenu = quality; menu.addItem(qualityParent)
+        add(String(localized: "Show Wallpaper Over Everything"), to: menu, action: #selector(showIdleScreen),
+            enabled: !engine.assignments.isEmpty)
         add(String(localized: "Stop All Wallpapers"), to: menu, action: #selector(stopAll), enabled: !engine.assignments.isEmpty)
         menu.addItem(.separator())
         add(String(localized: "Quit Aether Engine"), to: menu, action: #selector(quit))
@@ -126,6 +128,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func keepTrial() { engine.keepTrial() }
     @objc private func revertTrial() { engine.revertTrial(library: library, displayManager: displays) }
     @objc private func stopAll() { engine.removeCurrentWallpaper() }
+    @objc private func showIdleScreen() {
+        // Give the menu a moment to close so the click that chose this doesn't end it at once.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            self?.engine.showIdleScreenNow()
+        }
+    }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func stopPlaylist() { automation.stop() }
     @objc private func setQuality(_ sender: NSMenuItem) {

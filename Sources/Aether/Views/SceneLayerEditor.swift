@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A first procedural layer editor, not a depth-map or arbitrary foreground-mask editor.
+/// Built-in effects layered over a wallpaper (up to four). Effects are code inside Aether;
+/// a wallpaper only stores which ones are on and their settings.
 struct SceneLayerEditor: View {
     let wallpaper: Wallpaper
     @EnvironmentObject private var library: WallpaperLibrary
@@ -14,14 +15,19 @@ struct SceneLayerEditor: View {
     }
 
     var body: some View {
-        GroupBox("Atmosphere (experimental)") {
+        GroupBox("Scene Effects") {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Add each atmospheric effect once over your image. Saved automatically; apply the wallpaper to update the desktop.")
+                Text("Add up to four effects. Saved automatically; apply the wallpaper again to update the desktop.")
                     .font(.caption).foregroundStyle(.secondary)
+                if current.kind == .animated {
+                    Text("Over videos, only effects that add something (snow, rain, sparks, light) are drawn. Effects that move the picture itself need a still image.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 ForEach(Array(current.effectiveSceneLayers.enumerated()), id: \.element.id) { index, layer in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Toggle(layer.kind.rawValue, isOn: value(layer.id, \.isEnabled, fallback: true))
+                            Toggle(LocalizedStringKey(layer.kind.rawValue), isOn: value(layer.id, \.isEnabled, fallback: true))
+                                .help(layer.kind.summary)
                             Spacer(minLength: 4)
                             Button { move(layer.id, by: -1) } label: { Image(systemName: "arrow.up") }
                                 .disabled(index == 0).help("Move layer earlier").accessibilityLabel("Move layer earlier")
@@ -38,15 +44,18 @@ struct SceneLayerEditor: View {
                     }
                     .padding(10).background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
                 }
-                Menu("Add Layer") {
+                Menu("Add Effect") {
                     ForEach(availableLayerKinds) { kind in
-                        Button(kind.rawValue) {
+                        Button {
                             var layers = current.effectiveSceneLayers
                             guard layers.count < SceneLayer.limit,
                                   !layers.contains(where: { $0.kind == kind }) else { return }
                             layers.append(SceneLayer(kind: kind))
                             library.setSceneLayers(layers, for: current)
+                        } label: {
+                            Text(LocalizedStringKey(kind.rawValue)) + Text(verbatim: "  ") + Text(kind.summary).foregroundColor(.secondary)
                         }
+                        .disabled(current.kind == .animated && kind.needsPicture)
                     }
                 }
                 .disabled(availableLayerKinds.isEmpty || current.effectiveSceneLayers.count >= SceneLayer.limit)

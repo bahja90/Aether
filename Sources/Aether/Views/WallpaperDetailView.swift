@@ -180,6 +180,11 @@ struct WallpaperDetailView: View {
                 .accessibilityLabel("Try for 15 Seconds")
                 .disabled(!canApply || selectedDisplay == nil || engine.trial?.wallpaperID == current.id)
 
+            Button { library.quickLook = current } label: { Image(systemName: "eye") }
+                .buttonStyle(GlassIconButtonStyle())
+                .help("Quick Look: see it full size (Space or ⌘Y)")
+                .accessibilityLabel("Quick Look")
+
             Button { library.toggleFavorite(current) } label: {
                 Image(systemName: current.isFavorite ? "heart.fill" : "heart")
                     .foregroundStyle(current.isFavorite ? AetherTheme.orchid : Color.primary)
@@ -258,6 +263,13 @@ struct WallpaperDetailView: View {
         )
     }
 
+    /// This wallpaper's own clock (saved per wallpaper), if any.
+    private var ownClock: Binding<ClockSettings>? {
+        guard let saved = engine.wallpaperClock(for: current.id) else { return nil }
+        return Binding(get: { engine.wallpaperClock(for: current.id) ?? saved },
+                       set: { engine.setWallpaperClock($0, for: current.id) })
+    }
+
     private var livingTab: some View {
         VStack(alignment: .leading, spacing: 12) {
             if current.kind == .staticImage {
@@ -278,12 +290,12 @@ struct WallpaperDetailView: View {
                     }
                 }
                 .toggleStyle(AuroraToggleStyle())
-            } else {
-                Text("3D depth, the cursor trail and the clock work with still wallpapers for now.")
+                Divider()
+            } else if !engine.livingScene.effectsOnVideos {
+                Text("The cursor trail, light and clock are turned off for videos in Settings → Effects.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Divider()
-            Text("These apply to all still wallpapers").font(.caption).foregroundStyle(.secondary)
+            Text("These apply to every wallpaper").font(.caption).foregroundStyle(.secondary)
             Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
                 .toggleStyle(AuroraToggleStyle())
             if engine.livingScene.trailEnabled {
@@ -296,20 +308,48 @@ struct WallpaperDetailView: View {
             Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
                 .toggleStyle(AuroraToggleStyle())
             if engine.livingScene.clock.isEnabled {
-                Picker("Style", selection: living(\.clock.style)) {
-                    ForEach(ClockStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
-                }
-                Picker("Position", selection: living(\.clock.placement)) {
-                    ForEach(ClockPlacement.allCases) { place in Text(LocalizedStringKey(place.rawValue)).tag(place) }
-                }
-                Toggle(isOn: living(\.clock.showsDate)) { Text("Show weekday and date") }
-                    .toggleStyle(AuroraToggleStyle())
-                Toggle(isOn: living(\.clock.behindSubject)) { Text("Place the clock behind the main subject") }
-                    .toggleStyle(AuroraToggleStyle())
+                clockSection
             }
-            if current.kind == .staticImage, current.playableURL != nil {
+            if current.playableURL != nil {
                 Divider()
                 SceneLayerEditor(wallpaper: current)
+            }
+        }
+    }
+
+    @ViewBuilder private var clockSection: some View {
+        Toggle(isOn: Binding(
+            get: { ownClock != nil },
+            set: { on in
+                if on {
+                    var start = current.clockDesign ?? engine.livingScene.clock
+                    start.isEnabled = true
+                    engine.setWallpaperClock(start, for: current.id)
+                } else {
+                    engine.setWallpaperClock(nil, for: current.id)
+                }
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Its own clock")
+                Text("A clock look just for this wallpaper").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .toggleStyle(AuroraToggleStyle())
+        if let ownClock {
+            ClockPresetMenu(clock: ownClock).fixedSize()
+            Toggle("Show the clock on this wallpaper", isOn: ownClock.isEnabled)
+            if ownClock.wrappedValue.isEnabled {
+                ClockDesignControls(clock: ownClock, showsBehindSubject: current.kind == .staticImage)
+            }
+        } else if current.clockDesign != nil {
+            Label("Uses the artist’s clock design", systemImage: "paintbrush.pointed")
+                .font(.caption).foregroundStyle(.secondary)
+        } else {
+            HStack {
+                Text("Uses your clock from Settings → Effects").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                ClockPresetMenu(clock: living(\.clock)).fixedSize()
             }
         }
     }

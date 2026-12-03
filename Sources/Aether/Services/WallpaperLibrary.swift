@@ -16,6 +16,12 @@ final class WallpaperLibrary: ObservableObject {
     @Published private(set) var isImporting = false
     @Published private(set) var importingName: String?
     @Published var operationError: String?
+    /// A friendly note (not an error), such as "already in your library".
+    @Published var notice: String?
+    /// Opens the full-size preview (space bar on a card).
+    @Published var quickLook: Wallpaper?
+    /// Selecting several wallpapers for one action; nil when not selecting.
+    @Published var multiSelection: Set<UUID>?
 
     @Published private(set) var isRefreshingCatalog = false
     @Published private(set) var catalogStatus = "R2 wallpaper library"
@@ -342,12 +348,14 @@ final class WallpaperLibrary: ObservableObject {
     var filtered: [Wallpaper] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return wallpapers }
-        return wallpapers.filter {
-            $0.title.localizedCaseInsensitiveContains(query)
-            || $0.collection.localizedCaseInsensitiveContains(query)
-            || $0.displayAuthor.localizedCaseInsensitiveContains(query)
-            || $0.displayTags.contains(where: { $0.localizedCaseInsensitiveContains(query) })
-            || $0.category.searchTerms.contains(where: { $0.localizedCaseInsensitiveContains(query) })
+        let colour = ColorFamily.matching(query)
+        return wallpapers.filter { item in
+            if let colour, ColorFamily.families(of: item.palette).contains(colour) { return true }
+            return item.title.localizedCaseInsensitiveContains(query)
+                || item.collection.localizedCaseInsensitiveContains(query)
+                || item.displayAuthor.localizedCaseInsensitiveContains(query)
+                || item.displayTags.contains(where: { $0.localizedCaseInsensitiveContains(query) })
+                || item.category.searchTerms.contains(where: { $0.localizedCaseInsensitiveContains(query) })
         }
     }
 
@@ -373,6 +381,17 @@ final class WallpaperLibrary: ObservableObject {
         defer { isImporting = false; importingName = nil }
         let hasAccess = url.startAccessingSecurityScopedResource()
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
+
+        if url.pathExtension.lowercased() == SceneArchive.fileExtension {
+            return await importScene(from: url, contentOrigin: contentOrigin)
+        }
+        // The same file twice wastes space and clutters the gallery: open the existing one instead.
+        if let existing = DuplicateFinder.match(for: url, among: wallpapers) {
+            previewedWallpaper = existing
+            selection = existing
+            notice = String(localized: "“\(existing.title)” is already in your library, so it wasn’t imported again.")
+            return existing
+        }
 
         do {
             let contentType = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
@@ -427,6 +446,92 @@ final class WallpaperLibrary: ObservableObject {
             importError = error.localizedDescription
             return nil
         }
+    }
+
+    /// Imports an `.aetherscene`: the picture or video joins the library with the author's effects,
+    /// clock design and credit. The package is checked completely before anything is kept.
+    private func importScene(from url: URL, contentOrigin: WallpaperOrigin) async -> Wallpaper? {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Aether-Scene-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let extracted: SceneArchive.Extracted
+        do {
+            extracted = try await Task.detached(priority: .userInitiated) {
+                try SceneArchive.extract(url, to: folder)
+            }.value
+        } catch {
+            importError = error.localizedDescription
+            return nil
+        }
+        isImporting = false
+        guard let item = await importWallpaper(from: extracted.media, contentOrigin: contentOrigin) else { return nil }
+        let manifest = extracted.manifest
+        update(id: item.id) { wallpaper in
+            let title = manifest.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !title.isEmpty { wallpaper.title = String(title.prefix(200)) }
+            let author = manifest.author.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !author.isEmpty { wallpaper.author = String(author.prefix(100)) }
+            if let link = manifest.authorURL.flatMap(URL.init(string:)), link.scheme == "https" { wallpaper.authorURL = link }
+            wallpaper.collection = "Scenes"
+            wallpaper.sceneLayers = SceneLayer.normalized(manifest.layers)
+            wallpaper.clockDesign = manifest.clock
+        }
+        if wallpaper(id: item.id)?.kind == .staticImage, !manifest.depth {
+            LivingSceneSettings.setDepth(false, for: item.id)
+        }
+        return wallpaper(id: item.id)
+    }
+
+    /// Saves the author's clock design with a wallpaper you made (Studio).
+    func setClockDesign(_ clock: ClockSettings?, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { if $0.canEditMetadata { $0.clockDesign = clock } }
+    }
+
+    /// Credit for a wallpaper you made (Studio); shown in details and written into exported scenes.
+    func setAuthor(_ name: String, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) {
+            guard $0.canEditMetadata else { return }
+            let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            $0.author = clean.isEmpty ? nil : String(clean.prefix(100))
+        }
+    }
+
+    /// Favourites from a backup or iCloud. Unknown IDs (wallpapers this Mac doesn't have) are ignored.
+    func setFavorites(_ ids: Set<UUID>) {
+        var changed = false
+        for index in wallpapers.indices {
+            let wanted = ids.contains(wallpapers[index].id)
+            if wallpapers[index].isFavorite != wanted { wallpapers[index].isFavorite = wanted; changed = true }
+        }
+        if changed { save() }
+    }
+
+    var favoriteIDs: Set<UUID> { Set(wallpapers.filter(\.isFavorite).map(\.id)) }
+
+    /// Effects per wallpaper, for backups.
+    var sceneLayersByID: [String: [SceneLayer]] {
+        Dictionary(uniqueKeysWithValues: wallpapers.compactMap { item in item.sceneLayers.map { (item.id.uuidString, $0) } })
+    }
+
+    func applySceneLayers(_ layers: [String: [SceneLayer]]) {
+        var changed = false
+        for index in wallpapers.indices {
+            guard let value = layers[wallpapers[index].id.uuidString] else { continue }
+            wallpapers[index].sceneLayers = SceneLayer.normalized(value)
+            changed = true
+        }
+        if changed { save() }
+    }
+
+    /// Moves extra copies to the Trash, keeping the first wallpaper of each group.
+    @discardableResult
+    func removeDuplicates(_ groups: [[Wallpaper]]) -> Int {
+        var removed = 0
+        for group in groups {
+            for extra in group.dropFirst() {
+                do { try delete(extra); removed += 1 } catch { operationError = error.localizedDescription }
+            }
+        }
+        return removed
     }
 
     func setImportMetadata(_ wallpaper: Wallpaper, title: String, collection: String, category: WallpaperCategory) {

@@ -8,6 +8,8 @@ struct StorageManagerView: View {
     @State private var selected: Set<UUID> = []
     @State private var confirmingTrash = false
     @State private var deletionError: String?
+    @State private var duplicateGroups: [[Wallpaper]]?
+    @State private var findingDuplicates = false
     private var items: [Wallpaper] { library.wallpapers.filter { $0.sourceURL != nil }.sorted { bytes($0) > bytes($1) } }
     private var selectedItems: [Wallpaper] { items.filter { selected.contains($0.id) } }
 
@@ -57,6 +59,9 @@ struct StorageManagerView: View {
                 Button(selected.count == items.count ? "Deselect All" : "Select All") {
                     selected = selected.count == items.count ? [] : Set(items.map(\.id))
                 }.disabled(items.isEmpty)
+                Button(findingDuplicates ? "Checking…" : "Select Duplicates") { findDuplicates() }
+                    .disabled(findingDuplicates || items.isEmpty)
+                    .help("Finds imports that are exactly the same file and selects the extra copies (the oldest copy stays).")
                 Button("Select Unused Downloads") {
                     let lastUsed = Dictionary(engine.history.map { ($0.assignment.wallpaperID, $0.date) }, uniquingKeysWith: { max($0, $1) })
                     let unused = library.unusedCatalogDownloads(applied: Set(engine.assignments.values.map(\.wallpaperID)),
@@ -77,6 +82,15 @@ struct StorageManagerView: View {
         } message: {
             Text("Active wallpapers in this selection will stop. Personal imports move to Trash; their original files are preserved. Catalog downloads are deleted from protected storage and can be downloaded again.")
         }
+        .alert(LocalizedStringKey(duplicateGroups?.isEmpty == true ? "No Duplicates" : "Duplicates Found"), isPresented: Binding(
+            get: { duplicateGroups != nil }, set: { if !$0 { duplicateGroups = nil } }
+        )) {
+            Button("OK") { duplicateGroups = nil }
+        } message: {
+            let extra = (duplicateGroups ?? []).reduce(0) { $0 + $1.count - 1 }
+            Text(extra == 0 ? String(localized: "Every imported file in your library is different.")
+                 : String(localized: "\(extra) extra copies are selected. Check them, then choose Move to Trash."))
+        }
         .alert("Some Files Could Not Be Removed", isPresented: Binding(
             get: { deletionError != nil }, set: { if !$0 { deletionError = nil } }
         )) { Button("OK") { deletionError = nil } } message: { Text(deletionError ?? "") }
@@ -94,6 +108,17 @@ struct StorageManagerView: View {
         return Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
     }
     private func size(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
+    private func findDuplicates() {
+        findingDuplicates = true
+        let snapshot = library.wallpapers
+        Task {
+            let groups = await Task.detached(priority: .userInitiated) { DuplicateFinder.groups(in: snapshot) }.value
+            selected = Set(groups.flatMap { $0.dropFirst().map(\.id) })
+            duplicateGroups = groups
+            findingDuplicates = false
+        }
+    }
+
     private func trashSelected() {
         var errors: [String] = []
         for item in selectedItems {

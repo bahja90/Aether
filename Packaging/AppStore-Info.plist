@@ -3,7 +3,7 @@
 <plist version="1.0"><dict>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>ITSAppUsesNonExemptEncryption</key><false/>
-<key>CFBundleLocalizations</key><array><string>en</string><string>de</string><string>ar</string></array>
+<key>CFBundleLocalizations</key><array><string>en</string><string>de</string><string>ar</string><string>fr</string><string>es</string><string>tr</string><string>ja</string></array>
 <key>CFBundleDisplayName</key><string>Aether Engine</string>
 <key>CFBundleName</key><string>Aether Engine</string>
 <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
@@ -17,5 +17,6 @@
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
+<key>AetherAppGroup</key><string>$(TeamIdentifierPrefix)com.bahja90.aether.shared</string>
 <key>NSMicrophoneUsageDescription</key><string>Aether Engine uses microphone loudness only when you enable audio-reactive effects. Audio is not recorded, stored or uploaded.</string>
 </dict></plist>

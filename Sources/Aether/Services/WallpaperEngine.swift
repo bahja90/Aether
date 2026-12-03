@@ -2,6 +2,7 @@ import AppKit
 import AVFoundation
 import ImageIO
 import Combine
+import IOKit.pwr_mgt
 import SwiftUI
 
 struct PlaybackIssue: Equatable {
@@ -75,13 +76,43 @@ final class WallpaperEngine: ObservableObject {
     @Published var crossfadeEnabled = true {
         didSet { UserDefaults.standard.set(crossfadeEnabled, forKey: "Aether.Crossfade") }
     }
+    /// How a new wallpaper replaces the old one (used when `crossfadeEnabled`).
+    @Published var transitionStyle: WallpaperTransition = .fade {
+        didSet { UserDefaults.standard.set(transitionStyle.rawValue, forKey: "Aether.TransitionStyle") }
+    }
+    /// Pause a display's animation while windows cover its whole desktop.
+    @Published var pauseWhenCovered = true {
+        didSet { UserDefaults.standard.set(pauseWhenCovered, forKey: "Aether.PauseWhenCovered") }
+    }
+    /// Screen saver mode settings.
+    @Published var idleScreen = IdleScreenSettings.load() {
+        didSet { idleScreen.save(); scheduleIdleCheck() }
+    }
+    @Published private(set) var isShowingIdleScreen = false
+    /// Displays (screen numbers) whose desktop is fully covered by windows right now.
+    @Published private(set) var coveredScreens: Set<UInt32> = []
+    private var playingState: [String: Bool] = [:]
+    private var onBatteryPower = false
+    private weak var policySystem: SystemStateMonitor?
+    private var idleTimer: Timer?
+    private var idleShownAt = Date.distantPast
+    /// The wallpaper each display shows, for effects that depend on it (layers, the author's clock).
+    private var shownWallpapers: [String: Wallpaper] = [:]
+    /// Assignments before a Focus filter changed the wallpaper; restored when the Focus ends.
+    private var focusSnapshot: [String: DisplayAssignment]?
     private var retiringWindows: [String: NSWindow] = [:]
     private let historyKey = "Aether.WallpaperHistory.v1"
     private let pauseUntilKey = "Aether.PauseUntil"
     private var sceneFrameLimit = 0
     private var failureObserver: NSObjectProtocol?
     private var didPrepareSession = false
-    private var effectiveSceneFPS: Int { performanceMode == .efficient ? 15 : sceneFrameLimit }
+    private var effectiveSceneFPS: Int {
+        if performanceMode == .efficient { return 15 }
+        if onBatteryPower, livingScene.lowerFrameRateOnBattery {
+            return sceneFrameLimit == 0 ? 30 : min(sceneFrameLimit, 30)
+        }
+        return sceneFrameLimit
+    }
 
     private var desktopWindows: [String: NSWindow] = [:]
     private var pendingWindows: [String: NSWindow] = [:]
@@ -117,6 +148,11 @@ final class WallpaperEngine: ObservableObject {
         if UserDefaults.standard.object(forKey: "Aether.Crossfade") != nil {
             crossfadeEnabled = UserDefaults.standard.bool(forKey: "Aether.Crossfade")
         }
+        if let raw = UserDefaults.standard.string(forKey: "Aether.TransitionStyle"),
+           let style = WallpaperTransition(rawValue: raw) { transitionStyle = style }
+        if UserDefaults.standard.object(forKey: "Aether.PauseWhenCovered") != nil {
+            pauseWhenCovered = UserDefaults.standard.bool(forKey: "Aether.PauseWhenCovered")
+        }
         if let value = UserDefaults.standard.string(forKey: performanceKey),
            let mode = PerformanceMode(rawValue: value) {
             performanceMode = mode
@@ -150,9 +186,18 @@ final class WallpaperEngine: ObservableObject {
 
     func setSceneFrameLimit(_ fps: Int) {
         sceneFrameLimit = AppPreferences.validFPS(fps)
-        for view in desktopWindows.values.compactMap({ $0.contentView as? MetalSceneView }) {
-            view.frameRateLimit = effectiveSceneFPS
+        refreshSceneFrameRates()
+    }
+
+    private func refreshSceneFrameRates() {
+        for window in desktopWindows.values {
+            Self.sceneView(in: window)?.frameRateLimit = effectiveSceneFPS
         }
+    }
+
+    /// The scene renderer of a desktop window: the still's renderer or the effects over a video.
+    static func sceneView(in window: NSWindow) -> MetalSceneView? {
+        (window.contentView as? MetalSceneView) ?? (window.contentView as? PlayerDesktopView)?.overlay
     }
 
     func isRendering(on displayID: String) -> Bool { desktopWindows[displayID] != nil }
@@ -170,10 +215,31 @@ final class WallpaperEngine: ObservableObject {
         settings.save()
         if old.needsRenderer != settings.needsRenderer {
             reapplyStills(library: library, displayManager: displayManager)
-        } else {
-            updateLivingViews()
         }
+        updateLivingViews()
+        if old.lowerFrameRateOnBattery != settings.lowerFrameRateOnBattery { refreshSceneFrameRates() }
     }
+
+    /// Living settings for one display: its wallpaper's own clock and the display's clock position.
+    /// Over videos the trail, light and clock follow the "effects on videos" switch.
+    func effectiveLiving(for wallpaper: Wallpaper?, displayID: String) -> LivingSceneSettings {
+        var living = livingScene.resolved(for: wallpaper?.id, displayID: displayID, authorClock: wallpaper?.clockDesign)
+        if wallpaper?.kind == .animated, !living.effectsOnVideos {
+            living.trailEnabled = false
+            living.pointerLight = false
+            living.clock.isEnabled = false
+        }
+        return living
+    }
+
+    /// Saves a clock for one wallpaper (nil goes back to the global clock) and updates the desktop.
+    func setWallpaperClock(_ clock: ClockSettings?, for wallpaperID: UUID) {
+        WallpaperClockStore.set(clock, for: wallpaperID)
+        updateLivingViews()
+        objectWillChange.send()
+    }
+
+    func wallpaperClock(for wallpaperID: UUID) -> ClockSettings? { WallpaperClockStore.load()[wallpaperID] }
 
     func isDepthEnabled(for wallpaperID: UUID) -> Bool {
         !LivingSceneSettings.depthDisabledIDs().contains(wallpaperID)
@@ -188,9 +254,36 @@ final class WallpaperEngine: ObservableObject {
     private func updateLivingViews() {
         let disabled = LivingSceneSettings.depthDisabledIDs()
         for (displayID, window) in desktopWindows {
+            let shown = shownWallpapers[displayID]
+            if let video = window.contentView as? PlayerDesktopView {
+                configureOverlay(on: video, wallpaper: shown, displayID: displayID)
+                continue
+            }
             guard let scene = window.contentView as? MetalSceneView else { continue }
             if let id = assignments[displayID]?.wallpaperID { scene.depthAllowed = !disabled.contains(id) }
-            scene.living = livingScene
+            scene.living = effectiveLiving(for: shown, displayID: displayID)
+        }
+    }
+
+    /// Adds, updates or removes the effects layer over a video wallpaper.
+    private func configureOverlay(on video: PlayerDesktopView, wallpaper: Wallpaper?, displayID: String) {
+        let living = effectiveLiving(for: wallpaper, displayID: displayID)
+        let layers = (wallpaper?.effectiveSceneLayers ?? []).filter { $0.isEnabled && !$0.kind.needsPicture }
+        let wanted = living.trailEnabled || living.pointerLight || living.clock.isEnabled || !layers.isEmpty
+        guard wanted else {
+            if let overlay = video.overlay { overlay.setPlaying(false); video.overlay = nil }
+            return
+        }
+        let overlay = video.overlay ?? MetalSceneView.makeOverlay()
+        guard let overlay else { return }
+        overlay.isDesktop = true
+        overlay.frameRateLimit = effectiveSceneFPS
+        overlay.depthAllowed = false
+        overlay.layers = layers
+        overlay.living = living
+        if video.overlay == nil {
+            video.overlay = overlay
+            overlay.setPlaying(playingState[displayID] ?? !isSuspended)
         }
     }
 
@@ -288,7 +381,7 @@ final class WallpaperEngine: ObservableObject {
             scene.frameRateLimit = effectiveSceneFPS
             scene.isDesktop = true
             scene.depthAllowed = !LivingSceneSettings.depthDisabledIDs().contains(wallpaper.id)
-            scene.living = livingScene
+            scene.living = effectiveLiving(for: wallpaper, displayID: display.id)
             window.contentView = scene
         } else if wallpaper.kind == .animated {
             installVideo(
@@ -300,6 +393,9 @@ final class WallpaperEngine: ObservableObject {
                 rate: wallpaper.effectivePlaybackRate,
                 sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: crop
             )
+            if let video = window.contentView as? PlayerDesktopView {
+                configureOverlay(on: video, wallpaper: wallpaper, displayID: display.id)
+            }
         } else {
             window.contentView = ImageDesktopView(image: imageOverride ?? NSImage(contentsOf: url),
                                                   mode: imageOverride == nil ? scalingMode : .fill, crop: imageOverride == nil ? crop : .center)
@@ -400,20 +496,39 @@ final class WallpaperEngine: ObservableObject {
         closeRetiringWindow(on: display.id)
         let previousWindow = desktopWindows[display.id]
         installWatermark(for: wallpaper, in: window, screen: screen, displayID: display.id)
+        if isShowingIdleScreen { window.level = .screenSaver }
         if let previousWindow, crossfadeEnabled, !isSuspended,
-           !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
-           wallpaper.kind == .staticImage {
-            // Pause the retiring renderer; at most two surfaces exist per display during the fade.
-            (previousWindow.contentView as? PlayerDesktopView)?.playback.setPlaying(false)
-            (previousWindow.contentView as? MetalSceneView)?.setPlaying(false)
+           !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            // Pause the retiring renderer; at most two surfaces exist per display during the change.
+            Self.setPlaying(false, in: previousWindow)
             retiringWindows[display.id] = previousWindow
-            window.alphaValue = 0
+            let style = transitionStyle
+            let content = window.contentView
             window.order(.above, relativeTo: previousWindow.windowNumber)
+            if style == .slide, let content {
+                // The picture slides in inside its own window, so it never crosses onto a neighbouring display.
+                window.isOpaque = false
+                window.backgroundColor = .clear
+                content.setFrameOrigin(NSPoint(x: content.frame.width, y: 0))
+            } else {
+                window.alphaValue = 0
+            }
             NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.35
-                window.animator().alphaValue = 1
-            } completionHandler: { [weak self] in
+                context.duration = style.duration
+                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                if style == .slide, let content {
+                    content.animator().setFrameOrigin(.zero)
+                } else {
+                    window.animator().alphaValue = 1
+                }
+            } completionHandler: { [weak self, weak window] in
                 Task { @MainActor in
+                    if let window {
+                        window.contentView?.setFrameOrigin(.zero)
+                        window.alphaValue = 1
+                        window.isOpaque = true
+                        window.backgroundColor = .black
+                    }
                     guard self?.retiringWindows[display.id] === previousWindow else { return }
                     self?.closeRetiringWindow(on: display.id)
                 }
@@ -425,10 +540,10 @@ final class WallpaperEngine: ObservableObject {
             } else { window.orderBack(nil) }
         }
         desktopWindows[display.id] = window
-        if isSuspended {
-            (window.contentView as? PlayerDesktopView)?.playback.setPlaying(false)
-            (window.contentView as? MetalSceneView)?.setPlaying(false)
-        }
+        shownWallpapers[display.id] = wallpaper
+        let playing = shouldPlay(displayID: display.id, window: window)
+        playingState[display.id] = playing
+        if !playing { Self.setPlaying(false, in: window) }
         assignments[display.id] = DisplayAssignment(
             displayID: display.id,
             wallpaperID: wallpaper.id,
@@ -450,6 +565,7 @@ final class WallpaperEngine: ObservableObject {
         }
         status = String(localized: "Applied to \(display.name)")
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
+        publishNowShowing()
         let event = "Applied \(DiagnosticsService.token(wallpaper.id.uuidString, kind: "wallpaper")) to \(DiagnosticsService.token(display.id, kind: "display")) using \(scalingMode.rawValue)"
         Task { await DiagnosticsService.shared.record(event) }
 
@@ -711,6 +827,15 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func updatePlaybackPolicy(system: SystemStateMonitor) {
+        policySystem = system
+        if idleTimer == nil { scheduleIdleCheck() }
+        if onBatteryPower != system.isOnBattery {
+            onBatteryPower = system.isOnBattery
+            refreshSceneFrameRates()
+        }
+        let covered = pauseWhenCovered ? system.coveredScreens : []
+        let coverageChanged = covered != coveredScreens
+        if coverageChanged { coveredScreens = covered }
         let reason = PlaybackPolicy.suspensionReason(
             manual: isManuallyPaused,
             sleeping: system.isDisplaySleeping,
@@ -720,21 +845,127 @@ final class WallpaperEngine: ObservableObject {
             fullScreen: pauseForFullScreenApps && system.hasFullScreenForegroundApp,
             reduceMotion: system.isReduceMotionEnabled
         )
-        guard reason != suspensionReason else { return }
+        guard reason != suspensionReason else {
+            if coverageChanged { applyPlaybackStates(force: false) }
+            return
+        }
         suspensionReason = reason
         isSuspended = reason != nil
         if isSuspended { AudioReactiveMonitor.shared.stop() }
+        applyPlaybackStates(force: true)
+        status = reason.map { String(localized: "Paused for \($0)") } ?? String(localized: "Playing")
+        publishNowShowing()
+        Task { await DiagnosticsService.shared.record(status) }
+    }
+
+    /// Whether a display's wallpaper should animate now (not paused, not covered by windows).
+    private func shouldPlay(displayID: String, window: NSWindow) -> Bool {
+        guard !isSuspended else { return false }
+        if isShowingIdleScreen { return true }
+        guard let number = Self.screenNumber(of: window) else { return true }
+        return !coveredScreens.contains(number)
+    }
+
+    /// Is this display's animation paused only because windows cover it? (Settings → Energy.)
+    func isCovered(displayID: String) -> Bool {
+        guard let window = desktopWindows[displayID], !isSuspended else { return false }
+        return !shouldPlay(displayID: displayID, window: window)
+    }
+
+    private func applyPlaybackStates(force: Bool) {
+        for (displayID, window) in desktopWindows {
+            let playing = shouldPlay(displayID: displayID, window: window)
+            if !force, playingState[displayID] == playing { continue }
+            playingState[displayID] = playing
+            Self.setPlaying(playing, in: window)
+        }
+    }
+
+    private static func setPlaying(_ playing: Bool, in window: NSWindow) {
+        (window.contentView as? MetalSceneView)?.setPlaying(playing)
+        if let video = window.contentView as? PlayerDesktopView {
+            video.playback.setPlaying(playing)
+            video.overlay?.setPlaying(playing)
+        }
+    }
+
+    static func screenNumber(of window: NSWindow) -> UInt32? {
+        (window.screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+    }
+
+    // MARK: Screen saver mode
+
+    private func scheduleIdleCheck() {
+        idleTimer?.invalidate()
+        idleTimer = nil
+        guard idleScreen.isEnabled || isShowingIdleScreen else { return }
+        let interval: TimeInterval = isShowingIdleScreen ? 0.3 : 5
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.checkIdle() }
+        }
+        idleTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func checkIdle() {
+        let idle = IdleActivity.secondsSinceInput()
+        if isShowingIdleScreen {
+            // The click or key that started it (menu, Try It Now) must not end it at once.
+            guard Date().timeIntervalSince(idleShownAt) > 1.5 else { return }
+            if idle < 1 { setIdleScreen(false) }
+            return
+        }
+        guard idleScreen.isEnabled, idle >= Double(idleScreen.safeMinutes * 60), !desktopWindows.isEmpty,
+              policySystem?.hasFullScreenForegroundApp != true, policySystem?.isDisplaySleeping != true,
+              !IdleActivity.isSomethingKeepingTheDisplayAwake() else { return }
+        setIdleScreen(true)
+    }
+
+    /// Shows the wallpapers above every window now (from the menu bar), until the next input.
+    func showIdleScreenNow() {
+        guard !desktopWindows.isEmpty else { return }
+        setIdleScreen(true)
+    }
+
+    private func setIdleScreen(_ show: Bool) {
+        guard show != isShowingIdleScreen else { return }
+        isShowingIdleScreen = show
+        if show { idleShownAt = Date() }
         for window in desktopWindows.values {
-            (window.contentView as? MetalSceneView)?.setPlaying(!isSuspended)
-            guard let view = window.contentView as? PlayerDesktopView else { continue }
-            if isSuspended {
-                view.playback.setPlaying(false)
+            if show {
+                window.level = .screenSaver
+                window.orderFrontRegardless()
             } else {
-                view.playback.setPlaying(true)
+                window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
+                window.orderBack(nil)
             }
         }
-        status = reason.map { String(localized: "Paused for \($0)") } ?? String(localized: "Playing")
-        Task { await DiagnosticsService.shared.record(status) }
+        applyPlaybackStates(force: true)
+        scheduleIdleCheck()
+    }
+
+    // MARK: Focus filters
+
+    /// A Focus filter turned on: show this wallpaper everywhere, remembering what was there.
+    func applyForFocus(_ wallpaper: Wallpaper, displayManager: DisplayManager) {
+        if focusSnapshot == nil { focusSnapshot = assignments }
+        for display in displayManager.displays {
+            apply(wallpaper, to: display, scalingMode: assignments[display.id]?.scalingMode ?? .fill,
+                  displayManager: displayManager, recordHistory: false)
+        }
+    }
+
+    /// The Focus ended: put back what was showing before it.
+    func endFocus(library: WallpaperLibrary, displayManager: DisplayManager) {
+        guard let snapshot = focusSnapshot else { return }
+        focusSnapshot = nil
+        restoreSnapshot(snapshot, library: library, displayManager: displayManager)
+    }
+
+    /// Tells the desktop widget what is showing.
+    private func publishNowShowing() {
+        WidgetBridge.shared.publish(wallpaper: activeWallpaper, paused: isManuallyPaused || isSuspended,
+                                    displayCount: assignments.count)
     }
 
     func removeCurrentWallpaper() {
@@ -748,6 +979,7 @@ final class WallpaperEngine: ObservableObject {
         activeWallpaper = nil
         saveAssignments()
         status = String(localized: "Wallpaper stopped")
+        publishNowShowing()
     }
 
     func removeAssignments(for wallpaperID: UUID) {
@@ -765,6 +997,8 @@ final class WallpaperEngine: ObservableObject {
         watermarkViews.removeValue(forKey: displayID)?.removeFromSuperview()
         closeRetiringWindow(on: displayID)
         if !preservingAssignment { assignments.removeValue(forKey: displayID) }
+        shownWallpapers.removeValue(forKey: displayID)
+        playingState.removeValue(forKey: displayID)
         guard let window = desktopWindows.removeValue(forKey: displayID) else { return }
         closeDesktopWindow(window)
     }
@@ -794,6 +1028,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private func closeDesktopWindow(_ window: NSWindow) {
+        (window.contentView as? PlayerDesktopView)?.overlay?.setPlaying(false)
         (window.contentView as? PlayerDesktopView)?.stop()
         (window.contentView as? MetalSceneView)?.setPlaying(false)
         window.orderOut(nil)
@@ -891,6 +1126,18 @@ final class PlayerDesktopView: NSView {
     private let mode: WallpaperScalingMode
     private let sourceSize: CGSize
     private let crop: CropPosition
+    /// Cursor trail, light, clock and particle effects drawn over the video.
+    var overlay: MetalSceneView? {
+        didSet {
+            guard oldValue !== overlay else { return }
+            oldValue?.removeFromSuperview()
+            if let overlay {
+                overlay.frame = bounds
+                overlay.autoresizingMask = [.width, .height]
+                addSubview(overlay, positioned: .above, relativeTo: surface)
+            }
+        }
+    }
 
     init(playback: OriginalVideoPlayback, mode: WallpaperScalingMode, sourceSize: CGSize, crop: CropPosition) {
         self.mode = mode; self.sourceSize = sourceSize; self.crop = crop
@@ -918,6 +1165,7 @@ final class PlayerDesktopView: NSView {
     private func layoutVideo() {
         let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
         surface.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
+        overlay?.frame = bounds
     }
 }
 
@@ -948,6 +1196,23 @@ private final class ImageDesktopView: NSView {
 }
 
 
+
+/// How long since the last keyboard, mouse or trackpad input, and whether an app (a video
+/// player, a presentation) is keeping the display awake. Neither needs a permission.
+enum IdleActivity {
+    static func secondsSinceInput() -> TimeInterval {
+        guard let any = CGEventType(rawValue: ~0) else { return 0 }
+        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: any)
+    }
+
+    static func isSomethingKeepingTheDisplayAwake() -> Bool {
+        var status: Unmanaged<CFDictionary>?
+        guard IOPMCopyAssertionsStatus(&status) == kIOReturnSuccess,
+              let dictionary = status?.takeRetainedValue() as? [String: Any] else { return false }
+        let count = (dictionary["PreventUserIdleDisplaySleep"] as? NSNumber)?.intValue ?? 0
+        return count > 0
+    }
+}
 
 enum NewDisplayPolicy {
     /// Displays that should receive the main display's wallpaper: connected now, never seen

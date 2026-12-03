@@ -19,12 +19,14 @@ struct AutomationView: View {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(automation.dayNightStatus).foregroundStyle(.secondary)
-                        Text("Choose local start times for day and night. Active playlists take priority; manual wallpaper changes remain until the next transition.")
+                        Text("Different wallpapers for dawn, day, dusk and night, at the times you choose. Active playlists take priority; manual wallpaper changes remain until the next change.")
                             .font(.caption).foregroundStyle(.secondary)
-                        Button("Configure Day / Night…") { showingDayNightEditor = true }
+                        Button("Set Up Time of Day…") { showingDayNightEditor = true }
+                        Text("Want a wallpaper for each Focus? Open System Settings → Focus, choose a Focus, then Add Filter → Aether Engine.")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                } label: { Label("Day / Night", systemImage: "sun.max") }
+                } label: { Label("Time of Day", systemImage: "sun.and.horizon") }
 
                 GroupBox {
                     if automation.playlists.isEmpty {
@@ -94,10 +96,11 @@ private struct DayNightEditor: View {
     @EnvironmentObject private var engine: WallpaperEngine
     @Environment(\.dismiss) private var dismiss
     @State var profile: DayNightProfile
+    @State private var showsTwilight = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Day / Night Profile").font(.title2.bold())
+            Text("Time of Day").font(.title2.bold())
             Toggle("Enable scheduled changes", isOn: $profile.isEnabled)
             Picker("Display", selection: $profile.displayID) {
                 Text("Choose a display").tag(Optional<String>.none)
@@ -109,12 +112,27 @@ private struct DayNightEditor: View {
             playlistPicker("Night collection", selection: $profile.nightPlaylistID)
             if profile.nightPlaylistID == nil { wallpaperPicker("Night wallpaper", selection: $profile.nightWallpaperID) }
             DatePicker("Night starts", selection: timeBinding(day: false), displayedComponents: .hourAndMinute)
+            DisclosureGroup("Dawn and dusk (optional)", isExpanded: $showsTwilight) {
+                VStack(alignment: .leading, spacing: 12) {
+                    wallpaperPicker("Dawn wallpaper", selection: $profile.dawnWallpaperID)
+                    DatePicker("Dawn starts", selection: twilightBinding(dawn: true), displayedComponents: .hourAndMinute)
+                        .disabled(profile.dawnWallpaperID == nil)
+                    wallpaperPicker("Dusk wallpaper", selection: $profile.duskWallpaperID)
+                    DatePicker("Dusk starts", selection: twilightBinding(dawn: false), displayedComponents: .hourAndMinute)
+                        .disabled(profile.duskWallpaperID == nil)
+                    Text("Dawn lasts until day starts, and dusk until night starts.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .padding(.top, 6)
+            }
             Text("Uses this Mac’s local clock, including timezone changes. Evaluated within 30 seconds while Aether is running; a sleeping Mac catches up after waking.")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Spacer()
                 Button("Save") {
+                    if profile.dawnWallpaperID != nil, profile.dawnMinute == nil { profile.dawnMinute = 6 * 60 }
+                    if profile.duskWallpaperID != nil, profile.duskMinute == nil { profile.duskMinute = 18 * 60 }
                     automation.setDayNight(profile)
                     automation.tick(library: library, engine: engine, displayManager: displays)
                     dismiss()
@@ -124,6 +142,7 @@ private struct DayNightEditor: View {
             }
         }
         .padding(24).frame(width: 500)
+        .onAppear { showsTwilight = profile.dawnWallpaperID != nil || profile.duskWallpaperID != nil }
     }
 
     private func playlistPicker(_ label: String, selection: Binding<UUID?>) -> some View {
@@ -140,6 +159,17 @@ private struct DayNightEditor: View {
                 Text(wallpaper.title).tag(Optional(wallpaper.id))
             }
         }
+    }
+
+    private func twilightBinding(dawn: Bool) -> Binding<Date> {
+        Binding(get: {
+            let minute = (dawn ? profile.dawnMinute : profile.duskMinute) ?? (dawn ? 6 * 60 : 18 * 60)
+            return Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+        }, set: { date in
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+            let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            if dawn { profile.dawnMinute = minute } else { profile.duskMinute = minute }
+        })
     }
 
     private func timeBinding(day: Bool) -> Binding<Date> {

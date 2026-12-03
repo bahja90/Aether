@@ -27,8 +27,11 @@ def main():
     builds = re.findall(r'CURRENT_PROJECT_VERSION = (\d+);', project)
     info_path = ROOT / 'Packaging/Info.plist'
     info = plistlib.loads(info_path.read_bytes())
-    if len(versions) != 2 or set(versions) != {version} or len(builds) != 2 or len(set(builds)) != 1 or info['CFBundleShortVersionString'] != version:
-        parser.error('VERSION, both Xcode configurations and packaged Info.plist must agree before releasing')
+    # Two configurations for the app and two for the widget extension; App Store Connect requires
+    # every bundle in the app to carry the same version and build.
+    if (len(versions) not in (2, 4) or set(versions) != {version} or len(builds) != len(versions)
+            or len(set(builds)) != 1 or info['CFBundleShortVersionString'] != version):
+        parser.error('VERSION, every Xcode configuration and packaged Info.plist must agree before releasing')
     if args.previous:
         if not re.fullmatch(r'\d+\.\d+(?:\.\d+)?', args.previous):
             parser.error('Previous version must have two or three integer components')

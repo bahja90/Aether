@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings → Living Scenes: depth tilt, cursor trail and the desktop clock.
+/// Settings → Effects: depth, cursor trail and light, the clock, transitions and screen saver mode.
 struct LivingSceneSettingsView: View {
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var library: WallpaperLibrary
@@ -32,35 +32,65 @@ struct LivingSceneSettingsView: View {
                 }
                 .disabled(!engine.livingScene.trailEnabled)
                 Toggle("Soft light that follows the pointer", isOn: binding(\.pointerLight))
+                Toggle("Also show the trail, light and clock over video wallpapers", isOn: binding(\.effectsOnVideos))
                 Text("The trail and light appear only where the wallpaper is visible, never on top of your windows.")
                     .font(.caption).foregroundStyle(.secondary)
             } header: { Text("Cursor") }
 
             Section {
-                Toggle("Show a clock on the desktop", isOn: binding(\.clock.isEnabled))
+                HStack {
+                    Toggle("Show a clock on the desktop", isOn: binding(\.clock.isEnabled))
+                    Spacer()
+                    ClockPresetMenu(clock: binding(\.clock))
+                        .fixedSize()
+                        .disabled(!engine.livingScene.clock.isEnabled)
+                }
                 Group {
-                    Picker("Style", selection: binding(\.clock.style)) {
-                        ForEach(ClockStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
+                    ClockDesignControls(clock: binding(\.clock))
+                    if displays.displays.count > 1 {
+                        ForEach(displays.displays) { display in
+                            Picker(String(localized: "Position on \(display.name)"), selection: placementBinding(for: display.id)) {
+                                Text("Same as above").tag(Optional<ClockPlacement>.none)
+                                ForEach(ClockPlacement.allCases) { place in
+                                    Text(LocalizedStringKey(place.rawValue)).tag(Optional(place))
+                                }
+                            }
+                        }
                     }
-                    Picker("Position", selection: binding(\.clock.placement)) {
-                        ForEach(ClockPlacement.allCases) { place in Text(LocalizedStringKey(place.rawValue)).tag(place) }
-                    }
-                    LabeledContent("Size") {
-                        Slider(value: binding(\.clock.size), in: 0.5...2)
-                            .frame(maxWidth: 260)
-                            .accessibilityLabel("Clock size")
-                    }
-                    Toggle("Show seconds", isOn: binding(\.clock.showsSeconds))
-                    Toggle("Show weekday and date", isOn: binding(\.clock.showsDate))
-                    Toggle("Place the clock behind the main subject", isOn: binding(\.clock.behindSubject))
                 }
                 .disabled(!engine.livingScene.clock.isEnabled)
-                Text("The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it.")
+                Text("The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it. A wallpaper can have its own clock: open it and choose Effects.")
                     .font(.caption).foregroundStyle(.secondary)
             } header: { Text("Clock") }
 
             Section {
-                Text("Effects apply to still wallpapers. They pause with your other pause settings and when Reduce Motion is on.")
+                Picker("When the wallpaper changes", selection: transitionBinding) {
+                    Text("Switch instantly").tag(Optional<WallpaperTransition>.none)
+                    ForEach(WallpaperTransition.allCases) { style in
+                        Text(LocalizedStringKey(style.rawValue)).tag(Optional(style))
+                    }
+                }
+                Text("Used for playlists, schedules and every change you make. Transitions are skipped when Reduce Motion is on.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } header: { Text("Transitions") }
+
+            Section {
+                Toggle("Show the wallpaper over everything when the Mac is idle", isOn: $engine.idleScreen.isEnabled)
+                Picker("After", selection: $engine.idleScreen.minutes) {
+                    ForEach(IdleScreenSettings.choices, id: \.self) { minutes in
+                        Text(minutes == 1 ? String(localized: "1 minute") : String(localized: "\(minutes) minutes")).tag(minutes)
+                    }
+                }
+                .disabled(!engine.idleScreen.isEnabled)
+                Button("Try It Now") { engine.showIdleScreenNow() }
+                    .disabled(engine.assignments.isEmpty)
+                Text("Like a screen saver: your wallpapers, effects and clock fill the screen until you move the pointer or press a key. It doesn't start while a video plays full screen or an app keeps the display awake, and it doesn't replace your Mac's screen saver or display sleep.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } header: { Text("Screen Saver Mode") }
+
+            Section {
+                Toggle("Lower the frame rate on battery (30 fps)", isOn: binding(\.lowerFrameRateOnBattery))
+                Text("Effects pause with your other pause settings and when Reduce Motion is on.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Clear Depth Cache") {
                     Task { await DepthMapService.shared.clearCache() }
@@ -69,6 +99,27 @@ struct LivingSceneSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func placementBinding(for displayID: String) -> Binding<ClockPlacement?> {
+        Binding(
+            get: { engine.livingScene.clockPlacementByDisplay[displayID] },
+            set: { value in
+                var settings = engine.livingScene
+                settings.clockPlacementByDisplay[displayID] = value
+                engine.setLivingScene(settings, library: library, displayManager: displays)
+            }
+        )
+    }
+
+    private var transitionBinding: Binding<WallpaperTransition?> {
+        Binding(
+            get: { engine.crossfadeEnabled ? engine.transitionStyle : nil },
+            set: { value in
+                engine.crossfadeEnabled = value != nil
+                if let value { engine.transitionStyle = value }
+            }
+        )
     }
 }
 

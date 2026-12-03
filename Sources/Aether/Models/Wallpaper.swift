@@ -184,6 +184,10 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var author: String?
     /// Artist's website (https), published with community wallpapers.
     var authorURL: URL? = nil
+    /// The author's clock design for this wallpaper (from a scene package). Settings only, never code.
+    var clockDesign: ClockSettings? = nil
+    /// A wallpaper with built-in effects or its own clock design.
+    var isScene: Bool { effectiveSceneLayers.contains(where: \.isEnabled) || clockDesign != nil }
     /// Published through the artist submission flow (aetherart.app/submit).
     var isCommunity: Bool { remoteAsset != nil && collection == "Community" }
 
@@ -197,8 +201,9 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
     var displayTags: [String] { Self.normalizedTags(tags ?? []) }
     var displayAuthor: String {
-        guard requiresWatermark else { return "Local" }
         let clean = author?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // Your own imports say "Local"; an imported scene keeps its artist's credit.
+        guard requiresWatermark else { return collection == "Scenes" && !clean.isEmpty ? String(clean.prefix(100)) : "Local" }
         return clean.isEmpty ? "Aether" : String(clean.prefix(100))
     }
     static func safePlaybackRate(_ rate: Float) -> Float {

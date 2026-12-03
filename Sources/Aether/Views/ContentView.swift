@@ -126,6 +126,18 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: whatsNewBinding) { WhatsNewView { lastSeenVersion = WhatsNew.currentVersion } }
+            .overlay {
+                if let item = library.quickLook {
+                    QuickLookView(wallpaper: item)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: library.quickLook?.id)
+            .alert("Already in Your Library", isPresented: Binding(
+                get: { library.notice != nil }, set: { if !$0 { library.notice = nil } }
+            )) {
+                Button("OK", role: .cancel) { library.notice = nil }
+            } message: { Text(library.notice ?? "") }
     }
 
     private var whatsNewBinding: Binding<Bool> {
@@ -229,6 +241,7 @@ enum SidebarSection: Hashable, Identifiable {
     case category(WallpaperCategory)
     case favorites
     case downloaded
+    case scenes
     case library
     case studio
     case automation
@@ -246,6 +259,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .community: "community"
         case .favorites: "favorites"
         case .downloaded: "downloaded"
+        case .scenes: "scenes"
         case .library: "library"
         case .studio: "studio"
         case .automation: "automation"
@@ -262,6 +276,7 @@ enum SidebarSection: Hashable, Identifiable {
         case "community": self = .community
         case "favorites": self = .favorites
         case "downloaded": self = .downloaded
+        case "scenes": self = .scenes
         case "library": self = .library
         case "studio": self = .studio
         case "automation": self = .automation
@@ -276,7 +291,7 @@ enum SidebarSection: Hashable, Identifiable {
     /// Which sidebar destination is lit for this section.
     var navGroup: NavGroup {
         switch self {
-        case .discover, .newContent, .favorites, .downloaded, .category: .discover
+        case .discover, .newContent, .favorites, .downloaded, .scenes, .category: .discover
         case .community, .author: .community
         case .library, .history, .studio: .library
         case .automation: .automation
@@ -285,7 +300,7 @@ enum SidebarSection: Hashable, Identifiable {
 
     var isGallery: Bool {
         switch self {
-        case .discover, .newContent, .community, .author, .category, .favorites, .downloaded, .library: true
+        case .discover, .newContent, .community, .author, .category, .favorites, .downloaded, .scenes, .library: true
         default: false
         }
     }
@@ -305,8 +320,9 @@ enum SidebarSection: Hashable, Identifiable {
         case .category: "Wallpapers from the Aether catalog in this category"
         case .favorites: "Wallpapers you have marked with a heart"
         case .downloaded: "Catalog wallpapers saved on this Mac for offline use"
+        case .scenes: "Wallpapers with built-in effects or their own clock"
         case .library: "Your own images and videos, plus downloaded wallpapers"
-        case .studio: "Check your imported images and videos, and trim video loops"
+        case .studio: "Turn your images and videos into scenes: effects, a clock design, loops, then export or submit"
         case .automation: "Rotate wallpapers with playlists and schedules"
         case .history: "Wallpapers you have applied recently"
         }
@@ -320,8 +336,9 @@ enum SidebarSection: Hashable, Identifiable {
         case .category(let category): category.browsingTitle
         case .favorites: "Favorites"
         case .downloaded: "Downloaded"
+        case .scenes: "Scenes"
         case .library: "Library"
-        case .studio: "Edit Imports"
+        case .studio: "Studio"
         case .automation: "Automation"
         case .history: "History"
         }
@@ -335,6 +352,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category(let category): category.symbol
         case .favorites: "heart"
         case .downloaded: "arrow.down.circle"
+        case .scenes: "sparkles.rectangle.stack"
         case .library: "square.stack"
         case .studio: "slider.horizontal.3"
         case .automation: "calendar.badge.clock"
@@ -437,7 +455,9 @@ private struct SidebarDisplayRow: View {
     let open: (Wallpaper) -> Void
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
+    @EnvironmentObject private var displays: DisplayManager
     @State private var hovering = false
+    @State private var dropTargeted = false
 
     private var wallpaper: Wallpaper? {
         engine.assignments[display.id].flatMap { library.wallpaper(id: $0.wallpaperID) }
@@ -471,6 +491,37 @@ private struct SidebarDisplayRow: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(wallpaper.map { "\(display.name): \($0.title)" } ?? display.name)
+        // Drag a wallpaper card here to show it on this display.
+        .dropDestination(for: String.self) { items, _ in
+            guard let id = items.first.flatMap(WallpaperDrag.id(from:)),
+                  let item = library.wallpaper(id: id) else { return false }
+            if item.playableURL != nil {
+                engine.apply(item, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill,
+                             displayManager: displays)
+            } else {
+                Task {
+                    if let downloaded = await library.downloadWallpaper(item) {
+                        engine.apply(downloaded, to: display, scalingMode: .fill, displayManager: displays)
+                    }
+                }
+            }
+            return true
+        } isTargeted: { dropTargeted = $0 }
+        .overlay {
+            if dropTargeted {
+                RoundedRectangle(cornerRadius: 10).strokeBorder(AetherTheme.ribbon, lineWidth: 2)
+            }
+        }
+    }
+}
+
+/// Dragging a card carries "aether-wallpaper:<id>", never a file.
+enum WallpaperDrag {
+    static let prefix = "aether-wallpaper:"
+    static func payload(for id: UUID) -> String { prefix + id.uuidString }
+    static func id(from payload: String) -> UUID? {
+        guard payload.hasPrefix(prefix) else { return nil }
+        return UUID(uuidString: String(payload.dropFirst(prefix.count)))
     }
 }
 

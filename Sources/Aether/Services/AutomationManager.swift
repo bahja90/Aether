@@ -198,10 +198,10 @@ final class AutomationManager: ObservableObject {
             lastDayNightPhase = nil; dayNightStatus = "Waiting for the selected display"; return
         }
         let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
-        let day = dayNight.isDay(at: (parts.hour ?? 0) * 60 + (parts.minute ?? 0))
-        let playlistID = day ? dayNight.dayPlaylistID : dayNight.nightPlaylistID
-        let wallpaperID = day ? dayNight.dayWallpaperID : dayNight.nightWallpaperID
-        let key = "\(id)-\(day)-\(playlistID?.uuidString ?? wallpaperID?.uuidString ?? "none")"
+        let phase = dayNight.phase(at: (parts.hour ?? 0) * 60 + (parts.minute ?? 0))
+        let playlistID = dayNight.playlistID(for: phase)
+        let wallpaperID = dayNight.wallpaperID(for: phase)
+        let key = "\(id)-\(phase.rawValue)-\(playlistID?.uuidString ?? wallpaperID?.uuidString ?? "none")"
         let phaseChanged = lastDayNightPhase != key
         if let playlistID {
             guard let playlist = playlists.first(where: { $0.id == playlistID }) else {
@@ -225,7 +225,12 @@ final class AutomationManager: ObservableObject {
                 lastDayNightPhase = key
             }
         }
-        dayNightStatus = day ? "Day profile · local time" : "Night profile · local time"
+        switch phase {
+        case .dawn: dayNightStatus = "Dawn wallpaper · local time"
+        case .day: dayNightStatus = "Day profile · local time"
+        case .dusk: dayNightStatus = "Dusk wallpaper · local time"
+        case .night: dayNightStatus = "Night profile · local time"
+        }
     }
 
     private func evaluateSchedules(at date: Date) {
@@ -279,6 +284,42 @@ final class AutomationManager: ObservableObject {
         let index = playlistIndexes[playlist.id, default: 0] % available.count
         playlistIndexes[playlist.id] = index + 1
         return available[index]
+    }
+
+    /// Replaces playlists from a backup or iCloud. Displays this Mac doesn't have are cleared,
+    /// so the playlist uses the main display instead of waiting forever.
+    func replacePlaylists(_ incoming: [WallpaperPlaylist], knownDisplayIDs: Set<String>) {
+        playlists = incoming.prefix(200).map { item in
+            var item = item
+            item.intervalMinutes = RotationInterval.clampedMinutes(item.intervalMinutes)
+            if let id = item.displayID, !knownDisplayIDs.contains(id) { item.displayID = nil }
+            return item
+        }
+        if let active = activePlaylistID, !playlists.contains(where: { $0.id == active }) {
+            activePlaylistID = nil; nextRotationDate = nil
+        }
+        schedules.removeAll { schedule in !playlists.contains { $0.id == schedule.playlistID } }
+        save()
+    }
+
+    /// Restores everything from a backup's automation file.
+    func restore(from data: Data, knownDisplayIDs: Set<String>) -> Bool {
+        guard let state = try? JSONDecoder().decode(AutomationState.self, from: data) else { return false }
+        replacePlaylists(state.playlists, knownDisplayIDs: knownDisplayIDs)
+        schedules = state.schedules.filter { schedule in playlists.contains { $0.id == schedule.playlistID } }
+        var profile = state.dayNight ?? DayNightProfile()
+        if let id = profile.displayID, !knownDisplayIDs.contains(id) { profile.displayID = nil; profile.isEnabled = false }
+        dayNight = profile
+        lastDayNightPhase = nil
+        save()
+        return true
+    }
+
+    /// The saved automation file, for backups.
+    func exportedState() -> Data? {
+        let state = AutomationState(dayNight: dayNight, playlists: playlists, schedules: schedules,
+                                    activePlaylistID: activePlaylistID, nextRotationDate: nextRotationDate)
+        return try? JSONEncoder().encode(state)
     }
 
     private func scheduleNextRotation(for playlist: WallpaperPlaylist) {

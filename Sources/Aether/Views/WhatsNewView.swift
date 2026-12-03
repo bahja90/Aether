@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.60"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.61"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -57,17 +57,21 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
-        Item(symbol: "paintpalette", title: String(localized: "A new look"),
-             detail: String(localized: "The window glows in your wallpaper's colours, your displays sit in the sidebar, and filters, details and effects are one click away.")),
-        Item(symbol: "snowflake", title: String(localized: "Snow, rain, fireflies and more"),
-             detail: String(localized: "Add snow, rain, floating dust, fireflies or light rays to any still wallpaper in its Effects tab, and turn on a soft light that follows your pointer.")),
-        Item(symbol: "cube.transparent", title: String(localized: "3D depth"),
-             detail: String(localized: "Still wallpapers now have depth. Aether works out what is near and far on your Mac, and the scene tilts gently as you move the pointer.")),
-        Item(symbol: "sparkles", title: String(localized: "A glowing cursor trail"),
-             detail: String(localized: "A soft ribbon of light with sparks follows the pointer over the desktop. Choose Aurora, Ember, Frost or Moonlight.")),
-        Item(symbol: "clock", title: String(localized: "A clock on your wallpaper"),
-             detail: String(localized: "Four clock styles that follow your language and 12/24-hour setting. With depth, a character in front can overlap the clock.")),
-        Item(symbol: "slider.horizontal.3", title: String(localized: "Your choice"),
-             detail: String(localized: "Turn each effect on or off in a wallpaper's Effects tab, or for everything in Settings → Effects.")),
+        Item(symbol: "play.rectangle.on.rectangle", title: String(localized: "Effects on videos"),
+             detail: String(localized: "The cursor trail, the light that follows the pointer, the clock and effects such as snow now work over video wallpapers too.")),
+        Item(symbol: "drop", title: String(localized: "Seven new effects"),
+             detail: String(localized: "Water ripple, heat shimmer, gentle sway, lightning, colour pulse, soft bloom and vignette join snow, rain, fireflies and more.")),
+        Item(symbol: "clock.badge", title: String(localized: "Clocks your way"),
+             detail: String(localized: "Colours and gradients, a greeting, presets, a position for each display, and a clock just for one wallpaper.")),
+        Item(symbol: "sun.and.horizon", title: String(localized: "Dawn, day, dusk and night"),
+             detail: String(localized: "Wallpapers that follow the time of day, and a wallpaper for each Focus in System Settings → Focus.")),
+        Item(symbol: "moon.stars", title: String(localized: "Screen saver mode and smooth changes"),
+             detail: String(localized: "Your wallpaper fills the screen when the Mac is idle. Wallpapers fade, dissolve or slide when they change, and pause while windows cover them.")),
+        Item(symbol: "eye", title: String(localized: "Quick Look and faster browsing"),
+             detail: String(localized: "Press Space to see a wallpaper full size, use the arrow keys, drag a card onto a display, search by colour and select several at once.")),
+        Item(symbol: "paintbrush.pointed", title: String(localized: "Studio and scenes"),
+             detail: String(localized: "Give your own pictures and videos effects and a clock design, then export them as a scene anyone with Aether can open.")),
+        Item(symbol: "icloud", title: String(localized: "Widgets, iCloud and backups"),
+             detail: String(localized: "A Now Showing widget with Next and Pause, optional iCloud sync, backup and restore, and Help → Report a Problem.")),
     ]
 }
