@@ -32,9 +32,9 @@
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.57</string>
+    <string>0.58</string>
     <key>CFBundleVersion</key>
-    <string>49</string>
+    <string>50</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSArchitecturePriority</key>

@@ -1,12 +1,6 @@
-# 0.57 (49) — Living Scenes (batch 1: depth, cursor trail, clock)
+# 0.58 (50) — Aurora redesign and test fixes
 
-- Living Scenes for still wallpapers (Settings → Living Scenes, on by default except the clock):
-  - Depth tilt: Aether builds a depth map on the Mac (Depth Anything V2 Small, Apple's Core ML conversion, Apache-2.0, bundled at about 25 MB) and the scene tilts gently with the pointer. If the model can't load, macOS subject lifting (Vision) separates the subject from the background; if that fails too, a soft ground gradient is used. Maps are cached in ~/Library/Caches (regenerated if removed; "Clear Depth Cache" in Settings). Depth can be switched off per wallpaper in its details; the details preview tilts with the pointer.
-  - Cursor trail: a glowing ribbon with sparks follows the pointer where the wallpaper is visible (Aurora, Ember, Frost, Moonlight). Reading the pointer position needs no permission.
-  - Desktop clock (off by default): four styles (Thin, Bold Aurora, Rounded, Editorial), six positions, size, seconds and date. It follows the Mac's language and 12/24-hour setting, keeps clear of the menu bar, notch and Dock, and with depth on the main subject can overlap it.
-- Living stills render only when something changes (pointer, clock, animated layer), so a resting desktop costs almost nothing. Everything pauses with the existing pause rules and Reduce Motion. Spanned stills keep the plain image path.
-- What's New updated for 0.57; "Full release notes" and the new Help → Release Notes open aetherart.app/changelog.html at this version. New strings in German and Arabic.
-- Owner test feedback (3 Dec):
+- Fixes from owner testing of 0.57 (3 Dec):
   - Depth uses one tuned strength and softened depth edges, so outlines no longer tear; the strength slider is gone (depth is on or off). Depth maps regenerate once (cache v2).
   - The details preview of the running wallpaper no longer turns black: paused scene previews redraw when resized or when their depth map arrives.
   - The blue selection ring around wallpaper cards is removed.
@@ -19,6 +13,17 @@
   - Cards glow in their own colours on hover, show "On <display>" for running wallpapers and a heart on hover; selection is a thin light edge.
   - Details are always a floating side panel (beside the gallery in wide windows, over it in narrow ones): preview, title, a gradient Apply button with Try and Favorite, then Display / Living / Info tabs, with Delete at the bottom. Living holds depth for this wallpaper plus the cursor trail and clock settings.
   - Logo-gradient buttons, switches and selected sidebar item.
+- "Full release notes" and Help → Release Notes open aetherart.app/changelog.html at this version.
+- From this version on, every build handed over for testing gets its own version and build number.
+
+# 0.57 (49) — Living Scenes (batch 1: depth, cursor trail, clock)
+
+- Living Scenes for still wallpapers (Settings → Living Scenes, on by default except the clock):
+  - Depth tilt: Aether builds a depth map on the Mac (Depth Anything V2 Small, Apple's Core ML conversion, Apache-2.0, bundled at about 25 MB) and the scene tilts gently with the pointer. If the model can't load, macOS subject lifting (Vision) separates the subject from the background; if that fails too, a soft ground gradient is used. Maps are cached in ~/Library/Caches (regenerated if removed; "Clear Depth Cache" in Settings). Depth can be switched off per wallpaper in its details; the details preview tilts with the pointer.
+  - Cursor trail: a glowing ribbon with sparks follows the pointer where the wallpaper is visible (Aurora, Ember, Frost, Moonlight). Reading the pointer position needs no permission.
+  - Desktop clock (off by default): four styles (Thin, Bold Aurora, Rounded, Editorial), six positions, size, seconds and date. It follows the Mac's language and 12/24-hour setting, keeps clear of the menu bar, notch and Dock, and with depth on the main subject can overlap it.
+- Living stills render only when something changes (pointer, clock, animated layer), so a resting desktop costs almost nothing. Everything pauses with the existing pause rules and Reduce Motion. Spanned stills keep the plain image path.
+- What's New updated for 0.57. New strings in German and Arabic.
 - New Release057Tests.
 
 # 0.56 (48) — Try, undo, community and shortcuts everywhere
