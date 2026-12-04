@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.63.1 (58)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63 (57) with fixes and the Playlists redesign from the owner's testing of 0.63 (57). Not compiled on macOS yet (UNVERIFIED): the owner builds it in Xcode (⌘B) and runs the tests with `swift test` in Terminal (the Xcode project has no test target, so ⌘U does nothing there). 0.63 (57) built in Xcode and passed 185 of 186 tests; the failing preview-size check is fixed here. The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
+**0.63.1 (58)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63 (57) with fixes and the Playlists redesign from the owner's testing of 0.63 (57). It builds in Xcode and all 187 tests pass with `swift test` (owner's Mac, 4 December 2026; the Xcode project has no test target, so ⌘U does nothing there). The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
 
 - **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 and 0.63 are merged.
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
