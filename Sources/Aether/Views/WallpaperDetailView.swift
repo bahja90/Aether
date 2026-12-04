@@ -263,13 +263,6 @@ struct WallpaperDetailView: View {
         )
     }
 
-    /// This wallpaper's own clock (saved per wallpaper), if any.
-    private var ownClock: Binding<ClockSettings>? {
-        guard let saved = engine.wallpaperClock(for: current.id) else { return nil }
-        return Binding(get: { engine.wallpaperClock(for: current.id) ?? saved },
-                       set: { engine.setWallpaperClock($0, for: current.id) })
-    }
-
     private var livingTab: some View {
         VStack(alignment: .leading, spacing: 12) {
             if current.kind == .staticImage {
@@ -291,25 +284,34 @@ struct WallpaperDetailView: View {
                 }
                 .toggleStyle(AuroraToggleStyle())
                 Divider()
-            } else if !engine.livingScene.effectsOnVideos {
-                Text("The cursor trail, light and clock are turned off for videos in Settings → Effects.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
             Text("These apply to every wallpaper").font(.caption).foregroundStyle(.secondary)
-            Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
+            if current.kind == .animated {
+                Toggle(isOn: living(\.effectsOnVideos)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Show on video wallpapers")
+                        Text("The trail, light and clock over videos").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
                 .toggleStyle(AuroraToggleStyle())
-            if engine.livingScene.trailEnabled {
-                Picker("Trail colours", selection: living(\.trailStyle)) {
-                    ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
+            }
+            Group {
+                Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
+                    .toggleStyle(AuroraToggleStyle())
+                if engine.livingScene.trailEnabled {
+                    Picker("Trail colours", selection: living(\.trailStyle)) {
+                        ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
+                    }
+                }
+                Toggle(isOn: living(\.pointerLight)) { Text("Light that follows the pointer") }
+                    .toggleStyle(AuroraToggleStyle())
+                Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
+                    .toggleStyle(AuroraToggleStyle())
+                if engine.livingScene.clock.isEnabled {
+                    clockSection
                 }
             }
-            Toggle(isOn: living(\.pointerLight)) { Text("Light that follows the pointer") }
-                .toggleStyle(AuroraToggleStyle())
-            Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
-                .toggleStyle(AuroraToggleStyle())
-            if engine.livingScene.clock.isEnabled {
-                clockSection
-            }
+            .disabled(current.kind == .animated && !engine.livingScene.effectsOnVideos)
             if current.playableURL != nil {
                 Divider()
                 SceneLayerEditor(wallpaper: current)
@@ -317,41 +319,49 @@ struct WallpaperDetailView: View {
         }
     }
 
+    /// One clock for every wallpaper. A Scene can bring its artist's design, which you can swap for yours.
     @ViewBuilder private var clockSection: some View {
-        Toggle(isOn: Binding(
-            get: { ownClock != nil },
-            set: { on in
-                if on {
-                    var start = current.authorClock ?? engine.livingScene.clock
-                    start.isEnabled = true
-                    engine.setWallpaperClock(start, for: current.id)
-                } else {
-                    engine.setWallpaperClock(nil, for: current.id)
-                }
+        if current.authorClock != nil && engine.usesArtistClock(for: current.id) {
+            HStack {
+                Label("Showing the artist’s clock design", systemImage: "paintbrush.pointed")
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Use My Clock") { engine.setUsesArtistClock(false, for: current.id) }
+                    .controlSize(.small)
             }
-        )) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Its own clock")
-                Text("A clock look just for this wallpaper").font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .toggleStyle(AuroraToggleStyle())
-        if let ownClock {
-            ClockPresetMenu(clock: ownClock).fixedSize()
-            Toggle("Show the clock on this wallpaper", isOn: ownClock.isEnabled)
-            if ownClock.wrappedValue.isEnabled {
-                ClockDesignControls(clock: ownClock, showsBehindSubject: current.kind == .staticImage)
-            }
-        } else if current.authorClock != nil {
-            Label("Uses the artist’s clock design", systemImage: "paintbrush.pointed")
-                .font(.caption).foregroundStyle(.secondary)
         } else {
             HStack {
-                Text("Uses your clock from Settings → Effects").font(.caption).foregroundStyle(.secondary)
+                Text("The same clock on every wallpaper").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 ClockPresetMenu(clock: living(\.clock)).fixedSize()
             }
+            ClockDesignControls(clock: living(\.clock), showsBehindSubject: current.kind == .staticImage)
+            if displays.displays.count > 1 {
+                ForEach(displays.displays) { display in
+                    Picker(String(localized: "Position on \(display.name)"), selection: placementBinding(for: display.id)) {
+                        Text("Same as above").tag(Optional<ClockPlacement>.none)
+                        ForEach(ClockPlacement.allCases) { place in
+                            Text(LocalizedStringKey(place.rawValue)).tag(Optional(place))
+                        }
+                    }
+                }
+            }
+            if current.authorClock != nil {
+                Button("Use the Artist’s Clock Again") { engine.setUsesArtistClock(true, for: current.id) }
+                    .controlSize(.small)
+            }
         }
+    }
+
+    private func placementBinding(for displayID: String) -> Binding<ClockPlacement?> {
+        Binding(
+            get: { engine.livingScene.clockPlacementByDisplay[displayID] },
+            set: { value in
+                var settings = engine.livingScene
+                settings.clockPlacementByDisplay[displayID] = value
+                engine.setLivingScene(settings, library: library, displayManager: displays)
+            }
+        )
     }
 
     private var infoTab: some View {

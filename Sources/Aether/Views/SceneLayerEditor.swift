@@ -5,6 +5,8 @@ import SwiftUI
 struct SceneLayerEditor: View {
     let wallpaper: Wallpaper
     @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var engine: WallpaperEngine
+    @EnvironmentObject private var displays: DisplayManager
     @Environment(\.openSettings) private var openSettings
     private var current: Wallpaper { library.wallpaper(id: wallpaper.id) ?? wallpaper }
 
@@ -17,7 +19,7 @@ struct SceneLayerEditor: View {
     var body: some View {
         GroupBox("Scene Effects") {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Add up to four effects. Saved automatically; apply the wallpaper again to update the desktop.")
+                Text("Add up to four effects. Changes show on the desktop straight away.")
                     .font(.caption).foregroundStyle(.secondary)
                 if current.kind == .animated {
                     Text("Over videos, only effects that add something (snow, rain, sparks, light) are drawn. Effects that move the picture itself need a still image.")
@@ -51,7 +53,7 @@ struct SceneLayerEditor: View {
                             guard layers.count < SceneLayer.limit,
                                   !layers.contains(where: { $0.kind == kind }) else { return }
                             layers.append(SceneLayer(kind: kind))
-                            library.setSceneLayers(layers, for: current)
+                            save(layers)
                         } label: {
                             Text(LocalizedStringKey(kind.rawValue)) + Text(verbatim: "  ") + Text(kind.summary).foregroundColor(.secondary)
                         }
@@ -65,7 +67,7 @@ struct SceneLayerEditor: View {
                 }
                 if current.effectiveSceneLayers.contains(where: \.reactsToAudio) {
                     Button("Configure Audio Input in Settings…") { openSettings() }
-                    Text("Microphone input is off by default. Enable it explicitly in Settings → Performance. System audio capture is not included.")
+                    Text("Microphone input is off by default. Turn it on in Settings → Playback. System audio capture is not included.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -78,14 +80,19 @@ struct SceneLayerEditor: View {
             var layers = current.effectiveSceneLayers
             guard let index = layers.firstIndex(where: { $0.id == id }) else { return }
             layers[index][keyPath: key] = value
-            library.setSceneLayers(layers, for: current)
+            save(layers)
         })
     }
-    private func remove(_ id: UUID) { library.setSceneLayers(current.effectiveSceneLayers.filter { $0.id != id }, for: current) }
+    /// Saves the layers and updates the desktop at once if this wallpaper is showing.
+    private func save(_ layers: [SceneLayer]) {
+        library.setSceneLayers(layers, for: current)
+        engine.wallpaperDidChange(current, library: library, displayManager: displays)
+    }
+    private func remove(_ id: UUID) { save(current.effectiveSceneLayers.filter { $0.id != id }) }
     private func move(_ id: UUID, by offset: Int) {
         var layers = current.effectiveSceneLayers
         guard let index = layers.firstIndex(where: { $0.id == id }), layers.indices.contains(index + offset) else { return }
         layers.swapAt(index, index + offset)
-        library.setSceneLayers(layers, for: current)
+        save(layers)
     }
 }

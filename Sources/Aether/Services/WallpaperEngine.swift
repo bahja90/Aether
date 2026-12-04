@@ -37,7 +37,7 @@ final class WallpaperEngine: ObservableObject {
     @Published var pauseForFullScreenApps = true {
         didSet { UserDefaults.standard.set(pauseForFullScreenApps, forKey: fullScreenKey) }
     }
-    @Published var performanceMode: PerformanceMode = .balanced {
+    @Published var performanceMode: PerformanceMode = .maximum {
         didSet {
             UserDefaults.standard.set(performanceMode.rawValue, forKey: performanceKey)
             desktopWindows.values.compactMap { $0.contentView as? PlayerDesktopView }
@@ -132,6 +132,15 @@ final class WallpaperEngine: ObservableObject {
 
     private let assignmentKey = "Aether.DisplayAssignments.v1"
     private let performanceKey = "Aether.PerformanceMode"
+
+    /// 0.62 makes Maximum the default. Before 0.62 the setting was saved even when it was never changed,
+    /// so a saved Balanced (the old default) moves to Maximum once; Efficient and Maximum were chosen and stay.
+    nonisolated static func migratedPerformanceMode(stored: PerformanceMode, defaults: UserDefaults) -> PerformanceMode {
+        let key = "Aether.PerformanceModeMigrated062"
+        guard !defaults.bool(forKey: key) else { return stored }
+        defaults.set(true, forKey: key)
+        return stored == .balanced ? .maximum : stored
+    }
     private let muteKey = "Aether.Muted"
     private let batteryKey = "Aether.PauseOnBattery"
     private let fullScreenKey = "Aether.PauseForFullScreen"
@@ -155,7 +164,7 @@ final class WallpaperEngine: ObservableObject {
         }
         if let value = UserDefaults.standard.string(forKey: performanceKey),
            let mode = PerformanceMode(rawValue: value) {
-            performanceMode = mode
+            performanceMode = Self.migratedPerformanceMode(stored: mode, defaults: .standard)
         }
         if UserDefaults.standard.object(forKey: muteKey) != nil {
             isMuted = UserDefaults.standard.bool(forKey: muteKey)
@@ -220,7 +229,7 @@ final class WallpaperEngine: ObservableObject {
         if old.lowerFrameRateOnBattery != settings.lowerFrameRateOnBattery { refreshSceneFrameRates() }
     }
 
-    /// Living settings for one display: its wallpaper's own clock and the display's clock position.
+    /// Living settings for one display: the artist's clock for a Scene (unless replaced) and the display's clock position.
     /// Over videos the trail, light and clock follow the "effects on videos" switch.
     func effectiveLiving(for wallpaper: Wallpaper?, displayID: String) -> LivingSceneSettings {
         var living = livingScene.resolved(for: wallpaper?.id, displayID: displayID, authorClock: wallpaper?.authorClock)
@@ -232,14 +241,14 @@ final class WallpaperEngine: ObservableObject {
         return living
     }
 
-    /// Saves a clock for one wallpaper (nil goes back to the global clock) and updates the desktop.
-    func setWallpaperClock(_ clock: ClockSettings?, for wallpaperID: UUID) {
-        WallpaperClockStore.set(clock, for: wallpaperID)
+    /// Whether a Scene shows its artist's clock design (the default) or your clock.
+    func usesArtistClock(for wallpaperID: UUID) -> Bool { !ArtistClockStore.load().contains(wallpaperID) }
+
+    func setUsesArtistClock(_ uses: Bool, for wallpaperID: UUID) {
+        ArtistClockStore.setUsesArtistClock(uses, for: wallpaperID)
         updateLivingViews()
         objectWillChange.send()
     }
-
-    func wallpaperClock(for wallpaperID: UUID) -> ClockSettings? { WallpaperClockStore.load()[wallpaperID] }
 
     func isDepthEnabled(for wallpaperID: UUID) -> Bool {
         !LivingSceneSettings.depthDisabledIDs().contains(wallpaperID)
@@ -249,6 +258,29 @@ final class WallpaperEngine: ObservableObject {
         LivingSceneSettings.setDepth(enabled, for: wallpaperID)
         updateLivingViews()
         objectWillChange.send()
+    }
+
+    /// Called after a wallpaper's effects or clock design change. If it is on a desktop, the desktop
+    /// shows the change at once: the scene renderer gets the new layers, a video gets a new overlay,
+    /// and a plain still that now needs effects is switched to the renderer.
+    func wallpaperDidChange(_ wallpaper: Wallpaper, library: WallpaperLibrary, displayManager: DisplayManager) {
+        for (displayID, window) in desktopWindows where assignments[displayID]?.wallpaperID == wallpaper.id {
+            guard assignments[displayID]?.spanned != true else { continue }
+            var shown = wallpaper
+            if let rate = assignments[displayID]?.playbackRate { shown.playbackRate = Wallpaper.safePlaybackRate(rate) }
+            shownWallpapers[displayID] = shown
+            if let scene = window.contentView as? MetalSceneView {
+                scene.layers = shown.effectiveSceneLayers
+                scene.living = effectiveLiving(for: shown, displayID: displayID)
+            } else if let video = window.contentView as? PlayerDesktopView {
+                configureOverlay(on: video, wallpaper: shown, displayID: displayID)
+            } else if shown.usesScene,
+                      let assignment = assignments[displayID],
+                      let display = displayManager.displays.first(where: { $0.id == displayID }) {
+                apply(shown, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager,
+                      cropPosition: assignment.cropPosition, recordHistory: false)
+            }
+        }
     }
 
     private func updateLivingViews() {

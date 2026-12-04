@@ -17,7 +17,7 @@ struct PurchaseControls: View {
                 } label: {
                     Text(store.product.map { "Support This Art — \($0.displayPrice)" } ?? "Support This Art")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(RibbonButtonStyle(compact: true))
                 .disabled(store.product == nil || store.isBusy)
                 Text("One-time purchase. Removes the watermark from all current and future catalog wallpapers. No subscription.")
                     .font(.caption).foregroundStyle(.secondary)

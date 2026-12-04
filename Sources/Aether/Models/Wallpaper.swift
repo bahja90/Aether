@@ -192,7 +192,14 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     /// The artist's clock: from an imported scene, or from the catalog.
     var authorClock: ClockSettings? { clockDesign ?? scene?.clock }
     /// A wallpaper with built-in effects or their own clock design.
-    var isScene: Bool { effectiveSceneLayers.contains(where: \.isEnabled) || authorClock != nil }
+    /// A Scene made by an artist or in Studio: catalog Scenes, imported .aetherscene files and your own
+    /// imports with effects or a clock design. Catalog wallpapers you only added effects to are not
+    /// Scenes (0.62: they used to fill the Scenes collection).
+    var isScene: Bool {
+        if scene != nil || collection == "Scenes" { return true }
+        guard remoteAsset == nil else { return false }
+        return effectiveSceneLayers.contains(where: \.isEnabled) || clockDesign != nil
+    }
     /// Published through the artist submission flow (aetherart.app/submit).
     var isCommunity: Bool { remoteAsset != nil && collection == "Community" }
 

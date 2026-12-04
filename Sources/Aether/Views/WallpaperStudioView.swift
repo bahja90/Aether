@@ -265,7 +265,13 @@ private struct WallpaperStudioEditor: View {
 
     private var clockDesign: Binding<ClockSettings> {
         Binding(get: { current.clockDesign ?? ClockSettings() },
-                set: { library.setClockDesign($0, for: current) })
+                set: { saveClockDesign($0) })
+    }
+
+    /// Saves the artist's clock design and shows it on the desktop at once if this wallpaper is there.
+    private func saveClockDesign(_ design: ClockSettings?) {
+        library.setClockDesign(design, for: current)
+        engine.wallpaperDidChange(current, library: library, displayManager: displays)
     }
 
     private var clockDesigner: some View {
@@ -276,7 +282,7 @@ private struct WallpaperStudioEditor: View {
                     set: { on in
                         var design = engine.livingScene.clock
                         design.isEnabled = true
-                        library.setClockDesign(on ? design : nil, for: current)
+                        saveClockDesign(on ? design : nil)
                     }
                 ))
                 if current.clockDesign != nil {

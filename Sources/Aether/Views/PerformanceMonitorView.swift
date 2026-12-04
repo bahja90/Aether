@@ -6,7 +6,7 @@ struct PerformanceMonitorView: View {
     @State private var cpu: Double?
 
     var body: some View {
-        Section("Live App Diagnostics") {
+        VStack(alignment: .leading, spacing: 10) {
             LabeledContent("CPU", value: cpu.map { String(format: "%.1f%%", $0) } ?? "Measuring…")
             LabeledContent("Resident memory", value: sample.map {
                 ByteCountFormatter.string(fromByteCount: Int64($0.residentBytes), countStyle: .memory)

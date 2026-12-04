@@ -31,3 +31,19 @@ final class AppearanceAnchor: NSView {
         for window in NSApp.windows where window.appearance != nil { window.appearance = nil }
     }
 }
+
+/// Hides the title text in the window's title bar. Pages show their own large title, so the
+/// title bar repeating it ("Scenes" twice) was redundant (0.62). The window keeps its title for
+/// the Window menu, Mission Control and VoiceOver.
+struct HiddenWindowTitle: NSViewRepresentable {
+    func makeNSView(context: Context) -> TitleHidingView { TitleHidingView() }
+    func updateNSView(_ view: TitleHidingView, context: Context) { view.hideTitle() }
+}
+
+final class TitleHidingView: NSView {
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        hideTitle()
+    }
+    func hideTitle() { window?.titleVisibility = .hidden }
+}

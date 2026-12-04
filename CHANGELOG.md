@@ -1,3 +1,36 @@
+# 0.62 (55) — Clean-up and redesign
+
+From the owner's testing of 0.61 (3 December 2026).
+
+Effects and the clock
+- Adding, changing, reordering or removing an effect updates the desktop straight away; no need to apply the wallpaper again. The same goes for the clock, depth and a Studio clock design.
+- One clock for every wallpaper, set up in any wallpaper's Effects tab (preset, style, colour, greeting, size and a position for each display). "Its own clock" and the clock in Settings are gone. A Scene shows its artist's clock design until you choose Use My Clock.
+- The cursor trail, trail colours and the light that follows the pointer are only in the Effects tab. For a video wallpaper, the same tab has "Show on video wallpapers".
+
+Settings
+- Redesigned to match the app: a sidebar (General, Playback, Displays, Shortcuts, Backup & Sync, Storage, About), glass cards and Aurora switches, no blue accents or focus rings.
+- The Settings → Effects tab is gone. Transitions, saving energy, screen saver mode, the battery frame rate and the microphone are in Playback; depth and preview caches are in Storage.
+- "Animate wallpaper changes" and the transition style are one choice: None, Fade, Slow Dissolve or Slide.
+- Playback quality starts at Maximum. A saved Balanced (the old default) moves to Maximum once; Efficient and Maximum stay as chosen.
+- Removed duplicates: Stop All Wallpapers (in the menu bar and the Wallpaper menu), Try It Now for screen saver mode (Wallpaper → Show Wallpaper Over Everything), the status and display count rows, and an unused copy of the menu-bar menu in the code.
+
+Browsing
+- The category chips show soft fades and arrow buttons when more are hidden, scroll with a mouse wheel, and have an All Categories button.
+- Sorting moved from the toolbar into the chip row and shows the current order ("Sort: Newest"). New Popular order (most ratings first); Rating is now called Top Rated.
+- Selecting several: the circle on a card works, it no longer covers the Static/Animated badge, Shift-click selects a range and ⌘A selects every wallpaper shown.
+- The Scenes collection shows only artists' Scenes, imported .aetherscene files and your own Studio work, not catalog wallpapers you added effects to.
+- Page titles appear once, in the page, not again in the title bar.
+
+Automation
+- Redesigned: a 24-hour timeline of your day (dawn, day, dusk and night with their wallpapers, schedules and the current time), playlist cards with a strip of their wallpapers and the next change, and the same look as the rest of the app.
+- Open a playlist to see every wallpaper, drag to reorder, remove, add more, rename, or change its interval and shuffle. Drag a wallpaper card from Discover or Library onto a playlist to add it.
+- Time of Day editor: drag the dots on the timeline to change when each part of the day starts.
+
+Under the hood
+- The project file now names the owner's team for the app and the widget, so both are signed the same way.
+- The version check also fails when README.md or CHANGELOG.md does not match the version, and runs on every push.
+- Per-wallpaper clocks from 0.61 (`Aether.WallpaperClocks.v1`) are no longer read; Scenes whose artist clock you replaced are stored in `Aether.ArtistClockOff.v1`.
+
 # 0.61 (54) — The whole roadmap in one update
 
 Effects and scenes

@@ -70,7 +70,7 @@ final class CloudSyncService: ObservableObject {
             "playlists": try? JSONEncoder().encode(automation.playlists),
             "effects": try? JSONEncoder().encode(effects),
             "clockPresets": try? JSONEncoder().encode(ClockPreset.saved()),
-            "wallpaperClocks": UserDefaults.standard.data(forKey: WallpaperClockStore.storageKey)
+            "artistClockOff": try? JSONEncoder().encode(ArtistClockStore.load().map(\.uuidString).sorted())
         ]
         var changed = false
         for (key, value) in values {
@@ -114,9 +114,9 @@ final class CloudSyncService: ObservableObject {
             ClockPreset.save(presets)
             lastPushed["clockPresets"] = data
         }
-        if !merge, let data = store.data(forKey: "wallpaperClocks") {
-            UserDefaults.standard.set(data, forKey: WallpaperClockStore.storageKey)
-            lastPushed["wallpaperClocks"] = data
+        if !merge, let data = store.data(forKey: "artistClockOff"), let ids = try? JSONDecoder().decode([String].self, from: data) {
+            UserDefaults.standard.set(ids, forKey: ArtistClockStore.storageKey)
+            lastPushed["artistClockOff"] = data
         }
         lastSync = Date()
     }

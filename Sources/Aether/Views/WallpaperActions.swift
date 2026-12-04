@@ -261,6 +261,7 @@ struct CommunityPrivacyControls: View {
     @ObservedObject private var community = CommunityStore.shared
     var body: some View {
         Toggle("Share usage statistics", isOn: $community.analyticsEnabled)
+            .toggleStyle(AuroraToggleStyle())
             .onChange(of: community.analyticsEnabled) { _, enabled in if enabled { Task { await community.recordActiveDay() } } }
         Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed catalog downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
             .font(.caption).foregroundStyle(.secondary)

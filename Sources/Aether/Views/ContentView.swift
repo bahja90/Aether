@@ -76,6 +76,7 @@ struct ContentView: View {
         }
         .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .background(WindowAppearance(appearance: preferences.appearance))
+        .background(HiddenWindowTitle())
         .background(MainWindowRegistration { openWindow(id: "aether-main") })
         .task {
             await LayoutCaptureRunner.run(library: library, preferences: preferences, engine: engine, displays: displays, system: system) { section = $0 }
@@ -169,7 +170,7 @@ struct ContentView: View {
                             AutomationView()
                         } else if section == .studio || section == .history {
                             VStack(alignment: .leading, spacing: 0) {
-                                SectionChips(section: section)
+                                SectionChips(section: section, sort: .constant(LibrarySort.newest.rawValue))
                                     .padding(.horizontal, 28).padding(.top, 14)
                                 if section == .studio { WallpaperStudioView() } else { WallpaperHistoryView() }
                             }
@@ -320,7 +321,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category: "Wallpapers from the Aether catalog in this category"
         case .favorites: "Wallpapers you have marked with a heart"
         case .downloaded: "Catalog wallpapers saved on this Mac for offline use"
-        case .scenes: "Wallpapers with built-in effects or their own clock"
+        case .scenes: "Scenes from artists and the ones you make in Studio, with their own effects and clock"
         case .library: "Your own images and videos, plus downloaded wallpapers"
         case .studio: "Turn your images and videos into scenes: effects, a clock design, loops, then export or submit"
         case .automation: "Rotate wallpapers with playlists and schedules"
@@ -422,7 +423,7 @@ private struct Sidebar: View {
     }
 }
 
-private struct SidebarNavButton: View {
+struct SidebarNavButton: View {
     let title: LocalizedStringKey
     let icon: String
     let isOn: Bool

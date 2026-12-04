@@ -11,14 +11,14 @@ struct WhatsNewView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("What’s New in Aether \(WhatsNew.currentVersion)").font(.title2.bold())
-                    Text("Your wallpapers come alive. Here are the highlights.").foregroundStyle(.secondary)
+                    Text("A bigger update. Here are the highlights.").foregroundStyle(.secondary)
                 }
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(WhatsNew.highlights) { item in
                         HStack(alignment: .top, spacing: 14) {
-                            Image(systemName: item.symbol).font(.title3).foregroundStyle(.tint).frame(width: 28)
+                            Image(systemName: item.symbol).font(.title3).foregroundStyle(AetherTheme.ribbon).frame(width: 28)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title).font(.headline)
                                 Text(item.detail).font(.callout).foregroundStyle(.secondary)
@@ -31,7 +31,7 @@ struct WhatsNewView: View {
             HStack {
                 Link("Full release notes", destination: AetherLinks.releaseNotes(for: WhatsNew.currentVersion))
                 Spacer()
-                Button("Continue", action: dismiss).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                Button("Continue", action: dismiss).buttonStyle(RibbonButtonStyle(compact: true)).keyboardShortcut(.defaultAction)
             }
         }
         .padding(28)
@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.61"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.62"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -57,21 +57,17 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
-        Item(symbol: "play.rectangle.on.rectangle", title: String(localized: "Effects on videos"),
-             detail: String(localized: "The cursor trail, the light that follows the pointer, the clock and effects such as snow now work over video wallpapers too.")),
-        Item(symbol: "drop", title: String(localized: "Seven new effects"),
-             detail: String(localized: "Water ripple, heat shimmer, gentle sway, lightning, colour pulse, soft bloom and vignette join snow, rain, fireflies and more.")),
-        Item(symbol: "clock.badge", title: String(localized: "Clocks your way"),
-             detail: String(localized: "Colours and gradients, a greeting, presets, a position for each display, and a clock just for one wallpaper.")),
-        Item(symbol: "sun.and.horizon", title: String(localized: "Dawn, day, dusk and night"),
-             detail: String(localized: "Wallpapers that follow the time of day, and a wallpaper for each Focus in System Settings → Focus.")),
-        Item(symbol: "moon.stars", title: String(localized: "Screen saver mode and smooth changes"),
-             detail: String(localized: "Your wallpaper fills the screen when the Mac is idle. Wallpapers fade, dissolve or slide when they change, and pause while windows cover them.")),
-        Item(symbol: "eye", title: String(localized: "Quick Look and faster browsing"),
-             detail: String(localized: "Press Space to see a wallpaper full size, use the arrow keys, drag a card onto a display, search by colour and select several at once.")),
-        Item(symbol: "paintbrush.pointed", title: String(localized: "Studio and scenes"),
-             detail: String(localized: "Give your own pictures and videos effects and a clock design, then export them as a scene anyone with Aether can open.")),
-        Item(symbol: "icloud", title: String(localized: "Widgets, iCloud and backups"),
-             detail: String(localized: "A Now Showing widget with Next and Pause, optional iCloud sync, backup and restore, and Help → Report a Problem.")),
+        Item(symbol: "sparkles", title: String(localized: "Effects show instantly"),
+             detail: String(localized: "Add or change an effect, the clock or depth, and your desktop updates straight away.")),
+        Item(symbol: "clock", title: String(localized: "One clock, in one place"),
+             detail: String(localized: "Set up the clock in any wallpaper’s Effects tab. It stays the same on every wallpaper, and Scenes can bring the artist’s design.")),
+        Item(symbol: "gearshape", title: String(localized: "A new Settings window"),
+             detail: String(localized: "Settings now looks like the rest of Aether, with a sidebar and everything about playback in one place.")),
+        Item(symbol: "calendar.badge.clock", title: String(localized: "Automation, redesigned"),
+             detail: String(localized: "See your day on a timeline and drag to change times. Open a playlist to reorder, remove or add wallpapers.")),
+        Item(symbol: "line.3.horizontal.decrease.circle", title: String(localized: "Easier browsing"),
+             detail: String(localized: "Arrows show when there are more filters, sorting sits next to them with a new Popular order, and Shift-click selects several wallpapers.")),
+        Item(symbol: "4k.tv", title: String(localized: "Maximum quality by default"),
+             detail: String(localized: "Wallpapers play at full quality unless you choose otherwise in Settings → Playback.")),
     ]
 }

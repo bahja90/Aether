@@ -38,3 +38,11 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - Sidebar: Community, plus author pages (`SidebarSection.author`) opened from wallpaper details through `WallpaperLibrary.navigationRequest`.
 - `WhatsNewView` appears when `Aether.LastSeenVersion` differs from the bundle version after onboarding. New installs record the version when onboarding finishes. It is hidden during layout or store captures.
 - `NotificationService`: opt-in notifications for arrivals (computed in `acceptCatalog`) and for queue downloads finishing while the app is inactive.
+
+## 0.62 additions
+
+- **Settings:** `SettingsView` is a sidebar (`SettingsSection`: General, Playback, Displays, Shortcuts, Backup & Sync, Storage, About) of `SettingsCard`s on `AetherBackground`, tinted violet with no focus rings. `LivingSceneSettingsView` (Settings → Effects) and the unused `MenuBarView` were removed; the status-item menu (`StatusItemController`) is the only menu-bar menu.
+- **Effects tab:** the only place for the clock, cursor trail, pointer light and, for videos, "Show on video wallpapers". `SceneLayerEditor` saves through `WallpaperEngine.wallpaperDidChange` so the desktop updates at once.
+- **Gallery:** `SectionChips` uses `ChipScrollRow` (fades, arrow buttons, mouse-wheel sideways scrolling through `ChipScroller`), an All Categories menu and the sort menu (`LibrarySort` with `title`, new `popular`). Selecting several: the card's circle is a button in the badge corner, `WallpaperLibrary.toggleSelection(_:extendingRange:)` handles Shift-click ranges, ⌘A selects all shown.
+- **Titles:** `HiddenWindowTitle` hides the title-bar text in the main and Settings windows; each page shows its own `PageHeader`.
+

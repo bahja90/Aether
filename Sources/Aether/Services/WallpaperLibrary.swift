@@ -21,7 +21,32 @@ final class WallpaperLibrary: ObservableObject {
     /// Opens the full-size preview (space bar on a card).
     @Published var quickLook: Wallpaper?
     /// Selecting several wallpapers for one action; nil when not selecting.
-    @Published var multiSelection: Set<UUID>?
+    @Published var multiSelection: Set<UUID>? {
+        didSet { if multiSelection == nil { selectionAnchor = nil } }
+    }
+    /// The order of the wallpapers on screen, for Shift-click ranges while selecting.
+    var selectionOrder: [UUID] = []
+    private var selectionAnchor: UUID?
+
+    /// Click on a card while selecting: toggles it, or with Shift adds everything between the last click and this one.
+    func toggleSelection(_ id: UUID, extendingRange: Bool) {
+        guard let picked = multiSelection else { return }
+        multiSelection = Self.selection(after: id, in: picked, order: selectionOrder,
+                                        anchor: extendingRange ? selectionAnchor : nil)
+        selectionAnchor = id
+    }
+
+    nonisolated static func selection(after id: UUID, in picked: Set<UUID>, order: [UUID], anchor: UUID?) -> Set<UUID> {
+        var result = picked
+        if let anchor, let from = order.firstIndex(of: anchor), let to = order.firstIndex(of: id) {
+            result.formUnion(order[min(from, to)...max(from, to)])
+        } else if result.contains(id) {
+            result.remove(id)
+        } else {
+            result.insert(id)
+        }
+        return result
+    }
 
     @Published private(set) var isRefreshingCatalog = false
     @Published private(set) var catalogStatus = "R2 wallpaper library"

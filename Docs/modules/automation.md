@@ -32,3 +32,10 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - **Time of day:** `DayNightProfile` gained optional dawn and dusk wallpapers and start times. `phase(at:)` returns the phase whose start is the latest one not after the time (wrapping past midnight); dawn and dusk count only with a wallpaper. Playlists still follow day and night.
 - **Focus filter:** `AetherFocusFilter` (`SetFocusFilterIntent`) shows a wallpaper while a Focus is on and restores the previous assignments (`WallpaperEngine.applyForFocus/endFocus`).
 - **Restore and sync:** `replacePlaylists(_:knownDisplayIDs:)`, `restore(from:knownDisplayIDs:)` and `exportedState()` serve backups and iCloud.
+
+## 0.62 additions
+
+- **Page:** `AutomationView` shows `DayTimeline` (phases from `DayNightProfile.segments`, wallpapers, schedule markers and the current time), `PlaylistCard`s and schedules. Page title `navigationTitle("Automation")`.
+- **Timeline editing:** the Time of Day editor passes `editable` to `DayTimeline`; handles (`DayNightProfile.handles`) snap to 15 minutes (`snappedMinute(x:width:)`) and set starts with `setStart(_:minute:)`.
+- **Playlists:** `PlaylistDetailView` reorders (missing wallpapers keep their place at the end), removes, adds (`AddToPlaylistView`) and edits name, interval and shuffle. A card accepts dropped `WallpaperDrag` payloads; favourites playlists ignore drops.
+

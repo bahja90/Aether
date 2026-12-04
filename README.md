@@ -8,15 +8,26 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.61 (54)**, built 3 December 2026. It passed the macOS check (run 47128959879: 165 tests, App Store compile including the widget, launch smoke test and layout screenshots).
+**0.62 (55)**, built 4 December 2026 on branch `feature/0.62`. UNVERIFIED: not yet compiled or tested on a Mac; the GitHub macOS minutes run out until 1 January 2027, so the owner checks it in Xcode (⌘B to build, ⌘U to run the tests) first.
 
-- **Download for Xcode:** https://github.com/bahja90/Aether/archive/refs/heads/main.zip (merged into `main` on 4 December 2026, PR #30). Each hand-over also gives a pinned ZIP link for the exact commit.
-- **Archive:** open `AetherEngine.xcodeproj`, choose your team in Signing & Capabilities for both targets (Aether Engine and AetherWidgets), then Product → Archive → Distribute → App Store Connect.
+- **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 is merged.
+- **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is now set for both targets (Aether Engine and AetherWidgets).
 - **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
 
-## What's new in 0.61
+## What's new in 0.62
+
+- **Effects apply instantly:** adding or changing an effect, the clock or depth updates the desktop straight away.
+- **One clock, one place:** the clock is set up in any wallpaper's Effects tab and stays the same on every wallpaper; Scenes can show the artist's design until you choose Use My Clock.
+- **No duplicate settings:** the Settings → Effects tab is gone, transitions are one choice, and repeated buttons were removed.
+- **New Settings window:** a sidebar and glass cards that match the app, with Playback, Backup & Sync and Storage pages.
+- **Automation redesign:** a 24-hour timeline of your day, playlist cards with their wallpapers, a playlist editor (reorder, remove, add, drag in from Discover) and draggable start times.
+- **Browsing:** chips show when there are more (fades, arrows, mouse wheel, All Categories), sorting sits in the chip row with a new Popular order, and selecting several works with the circle, Shift-click and ⌘A.
+- **Scenes collection:** only artists' Scenes and your own Studio work.
+- **Maximum quality by default.**
+
+## What's new in 0.61 (54)
 
 - **Scenes:** share a picture or video together with its effects and clock as one `.aetherscene` file (Studio → Share as a Scene). Scenes contain only media and settings, never code, and every file is checked before use. Discover has a Scenes collection.
 - **Effects:** seven new effects (Water Ripple, Heat Shimmer, Gentle Sway, Lightning, Colour Pulse, Soft Bloom, Vignette). Effects, the cursor trail and the pointer light also work over videos, and draw at 30 fps on battery.
@@ -39,16 +50,16 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Current features
 
-- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, authors, favorites, search by name or colour, and wallpaper history.
+- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, authors, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports and file drops, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
 - Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene.
-- Living Scenes: depth tilt for stills, 14 Metal effects (particles, light and picture effects), the cursor trail, light that follows the pointer and a desktop clock with styles, colours, greeting, presets and a position per display. Effects work over still and video wallpapers.
+- Living Scenes: depth tilt for stills, 14 Metal effects (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
 - Per-display assignments, Fill/Fit, crop positioning, Span Across Displays, Apply to All Displays and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, full-screen use, when a window covers the desktop, or for a chosen time.
 - Screen saver mode inside the app.
-- Playlists, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers and a Focus filter.
+- Playlists with a wallpaper editor (reorder, remove, add, drag in), shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter.
 - Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
 - Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.
 - System, Light and Dark appearance, optional wallpaper-derived interface colours and Reduce Motion support.
