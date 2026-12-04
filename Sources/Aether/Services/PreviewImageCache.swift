@@ -56,7 +56,7 @@ enum PreviewImageCache {
             return downsample(url: url, maxPixel: tier)
         }.value
         guard let decoded, !Task.isCancelled else { return nil }
-        let image = NSImage(cgImage: decoded, size: NSSize(width: decoded.width, height: decoded.height))
+        let image = makeImage(decoded)
         images.setObject(image, forKey: key(url, tier), cost: decoded.width * decoded.height * 4)
         return image
     }
@@ -67,8 +67,17 @@ enum PreviewImageCache {
         guard FileManager.default.isReadableFile(atPath: url.path) else { return nil }
         if let cached = cachedImage(at: url, maxPixel: 1600) { return cached }
         guard let decoded = downsample(url: url, maxPixel: 1600) else { return nil }
-        let image = NSImage(cgImage: decoded, size: NSSize(width: decoded.width, height: decoded.height))
+        let image = makeImage(decoded)
         images.setObject(image, forKey: key(url, 1600), cost: decoded.width * decoded.height * 4)
+        return image
+    }
+
+    /// Wraps a decoded picture in an NSImage whose bitmap reports its real pixel size.
+    /// `NSImage(cgImage:size:)` creates a snapshot that can report twice the pixels on Retina screens.
+    nonisolated static func makeImage(_ cgImage: CGImage) -> NSImage {
+        let rep = NSBitmapImageRep(cgImage: cgImage)
+        let image = NSImage(size: NSSize(width: cgImage.width, height: cgImage.height))
+        image.addRepresentation(rep)
         return image
     }
 
@@ -97,7 +106,7 @@ enum PreviewImageCache {
                 kCGImageSourceThumbnailMaxPixelSize: maxPixel
             ] as CFDictionary)
         }.value
-        return decoded.map { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
+        return decoded.map(makeImage)
     }
 
     /// Frees every cached preview, for example when the main window closes.
@@ -115,7 +124,7 @@ enum PreviewImageCache {
         do {
             let result = try await generator.image(at: .zero)
             try Task.checkCancellation()
-            let image = NSImage(cgImage: result.image, size: .zero)
+            let image = makeImage(result.image)
             images.setObject(image, forKey: posterKey, cost: result.image.width * result.image.height * 4)
             return image
         } catch { return nil }
