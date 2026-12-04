@@ -4,7 +4,7 @@
 
 Updated 4 December 2026:
 
-- **0.62 (55)** is on branch `feature/0.62` (draft PR). UNVERIFIED: it has not been compiled or tested on macOS yet. The GitHub macOS minutes are nearly used up until 1 January 2027, so the owner checks it first in Xcode on his Mac (⌘B, ⌘U); one `[run checks]` CI run follows after the reset, before any App Store upload.
+- **0.62 (55)** is on branch `feature/0.62` (draft PR #31). It compiles on macOS and all 174 tests pass: CI run 47303867228 on 4 December 2026 (the first run, 47303383238, failed because the gallery view took too long to type-check; it was split into smaller views). Not merged into `main` yet; that needs the owner's go-ahead.
 - **0.61 (54)** passed its macOS check on 3 December 2026 (Actions run 47128959879) and was merged into `main` on 4 December 2026 (PR #30, merge commit d60d07b, `[skip ci]`).
 - Upload of 0.61 or 0.62 to App Store Connect and TestFlight: not yet recorded here (UNVERIFIED).
 
