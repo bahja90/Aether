@@ -1168,3 +1168,17 @@
 "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip." = "ارسم مكان ظهور كل تأثير، وقدّم أشرطة تمرير بأسمائك، وشارك المشاهد مع مقطع معاينة قصير.";
 "Sound visualiser and your next event" = "مُصوِّر الصوت وحدثك التالي";
 "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on." = "أشرطة تتحرك مع الموسيقى من الميكروفون، وحدثك التالي في التقويم تحت الساعة إن فعّلته.";
+
+/* 0.63.5 */
+"Paint over the parts where the effect should show" = "ارسم فوق الأجزاء التي يجب أن يظهر فيها التأثير";
+"Switch to Erase to take parts away" = "انتقل إلى «امسح» لإزالة أجزاء";
+"Paint" = "ارسم";
+"Erase" = "امسح";
+"Fill All" = "ملء الكل";
+"Clear All" = "مسح الكل";
+"Paint here" = "ارسم هنا";
+"Paint an area first, or press Fill All to show the effect everywhere." = "ارسم منطقة أولًا، أو اضغط «ملء الكل» لإظهار التأثير في كل مكان.";
+"Shows only in a painted area" = "يظهر فقط في منطقة مرسومة";
+"Shows on the whole picture" = "يظهر على الصورة كاملة";
+"Edit Painted Area…" = "تعديل المنطقة المرسومة…";
+"Paint an Area…" = "ارسم منطقة…";

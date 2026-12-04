@@ -1168,3 +1168,17 @@
 "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip." = "Male, wo jeder Effekt erscheint, biete eigene benannte Regler an und teile Szenen mit einem kurzen Vorschauclip.";
 "Sound visualiser and your next event" = "Sound-Visualisierung und dein nächster Termin";
 "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on." = "Balken, die sich mit Musik vom Mikrofon bewegen, und dein nächster Kalendertermin unter der Uhr, wenn du ihn einschaltest.";
+
+/* 0.63.5 */
+"Paint over the parts where the effect should show" = "Male über die Stellen, an denen der Effekt erscheinen soll";
+"Switch to Erase to take parts away" = "Wechsle zu „Radieren“, um Teile zu entfernen";
+"Paint" = "Malen";
+"Erase" = "Radieren";
+"Fill All" = "Alles füllen";
+"Clear All" = "Alles leeren";
+"Paint here" = "Hier malen";
+"Paint an area first, or press Fill All to show the effect everywhere." = "Male zuerst einen Bereich oder drücke „Alles füllen“, um den Effekt überall zu zeigen.";
+"Shows only in a painted area" = "Erscheint nur in einem gemalten Bereich";
+"Shows on the whole picture" = "Erscheint auf dem ganzen Bild";
+"Edit Painted Area…" = "Gemalten Bereich bearbeiten …";
+"Paint an Area…" = "Bereich malen …";

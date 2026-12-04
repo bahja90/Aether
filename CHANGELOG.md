@@ -1,3 +1,14 @@
+# 0.63.5 (62) — Painting an effect's area, made clear
+
+From the owner's testing of 0.63.4 (61) on 4 December 2026: the painter started with the effect everywhere, so painting changed nothing visible, and there was no brush outline. Not compiled on macOS yet (UNVERIFIED).
+
+- A new painted area starts empty: the picture is dimmed and says "Paint here". Where you paint, it brightens and the effect itself appears live (for pictures), exactly where it will show on the desktop.
+- Three numbered steps at the top: paint where the effect should show, switch to Erase to take parts away, save.
+- A brush outline follows the pointer at its real size: solid for Paint, dashed for Erase.
+- Undo (⌘Z), Fill All and Clear All. Save waits until something is painted.
+- On the effect's card: "Shows on the whole picture" or "Shows only in a painted area", with "Paint an Area…" or "Edit Painted Area…" and "Show Everywhere".
+- 0.63.4 (61) compiled on the owner's Mac with all 198 tests passing.
+
 # 0.63.4 (61) — Closing the window no longer stops Aether
 
 From the owner's testing of 0.63.3 (60) on 4 December 2026. Not compiled on macOS yet (UNVERIFIED).

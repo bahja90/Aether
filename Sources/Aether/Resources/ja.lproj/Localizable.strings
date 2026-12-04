@@ -1067,3 +1067,17 @@
 "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip." = "効果を表示する場所を塗り、名前付きスライダーを提供し、短いプレビュークリップ付きでシーンを共有できます。";
 "Sound visualiser and your next event" = "サウンドビジュアライザーと次の予定";
 "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on." = "マイクで拾った音楽に合わせて動くバーと、オンにすれば時計の下に次のカレンダーの予定を表示します。";
+
+/* 0.63.5 */
+"Paint over the parts where the effect should show" = "効果を表示したい部分を塗ります";
+"Switch to Erase to take parts away" = "消すには「消去」に切り替えます";
+"Paint" = "塗る";
+"Erase" = "消去";
+"Fill All" = "すべて塗る";
+"Clear All" = "すべて消す";
+"Paint here" = "ここを塗る";
+"Paint an area first, or press Fill All to show the effect everywhere." = "まず範囲を塗るか、「すべて塗る」で全体に効果を表示します。";
+"Shows only in a painted area" = "塗った範囲だけに表示";
+"Shows on the whole picture" = "画像全体に表示";
+"Edit Painted Area…" = "塗った範囲を編集…";
+"Paint an Area…" = "範囲を塗る…";

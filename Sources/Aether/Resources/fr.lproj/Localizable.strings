@@ -1067,3 +1067,17 @@
 "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip." = "Peignez où chaque effet apparaît, proposez vos propres curseurs nommés et partagez des scènes avec un court clip d’aperçu.";
 "Sound visualiser and your next event" = "Visualiseur sonore et votre prochain événement";
 "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on." = "Des barres qui bougent avec la musique captée par le micro, et votre prochain événement sous l’horloge si vous l’activez.";
+
+/* 0.63.5 */
+"Paint over the parts where the effect should show" = "Peignez les zones où l’effet doit apparaître";
+"Switch to Erase to take parts away" = "Passez à Effacer pour retirer des zones";
+"Paint" = "Peindre";
+"Erase" = "Effacer";
+"Fill All" = "Tout remplir";
+"Clear All" = "Tout effacer";
+"Paint here" = "Peignez ici";
+"Paint an area first, or press Fill All to show the effect everywhere." = "Peignez d’abord une zone, ou appuyez sur Tout remplir pour afficher l’effet partout.";
+"Shows only in a painted area" = "Apparaît seulement dans une zone peinte";
+"Shows on the whole picture" = "Apparaît sur toute l’image";
+"Edit Painted Area…" = "Modifier la zone peinte…";
+"Paint an Area…" = "Peindre une zone…";

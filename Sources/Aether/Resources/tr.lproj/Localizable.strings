@@ -1067,3 +1067,17 @@
 "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip." = "Her efektin nerede görüneceğini boyayın, kendi adlandırdığınız kaydırıcıları sunun ve sahneleri kısa bir önizleme klibiyle paylaşın.";
 "Sound visualiser and your next event" = "Ses görselleştirici ve sonraki etkinliğiniz";
 "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on." = "Mikrofondan gelen müzikle hareket eden çubuklar ve açarsanız saatin altında sonraki takvim etkinliğiniz.";
+
+/* 0.63.5 */
+"Paint over the parts where the effect should show" = "Efektin görünmesi gereken yerlerin üzerine boyayın";
+"Switch to Erase to take parts away" = "Parçaları kaldırmak için Sil'e geçin";
+"Paint" = "Boya";
+"Erase" = "Sil";
+"Fill All" = "Tümünü Doldur";
+"Clear All" = "Tümünü Temizle";
+"Paint here" = "Buraya boyayın";
+"Paint an area first, or press Fill All to show the effect everywhere." = "Önce bir alan boyayın ya da efekti her yerde göstermek için Tümünü Doldur'a basın.";
+"Shows only in a painted area" = "Yalnızca boyanan alanda görünür";
+"Shows on the whole picture" = "Resmin tamamında görünür";
+"Edit Painted Area…" = "Boyanan Alanı Düzenle…";
+"Paint an Area…" = "Bir Alan Boya…";

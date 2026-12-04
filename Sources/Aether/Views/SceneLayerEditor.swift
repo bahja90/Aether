@@ -81,7 +81,7 @@ struct SceneLayerEditor: View {
         }
         .sheet(item: Binding(get: { paintingLayerID.map(PaintTarget.init) }, set: { paintingLayerID = $0?.id })) { target in
             if let layer = current.effectiveSceneLayers.first(where: { $0.id == target.id }) {
-                EffectMaskPainter(wallpaper: current, effectName: LocalizedStringKey(layer.kind.rawValue), initial: layer.mask) { mask in
+                EffectMaskPainter(wallpaper: current, layer: layer) { mask in
                     setMask(mask, for: layer.id)
                 }
             }
@@ -92,15 +92,28 @@ struct SceneLayerEditor: View {
 
     /// Where the effect shows: everywhere, or an area painted on the picture.
     @ViewBuilder private func maskRow(_ layer: SceneLayer) -> some View {
-        HStack(spacing: 8) {
-            Button { paintingLayerID = layer.id } label: { Label("Paint Where It Shows…", systemImage: "paintbrush.pointed") }
+        let painted = layer.mask.map { $0.isValid && !$0.coversEverything } ?? false
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: painted ? "paintbrush.pointed.fill" : "rectangle.dashed")
+                    .foregroundStyle(painted ? AetherTheme.violet : .secondary)
+                if painted { Text("Shows only in a painted area") } else { Text("Shows on the whole picture") }
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Button { paintingLayerID = layer.id } label: {
+                    if painted {
+                        Label("Edit Painted Area…", systemImage: "paintbrush.pointed")
+                    } else {
+                        Label("Paint an Area…", systemImage: "paintbrush.pointed")
+                    }
+                }
                 .buttonStyle(SoftButtonStyle())
                 .disabled(current.playableURL == nil)
                 .help("Paint over the picture to choose where this effect appears")
-            if let mask = layer.mask, mask.isValid, !mask.coversEverything {
-                Text("Shows in a painted area").font(.caption).foregroundStyle(.secondary)
-                Button("Show Everywhere") { setMask(nil, for: layer.id) }
-                    .buttonStyle(.plain).font(.caption.weight(.semibold)).foregroundStyle(AetherTheme.violet)
+                if painted {
+                    Button("Show Everywhere") { setMask(nil, for: layer.id) }.buttonStyle(SoftButtonStyle())
+                }
             }
         }
     }
