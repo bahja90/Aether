@@ -108,7 +108,7 @@
 "Audio input could not start: %@" = "オーディオ入力を開始できませんでした：%@";
 "Audio-Reactive Layers · Experimental" = "音に反応するレイヤー · 試験的";
 "Aurora" = "オーロラ";
-"Author" = "作者";
+"Artist" = "アーティスト";
 "Automatic Pausing" = "自動一時停止";
 "Automatic — Match Display" = "自動 — ディスプレイに合わせる";
 "Automation" = "オートメーション";
@@ -491,7 +491,7 @@
 "Open Aether Settings" = "Aetherの設定を開く";
 "Open Aether to choose a wallpaper" = "Aetherを開いて壁紙を選んでください";
 "Open Pack Manifest…" = "パック情報を開く…";
-"Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "信頼できるパブリッシャーのJSONを開き、ダウンロード前に作者、ライセンス、ファイル一覧を確認してください。メタデータとチェックサムはパブリッシャー提供で、所有権や本人確認の証明ではありません。";
+"Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "信頼できるパブリッシャーのJSONを開き、ダウンロード前にアーティスト、ライセンス、ファイル一覧を確認してください。メタデータとチェックサムはパブリッシャー提供で、所有権や本人確認の証明ではありません。";
 "Opens the wallpaper's details" = "壁紙の詳細を開きます";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "マイクの音量（任意）で反応するレイヤーを動かします。音声は録音・保存・アップロードされません。システムオーディオの取り込みではありません。一時停止で入力はオフになるので、必要に応じて再度オンにしてください。";
 "Orange" = "オレンジ";
@@ -658,7 +658,7 @@
 "Screen saver mode" = "スクリーンセーバーモード";
 "Screen saver mode and smooth changes" = "スクリーンセーバーモードと滑らかな切り替え";
 "Screen saver mode: move the pointer or press a key to return." = "スクリーンセーバーモード：ポインタを動かすかキーを押すと戻ります。";
-"Search titles, tags, authors, colours, collections and categories (⌘F)" = "タイトル、タグ、作者、色、コレクション、カテゴリを検索（⌘F）";
+"Search titles, tags, artists, colours, collections and categories (⌘F)" = "タイトル、タグ、アーティスト、色、コレクション、カテゴリを検索（⌘F）";
 "Search wallpapers" = "壁紙を検索";
 "Section" = "セクション";
 "See All" = "すべて表示";

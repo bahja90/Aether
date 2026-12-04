@@ -108,7 +108,7 @@
 "Audio input could not start: %@" = "No se pudo iniciar la entrada de audio: %@";
 "Audio-Reactive Layers · Experimental" = "Capas que reaccionan al sonido · Experimental";
 "Aurora" = "Aurora";
-"Author" = "Autor";
+"Artist" = "Artista";
 "Automatic Pausing" = "Pausa automática";
 "Automatic — Match Display" = "Automático — según la pantalla";
 "Automation" = "Automatización";
@@ -491,7 +491,7 @@
 "Open Aether Settings" = "Abrir ajustes de Aether";
 "Open Aether to choose a wallpaper" = "Abre Aether para elegir un fondo";
 "Open Pack Manifest…" = "Abrir manifiesto del paquete…";
-"Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Abre un manifiesto JSON de un editor de confianza. Revisa autor, licencia y archivos antes de descargar. Los metadatos y sumas los da el editor: no prueban propiedad ni identidad.";
+"Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Abre un manifiesto JSON de un editor de confianza. Revisa artista, licencia y archivos antes de descargar. Los metadatos y sumas los da el editor: no prueban propiedad ni identidad.";
 "Opens the wallpaper's details" = "Abre los detalles del fondo";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "El volumen del micrófono (opcional) mueve las capas reactivas. El audio nunca se graba, guarda ni sube. No captura el audio del sistema. La entrada se apaga al pausar; vuelve a activarla cuando quieras.";
 "Orange" = "Naranja";
@@ -658,7 +658,7 @@
 "Screen saver mode" = "Modo salvapantallas";
 "Screen saver mode and smooth changes" = "Modo salvapantallas y cambios suaves";
 "Screen saver mode: move the pointer or press a key to return." = "Modo salvapantallas: mueve el puntero o pulsa una tecla para volver.";
-"Search titles, tags, authors, colours, collections and categories (⌘F)" = "Busca títulos, etiquetas, autores, colores, colecciones y categorías (⌘F)";
+"Search titles, tags, artists, colours, collections and categories (⌘F)" = "Busca títulos, etiquetas, artistas, colores, colecciones y categorías (⌘F)";
 "Search wallpapers" = "Buscar fondos";
 "Section" = "Sección";
 "See All" = "Ver todo";

@@ -253,7 +253,7 @@ struct DiscoverView: View {
     private var searchField: some View {
         TextField("Search wallpapers", text: $library.searchText)
             .focused($searchFocused)
-            .help("Search titles, tags, authors, colours, collections and categories (⌘F)")
+            .help("Search titles, tags, artists, colours, collections and categories (⌘F)")
             .textFieldStyle(.roundedBorder)
             .focusEffectDisabled()
             .onSubmit { rememberSearch(library.searchText) }

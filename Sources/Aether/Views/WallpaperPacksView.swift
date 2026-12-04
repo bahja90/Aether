@@ -17,7 +17,7 @@ struct WallpaperPacksView: View {
                     .foregroundStyle(.secondary)
                 GroupBox("Publisher Packs · Preview") {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity.")
+                        Text("Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity.")
                             .font(.callout).foregroundStyle(.secondary)
                         Button("Open Pack Manifest…") { showingManifest = true }.disabled(installer.installing)
                         if let pack {

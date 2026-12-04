@@ -126,7 +126,7 @@
 "Audio input could not start: %@" = "تعذّر بدء إدخال الصوت: %@";
 "Audio-Reactive Layers · Experimental" = "طبقات تتفاعل مع الصوت · تجريبية";
 "Aurora" = "شفق";
-"Author" = "المؤلف";
+"Artist" = "الفنان";
 "Automatic Pausing" = "الإيقاف المؤقت التلقائي";
 "Automatic — Match Display" = "تلقائي — مطابقة الشاشة";
 "Automation" = "الأتمتة";
@@ -555,7 +555,7 @@
 "Open Aether Settings" = "فتح إعدادات Aether";
 "Open Aether to choose a wallpaper" = "افتح Aether لاختيار خلفية";
 "Open Pack Manifest…" = "فتح بيان الحزمة…";
-"Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "افتح بيان JSON من ناشر تثق به. راجع المؤلف والترخيص وقائمة الملفات قبل التنزيل. البيانات الوصفية والمجاميع الاختبارية مقدمة من الناشر وليست دليلًا على الملكية أو الهوية.";
+"Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "افتح بيان JSON من ناشر تثق به. راجع الفنان والترخيص وقائمة الملفات قبل التنزيل. البيانات الوصفية والمجاميع الاختبارية مقدمة من الناشر وليست دليلًا على الملكية أو الهوية.";
 "Open wallpaper controls" = "فتح عناصر التحكم بالخلفية";
 "Opens the wallpaper's details" = "يفتح تفاصيل الخلفية";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "تتحكم شدة صوت الميكروفون الاختيارية في طبقات المشهد التفاعلية. لا يُسجَّل الصوت أو يُحفظ أو يُرفع أبدًا، ولا يُلتقط صوت النظام. يتوقف الإدخال عند الإيقاف المؤقت التلقائي أو اليدوي؛ فعّله مجددًا عند الحاجة.";
@@ -732,8 +732,7 @@
 "Screen saver mode" = "وضع شاشة التوقف";
 "Screen saver mode and smooth changes" = "وضع شاشة التوقف وتغييرات سلسة";
 "Screen saver mode: move the pointer or press a key to return." = "وضع شاشة التوقف: حرّك المؤشر أو اضغط مفتاحًا للعودة.";
-"Search titles, tags, authors, collections and categories (⌘F)" = "ابحث في العناوين والوسوم والمؤلفين والمجموعات والفئات (⌘F)";
-"Search titles, tags, authors, colours, collections and categories (⌘F)" = "ابحث في العناوين والوسوم والمؤلفين والألوان والمجموعات والفئات (⌘F)";
+"Search titles, tags, artists, colours, collections and categories (⌘F)" = "ابحث في العناوين والوسوم والفنانين والألوان والمجموعات والفئات (⌘F)";
 "Search wallpapers" = "البحث في الخلفيات";
 "Section" = "القسم";
 "See All" = "عرض الكل";
@@ -995,7 +994,6 @@
 "Wallpaper type" = "نوع الخلفية";
 "Wallpapers" = "الخلفيات";
 "Wallpapers and active display assignments are preserved." = "تبقى الخلفيات وتخصيصات الشاشات النشطة محفوظة.";
-"Wallpapers by independent artists, credited to them, with author pages and a way to submit your own." = "خلفيات لفنانين مستقلين منسوبة إليهم، مع صفحات للفنانين وإمكانية إرسال أعمالك.";
 "Wallpapers from the Aether catalog in this category" = "خلفيات من كتالوج Aether في هذه الفئة";
 "Wallpapers play at full quality unless you choose otherwise in Settings → Playback." = "تُعرض الخلفيات بأعلى جودة ما لم تختر غير ذلك من الإعدادات ← التشغيل.";
 "Wallpapers that follow the time of day, and a wallpaper for each Focus in System Settings → Focus." = "خلفيات تتبع وقت اليوم، وخلفية لكل وضع تركيز من إعدادات النظام ← التركيز.";

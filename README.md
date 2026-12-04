@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.62 (55)**, built 4 December 2026 on branch `feature/0.62`. It builds on macOS and all 174 tests pass (CI run 47303867228). It is not merged into `main` yet and has not been uploaded to the App Store.
+**0.62.1 (56)**, built 4 December 2026 on branch `feature/0.62`. It is 0.62 (55), which built on macOS with all 174 tests passing (CI run 47303867228), with "Author" renamed to "Artist" throughout the app. The macOS check for 0.62.1 is recorded in [RELEASE_STATUS.md](RELEASE_STATUS.md). It is not merged into `main` yet and has not been uploaded to the App Store.
 
 - **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 is merged.
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is now set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.62
 
+- **Artist, not Author:** every place that credited a wallpaper's maker now says Artist (0.62.1).
 - **Effects apply instantly:** adding or changing an effect, the clock or depth updates the desktop straight away.
 - **One clock, one place:** the clock is set up in any wallpaper's Effects tab and stays the same on every wallpaper; Scenes can show the artist's design until you choose Use My Clock.
 - **No duplicate settings:** the Settings → Effects tab is gone, transitions are one choice, and repeated buttons were removed.
@@ -50,7 +51,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Current features
 
-- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, authors, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
+- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports and file drops, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
 - Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene.

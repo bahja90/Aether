@@ -126,7 +126,7 @@
 "Audio input could not start: %@" = "Audioeingang konnte nicht starten: %@";
 "Audio-Reactive Layers · Experimental" = "Audio-reaktive Ebenen · Experimentell";
 "Aurora" = "Aurora";
-"Author" = "Urheber";
+"Artist" = "Künstler";
 "Automatic Pausing" = "Automatisches Pausieren";
 "Automatic — Match Display" = "Automatisch – an Bildschirm anpassen";
 "Automation" = "Automatisierung";
@@ -555,7 +555,7 @@
 "Open Aether Settings" = "Aether-Einstellungen öffnen";
 "Open Aether to choose a wallpaper" = "Öffne Aether, um einen Hintergrund zu wählen";
 "Open Pack Manifest…" = "Paketmanifest öffnen …";
-"Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Öffne ein JSON-Manifest eines Herausgebers, dem du vertraust. Prüfe Urheber, Lizenz und Dateiliste vor dem Download. Metadaten und Prüfsummen stammen vom Herausgeber und sind kein Nachweis von Eigentum oder Identität.";
+"Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Öffne ein JSON-Manifest eines Herausgebers, dem du vertraust. Prüfe Künstler, Lizenz und Dateiliste vor dem Download. Metadaten und Prüfsummen stammen vom Herausgeber und sind kein Nachweis von Eigentum oder Identität.";
 "Open wallpaper controls" = "Steuerung öffnen";
 "Opens the wallpaper's details" = "Öffnet die Details des Hintergrundbilds";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "Die optionale Mikrofonlautstärke steuert reaktive Szenenebenen. Audio wird nie aufgenommen, gespeichert oder hochgeladen. Systemaudio wird nicht erfasst. Der Eingang schaltet sich beim automatischen/manuellen Pausieren ab; aktiviere ihn bei Bedarf erneut.";
@@ -732,8 +732,7 @@
 "Screen saver mode" = "Bildschirmschonermodus";
 "Screen saver mode and smooth changes" = "Bildschirmschonermodus und sanfte Wechsel";
 "Screen saver mode: move the pointer or press a key to return." = "Bildschirmschonermodus: Bewege den Zeiger oder drücke eine Taste, um zurückzukehren.";
-"Search titles, tags, authors, collections and categories (⌘F)" = "Titel, Tags, Urheber, Sammlungen und Kategorien durchsuchen (⌘F)";
-"Search titles, tags, authors, colours, collections and categories (⌘F)" = "Titel, Tags, Autoren, Farben, Sammlungen und Kategorien durchsuchen (⌘F)";
+"Search titles, tags, artists, colours, collections and categories (⌘F)" = "Titel, Tags, Künstler, Farben, Sammlungen und Kategorien durchsuchen (⌘F)";
 "Search wallpapers" = "Hintergrundbilder suchen";
 "Section" = "Bereich";
 "See All" = "Alle anzeigen";
@@ -995,7 +994,6 @@
 "Wallpaper type" = "Typ";
 "Wallpapers" = "Hintergrundbilder";
 "Wallpapers and active display assignments are preserved." = "Hintergrundbilder und aktive Bildschirmzuweisungen bleiben erhalten.";
-"Wallpapers by independent artists, credited to them, with author pages and a way to submit your own." = "Hintergrundbilder unabhängiger Künstler mit Namensnennung, Künstlerseiten und der Möglichkeit, eigene einzureichen.";
 "Wallpapers from the Aether catalog in this category" = "Hintergrundbilder aus dem Aether-Katalog in dieser Kategorie";
 "Wallpapers play at full quality unless you choose otherwise in Settings → Playback." = "Hintergrundbilder laufen in voller Qualität, sofern du unter Einstellungen → Wiedergabe nichts anderes wählst.";
 "Wallpapers that follow the time of day, and a wallpaper for each Focus in System Settings → Focus." = "Hintergründe, die der Tageszeit folgen, und ein Hintergrund für jeden Fokus unter Systemeinstellungen → Fokus.";

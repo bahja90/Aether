@@ -367,7 +367,7 @@ struct WallpaperDetailView: View {
     private var infoTab: some View {
         VStack(alignment: .leading, spacing: 12) {
             if current.remoteAsset != nil {
-                LabeledContent("Author") {
+                LabeledContent("Artist") {
                     HStack(spacing: 8) {
                         Button {
                             library.navigationRequest = .author(current.displayAuthor)
@@ -382,7 +382,7 @@ struct WallpaperDetailView: View {
                     }
                 }
             } else {
-                LabeledContent("Author", value: current.displayAuthor)
+                LabeledContent("Artist", value: current.displayAuthor)
             }
             WallpaperCommunityControls(wallpaper: current, includesRating: false)
             if current.canEditMetadata {

@@ -108,7 +108,7 @@
 "Audio input could not start: %@" = "L’entrée audio n’a pas pu démarrer : %@";
 "Audio-Reactive Layers · Experimental" = "Calques réactifs au son · Expérimental";
 "Aurora" = "Aurore";
-"Author" = "Auteur";
+"Artist" = "Artiste";
 "Automatic Pausing" = "Pause automatique";
 "Automatic — Match Display" = "Automatique — selon l’écran";
 "Automation" = "Automatisation";
@@ -491,7 +491,7 @@
 "Open Aether Settings" = "Ouvrir les réglages d’Aether";
 "Open Aether to choose a wallpaper" = "Ouvrez Aether pour choisir un fond d’écran";
 "Open Pack Manifest…" = "Ouvrir le manifeste du pack…";
-"Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Ouvrez le manifeste JSON d’un éditeur de confiance. Vérifiez auteur, licence et fichiers avant de télécharger. Les métadonnées et sommes de contrôle viennent de l’éditeur : ce n’est pas une preuve de propriété ni d’identité.";
+"Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Ouvrez le manifeste JSON d’un éditeur de confiance. Vérifiez artiste, licence et fichiers avant de télécharger. Les métadonnées et sommes de contrôle viennent de l’éditeur : ce n’est pas une preuve de propriété ni d’identité.";
 "Opens the wallpaper's details" = "Ouvre les détails du fond d’écran";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "Le volume du micro (facultatif) anime les calques réactifs. Le son n’est jamais enregistré, conservé ni envoyé. Ce n’est pas une capture de l’audio système. L’entrée se coupe lors des pauses ; réactivez-la au besoin.";
 "Orange" = "Orange";
@@ -658,7 +658,7 @@
 "Screen saver mode" = "Mode économiseur d’écran";
 "Screen saver mode and smooth changes" = "Mode économiseur d’écran et changements fluides";
 "Screen saver mode: move the pointer or press a key to return." = "Mode économiseur d’écran : bougez le pointeur ou appuyez sur une touche pour revenir.";
-"Search titles, tags, authors, colours, collections and categories (⌘F)" = "Rechercher titres, tags, auteurs, couleurs, collections et catégories (⌘F)";
+"Search titles, tags, artists, colours, collections and categories (⌘F)" = "Rechercher titres, tags, artistes, couleurs, collections et catégories (⌘F)";
 "Search wallpapers" = "Rechercher des fonds d’écran";
 "Section" = "Section";
 "See All" = "Tout voir";

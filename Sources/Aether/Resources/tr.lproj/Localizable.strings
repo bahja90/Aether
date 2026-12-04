@@ -108,7 +108,7 @@
 "Audio input could not start: %@" = "Ses girişi başlatılamadı: %@";
 "Audio-Reactive Layers · Experimental" = "Sese tepki veren katmanlar · Deneysel";
 "Aurora" = "Aurora";
-"Author" = "Yazar";
+"Artist" = "Sanatçı";
 "Automatic Pausing" = "Otomatik duraklatma";
 "Automatic — Match Display" = "Otomatik — ekrana uygun";
 "Automation" = "Otomasyon";
@@ -491,7 +491,7 @@
 "Open Aether Settings" = "Aether Ayarlarını aç";
 "Open Aether to choose a wallpaper" = "Duvar kâğıdı seçmek için Aether’i açın";
 "Open Pack Manifest…" = "Paket bildirimini aç…";
-"Open a JSON manifest from a publisher you trust. Review its author, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Güvendiğiniz bir yayıncının JSON bildirimini açın. İndirmeden önce yazarı, lisansı ve dosya listesini inceleyin. Meta veriler ve sağlama toplamları yayıncıdan gelir; sahiplik veya doğrulanmış kimlik kanıtı değildir.";
+"Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Güvendiğiniz bir yayıncının JSON bildirimini açın. İndirmeden önce sanatçıyı, lisansı ve dosya listesini inceleyin. Meta veriler ve sağlama toplamları yayıncıdan gelir; sahiplik veya doğrulanmış kimlik kanıtı değildir.";
 "Opens the wallpaper's details" = "Duvar kâğıdının ayrıntılarını açar";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "İsteğe bağlı mikrofon ses düzeyi tepkili katmanları yönlendirir. Ses asla kaydedilmez, saklanmaz veya yüklenmez. Bu sistem sesi yakalama değildir. Oynatma duraklayınca giriş kapanır; hazır olduğunuzda yeniden açın.";
 "Orange" = "Turuncu";
@@ -658,7 +658,7 @@
 "Screen saver mode" = "Ekran koruyucu modu";
 "Screen saver mode and smooth changes" = "Ekran koruyucu modu ve yumuşak geçişler";
 "Screen saver mode: move the pointer or press a key to return." = "Ekran koruyucu modu: dönmek için imleci hareket ettirin veya bir tuşa basın.";
-"Search titles, tags, authors, colours, collections and categories (⌘F)" = "Başlık, etiket, yazar, renk, koleksiyon ve kategorilerde ara (⌘F)";
+"Search titles, tags, artists, colours, collections and categories (⌘F)" = "Başlık, etiket, sanatçı, renk, koleksiyon ve kategorilerde ara (⌘F)";
 "Search wallpapers" = "Duvar kâğıdı ara";
 "Section" = "Bölüm";
 "See All" = "Tümünü gör";

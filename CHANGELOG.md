@@ -1,3 +1,9 @@
+# 0.62.1 (56) — Artist, not Author
+
+- Every place in the app that credited a wallpaper's maker now says Artist instead of Author: the Artist row in a wallpaper's details, the search hint (titles, tags, artists, colours, collections and categories) and the wallpaper-pack import note. Translated into all seven languages.
+- Removed two unused translations that still said "author".
+- Internal names (`author`, `authorURL`, `SidebarSection.author`) and the catalog format are unchanged, so existing libraries, catalogs and Scenes keep working.
+
 # 0.62 (55) — Clean-up and redesign
 
 From the owner's testing of 0.61 (3 December 2026).

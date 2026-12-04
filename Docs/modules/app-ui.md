@@ -26,7 +26,7 @@ Keyboard: ⌘O import, ⌘F search, ⌘R refresh catalog, ⌘L favorite selectio
 
 ## Gotchas
 
-Minimum main window is 820×560 points, not physical pixels. Keep Apply under Author and gallery cards within available width. Keep appearance/preference notifications outside scene reconstruction. Audio opt-in requests OS permission and reduces samples to a transient clamped scalar; stopping must cancel late permission results.
+Minimum main window is 820×560 points, not physical pixels. Keep Apply under Artist and gallery cards within available width. Keep appearance/preference notifications outside scene reconstruction. Audio opt-in requests OS permission and reduces samples to a transient clamped scalar; stopping must cancel late permission results.
 
 ## Change together
 
@@ -35,7 +35,7 @@ If changing layout, inspect Light/Dark, short/narrow windows and sheet/inline de
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 ## 0.56 additions
-- Sidebar: Community, plus author pages (`SidebarSection.author`) opened from wallpaper details through `WallpaperLibrary.navigationRequest`.
+- Sidebar: Community, plus artist pages (`SidebarSection.author`) opened from wallpaper details through `WallpaperLibrary.navigationRequest`.
 - `WhatsNewView` appears when `Aether.LastSeenVersion` differs from the bundle version after onboarding. New installs record the version when onboarding finishes. It is hidden during layout or store captures.
 - `NotificationService`: opt-in notifications for arrivals (computed in `acceptCatalog`) and for queue downloads finishing while the app is inactive.
 
