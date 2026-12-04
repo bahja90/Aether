@@ -65,14 +65,11 @@ final class NextEventProvider: ObservableObject {
 
     enum Access: Equatable { case notAsked, allowed, denied }
 
-    @Published private(set) var access: Access = .notAsked
+    // Set here, not in init: publishing a change while a view creates this object is not allowed.
+    @Published private(set) var access: Access = NextEventProvider.currentAccess()
     private let store = EKEventStore()
     private var refreshTimer: Timer?
     private var changeObserver: NSObjectProtocol?
-
-    init() {
-        access = Self.currentAccess()
-    }
 
     static func currentAccess() -> Access {
         switch EKEventStore.authorizationStatus(for: .event) {

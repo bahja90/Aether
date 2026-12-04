@@ -1,3 +1,12 @@
+# 0.63.4 (61) — Closing the window no longer stops Aether
+
+From the owner's testing of 0.63.3 (60) on 4 December 2026. Not compiled on macOS yet (UNVERIFIED).
+
+- Closing the main window stopped the app ("Cannot form weak reference" in `MainWindowCoordinator.register`): while the window was being freed, it was registered again as the main window. The window is now registered one turn of the main loop later, never during a view update, and a window that has started closing is never taken back. Aether keeps running in the menu bar after the window closes, as intended.
+- Fixed the "Publishing changes from within view updates" warning from the calendar line's settings object, which set its permission state while a view was creating it.
+- 0.63.3 (60) compiled on the owner's Mac; 196 of 197 tests passed. The failing test still expected 14 effects; it now expects 15.
+- New test: a closed window is not registered again, and showing the window afterwards builds a new one.
+
 # 0.63.3 (60) — Stage 2: Studio for artists, sound visualiser and calendar line
 
 Stage 2 of 0.63, on top of 0.63.2 (59). Not compiled on macOS yet (UNVERIFIED).
