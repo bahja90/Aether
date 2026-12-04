@@ -159,6 +159,8 @@ struct ClockSettings: Codable, Hashable, Sendable {
     var showsGreeting = false
     /// Optional name after the greeting ("Good evening, Sam"). Never read from the system.
     var greetingName = ""
+    /// The next calendar event under the clock ("14:00 · Team meeting"). Needs calendar access.
+    var showsNextEvent = false
 
     var safeSize: Float { size.isFinite ? min(max(size, 0.5), 2) : 1 }
     var resolvedColor: ClockColor { color ?? (style == .bold ? .aurora : .white) }
@@ -180,6 +182,7 @@ struct ClockSettings: Codable, Hashable, Sendable {
         color = try? c.decode(ClockColor.self, forKey: .color)
         showsGreeting = (try? c.decode(Bool.self, forKey: .showsGreeting)) ?? f.showsGreeting
         greetingName = (try? c.decode(String.self, forKey: .greetingName)) ?? f.greetingName
+        showsNextEvent = (try? c.decode(Bool.self, forKey: .showsNextEvent)) ?? f.showsNextEvent
     }
 }
 

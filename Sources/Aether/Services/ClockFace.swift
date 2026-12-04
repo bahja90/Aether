@@ -2,7 +2,7 @@ import AppKit
 
 /// Draws the desktop clock into a small transparent image. The renderer redraws it only when the text changes.
 enum ClockFace {
-    struct Lines: Equatable { var time: String; var date: String?; var greeting: String? = nil }
+    struct Lines: Equatable { var time: String; var date: String?; var greeting: String? = nil; var event: String? = nil }
 
     /// "Good morning" … "Good night" for the hour, with the optional name.
     static func greeting(hour: Int, name: String) -> String {
@@ -19,7 +19,7 @@ enum ClockFace {
 
     /// Follows the Mac's language, region and 12/24-hour setting.
     static func lines(for date: Date, settings: ClockSettings, locale: Locale = .autoupdatingCurrent,
-                      timeZone: TimeZone = .autoupdatingCurrent) -> Lines {
+                      timeZone: TimeZone = .autoupdatingCurrent, nextEvent: NextEvent? = nil) -> Lines {
         let time = DateFormatter()
         time.locale = locale
         time.timeZone = timeZone
@@ -38,7 +38,8 @@ enum ClockFace {
             calendar.timeZone = timeZone
             greetingText = greeting(hour: calendar.component(.hour, from: date), name: settings.greetingName)
         }
-        return Lines(time: time.string(from: date), date: dateText, greeting: greetingText)
+        let eventText = settings.showsNextEvent ? nextEvent?.line(now: date, locale: locale, timeZone: timeZone) : nil
+        return Lines(time: time.string(from: date), date: dateText, greeting: greetingText, event: eventText)
     }
 
     enum Alignment { case leading, center, trailing }
@@ -86,16 +87,26 @@ enum ClockFace {
                 .font: NSFont(descriptor: fonts.date.fontDescriptor, size: greetingSize) ?? fonts.date, .foregroundColor: softInk, .paragraphStyle: paragraph
             ])
         }
+        let eventSize = max(11, timeSize * 0.19)
+        let eventText = lines.event.map {
+            NSAttributedString(string: $0, attributes: [
+                .font: NSFont(descriptor: fonts.date.fontDescriptor, size: eventSize) ?? fonts.date,
+                .foregroundColor: softInk.withAlphaComponent(colorChoice.isDark ? 0.8 : 0.74), .paragraphStyle: paragraph
+            ])
+        }
         let unlimited = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         let timeBounds = timeText.boundingRect(with: unlimited, options: [.usesLineFragmentOrigin, .usesFontLeading])
         let dateBounds = dateText?.boundingRect(with: unlimited, options: [.usesLineFragmentOrigin, .usesFontLeading]) ?? .zero
         let greetingBounds = greetingText?.boundingRect(with: unlimited, options: [.usesLineFragmentOrigin, .usesFontLeading]) ?? .zero
+        let eventBounds = eventText?.boundingRect(with: unlimited, options: [.usesLineFragmentOrigin, .usesFontLeading]) ?? .zero
+        let eventGap = eventText == nil ? 0 : timeSize * 0.06
         let gap = dateText == nil ? 0 : timeSize * 0.05
         let greetingGap = greetingText == nil ? 0 : timeSize * 0.02
         let padding = timeSize * 0.3 // room for the glow
-        let contentWidth = ceil(max(timeBounds.width, dateBounds.width, greetingBounds.width))
+        let contentWidth = ceil(max(timeBounds.width, dateBounds.width, greetingBounds.width, eventBounds.width))
         let size = CGSize(width: contentWidth + padding * 2,
-                          height: ceil(greetingBounds.height + greetingGap + timeBounds.height + gap + dateBounds.height) + padding * 2)
+                          height: ceil(greetingBounds.height + greetingGap + timeBounds.height + gap + dateBounds.height
+                                       + eventGap + eventBounds.height) + padding * 2)
         let pixelWidth = Int(size.width * scale), pixelHeight = Int(size.height * scale)
         guard pixelWidth > 0, pixelHeight > 0, pixelWidth < 8192, pixelHeight < 8192 else { return nil }
 
@@ -104,13 +115,15 @@ enum ClockFace {
         glyphs.scaleBy(x: scale, y: scale)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: glyphs, flipped: false)
-        // AppKit draws bottom-up: the date goes below the time.
-        let dateRect = CGRect(x: padding, y: padding, width: contentWidth, height: dateBounds.height)
+        // AppKit draws bottom-up: the event goes at the bottom, then the date, then the time.
+        let eventRect = CGRect(x: padding, y: padding, width: contentWidth, height: eventBounds.height)
+        let dateRect = CGRect(x: padding, y: eventRect.maxY + eventGap, width: contentWidth, height: dateBounds.height)
         let timeRect = CGRect(x: padding, y: padding + dateBounds.height + gap, width: contentWidth, height: timeBounds.height)
         let greetingRect = CGRect(x: padding, y: timeRect.maxY + greetingGap, width: contentWidth, height: greetingBounds.height)
         timeText.draw(in: timeRect)
         dateText?.draw(in: dateRect)
         greetingText?.draw(in: greetingRect)
+        eventText?.draw(in: eventRect)
         NSGraphicsContext.restoreGraphicsState()
         if colorChoice.isGradient {
             glyphs.setBlendMode(.sourceIn)

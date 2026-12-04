@@ -59,3 +59,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - `WallpaperMediaView(stillThumbnail: true)` never builds the Metal preview; use it for grids and small thumbnails.
 - `PreviewTexture.rgba(from:device:)` uploads downsampled previews to Metal as explicit RGBA. `MTKTextureLoader.newTexture(cgImage:)` swapped red and blue for ImageIO thumbnails.
 - Tests run through Swift Package Manager (`swift test`, or Package.swift opened in Xcode). `AetherEngine.xcodeproj` has no test target: the tests import the module `Aether` and use SwiftPM resources, while the app target's module is `AetherEngine`.
+
+## 0.63.3 additions
+
+- `EffectMaskPainter` (sheet from `SceneLayerEditor`): paints a `SceneMask` with a soft brush over the picture.
+- `SceneLayerEditor(authoring: true)` in Studio shows the artist-slider editor; elsewhere, offered sliders appear under "From the artist".
+- `ClockDesignControls`: "Show my next calendar event", with the privacy note or the way to allow access.

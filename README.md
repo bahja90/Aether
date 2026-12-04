@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.63.2 (59)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63.1 (58), which built in Xcode with all 187 tests passing (`swift test`, owner's Mac), plus editing for playlists that follow favourites. It compiles and all 187 tests pass with `swift test` (owner's Mac, 4 December 2026). The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`. The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
+**0.63.3 (60)**, built 4 December 2026 on branch `feature/0.63`: stage 2 of 0.63, on top of 0.63.2 (59), which compiled with all 187 tests passing (`swift test`, owner's Mac). Stage 2 adds the sound visualiser, painted effect areas, artist sliders, preview clips for Scenes and the calendar line under the clock. Not compiled on macOS yet (UNVERIFIED). The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`. The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
 
 - **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 and 0.63 are merged.
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -22,6 +22,9 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 - **Your choice wins:** when you pick a wallpaper yourself, a running playlist or Time of Day pauses on that display, with a note and a Resume button (in the app, on the Playlists page and in the menu bar).
 - **Details panel:** a clearly visible close button, and clicking empty space in the gallery closes the panel.
 - **Aurora controls:** violet segmented controls and sliders replace the blue system ones.
+- **Studio for artists (0.63.3):** paint where each effect shows, offer people named sliders for an effect's strength or speed, and export Scenes with a 6-second preview clip.
+- **Sound visualiser (0.63.3):** a new effect: bars along the bottom that move with music from the microphone (Microphone for Effects must be on).
+- **Calendar line (0.63.3):** the clock can show your next calendar event, read on this Mac only, after you allow calendar access.
 - **Fixes (0.63.1):** previews with effects or depth no longer show orange wallpapers blue; preview sizes are reported correctly on Retina screens.
 - **Smoother and lighter:** pictures load at the size they are shown, hover effects wait while you scroll, and the preview cache is cleared when the window closes.
 - **Displays:** span one video across all displays in sync, let a display copy another, an intro video at login, and HDR video on displays that support it.
@@ -66,8 +69,8 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
-- Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene.
-- Living Scenes: depth tilt for stills, 14 Metal effects (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
+- Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
+- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualiser), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
 - Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.

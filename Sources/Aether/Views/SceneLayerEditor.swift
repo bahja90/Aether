@@ -4,6 +4,9 @@ import SwiftUI
 /// a wallpaper only stores which ones are on and their settings.
 struct SceneLayerEditor: View {
     let wallpaper: Wallpaper
+    /// Studio: the artist can offer sliders to people who use the Scene.
+    var authoring = false
+    @State private var paintingLayerID: UUID?
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
@@ -21,6 +24,7 @@ struct SceneLayerEditor: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Add up to four effects. Changes show on the desktop straight away.")
                     .font(.caption).foregroundStyle(.secondary)
+                artistSliders
                 if current.kind == .animated {
                     Text("Over videos, only effects that add something (snow, rain, sparks, light) are drawn. Effects that move the picture itself need a still image.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -43,6 +47,8 @@ struct SceneLayerEditor: View {
                         LabeledContent("Layer speed") { AetherSlider("Layer speed", value: value(layer.id, \.speed, fallback: 1), in: 0.1...3) }
                         Toggle("React to microphone loudness", isOn: value(layer.id, \.reactsToAudio, fallback: false))
                             .toggleStyle(.checkbox).font(.caption)
+                        maskRow(layer)
+                        if authoring { artistControlEditor(layer) }
                     }
                     .padding(10).background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
                 }
@@ -65,7 +71,7 @@ struct SceneLayerEditor: View {
                     Text("All effects added. Remove a layer to add it again.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                if current.effectiveSceneLayers.contains(where: \.reactsToAudio) {
+                if current.effectiveSceneLayers.contains(where: { $0.reactsToAudio || $0.kind == .visualiser }) {
                     Button("Configure Audio Input in Settings…") { openSettings() }
                     Text("Microphone input is off by default. Turn it on in Settings → Playback. System audio capture is not included.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -73,6 +79,101 @@ struct SceneLayerEditor: View {
             }
             .padding(.top, 5)
         }
+        .sheet(item: Binding(get: { paintingLayerID.map(PaintTarget.init) }, set: { paintingLayerID = $0?.id })) { target in
+            if let layer = current.effectiveSceneLayers.first(where: { $0.id == target.id }) {
+                EffectMaskPainter(wallpaper: current, effectName: LocalizedStringKey(layer.kind.rawValue), initial: layer.mask) { mask in
+                    setMask(mask, for: layer.id)
+                }
+            }
+        }
+    }
+
+    private struct PaintTarget: Identifiable { let id: UUID }
+
+    /// Where the effect shows: everywhere, or an area painted on the picture.
+    @ViewBuilder private func maskRow(_ layer: SceneLayer) -> some View {
+        HStack(spacing: 8) {
+            Button { paintingLayerID = layer.id } label: { Label("Paint Where It Shows…", systemImage: "paintbrush.pointed") }
+                .buttonStyle(SoftButtonStyle())
+                .disabled(current.playableURL == nil)
+                .help("Paint over the picture to choose where this effect appears")
+            if let mask = layer.mask, mask.isValid, !mask.coversEverything {
+                Text("Shows in a painted area").font(.caption).foregroundStyle(.secondary)
+                Button("Show Everywhere") { setMask(nil, for: layer.id) }
+                    .buttonStyle(.plain).font(.caption.weight(.semibold)).foregroundStyle(AetherTheme.violet)
+            }
+        }
+    }
+
+    /// Studio only: the artist offers this effect's strength or speed as a named slider.
+    @ViewBuilder private func artistControlEditor(_ layer: SceneLayer) -> some View {
+        let offered = Binding<Bool>(
+            get: { layer.artistControl != nil },
+            set: { on in setControl(on ? SceneArtistControl(label: "", setting: .intensity) : nil, for: layer.id) })
+        Toggle("Offer a slider to people who use this Scene", isOn: offered)
+            .toggleStyle(.checkbox).font(.caption)
+        if let control = layer.artistControl {
+            HStack(spacing: 10) {
+                TextField("Slider name, for example “Snowfall”", text: Binding(
+                    get: { control.label },
+                    set: { text in
+                        var copy = control
+                        copy.label = String(text.prefix(SceneArtistControl.maximumLabelLength))
+                        setControl(copy, for: layer.id)
+                    }))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 220)
+                AetherSegmented("Slider changes", selection: Binding(
+                    get: { control.setting },
+                    set: { setting in var copy = control; copy.setting = setting; setControl(copy, for: layer.id) }
+                ), options: SceneArtistControl.Setting.allCases) { LocalizedStringKey($0.rawValue) }
+                .fixedSize()
+            }
+        }
+    }
+
+    /// For people using a Scene: the sliders its artist offered, with the artist's names.
+    @ViewBuilder private var artistSliders: some View {
+        let offered = current.effectiveSceneLayers.filter { $0.artistControl != nil }
+        if !authoring, !offered.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("From the artist").font(.headline)
+                ForEach(offered) { layer in
+                    if let control = layer.artistControl {
+                        LabeledContent {
+                            if control.setting == .speed {
+                                AetherSlider(LocalizedStringKey(sliderName(control, layer)), value: value(layer.id, \.speed, fallback: 1), in: 0.1...3)
+                            } else {
+                                AetherSlider(LocalizedStringKey(sliderName(control, layer)), value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1)
+                            }
+                        } label: {
+                            Text(verbatim: sliderName(control, layer))
+                        }
+                    }
+                }
+            }
+            .padding(10)
+            .background(AetherTheme.violet.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    private func sliderName(_ control: SceneArtistControl, _ layer: SceneLayer) -> String {
+        let label = control.safeLabel
+        return label.isEmpty ? String(localized: String.LocalizationValue(layer.kind.rawValue)) : label
+    }
+
+    private func setMask(_ mask: SceneMask?, for id: UUID) {
+        var layers = current.effectiveSceneLayers
+        guard let index = layers.firstIndex(where: { $0.id == id }) else { return }
+        layers[index].mask = (mask?.coversEverything ?? true) ? nil : mask
+        save(layers)
+    }
+
+    private func setControl(_ control: SceneArtistControl?, for id: UUID) {
+        var layers = current.effectiveSceneLayers
+        guard let index = layers.firstIndex(where: { $0.id == id }) else { return }
+        layers[index].artistControl = control
+        save(layers)
     }
 
     private func value<T>(_ id: UUID, _ key: WritableKeyPath<SceneLayer, T>, fallback: T) -> Binding<T> {

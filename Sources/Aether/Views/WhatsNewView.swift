@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.63.2"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.63.3"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -67,6 +67,10 @@ enum WhatsNew {
              detail: String(localized: "Choose a video that plays once when Aether starts at login, then your wallpapers return.")),
         Item(symbol: "sparkles.tv", title: String(localized: "HDR video"),
              detail: String(localized: "HDR wallpapers keep their bright highlights on displays that support it.")),
+        Item(symbol: "paintbrush.pointed", title: String(localized: "Studio for artists"),
+             detail: String(localized: "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip.")),
+        Item(symbol: "waveform", title: String(localized: "Sound visualiser and your next event"),
+             detail: String(localized: "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on.")),
         Item(symbol: "square.and.arrow.down.on.square", title: String(localized: "Moving from Windows?"),
              detail: String(localized: "File → Import from Wallpaper Engine brings in your video wallpapers with their names.")),
     ]

@@ -45,3 +45,8 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - `PreviewImageCache`: tiers 480/960/1600/2400 px (`tier(forPixels:)`), async `image(at:maxPixel:)`, bounded caches keyed by path and tier, `clear()` when the main window closes. `ScrollActivity` tells views when the gallery is scrolling.
 - `WallpaperEngineImport`: imports video items from Wallpaper Engine `project.json` folders (one item or a Workshop folder, two levels deep), refuses paths with `..` or absolute paths, renames imports to their titles, skips scene/web/application items.
 - `Wallpaper.focusPoint` (optional) is the artwork's preferred crop for other screen shapes; marking it on the website and admin is not built yet.
+
+## 0.63.3 additions
+
+- `.aetherscene` may hold one `clip` file (MP4/MOV/M4V, ≤ 40 MB), written after the preview and returned as `Extracted.clip`.
+- `ScenePreviewClip.recordStill` (offscreen Metal + AVAssetWriter) and `recordVideo` (first 6 seconds) make the clip during Studio's "Export Scene…".

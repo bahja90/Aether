@@ -122,6 +122,8 @@ private struct WallpaperStudioEditor: View {
     @State private var authorName = ""
     @State private var sceneMessage: String?
     @State private var isExportingScene = false
+    @State private var includesClip = true
+    @State private var exportStep: LocalizedStringKey?
     private var preview: Wallpaper {
         var item = current
         item.cropPosition = crop
@@ -167,7 +169,7 @@ private struct WallpaperStudioEditor: View {
 
                 inspectionPanel
 
-                SceneLayerEditor(wallpaper: current)
+                SceneLayerEditor(wallpaper: current, authoring: true)
                 clockDesigner
                 scenePanel
 
@@ -309,9 +311,16 @@ private struct WallpaperStudioEditor: View {
                     .frame(maxWidth: 300)
                     .onSubmit { library.setAuthor(authorName, for: current) }
                 submissionChecks
+                Toggle("Include a 6-second preview clip", isOn: $includesClip)
+                    .toggleStyle(AuroraToggleStyle())
+                    .help("Records the picture with its effects (or the start of the video) so people can see the Scene move before they open it")
                 HStack {
                     Button(isExportingScene ? "Exporting…" : "Export Scene…") { Task { await exportScene() } }
                         .disabled(isExportingScene || isInspecting || inspectionError != nil)
+                    if let exportStep {
+                        ProgressView().controlSize(.small)
+                        Text(exportStep).font(.caption).foregroundStyle(.secondary)
+                    }
                     Link(destination: AetherLinks.submitArt) { Label("Submit to the Community", systemImage: "arrow.up.right") }
                 }
             }
@@ -362,11 +371,39 @@ private struct WallpaperStudioEditor: View {
             authorURL: nil, kind: item.kind, layers: item.effectiveSceneLayers, clock: item.clockDesign,
             depth: item.kind == .staticImage && engine.isDepthEnabled(for: item.id),
             files: [], createdWith: "Aether \(ProblemReporter.appVersion())")
+        var clip: URL?
+        var clipFailed = false
+        if includesClip {
+            exportStep = "Recording the preview clip…"
+            let clipURL = FileManager.default.temporaryDirectory.appendingPathComponent("aether-clip-\(UUID().uuidString).mp4")
+            do {
+                if isVideo {
+                    try await ScenePreviewClip.recordVideo(from: media, to: clipURL)
+                } else {
+                    let layers = item.effectiveSceneLayers, effect = item.sceneEffect ?? .fog
+                    try await Task.detached(priority: .userInitiated) {
+                        try ScenePreviewClip.recordStill(picture: media, layers: layers, effect: effect, to: clipURL)
+                    }.value
+                }
+                if (try? SceneArchive.size(of: clipURL)) ?? 0 <= ScenePreviewClip.maximumBytes { clip = clipURL }
+            } catch {
+                // The Scene still exports; only the clip is left out.
+                clipFailed = true
+            }
+        }
+        defer {
+            exportStep = nil
+            if let clip { try? FileManager.default.removeItem(at: clip) }
+        }
+        exportStep = "Writing the Scene…"
+        let clipToWrite = clip
         do {
             try await Task.detached(priority: .userInitiated) {
-                try SceneArchive.write(manifest: manifest, media: media, preview: previewData, to: destination)
+                try SceneArchive.write(manifest: manifest, media: media, preview: previewData, clip: clipToWrite, to: destination)
             }.value
-            sceneMessage = String(localized: "Scene exported. Anyone with Aether can open it with Import Wallpaper.")
+            sceneMessage = clipFailed
+                ? String(localized: "Scene exported without a preview clip: the clip could not be recorded. Anyone with Aether can open the Scene with Import Wallpaper.")
+                : String(localized: "Scene exported. Anyone with Aether can open it with Import Wallpaper.")
         } catch {
             sceneMessage = error.localizedDescription
         }

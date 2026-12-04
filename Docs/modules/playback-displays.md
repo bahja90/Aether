@@ -67,3 +67,10 @@ When any Living Scenes feature is on, still wallpapers (not spanned slices) rend
 - Quit: `shutDownForQuit()` on `willTerminateNotification`.
 - HDR: `VideoSurfaceView` sets `wantsExtendedDynamicRangeContent` when available.
 - Crop default: `cropPosition ?? saved crop ?? wallpaper.focusPoint ?? .center`.
+
+## 0.63.3 additions
+
+- Masks: `maskTexture` (r8Unorm, 2D array, one slice per active layer), filled by `uploadMasks` when the active layers' masks change; the shader multiplies each layer's strength by `masks.sample(s, puv, layer)` in picture coordinates.
+- Uniforms are built by `sceneUniforms` (indices 0…12; 11 and 12 hold the eight sound bands). `renderOffscreen(into:time:)` draws a frame without a window for `ScenePreviewClip`.
+- Visualiser: shader slot 16, after Vignette (15).
+- Clock: `ClockFace.Lines.event` is drawn under the date when `showsNextEvent` is on and `CalendarLineBus` has an event.

@@ -1,3 +1,25 @@
+# 0.63.3 (60) — Stage 2: Studio for artists, sound visualiser and calendar line
+
+Stage 2 of 0.63, on top of 0.63.2 (59). Not compiled on macOS yet (UNVERIFIED).
+
+Studio for artists
+- **Paint where an effect shows:** every effect has "Paint Where It Shows…" (in Studio and in a wallpaper's Effects tab). Drag over the picture with a soft brush to show or hide the effect; "Show Everywhere" goes back to the whole picture. The painted area is a 32 × 18 grid that travels with the wallpaper and inside Scenes.
+- **Artist sliders:** in Studio, an artist can offer an effect's strength or speed as a slider with their own name ("Snowfall"). People who use the Scene see these under "From the artist" in the Effects tab. Names are one line, at most 32 characters.
+- **Preview clips:** "Export Scene…" records a 6-second preview clip by default (the picture with its effects, or the start of the video, up to 1280 pixels, H.264) and stores it in the `.aetherscene` file. If recording fails, the Scene exports without it and says so.
+
+Effects and the clock
+- **Sound visualiser:** a new effect with bars along the bottom in Aether's violet-to-ember colours, moving with eight sound bands from the microphone. It works over videos too. Only eight numbers are worked out from the sound; nothing is recorded or sent.
+- **Calendar line:** the clock can show the next calendar event ("14:00 · Team meeting", "Tomorrow 09:30 · Dentist", "All day · Holiday"). Off by default; turning it on asks for calendar access once. Only the event's time and title are read, on this Mac. If access is refused, the clock settings say where to allow it.
+
+Under the hood
+- New entitlement `com.apple.security.personal-information.calendars` and calendar usage text (App Store and direct-download builds).
+- Scene files may hold one optional preview clip (role "clip", MP4/MOV/M4V, at most 40 MB). Versions before 0.63.3 can't open Scenes that contain a clip or the visualiser.
+- 2 GB resumable downloads were already in the app since 0.56; publishing files above 512 MB remains a catalog decision for the owner.
+- Website (draft PR #15, not deployed): accepts and checks preview clips, painted areas, artist sliders and the visualiser in Scene uploads, and plays the clip on the admin review card.
+
+Tests
+- New Release0633Tests: sound bands, the visualiser's place, mask painting and decoding, artist slider labels, Scene clip rules, clip sizes, recording a real preview clip, the next event and the calendar line on the clock.
+
 # 0.63.2 (59) — Edit playlists that follow your favourites
 
 From the owner's testing of 0.63.1 (58) on 4 December 2026: clicking Edit on a playlist that follows favourites only showed its pictures, with no way to add or remove one. Not compiled on macOS yet (UNVERIFIED). Stage 2 of 0.63 follows as 0.63.3 (60).

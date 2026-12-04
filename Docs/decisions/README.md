@@ -15,6 +15,7 @@ These are retrospective records of observed implementation, not invented histori
 | [0009-release-0.61-scenes-sync-widget](0009-release-0.61-scenes-sync-widget.md) | Scene packages, iCloud sync, widget, screen saver mode and backups (Accepted) |
 | [0010-release-0.62-one-clock-and-settings](0010-release-0.62-one-clock-and-settings.md) | One clock, instant effects, Settings without duplicates, Maximum quality default (Accepted) |
 | [0011-release-0.63-your-choice-wins](0011-release-0.63-your-choice-wins.md) | Your choice pauses playlists per display, Automation renamed Playlists, mirrors, spanned video, intro at login (Accepted); Popular by keeps (Proposed) |
+| [0012-release-0.63.3-studio-for-artists](0012-release-0.63.3-studio-for-artists.md) | Painted effect areas, artist sliders, Scene preview clips, sound visualiser, calendar line (Accepted) |
 
 ## Template for the next numbered record
 

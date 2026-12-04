@@ -12,7 +12,8 @@ import Foundation
 /// Readers check every length, name, type and SHA-256 before using a file.
 struct SceneManifest: Codable, Equatable {
     struct File: Codable, Equatable {
-        /// "media" (exactly one) or "preview" (optional JPEG/PNG still).
+        /// "media" (exactly one), "preview" (optional JPEG/PNG still) or "clip" (optional
+        /// MP4/MOV preview clip of a few seconds, added in 0.63.3).
         var role: String
         var name: String
         var byteCount: Int64
@@ -52,6 +53,7 @@ enum SceneArchive {
     static let maximumManifestBytes = 256 * 1024
     static let maximumTotalBytes: Int64 = 2 * 1024 * 1024 * 1024
     static let previewExtensions: Set<String> = ["jpg", "jpeg", "png"]
+    static let clipExtensions: Set<String> = ["mp4", "mov", "m4v"]
 
     static func mediaExtensions() -> Set<String> {
         ImportFileType.imageExtensions.union(ImportFileType.videoExtensions)
@@ -71,6 +73,8 @@ enum SceneArchive {
         guard manifest.files.count <= 3 else { throw SceneArchiveError.damaged("too many files") }
         let media = manifest.files.filter { $0.role == "media" }
         guard media.count == 1 else { throw SceneArchiveError.damaged("no picture or video") }
+        guard manifest.files.filter({ $0.role == "preview" }).count <= 1,
+              manifest.files.filter({ $0.role == "clip" }).count <= 1 else { throw SceneArchiveError.damaged("repeated files") }
         var total: Int64 = 0
         for file in manifest.files {
             guard file.byteCount > 0, file.sha256.count == 64,
@@ -81,6 +85,9 @@ enum SceneArchive {
             switch file.role {
             case "media": guard mediaExtensions().contains(ext) else { throw SceneArchiveError.unsupportedFile(file.name) }
             case "preview": guard previewExtensions.contains(ext) else { throw SceneArchiveError.unsupportedFile(file.name) }
+            case "clip":
+                guard clipExtensions.contains(ext) else { throw SceneArchiveError.unsupportedFile(file.name) }
+                guard file.byteCount <= ScenePreviewClip.maximumBytes else { throw SceneArchiveError.damaged("preview clip too large") }
             default: throw SceneArchiveError.unsupportedFile(file.name)
             }
             total += file.byteCount
@@ -93,13 +100,18 @@ enum SceneArchive {
     // MARK: Writing
 
     /// Writes a scene from a library wallpaper's file and settings.
-    static func write(manifest base: SceneManifest, media: URL, preview: Data?, to destination: URL) throws {
+    static func write(manifest base: SceneManifest, media: URL, preview: Data?, clip: URL? = nil, to destination: URL) throws {
         var manifest = base
         let mediaName = safeName(media.lastPathComponent)
         var files = [SceneManifest.File(role: "media", name: mediaName, byteCount: try size(of: media), sha256: try sha256(of: media))]
         if let preview {
             files.append(.init(role: "preview", name: "preview.jpg", byteCount: Int64(preview.count),
                                sha256: SHA256.hash(data: preview).map { String(format: "%02x", $0) }.joined()))
+        }
+        if let clip {
+            let ext = clip.pathExtension.lowercased()
+            files.append(.init(role: "clip", name: "clip." + (clipExtensions.contains(ext) ? ext : "mp4"),
+                               byteCount: try size(of: clip), sha256: try sha256(of: clip)))
         }
         manifest.files = files
         try validate(manifest)
@@ -121,6 +133,13 @@ enum SceneArchive {
             try out.write(contentsOf: chunk)
         }
         if let preview { try out.write(contentsOf: preview) }
+        if let clip {
+            let clipInput = try FileHandle(forReadingFrom: clip)
+            defer { try? clipInput.close() }
+            while let chunk = try clipInput.read(upToCount: 4 * 1024 * 1024), !chunk.isEmpty {
+                try out.write(contentsOf: chunk)
+            }
+        }
     }
 
     // MARK: Reading
@@ -129,6 +148,7 @@ enum SceneArchive {
         let manifest: SceneManifest
         let media: URL
         let preview: URL?
+        var clip: URL? = nil
     }
 
     /// Reads just the manifest (for showing what a scene contains).
@@ -149,6 +169,7 @@ enum SceneArchive {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var media: URL?
         var preview: URL?
+        var clip: URL?
         for file in manifest.files {
             let destination = folder.appendingPathComponent(file.name)
             FileManager.default.createFile(atPath: destination.path, contents: nil)
@@ -168,10 +189,14 @@ enum SceneArchive {
             try out.close()
             let digest = hasher.finalize().map { String(format: "%02x", $0) }.joined()
             guard digest == file.sha256.lowercased() else { throw SceneArchiveError.damaged("checksum") }
-            if file.role == "media" { media = destination } else { preview = destination }
+            switch file.role {
+            case "media": media = destination
+            case "clip": clip = destination
+            default: preview = destination
+            }
         }
         guard let media else { throw SceneArchiveError.damaged("no picture or video") }
-        return Extracted(manifest: manifest, media: media, preview: preview)
+        return Extracted(manifest: manifest, media: media, preview: preview, clip: clip)
     }
 
     private static func readHeader(_ input: FileHandle, fileSize: Int64) throws -> (manifest: SceneManifest, dataStart: Int64) {
