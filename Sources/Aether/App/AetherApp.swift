@@ -99,6 +99,7 @@ private struct WallpaperCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
+            Button("Import from Wallpaper Engine…") { Task { await WallpaperEngineImport.run(library: library) } }
         }
         CommandGroup(replacing: .help) {
             Button("Welcome to Aether") {

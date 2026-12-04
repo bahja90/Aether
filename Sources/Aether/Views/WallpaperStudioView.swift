@@ -241,7 +241,7 @@ private struct WallpaperStudioEditor: View {
     private var applyButton: some View {
         Button {
             guard let display = selectedDisplay else { return }
-            engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+            engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop, byUser: true)
         } label: {
             Text("Apply Wallpaper").lineLimit(1)
         }
@@ -433,9 +433,9 @@ private struct WallpaperStudioEditor: View {
             VStack(alignment: .leading, spacing: 14) {
                 if let duration = report?.duration, duration >= 0.5 {
                     LabeledContent("Loop start", value: timeLabel(loopStart))
-                    Slider(value: $loopStart, in: 0...max(0, min(loopEnd - 0.25, duration - 0.25)), step: 0.05)
+                    AetherSlider("Loop start", value: $loopStart, in: 0...max(0, min(loopEnd - 0.25, duration - 0.25)), step: 0.05)
                     LabeledContent("Loop end", value: timeLabel(loopEnd))
-                    Slider(value: $loopEnd, in: min(max(loopStart + 0.25, 0.25), duration)...duration, step: 0.05)
+                    AetherSlider("Loop end", value: $loopEnd, in: min(max(loopStart + 0.25, 0.25), duration)...duration, step: 0.05)
                     HStack {
                         Button("Use Full Video") {
                             loopStart = 0
@@ -474,12 +474,12 @@ private struct WallpaperStudioEditor: View {
                         Text("\(display.name) · \(display.resolutionLabel)").tag(display.id)
                     }
                 }
-                Picker("Presentation", selection: $scalingMode) {
-                    ForEach(WallpaperScalingMode.allCases) { mode in
-                        Text(mode.rawValue).tag(mode)
+                LabeledContent("Presentation") {
+                    AetherSegmented("Presentation", selection: $scalingMode, options: WallpaperScalingMode.allCases) {
+                        LocalizedStringKey($0.rawValue)
                     }
+                    .frame(maxWidth: 160)
                 }
-                .pickerStyle(.segmented)
             }
             .padding(.top, 5)
         }

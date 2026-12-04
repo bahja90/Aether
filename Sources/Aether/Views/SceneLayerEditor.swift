@@ -39,8 +39,8 @@ struct SceneLayerEditor: View {
                                 .help("Remove layer").accessibilityLabel("Remove layer")
                         }
                         .toggleStyle(.checkbox)
-                        Slider(value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1) { Text("Intensity") }
-                        Slider(value: value(layer.id, \.speed, fallback: 1), in: 0.1...3) { Text("Layer speed") }
+                        LabeledContent("Intensity") { AetherSlider("Intensity", value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1) }
+                        LabeledContent("Layer speed") { AetherSlider("Layer speed", value: value(layer.id, \.speed, fallback: 1), in: 0.1...3) }
                         Toggle("React to microphone loudness", isOn: value(layer.id, \.reactsToAudio, fallback: false))
                             .toggleStyle(.checkbox).font(.caption)
                     }

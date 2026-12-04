@@ -166,7 +166,7 @@ struct SetWallpaperIntent: AppIntent {
         guard let item = c.library.wallpaper(id: wallpaper.id), item.playableURL != nil else { throw AetherIntentError.unavailable }
         for display in c.displays.displays {
             c.engine.apply(item, to: display, scalingMode: c.engine.assignments[display.id]?.scalingMode ?? .fill,
-                           displayManager: c.displays)
+                           displayManager: c.displays, byUser: true)
         }
         return .result()
     }

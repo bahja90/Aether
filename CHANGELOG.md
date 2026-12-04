@@ -1,3 +1,42 @@
+# 0.63 (57) — Your choice wins, Playlists and smoother browsing (stage 1)
+
+From the owner's testing of 0.62 (4 December 2026). Stage 2 (Studio masks, artist sliders, preview clips, the calendar line on the clock, the music visualiser and 2 GB downloads) follows as 0.63.1 (58). Not compiled on macOS yet (UNVERIFIED).
+
+Playlists and your choice
+- The Automation page is now called Playlists, with a new icon and the subtitle "Let your wallpapers change on their own: in playlists, by time of day or on a schedule."
+- When you choose a wallpaper yourself (details panel, Quick Look, a dragged card, menu-bar favourites, Shortcuts, Studio, keeping a 15-second trial), a running playlist or Time of Day pauses on that display only. A note at the bottom of the window says so with Resume and Dismiss; the playlist card shows "Paused because you chose a wallpaper" with Resume; the menu bar has Resume Playlist. Playlists changing wallpapers on their own, retries and restored assignments do not pause anything.
+- The pause is saved, so it survives quitting; starting or stopping a playlist clears it.
+
+Details panel and controls
+- The close button sits at the top of the panel as a solid dark circle with a white outline, no longer hidden over the preview. Clicking empty space in the gallery closes the panel.
+- New violet segmented controls and sliders replace the blue system ones in the details panel, Discover, Studio, cropping, Scene layers, clock design and wallpaper actions.
+- Span Across Displays shows for pictures and videos, with the help text "Spread one picture or video across all displays, following their arrangement".
+
+Speed and memory
+- Gallery cards, previews and Scene previews decode pictures at the size they are shown (480, 960, 1600 or 2400 pixels) instead of full size; caches have size and count limits and are cleared when the main window closes.
+- Hover effects wait while you scroll; card shadows appear only on hover; badges use solid fills instead of blur.
+
+Displays
+- Span Across Displays works for videos: each display shows its part, and all start together.
+- A display can be a copy of another (Settings → Displays → Copy of) and follows its changes.
+- Intro at login (Settings → General → Startup): a video plays once on every display when Aether starts at login, then your wallpapers return. Needs Launch at login.
+- HDR videos play with their full brightness range on displays that support it; Settings → Displays says whether this Mac can.
+- Catalog wallpapers can carry a focus point (`focusPoint`), used as the starting crop on screens with a different shape.
+
+Fixes
+- A full-screen app pauses only the display it is on, detected per screen, including after switching Spaces.
+- Quitting Aether stops playback and audio, closes desktop windows and restores the desktop if the intro was still playing.
+- Time of Day status says "Day wallpaper · local time" instead of "Day profile".
+
+Import from Wallpaper Engine
+- File → Import from Wallpaper Engine… reads a Wallpaper Engine item folder or a Workshop folder (two levels), imports video items (MP4, M4V, MOV) with their titles, and skips scene, web and app items because they contain code. File paths that leave the item folder are refused.
+
+Not built in this stage
+- Popular ranked by how many people keep a wallpaper: a storage plan is written in Docs/plans/popular-by-keeps.md and waits for the owner's approval. Popular still means most ratings.
+
+Tests
+- New Release063Tests: pause and resume, saved pause, older automation files, preview sizes, slider snapping, span frames, full-screen detection, login launch, Wallpaper Engine parsing and scanning, focus point encoding.
+
 # 0.62.1 (56) — Artist, not Author
 
 - Every place in the app that credited a wallpaper's maker now says Artist instead of Author: the Artist row in a wallpaper's details, the search hint (titles, tags, artists, colours, collections and categories) and the wallpaper-pack import note. Translated into all seven languages.

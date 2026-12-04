@@ -31,6 +31,11 @@ struct WallpaperDetailView: View {
     var body: some View {
         GeometryReader { geometry in
         VStack(spacing: 0) {
+        HStack {
+            Spacer()
+            PanelCloseButton { library.selection = nil }
+        }
+        .padding(.horizontal, 12).padding(.top, 10)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 previewBox(panelHeight: geometry.size.height)
@@ -47,11 +52,9 @@ struct WallpaperDetailView: View {
                         .imageScale(.small)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Picker("Section", selection: $tab) {
-                    ForEach(InspectorTab.allCases) { item in Text(LocalizedStringKey(item.rawValue)).tag(item) }
+                AetherSegmented("Section", selection: $tab, options: InspectorTab.allCases) {
+                    LocalizedStringKey($0.rawValue)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
                 switch tab {
                 case .display: displayTab
                 case .living: livingTab
@@ -121,14 +124,6 @@ struct WallpaperDetailView: View {
             .background(.black)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.12)))
-            .overlay(alignment: .topTrailing) {
-                Button { library.selection = nil } label: { Image(systemName: "xmark") }
-                    .buttonStyle(GlassIconButtonStyle(size: 28))
-                    .environment(\.colorScheme, .dark)
-                    .padding(8)
-                    .help("Close wallpaper details (Esc)")
-                    .accessibilityLabel("Close wallpaper details")
-            }
             .overlay(alignment: .topLeading) {
                 WallpaperDownloadButton(wallpaper: preview, displayID: displayID, scalingMode: scalingMode, crop: crop).padding(8)
             }
@@ -227,10 +222,12 @@ struct WallpaperDetailView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Picker("Scaling", selection: $scalingMode) {
-                ForEach(WallpaperScalingMode.allCases) { mode in Text(mode.rawValue).tag(mode) }
+            LabeledContent("Scaling") {
+                AetherSegmented("Scaling", selection: $scalingMode, options: WallpaperScalingMode.allCases) {
+                    LocalizedStringKey($0.rawValue)
+                }
+                .frame(maxWidth: 160)
             }
-            .pickerStyle(.segmented)
             if scalingMode == .fill { CropControls(position: $crop) }
             if displays.displays.count > 1 {
                 Button { apply(to: displays.displays) } label: {
@@ -240,12 +237,12 @@ struct WallpaperDetailView: View {
                 .keyboardShortcut(.return, modifiers: [.command, .shift])
                 .help("Use this wallpaper on every connected display (⇧⌘↩)")
                 .disabled(!canApply)
-                if current.kind == .staticImage, !current.usesScene {
+                if !current.usesScene {
                     Button { span() } label: {
                         Label("Span Across Displays", systemImage: "rectangle.split.3x1").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .help("Spread one image across all displays, following their arrangement")
+                    .help("Spread one picture or video across all displays, following their arrangement")
                     .disabled(!canApply)
                 }
             }
@@ -438,14 +435,14 @@ struct WallpaperDetailView: View {
         ReviewPrompt.noteApply()
         if current.playableURL != nil {
             for display in targets {
-                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop, byUser: true)
             }
         } else {
             let item = current
             downloadTask = Task {
                 if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
                     for display in targets {
-                        engine.apply(downloaded, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                        engine.apply(downloaded, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop, byUser: true)
                     }
                 }
                 downloadTask = nil
@@ -471,12 +468,12 @@ struct WallpaperDetailView: View {
     /// Downloads first if needed, then spreads the image across the display arrangement.
     private func span() {
         if current.playableURL != nil {
-            engine.applySpanned(current, displayManager: displays)
+            engine.applySpanned(current, displayManager: displays, byUser: true)
         } else {
             let item = current
             downloadTask = Task {
                 if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
-                    engine.applySpanned(downloaded, displayManager: displays)
+                    engine.applySpanned(downloaded, displayManager: displays, byUser: true)
                 }
                 downloadTask = nil
             }
@@ -485,9 +482,9 @@ struct WallpaperDetailView: View {
 
     private func loadDisplayCrop() {
         guard let assignment = engine.assignments[displayID], assignment.wallpaperID == current.id else {
-            crop = .center; scalingMode = .fill; return
+            crop = current.focusPoint ?? .center; scalingMode = .fill; return
         }
-        crop = assignment.cropPosition ?? .center
+        crop = assignment.cropPosition ?? current.focusPoint ?? .center
         scalingMode = assignment.scalingMode
     }
 }

@@ -13,7 +13,7 @@ struct AutomationView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                PageHeader("Automation", subtitle: "Let your wallpapers change on their own: by time of day, in playlists or on a schedule.")
+                PageHeader("Playlists", subtitle: "Let your wallpapers change on their own: in playlists, by time of day or on a schedule.")
 
                 // Time of day and schedules share one 24-hour timeline, so it is clear what plays when.
                 AutomationSection(title: "Your Day", icon: "sun.and.horizon") {
@@ -23,7 +23,13 @@ struct AutomationView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         DayTimeline(profile: automation.dayNight, schedules: automation.schedules.filter(\.isEnabled),
                                     playlists: automation.playlists, editable: nil)
-                        Text(automation.dayNightStatus).font(.callout).foregroundStyle(.secondary)
+                        HStack(spacing: 10) {
+                            Text(LocalizedStringKey(automation.dayNightStatus)).font(.callout).foregroundStyle(.secondary)
+                            if automation.activePlaylistID == nil, automation.isAutomationPaused {
+                                Button("Resume") { automation.resume() }
+                                    .buttonStyle(RibbonButtonStyle(compact: true))
+                            }
+                        }
                         Text("Want a wallpaper for each Focus? Open System Settings → Focus, choose a Focus, then Add Filter → Aether Engine.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -32,7 +38,7 @@ struct AutomationView: View {
                     .glassPanel(radius: 16)
                 }
 
-                AutomationSection(title: "Playlists", icon: "rectangle.stack") {
+                AutomationSection(title: "Your Playlists", icon: "rectangle.stack") {
                     Button { showingPlaylistEditor = true } label: { Label("New Playlist", systemImage: "plus") }
                         .buttonStyle(RibbonButtonStyle(compact: true))
                 } content: {
@@ -74,7 +80,7 @@ struct AutomationView: View {
             .padding(30)
             .frame(maxWidth: 1100, alignment: .leading)
         }
-        .navigationTitle("Automation")
+        .navigationTitle("Playlists")
         .sheet(isPresented: $showingPlaylistEditor) { PlaylistEditorView() }
         .sheet(isPresented: $showingScheduleEditor) { ScheduleEditorView() }
         .sheet(isPresented: $showingDayNightEditor) { DayNightEditor(profile: automation.dayNight) }
@@ -244,6 +250,7 @@ struct PlaylistCard: View {
     @State private var confirmingDelete = false
 
     private var isActive: Bool { automation.activePlaylistID == playlist.id }
+    private var isPaused: Bool { isActive && automation.isAutomationPaused }
     private var items: [Wallpaper] { playlist.availableWallpapers(in: library.wallpapers) }
 
     var body: some View {
@@ -277,24 +284,34 @@ struct PlaylistCard: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        if isActive {
+                        if isPaused {
+                            Image(systemName: "pause.circle.fill").foregroundStyle(AetherTheme.ember).imageScale(.small)
+                        } else if isActive {
                             Circle().fill(AetherTheme.live).frame(width: 7, height: 7).shadow(color: AetherTheme.live, radius: 4)
                         }
                         Text(playlist.name).font(.headline).lineLimit(1).truncationMode(.middle).help(playlist.name)
                     }
                     Text(summary).font(.caption).foregroundStyle(.secondary)
-                    if isActive, let next = automation.nextRotationDate {
+                    if isPaused {
+                        Text("Paused because you chose a wallpaper").font(.caption).foregroundStyle(AetherTheme.ember)
+                    } else if isActive, let next = automation.nextRotationDate {
                         Text("Next change \(next, style: .relative)").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 8)
-                Button(LocalizedStringKey(isActive ? "Stop" : "Start")) {
-                    if isActive { automation.stop() } else { automation.activate(playlist) }
+                if isPaused {
+                    Button("Resume") { automation.resume() }
+                        .buttonStyle(RibbonButtonStyle(compact: true))
+                } else {
+                    Button(LocalizedStringKey(isActive ? "Stop" : "Start")) {
+                        if isActive { automation.stop() } else { automation.activate(playlist) }
+                    }
+                    .buttonStyle(RibbonButtonStyle(compact: true))
+                    .disabled(!isActive && items.isEmpty)
                 }
-                .buttonStyle(RibbonButtonStyle(compact: true))
-                .disabled(!isActive && items.isEmpty)
                 Menu {
                     Button("Show Wallpapers…", action: open)
+                    if isPaused { Button("Stop Playlist") { automation.stop() } }
                     Button("Delete Playlist…", role: .destructive) { confirmingDelete = true }
                 } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton)

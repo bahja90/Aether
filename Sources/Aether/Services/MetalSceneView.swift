@@ -54,7 +54,10 @@ final class MetalSceneView: MTKView {
         didSet { sceneRenderer?.speed = speed }
     }
 
-    init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode) throws {
+    /// `previewMaxPixel` limits the picture's texture for in-app previews (the details panel,
+    /// Studio), so a preview of a 5504×3072 wallpaper doesn't keep a full-size copy in memory.
+    /// The desktop passes nil and keeps full resolution.
+    init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode, previewMaxPixel: Int? = nil) throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw SceneFailure.unavailable }
         imageURL = url
         isOverlay = false
@@ -63,7 +66,8 @@ final class MetalSceneView: MTKView {
         framebufferOnly = true
         refreshFrameRate()
         enableSetNeedsDisplay = false
-        let renderer = try SceneRenderer(device: device, url: url, effect: effect, mode: mode)
+        let renderer = try SceneRenderer(device: device, url: url, effect: effect, mode: mode,
+                                         maxPixel: previewMaxPixel)
         sceneRenderer = renderer
         delegate = renderer
     }
@@ -186,7 +190,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private var pointerLightOn = false
     private let overlay: Bool
 
-    init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode) throws {
+    init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode, maxPixel: Int? = nil) throws {
         guard let queue = device.makeCommandQueue() else { throw SceneFailure.unavailable }
         self.device = device
         self.queue = queue
@@ -210,9 +214,14 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         fallbackTexture = fallback
         if let url {
             let loader = MTKTextureLoader(device: device)
-            texture = try loader.newTexture(URL: url, options: [
+            let options: [MTKTextureLoader.Option: Any] = [
                 .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
-            ])
+            ]
+            if let maxPixel, let small = PreviewImageCache.downsample(url: url, maxPixel: maxPixel) {
+                texture = try loader.newTexture(cgImage: small, options: options)
+            } else {
+                texture = try loader.newTexture(URL: url, options: options)
+            }
         } else {
             texture = fallback
         }

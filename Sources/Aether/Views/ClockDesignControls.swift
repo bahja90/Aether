@@ -27,7 +27,7 @@ struct ClockDesignControls: View {
             }
         }
         LabeledContent("Size") {
-            Slider(value: $clock.size, in: 0.5...2)
+            AetherSlider("Clock size", value: $clock.size, in: 0.5...2)
                 .frame(maxWidth: 240)
                 .accessibilityLabel("Clock size")
         }

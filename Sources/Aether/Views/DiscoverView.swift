@@ -78,6 +78,10 @@ struct DiscoverView: View {
                 ToolbarItem(placement: .automatic) { selectButton }
             }
             .task { await community.refresh() }
+            .onAppear {
+                ScrollActivity.startMonitoring()
+                ScrollActivity.onStart = { [library] in library.previewedWallpaper = nil }
+            }
             .navigationTitle(section.localizedTitle)
             .background(Button("") { searchFocused = true }.keyboardShortcut("f").hidden().accessibilityHidden(true))
     }
@@ -98,6 +102,13 @@ struct DiscoverView: View {
             }
             .frame(width: contentWidth, alignment: .leading)
             .padding(padding)
+            // Clicking empty space in the gallery closes the details panel; cards on top
+            // take their own clicks, so clicking another card switches the panel instead.
+            .background {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { if library.selection != nil { library.selection = nil } }
+            }
         }
         .frame(width: size.width, height: size.height)
         .overlay(alignment: .bottom) {
@@ -153,7 +164,8 @@ struct DiscoverView: View {
         WallpaperCard(wallpaper: wallpaper)
             .focused($focusedID, equals: wallpaper.id)
             .onHover { hovering in
-                if hovering { library.previewedWallpaper = wallpaper }
+                // No video previews start while the gallery is scrolling.
+                if hovering, !ScrollActivity.isScrolling { library.previewedWallpaper = wallpaper }
             }
             .accessibilityHint("Opens the wallpaper's details")
             .contextMenu { cardMenu(for: wallpaper) }
@@ -350,7 +362,7 @@ struct DiscoverView: View {
                         automation.updatePlaylist(updated)
                     }
                 }
-                if automation.playlists.isEmpty { Text("Create a playlist in Automation first") }
+                if automation.playlists.isEmpty { Text("Create a playlist on the Playlists page first") }
             } label: { Label("Add to Playlist", systemImage: "text.badge.plus") }
                 .fixedSize()
                 .disabled(selected.isEmpty)
@@ -417,11 +429,10 @@ struct DiscoverView: View {
 
     private var kindPicker: some View {
         HStack(spacing: 10) {
-            Picker("Wallpaper type", selection: $kindFilter) {
-                ForEach(KindFilter.allCases) { filter in Text(LocalizedStringKey(filter.rawValue)).tag(filter) }
+            AetherSegmented("Wallpaper type", selection: $kindFilter, options: KindFilter.allCases) {
+                LocalizedStringKey($0.rawValue)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            .fixedSize()
             colorMenu
         }
     }
@@ -575,8 +586,9 @@ struct WallpaperCard: View {
                                           lineWidth: isSelected ? 1.5 : 1)
                     }
                     // Aurora: the card glows in its own colours on hover.
-                    .shadow(color: hovering && !reduceMotion ? glow.opacity(0.55) : .black.opacity(0.12),
-                            radius: hovering && !reduceMotion ? 18 : 6, y: hovering && !reduceMotion ? 8 : 3)
+                    // Only the hovered card draws a shadow; idle cards stay flat so scrolling is cheap.
+                    .shadow(color: hovering && !reduceMotion ? glow.opacity(0.55) : .clear,
+                            radius: hovering && !reduceMotion ? 18 : 0, y: hovering && !reduceMotion ? 8 : 0)
                     .overlay(alignment: .bottomLeading) {
                         if !shownOn.isEmpty {
                             HStack(spacing: 6) {
@@ -586,7 +598,7 @@ struct WallpaperCard: View {
                             }
                             .font(.caption.weight(.medium))
                             .padding(.horizontal, 9).padding(.vertical, 4)
-                            .background(.ultraThinMaterial, in: Capsule())
+                            .background(AetherTheme.night.opacity(0.62), in: Capsule())
                             .environment(\.colorScheme, .dark)
                             .foregroundStyle(.white)
                             .padding(9)
@@ -661,7 +673,11 @@ struct WallpaperCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        // While the gallery scrolls, cards sliding under the pointer don't light up.
+        .onHover { isInside in
+            if isInside, ScrollActivity.isScrolling { return }
+            hovering = isInside
+        }
         .onTapGesture {
             if library.multiSelection != nil {
                 toggleSelection()

@@ -38,7 +38,7 @@ struct PlaybackStatusView: View {
                             ForEach(library.wallpapers.filter { $0.playableURL != nil }) { wallpaper in
                                 Button(wallpaper.title) {
                                     guard let display = displays.displays.first(where: { $0.id == issue.displayID }) else { return }
-                                    engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays)
+                                    engine.apply(wallpaper, to: display, scalingMode: .fill, displayManager: displays, byUser: true)
                                 }
                                 .disabled(!displays.displays.contains(where: { $0.id == issue.displayID }))
                             }

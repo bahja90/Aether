@@ -39,3 +39,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - **Backup:** `BackupService` (`.aetherbackup` property list). Never includes media or this Mac's identity.
 - **Several at once:** `WallpaperLibrary.multiSelection` drives favourite, add to playlist and remove for a selection.
 - **Search:** colour words and the colour filter use `ColorFamily` from each palette; recent searches are kept in `Aether.RecentSearches`.
+
+## 0.63 additions
+
+- `PreviewImageCache`: tiers 480/960/1600/2400 px (`tier(forPixels:)`), async `image(at:maxPixel:)`, bounded caches keyed by path and tier, `clear()` when the main window closes. `ScrollActivity` tells views when the gallery is scrolling.
+- `WallpaperEngineImport`: imports video items from Wallpaper Engine `project.json` folders (one item or a Workshop folder, two levels deep), refuses paths with `..` or absolute paths, renames imports to their titles, skips scene/web/application items.
+- `Wallpaper.focusPoint` (optional) is the artwork's preferred crop for other screen shapes; marking it on the website and admin is not built yet.

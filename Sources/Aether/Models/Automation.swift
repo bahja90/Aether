@@ -97,5 +97,8 @@ struct AutomationState: Codable {
     var schedules: [WallpaperSchedule] = []
     var activePlaylistID: UUID?
     var nextRotationDate: Date?
+    /// Displays where the person chose a wallpaper by hand, so automatic changes wait there.
+    /// Optional so files saved by earlier versions still load.
+    var pausedDisplayIDs: [String]? = nil
 }
 

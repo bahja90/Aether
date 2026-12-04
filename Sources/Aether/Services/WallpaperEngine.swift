@@ -29,6 +29,47 @@ final class WallpaperEngine: ObservableObject {
         didSet { UserDefaults.standard.set(syncSystemDesktop, forKey: "Aether.SyncSystemDesktop") }
     }
     /// Give a display connected for the first time the main display's wallpaper.
+    /// Mirrored displays: target display ID → the display it copies. A mirrored display always
+    /// shows the same wallpaper as its source and follows every change on it.
+    @Published private(set) var mirrorSources: [String: String] =
+        (UserDefaults.standard.dictionary(forKey: "Aether.MirrorSources.v1") as? [String: String]) ?? [:]
+    private weak var mirrorDisplayManager: DisplayManager?
+
+    /// Makes `target` show the same wallpaper as `source` (nil stops mirroring). A display that
+    /// is itself a copy can't be copied, so mirrors never form a loop.
+    func setMirror(_ target: String, source: String?, library: WallpaperLibrary, displayManager: DisplayManager) {
+        mirrorDisplayManager = displayManager
+        if let source, source != target, mirrorSources[source] == nil,
+           !mirrorSources.values.contains(target) {
+            mirrorSources[target] = source
+            if let assignment = assignments[source], let wallpaper = library.wallpaper(id: assignment.wallpaperID),
+               let display = displayManager.profile(for: target) {
+                apply(wallpaper, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager,
+                      cropPosition: assignment.cropPosition, recordHistory: false)
+            }
+        } else {
+            mirrorSources.removeValue(forKey: target)
+        }
+        UserDefaults.standard.set(mirrorSources, forKey: "Aether.MirrorSources.v1")
+    }
+
+    /// Displays that can be chosen as a source for `target`.
+    func mirrorChoices(for target: String, among displays: [DisplayProfile]) -> [DisplayProfile] {
+        guard !mirrorSources.values.contains(target) else { return [] }
+        return displays.filter { $0.id != target && mirrorSources[$0.id] == nil }
+    }
+
+    private func copyToMirrors(_ wallpaper: Wallpaper, from sourceID: String, scalingMode: WallpaperScalingMode,
+                               crop: CropPosition) {
+        guard let displayManager = mirrorDisplayManager else { return }
+        for (target, source) in mirrorSources where source == sourceID {
+            guard let display = displayManager.profile(for: target),
+                  assignments[target]?.wallpaperID != wallpaper.id else { continue }
+            apply(wallpaper, to: display, scalingMode: scalingMode, displayManager: displayManager,
+                  cropPosition: crop, recordHistory: false)
+        }
+    }
+
     @Published var mirrorToNewDisplays = true {
         didSet { UserDefaults.standard.set(mirrorToNewDisplays, forKey: mirrorKey) }
     }
@@ -105,6 +146,7 @@ final class WallpaperEngine: ObservableObject {
     private let pauseUntilKey = "Aether.PauseUntil"
     private var sceneFrameLimit = 0
     private var failureObserver: NSObjectProtocol?
+    private var terminateObserver: NSObjectProtocol?
     private var didPrepareSession = false
     private var effectiveSceneFPS: Int {
         if performanceMode == .efficient { return 15 }
@@ -115,6 +157,9 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private var desktopWindows: [String: NSWindow] = [:]
+    /// Frames for a video spread across displays, set just before each display's apply.
+    private var pendingSpanFrames: [String: CGRect] = [:]
+    private var spanSyncTask: Task<Void, Never>?
     private var pendingWindows: [String: NSWindow] = [:]
     private struct PendingVideoRequest: Equatable {
         let wallpaperID: UUID
@@ -149,6 +194,14 @@ final class WallpaperEngine: ObservableObject {
     init() {
         purchaseObserver = PurchaseStore.shared.$isWatermarkRemoved.sink { [weak self] removed in
             self?.watermarkViews.values.forEach { $0.isHidden = removed }
+        }
+        // Quitting: stop every player and close the desktop windows straight away, so nothing
+        // keeps decoding video or holding the GPU while the app shuts down. Saved assignments
+        // are untouched, so the same wallpapers return at the next launch.
+        terminateObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.shutDownForQuit() }
         }
         loadAssignments()
         if let data = UserDefaults.standard.data(forKey: historyKey) {
@@ -363,6 +416,12 @@ final class WallpaperEngine: ObservableObject {
         }
     }
 
+    /// Displays where the person just chose a wallpaper themselves. Playlists, Time of Day and
+    /// schedules listen to this and pause on those displays ("your choice wins").
+    let userChoices = PassthroughSubject<[String], Never>()
+
+    /// Shows a wallpaper on a display. Pass `byUser: true` only where the person picked this
+    /// wallpaper themselves; automatic changes (playlists, schedules, restoring) leave it false.
     @discardableResult
     func apply(
         _ wallpaper: Wallpaper,
@@ -372,7 +431,31 @@ final class WallpaperEngine: ObservableObject {
         cropPosition: CropPosition? = nil,
         recordHistory: Bool = true,
         imageOverride: NSImage? = nil,
-        spanned: Bool = false
+        spanned: Bool = false,
+        byUser: Bool = false
+    ) -> Bool {
+        let applied = applyCore(wallpaper, to: display, scalingMode: scalingMode, displayManager: displayManager,
+                                cropPosition: cropPosition, recordHistory: recordHistory,
+                                imageOverride: imageOverride, spanned: spanned)
+        if applied, byUser {
+            userChoices.send([display.id])
+            // Choosing a wallpaper for a mirrored display by hand gives it its own wallpaper again.
+            if mirrorSources.removeValue(forKey: display.id) != nil {
+                UserDefaults.standard.set(mirrorSources, forKey: "Aether.MirrorSources.v1")
+            }
+        }
+        return applied
+    }
+
+    private func applyCore(
+        _ wallpaper: Wallpaper,
+        to display: DisplayProfile,
+        scalingMode: WallpaperScalingMode,
+        displayManager: DisplayManager,
+        cropPosition: CropPosition?,
+        recordHistory: Bool,
+        imageOverride: NSImage?,
+        spanned: Bool
     ) -> Bool {
         guard let url = wallpaper.playableURL else {
             fail(String(localized: "The wallpaper artwork is unavailable"), wallpaper: wallpaper, displayID: display.id)
@@ -394,9 +477,10 @@ final class WallpaperEngine: ObservableObject {
             if trial != nil { finishTrialWithoutRestoring() }
             captureUndoSnapshot()
         }
+        mirrorDisplayManager = displayManager
 
         let savedCrop = assignments[display.id].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil }
-        let crop = cropPosition ?? savedCrop ?? .center
+        let crop = cropPosition ?? savedCrop ?? wallpaper.focusPoint ?? .center
         let request = PendingVideoRequest(wallpaperID: wallpaper.id, url: url, mode: scalingMode,
                                           crop: crop, loopStart: wallpaper.loopStart, loopEnd: wallpaper.loopEnd, rate: wallpaper.effectivePlaybackRate)
         // Automation may repeat a request while a decoder is warming up. Do not starve it.
@@ -426,6 +510,11 @@ final class WallpaperEngine: ObservableObject {
                 sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: crop
             )
             if let video = window.contentView as? PlayerDesktopView {
+                if spanned, let frame = pendingSpanFrames[display.id] {
+                    video.spanFrame = frame
+                    // Spread videos start together at a set host time (see syncSpannedVideos).
+                    video.player.automaticallyWaitsToMinimizeStalling = false
+                }
                 configureOverlay(on: video, wallpaper: wallpaper, displayID: display.id)
             }
         } else {
@@ -465,7 +554,8 @@ final class WallpaperEngine: ObservableObject {
                         self.pendingTasks.removeValue(forKey: display.id)
                         video.playback.setMuted(self.isMuted)
                         self.finishApply(wallpaper, window: window, screen: screen, display: display,
-                                         scalingMode: scalingMode, crop: crop, recordHistory: recordHistory)
+                                         scalingMode: scalingMode, crop: crop, recordHistory: recordHistory,
+                                         spanned: spanned)
                         return
                     }
                     do { try await Task.sleep(nanoseconds: 50_000_000) }
@@ -487,11 +577,21 @@ final class WallpaperEngine: ObservableObject {
 
     /// One still image spread across every connected display, following their arrangement.
     @discardableResult
-    func applySpanned(_ wallpaper: Wallpaper, displayManager: DisplayManager, recordHistory: Bool = true) -> Bool {
+    func applySpanned(_ wallpaper: Wallpaper, displayManager: DisplayManager, recordHistory: Bool = true,
+                      byUser: Bool = false) -> Bool {
+        let applied = applySpannedCore(wallpaper, displayManager: displayManager, recordHistory: recordHistory)
+        if applied, byUser { userChoices.send(displayManager.displays.map(\.id)) }
+        return applied
+    }
+
+    private func applySpannedCore(_ wallpaper: Wallpaper, displayManager: DisplayManager, recordHistory: Bool) -> Bool {
+        if wallpaper.kind == .animated, !wallpaper.usesScene {
+            return applySpannedVideo(wallpaper, displayManager: displayManager, recordHistory: recordHistory)
+        }
         guard wallpaper.kind == .staticImage, !wallpaper.usesScene, let url = wallpaper.playableURL,
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-            status = String(localized: "Only still images can span across displays")
+            status = String(localized: "Scenes can't span across displays")
             return false
         }
         let screens = displayManager.displays.compactMap { display in
@@ -507,6 +607,58 @@ final class WallpaperEngine: ObservableObject {
                      recordHistory: recordHistory, imageOverride: piece, spanned: true) { applied += 1 }
         }
         return applied == regions.count
+    }
+
+    /// One video spread across every display. Each display plays the same file and shows its
+    /// part of the picture; once all are ready they restart together so the seams line up.
+    private func applySpannedVideo(_ wallpaper: Wallpaper, displayManager: DisplayManager, recordHistory: Bool) -> Bool {
+        let screens = displayManager.displays.compactMap { display in
+            displayManager.screen(for: display.id).map { (id: display.id, frame: $0.frame) }
+        }
+        let size = wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) }
+            ?? CGSize(width: 16, height: 9)
+        let frames = SpanLayout.videoFrames(videoSize: size, screens: screens)
+        guard frames.count == screens.count, screens.count > 1 else { return false }
+        pendingSpanFrames = frames
+        var applied = 0
+        for display in displayManager.displays where frames[display.id] != nil {
+            if apply(wallpaper, to: display, scalingMode: .fill, displayManager: displayManager,
+                     recordHistory: recordHistory, spanned: true) { applied += 1 }
+        }
+        syncSpannedVideos(displayIDs: Array(frames.keys), rate: wallpaper.effectivePlaybackRate)
+        return applied == frames.count
+    }
+
+    /// Waits until every display's video is on screen, then starts them all from the first
+    /// frame at the same host time.
+    private func syncSpannedVideos(displayIDs: [String], rate: Float) {
+        spanSyncTask?.cancel()
+        spanSyncTask = Task { [weak self] in
+            for _ in 0..<200 {
+                guard !Task.isCancelled, let self else { return }
+                let views = displayIDs.compactMap { self.desktopWindows[$0]?.contentView as? PlayerDesktopView }
+                if views.count == displayIDs.count, views.allSatisfy({ $0.spanFrame != nil && $0.isReadyForDisplay }) {
+                    for view in views {
+                        view.player.pause()
+                        _ = await view.player.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
+                    }
+                    guard !Task.isCancelled else { return }
+                    let start = CMTimeAdd(CMClockGetTime(CMClockGetHostTimeClock()), CMTime(value: 1, timescale: 4))
+                    for view in views where self.isSpanPlaying(view) {
+                        view.player.setRate(rate, time: .invalid, atHostTime: start)
+                    }
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+        }
+    }
+
+    /// Only start a spread video on a display that is allowed to play right now.
+    private func isSpanPlaying(_ view: PlayerDesktopView) -> Bool {
+        guard let window = view.window,
+              let displayID = desktopWindows.first(where: { $0.value === window })?.key else { return false }
+        return shouldPlay(displayID: displayID, window: window)
     }
 
     private func cancelPendingWallpaper(on displayID: String) {
@@ -597,6 +749,7 @@ final class WallpaperEngine: ObservableObject {
         }
         status = String(localized: "Applied to \(display.name)")
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
+        if !spanned { copyToMirrors(wallpaper, from: display.id, scalingMode: scalingMode, crop: crop) }
         publishNowShowing()
         let event = "Applied \(DiagnosticsService.token(wallpaper.id.uuidString, kind: "wallpaper")) to \(DiagnosticsService.token(display.id, kind: "display")) using \(scalingMode.rawValue)"
         Task { await DiagnosticsService.shared.record(event) }
@@ -717,6 +870,8 @@ final class WallpaperEngine: ObservableObject {
         if undoStack.count > 20 { undoStack.removeFirst() }
         undoNotice = UndoNotice(title: current.title)
         finishTrialWithoutRestoring()
+        // Keeping a tried wallpaper is the person's own choice, so automatic changes pause there.
+        userChoices.send(Array(current.displayIDs))
         status = String(localized: "Kept “\(current.title)”")
     }
 
@@ -865,7 +1020,10 @@ final class WallpaperEngine: ObservableObject {
             onBatteryPower = system.isOnBattery
             refreshSceneFrameRates()
         }
-        let covered = pauseWhenCovered ? system.coveredScreens : []
+        // Covered displays and displays with a full-screen app pause on their own; the other
+        // displays keep playing.
+        let covered = (pauseWhenCovered ? system.coveredScreens : [])
+            .union(pauseForFullScreenApps ? system.fullScreenScreens : [])
         let coverageChanged = covered != coveredScreens
         if coverageChanged { coveredScreens = covered }
         let reason = PlaybackPolicy.suspensionReason(
@@ -874,7 +1032,9 @@ final class WallpaperEngine: ObservableObject {
             thermalPressure: system.isThermallyConstrained,
             lowPower: system.isLowPowerModeEnabled,
             battery: pauseOnBattery && system.isOnBattery,
-            fullScreen: pauseForFullScreenApps && system.hasFullScreenForegroundApp,
+            // Full-screen apps pause only the display they are on (handled through `covered`
+            // above), so a game on one display no longer stops the wallpaper on another.
+            fullScreen: false,
             reduceMotion: system.isReduceMotionEnabled
         )
         guard reason != suspensionReason else {
@@ -888,6 +1048,63 @@ final class WallpaperEngine: ObservableObject {
         status = reason.map { String(localized: "Paused for \($0)") } ?? String(localized: "Playing")
         publishNowShowing()
         Task { await DiagnosticsService.shared.record(status) }
+    }
+
+    // MARK: Intro at login
+
+    /// A video that plays once on every display when Aether starts at login; then the saved
+    /// wallpapers come back. nil means no intro.
+    @Published var introWallpaperID: UUID? =
+        UserDefaults.standard.string(forKey: "Aether.IntroWallpaper").flatMap(UUID.init(uuidString:)) {
+        didSet { UserDefaults.standard.set(introWallpaperID?.uuidString, forKey: "Aether.IntroWallpaper") }
+    }
+    private var introSnapshot: [String: DisplayAssignment]?
+    private var introTask: Task<Void, Never>?
+
+    /// Aether counts as started at login when it opens within ten minutes of the Mac starting
+    /// up and "Launch at login" is on.
+    nonisolated static func isLoginLaunch(uptime: TimeInterval, launchAtLoginEnabled: Bool) -> Bool {
+        launchAtLoginEnabled && uptime < 600
+    }
+
+    /// Plays the intro once, then returns to the wallpapers that were showing before.
+    @discardableResult
+    func playIntroIfNeeded(library: WallpaperLibrary, displayManager: DisplayManager, launchAtLoginEnabled: Bool,
+                           uptime: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Bool {
+        guard Self.isLoginLaunch(uptime: uptime, launchAtLoginEnabled: launchAtLoginEnabled),
+              let id = introWallpaperID, let intro = library.wallpaper(id: id),
+              intro.kind == .animated, let url = intro.playableURL else { return false }
+        introSnapshot = assignments
+        for display in displayManager.displays {
+            apply(intro, to: display, scalingMode: .fill, displayManager: displayManager, recordHistory: false)
+        }
+        introTask?.cancel()
+        introTask = Task { [weak self] in
+            let length = (try? await AVURLAsset(url: url).load(.duration)).map(CMTimeGetSeconds) ?? 10
+            let seconds = min(max(length.isFinite ? length : 10, 2), 60)
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            guard !Task.isCancelled, let self, let snapshot = self.introSnapshot else { return }
+            self.introSnapshot = nil
+            self.restoreSnapshot(snapshot, library: library, displayManager: displayManager)
+            self.assignments = snapshot
+            self.saveAssignments()
+        }
+        return true
+    }
+
+    /// Stops playback and closes the desktop windows without forgetting what was assigned.
+    func shutDownForQuit() {
+        // Quitting during the intro keeps the real wallpapers for next time.
+        if let snapshot = introSnapshot { assignments = snapshot; saveAssignments(); introSnapshot = nil }
+        introTask?.cancel()
+        idleTimer?.invalidate()
+        AudioReactiveMonitor.shared.stop()
+        for window in desktopWindows.values {
+            Self.setPlaying(false, in: window)
+            (window.contentView as? PlayerDesktopView)?.stop()
+            window.orderOut(nil)
+        }
+        desktopWindows.removeAll()
     }
 
     /// Whether a display's wallpaper should animate now (not paused, not covered by windows).
@@ -1194,9 +1411,17 @@ final class PlayerDesktopView: NSView {
         super.layout()
         layoutVideo()
     }
+    /// Set when one video is spread across several displays: the whole video's frame in this
+    /// view's coordinates. The window clips everything outside this display.
+    var spanFrame: CGRect? { didSet { needsLayout = true } }
+
     private func layoutVideo() {
-        let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
-        surface.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
+        if let spanFrame {
+            surface.frame = spanFrame
+        } else {
+            let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)
+            surface.frame = CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height)
+        }
         overlay?.frame = bounds
     }
 }

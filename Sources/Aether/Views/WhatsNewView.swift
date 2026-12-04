@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.62"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.63"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -57,17 +57,17 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
-        Item(symbol: "sparkles", title: String(localized: "Effects show instantly"),
-             detail: String(localized: "Add or change an effect, the clock or depth, and your desktop updates straight away.")),
-        Item(symbol: "clock", title: String(localized: "One clock, in one place"),
-             detail: String(localized: "Set up the clock in any wallpaper’s Effects tab. It stays the same on every wallpaper, and Scenes can bring the artist’s design.")),
-        Item(symbol: "gearshape", title: String(localized: "A new Settings window"),
-             detail: String(localized: "Settings now looks like the rest of Aether, with a sidebar and everything about playback in one place.")),
-        Item(symbol: "calendar.badge.clock", title: String(localized: "Automation, redesigned"),
-             detail: String(localized: "See your day on a timeline and drag to change times. Open a playlist to reorder, remove or add wallpapers.")),
-        Item(symbol: "line.3.horizontal.decrease.circle", title: String(localized: "Easier browsing"),
-             detail: String(localized: "Arrows show when there are more filters, sorting sits next to them with a new Popular order, and Shift-click selects several wallpapers.")),
-        Item(symbol: "4k.tv", title: String(localized: "Maximum quality by default"),
-             detail: String(localized: "Wallpapers play at full quality unless you choose otherwise in Settings → Playback.")),
+        Item(symbol: "play.rectangle.on.rectangle", title: String(localized: "Automation is now Playlists"),
+             detail: String(localized: "Same page, a clearer name. And when you pick a wallpaper yourself, the playlist pauses on that display until you resume it.")),
+        Item(symbol: "hare", title: String(localized: "Smoother and lighter"),
+             detail: String(localized: "Galleries scroll smoothly, pictures load at the size they are shown, and Aether uses less memory.")),
+        Item(symbol: "rectangle.split.3x1", title: String(localized: "Videos across all your displays"),
+             detail: String(localized: "Spread one video over every display, or let a display copy another and follow its changes.")),
+        Item(symbol: "sunrise", title: String(localized: "An intro at login"),
+             detail: String(localized: "Choose a video that plays once when Aether starts at login, then your wallpapers return.")),
+        Item(symbol: "sparkles.tv", title: String(localized: "HDR video"),
+             detail: String(localized: "HDR wallpapers keep their bright highlights on displays that support it.")),
+        Item(symbol: "square.and.arrow.down.on.square", title: String(localized: "Moving from Windows?"),
+             detail: String(localized: "File → Import from Wallpaper Engine brings in your video wallpapers with their names.")),
     ]
 }

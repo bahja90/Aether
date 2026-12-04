@@ -9,6 +9,7 @@ struct ContentView: View {
     @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var automation: AutomationManager
     @EnvironmentObject private var system: SystemStateMonitor
+    @EnvironmentObject private var launchAtLogin: LaunchAtLoginManager
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
     @State private var section: SidebarSection = SidebarSection(storageKey: UserDefaults.standard.string(forKey: SidebarSection.lastKey) ?? "") ?? .discover
@@ -24,6 +25,8 @@ struct ContentView: View {
 
     var body: some View {
         decoratedLayout
+        // Violet instead of the system blue for checkboxes, sliders and selection.
+        .tint(AetherTheme.violet)
         .toolbar { mainToolbar }
         .toolbarBackground(.visible, for: .windowToolbar)
         .fileImporter(
@@ -63,9 +66,12 @@ struct ContentView: View {
             if preferences.restoreOnLaunch {
                 engine.restoreAssignments(library: library, displayManager: displays)
             }
+            let playsIntro = engine.playIntroIfNeeded(library: library, displayManager: displays,
+                                                      launchAtLoginEnabled: launchAtLogin.isEnabled)
             engine.updatePlaybackPolicy(system: system)
             automation.start(library: library, engine: engine, displayManager: displays)
-            automation.tick(library: library, engine: engine, displayManager: displays)
+            // During the intro, playlists wait for their next regular check.
+            if !playsIntro { automation.tick(library: library, engine: engine, displayManager: displays) }
         }
         .task {
             await library.refreshCatalog()
@@ -207,6 +213,14 @@ struct ContentView: View {
                     }
                 }
                 .animation(.spring(duration: 0.35), value: library.selection?.id)
+                .overlay(alignment: .bottom) {
+                    if let notice = automation.pauseNotice {
+                        PauseNoticeView(notice: notice)
+                            .padding(16)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(duration: 0.35), value: automation.pauseNotice?.id)
                 }
             }
             .background(.clear)
@@ -340,7 +354,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .scenes: "Scenes"
         case .library: "Library"
         case .studio: "Studio"
-        case .automation: "Automation"
+        case .automation: "Playlists"
         case .history: "History"
         }
     }
@@ -385,7 +399,7 @@ private struct Sidebar: View {
             SidebarNavButton(title: "Discover", icon: "sparkles", isOn: selection.navGroup == .discover) { selection = .discover }
             SidebarNavButton(title: "Community", icon: "person.2", isOn: selection.navGroup == .community) { selection = .community }
             SidebarNavButton(title: "Library", icon: "square.stack", isOn: selection.navGroup == .library) { selection = .library }
-            SidebarNavButton(title: "Automation", icon: "calendar.badge.clock", isOn: selection.navGroup == .automation) { selection = .automation }
+            SidebarNavButton(title: "Playlists", icon: "play.rectangle.on.rectangle", isOn: selection.navGroup == .automation) { selection = .automation }
 
             Text("Your displays")
                 .font(.caption).foregroundStyle(.secondary)
@@ -498,11 +512,11 @@ private struct SidebarDisplayRow: View {
                   let item = library.wallpaper(id: id) else { return false }
             if item.playableURL != nil {
                 engine.apply(item, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill,
-                             displayManager: displays)
+                             displayManager: displays, byUser: true)
             } else {
                 Task {
                     if let downloaded = await library.downloadWallpaper(item) {
-                        engine.apply(downloaded, to: display, scalingMode: .fill, displayManager: displays)
+                        engine.apply(downloaded, to: display, scalingMode: .fill, displayManager: displays, byUser: true)
                     }
                 }
             }
@@ -600,6 +614,37 @@ private struct SidebarSupportButton: View {
             .disabled(store.isBusy)
             .help("One-time purchase to remove the watermark from catalog wallpapers. Restore Purchases is in Settings.")
             .padding(.bottom, 4)
+        }
+    }
+}
+
+
+/// "Your choice wins": tells the person that a playlist or Time of Day paused because they
+/// picked a wallpaper themselves, with a one-click way back.
+struct PauseNoticeView: View {
+    let notice: AutomationManager.PauseNotice
+    @EnvironmentObject private var automation: AutomationManager
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "pause.circle.fill").foregroundStyle(AetherTheme.ember).imageScale(.large)
+            Text(notice.message).font(.callout).lineLimit(2)
+            Spacer(minLength: 8)
+            Button("Resume") { automation.resume(displayIDs: notice.displayIDs) }
+                .buttonStyle(RibbonButtonStyle(compact: true))
+            Button { automation.pauseNotice = nil } label: { Image(systemName: "xmark") }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help("Dismiss")
+                .accessibilityLabel("Dismiss")
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .frame(maxWidth: 560)
+        .glassPanel(radius: 14)
+        .shadow(color: .black.opacity(0.3), radius: 16, y: 6)
+        .task(id: notice.id) {
+            try? await Task.sleep(for: .seconds(12))
+            if automation.pauseNotice?.id == notice.id { automation.pauseNotice = nil }
         }
     }
 }

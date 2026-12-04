@@ -46,3 +46,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - **Gallery:** `SectionChips` uses `ChipScrollRow` (fades, arrow buttons, mouse-wheel sideways scrolling through `ChipScroller`), an All Categories menu and the sort menu (`LibrarySort` with `title`, new `popular`). Selecting several: the card's circle is a button in the badge corner, `WallpaperLibrary.toggleSelection(_:extendingRange:)` handles Shift-click ranges, ⌘A selects all shown.
 - **Titles:** `HiddenWindowTitle` hides the title-bar text in the main and Settings windows; each page shows its own `PageHeader`.
 
+## 0.63 additions
+
+- `AetherControls.swift`: `AetherSegmented`, `AetherSlider` (keeps a system `Slider` for accessibility) and `PanelCloseButton`. Use these instead of system pickers and sliders so no blue accents appear.
+- The Automation page is shown as Playlists; type names are unchanged.
+- `PauseNoticeView` at the bottom of `ContentView` shows `AutomationManager.pauseNotice` (Resume, Dismiss, hides after 12 seconds).
+- Large SwiftUI bodies must stay split into small views; the 0.62 type-check timeout came from one big gallery body.

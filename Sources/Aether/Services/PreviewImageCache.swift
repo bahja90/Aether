@@ -2,53 +2,156 @@ import AppKit
 import ImageIO
 import AVFoundation
 
-/// Bound gallery decoding to preview dimensions, rather than retaining full 6K images.
+/// Bound gallery decoding to preview dimensions, rather than retaining full 5K–6K images.
+/// Pictures are decoded off the main thread at the size they are shown (rounded up to a few
+/// fixed sizes so one decode serves many cards), and the caches are limited by memory, not count.
 @MainActor
 enum PreviewImageCache {
-    private static let remoteImages = NSCache<NSURL, NSImage>()
-    static func remoteThumbnail(for url: URL) -> NSImage? { remoteImages.object(forKey: url as NSURL) }
-    static func storeRemoteThumbnail(_ image: NSImage, for url: URL) {
-        remoteImages.countLimit = 100
-        remoteImages.setObject(image, forKey: url as NSURL)
+    /// Decode sizes in pixels on the longest side. Cards use the small ones; the details panel
+    /// and Studio use the larger ones. Nothing is decoded at full resolution for previews.
+    nonisolated static let pixelTiers = [480, 960, 1600, 2400]
+
+    /// The smallest tier that is at least `pixels` wide, so a 300-point card on a Retina
+    /// screen (600 px) decodes at 960 px instead of the original 5504 px.
+    nonisolated static func tier(forPixels pixels: CGFloat) -> Int {
+        let needed = Int(pixels.rounded(.up))
+        return pixelTiers.first { $0 >= needed } ?? pixelTiers.last!
     }
 
-    private static let images: NSCache<NSURL, NSImage> = {
+    private static let remoteImages: NSCache<NSURL, NSImage> = {
         let cache = NSCache<NSURL, NSImage>()
-        cache.totalCostLimit = 64 * 1024 * 1024
-        cache.countLimit = 24
+        cache.totalCostLimit = 48 * 1024 * 1024
+        cache.countLimit = 400
+        return cache
+    }()
+    static func remoteThumbnail(for url: URL) -> NSImage? { remoteImages.object(forKey: url as NSURL) }
+    static func storeRemoteThumbnail(_ image: NSImage, for url: URL) {
+        let cost = image.representations.first.map { $0.pixelsWide * $0.pixelsHigh * 4 } ?? 0
+        remoteImages.setObject(image, forKey: url as NSURL, cost: cost)
+    }
+
+    private static let images: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.totalCostLimit = 96 * 1024 * 1024
+        cache.countLimit = 300
         return cache
     }()
 
-    static func image(at url: URL) -> NSImage? {
-        guard FileManager.default.isReadableFile(atPath: url.path) else {
-            images.removeObject(forKey: url as NSURL); return nil
+    private static func key(_ url: URL, _ tier: Int) -> NSString { "\(url.path)#\(tier)" as NSString }
+
+    /// A cached preview, if one is ready at this size or larger. Never decodes.
+    static func cachedImage(at url: URL, maxPixel: Int) -> NSImage? {
+        for tier in pixelTiers where tier >= maxPixel {
+            if let image = images.object(forKey: key(url, tier)) { return image }
         }
-        if let image = images.object(forKey: url as NSURL) { return image }
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceThumbnailMaxPixelSize: 1600
-              ] as CFDictionary) else { return nil }
-        let image = NSImage(cgImage: thumbnail, size: NSSize(width: thumbnail.width, height: thumbnail.height))
-        images.setObject(image, forKey: url as NSURL, cost: thumbnail.width * thumbnail.height * 4)
+        return nil
+    }
+
+    /// Decodes a preview off the main thread at the tier for `maxPixel`.
+    static func image(at url: URL, maxPixel: Int) async -> NSImage? {
+        let tier = tier(forPixels: CGFloat(maxPixel))
+        if let cached = cachedImage(at: url, maxPixel: tier) { return cached }
+        let decoded = await Task.detached(priority: .userInitiated) { () -> CGImage? in
+            guard FileManager.default.isReadableFile(atPath: url.path) else { return nil }
+            return downsample(url: url, maxPixel: tier)
+        }.value
+        guard let decoded, !Task.isCancelled else { return nil }
+        let image = NSImage(cgImage: decoded, size: NSSize(width: decoded.width, height: decoded.height))
+        images.setObject(image, forKey: key(url, tier), cost: decoded.width * decoded.height * 4)
         return image
     }
 
-    static func clear() { images.removeAllObjects() }
+    /// Synchronous preview for places that need an image at once (drag images, the menu bar).
+    /// Decodes at 1600 px at most.
+    static func image(at url: URL) -> NSImage? {
+        guard FileManager.default.isReadableFile(atPath: url.path) else { return nil }
+        if let cached = cachedImage(at: url, maxPixel: 1600) { return cached }
+        guard let decoded = downsample(url: url, maxPixel: 1600) else { return nil }
+        let image = NSImage(cgImage: decoded, size: NSSize(width: decoded.width, height: decoded.height))
+        images.setObject(image, forKey: key(url, 1600), cost: decoded.width * decoded.height * 4)
+        return image
+    }
+
+    /// ImageIO thumbnail decode: reads only what is needed for `maxPixel` and never keeps the
+    /// full-size bitmap in memory.
+    nonisolated static func downsample(url: URL, maxPixel: Int) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
+        else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ] as CFDictionary)
+    }
+
+    /// Downsampled decode of downloaded thumbnail data (catalog cards), off the main thread.
+    static func decodeThumbnail(_ data: Data, maxPixel: Int) async -> NSImage? {
+        let decoded = await Task.detached(priority: .userInitiated) { () -> CGImage? in
+            guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary)
+            else { return nil }
+            return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixel
+            ] as CFDictionary)
+        }.value
+        return decoded.map { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
+    }
+
+    /// Frees every cached preview, for example when the main window closes.
+    static func clear() {
+        images.removeAllObjects()
+        remoteImages.removeAllObjects()
+    }
 
     static func videoPoster(at url: URL) async -> NSImage? {
-        if let image = images.object(forKey: url as NSURL) { return image }
+        let posterKey = key(url, 0)
+        if let image = images.object(forKey: posterKey) { return image }
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: 720, height: 720)
+        generator.maximumSize = CGSize(width: 960, height: 960)
         do {
             let result = try await generator.image(at: .zero)
             try Task.checkCancellation()
             let image = NSImage(cgImage: result.image, size: .zero)
-            images.setObject(image, forKey: url as NSURL, cost: result.image.width * result.image.height * 4)
+            images.setObject(image, forKey: posterKey, cost: result.image.width * result.image.height * 4)
             return image
         } catch { return nil }
     }
 }
 
+/// Tells hover effects that the gallery is scrolling, so cards don't start videos or glow while
+/// they slide under a still pointer. Watches scroll-wheel and trackpad events in the app.
+@MainActor
+enum ScrollActivity {
+    private(set) static var isScrolling = false
+    private static var monitor: Any?
+    private static var settle: Task<Void, Never>?
+    /// Called once when scrolling starts (the gallery stops its hover preview here).
+    static var onStart: (@MainActor () -> Void)?
+
+    static func startMonitoring() {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
+            MainActor.assumeIsolated { () -> NSEvent? in
+                ScrollActivity.noteScroll()
+                return event
+            }
+        }
+    }
+
+    static func noteScroll() {
+        if !isScrolling {
+            isScrolling = true
+            onStart?()
+        }
+        settle?.cancel()
+        settle = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            guard !Task.isCancelled else { return }
+            isScrolling = false
+        }
+    }
+}

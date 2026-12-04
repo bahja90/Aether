@@ -7,8 +7,8 @@ struct CropControls: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Move the artwork within Fill. Changes are saved for the selected display when you apply.")
                     .font(.caption).foregroundStyle(.secondary)
-                Slider(value: $position.x, in: 0...1) { Text("Left to right") }
-                Slider(value: $position.y, in: 0...1) { Text("Top to bottom") }
+                LabeledContent("Left to right") { AetherSlider("Left to right", value: $position.x, in: 0...1) }
+                LabeledContent("Top to bottom") { AetherSlider("Top to bottom", value: $position.y, in: 0...1) }
                 Button("Center Artwork") { position = .center }
             }
             .padding(.top, 4)

@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -118,6 +119,17 @@ struct SettingsView: View {
             ))
             Toggle("Restore wallpapers when Aether Engine opens", isOn: $preferences.restoreOnLaunch)
             Toggle("Show the menu-bar icon", isOn: $preferences.showMenuBar)
+            Picker("Intro at login", selection: $engine.introWallpaperID) {
+                Text("None").tag(UUID?.none)
+                ForEach(library.wallpapers.filter { $0.kind == .animated && $0.playableURL != nil }) { wallpaper in
+                    Text(wallpaper.title).tag(UUID?.some(wallpaper.id))
+                }
+            }
+            .fixedSize()
+            .disabled(!launchAtLogin.isEnabled)
+            SettingsNote(launchAtLogin.isEnabled
+                ? "Plays once on every display when Aether Engine starts at login, then your wallpapers return."
+                : "Turn on “Launch Aether Engine at login” to choose an intro video.")
             SettingsNote("Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit.")
             Button("Show Onboarding Again") { completedOnboarding = false }
         }
@@ -230,11 +242,36 @@ struct SettingsView: View {
                         }
                     }
                     Spacer()
-                    if engine.assignments[display.id] != nil {
-                        Button("Stop on This Display") { engine.stopWallpaper(on: display.id) }
+                    VStack(alignment: .trailing, spacing: 8) {
+                        if engine.assignments[display.id] != nil {
+                            Button("Stop on This Display") { engine.stopWallpaper(on: display.id) }
+                        }
+                        let choices = engine.mirrorChoices(for: display.id, among: displays.displays)
+                        if !choices.isEmpty || engine.mirrorSources[display.id] != nil {
+                            Picker("Copy of", selection: Binding(
+                                get: { engine.mirrorSources[display.id] ?? "" },
+                                set: { engine.setMirror(display.id, source: $0.isEmpty ? nil : $0,
+                                                        library: library, displayManager: displays) })) {
+                                Text("Its own wallpaper").tag("")
+                                ForEach(choices) { source in Text(source.name).tag(source.id) }
+                                if let current = engine.mirrorSources[display.id],
+                                   !choices.contains(where: { $0.id == current }) {
+                                    Text(displays.profile(for: current)?.name ?? String(localized: "Disconnected display")).tag(current)
+                                }
+                            }
+                            .fixedSize()
+                            .help("Show the same wallpaper as another display and follow its changes")
+                        }
                     }
                 }
                 if display.id != displays.displays.last?.id { Divider() }
+            }
+        }
+        SettingsCard("HDR Video") {
+            if AVPlayer.eligibleForHDRPlayback {
+                Text("HDR videos play with their full brightness range on displays that support it.").font(.callout)
+            } else {
+                Text("This Mac or its displays can't play HDR video; HDR wallpapers play in standard range.").font(.callout)
             }
         }
         SettingsCard("New Displays") {

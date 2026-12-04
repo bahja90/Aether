@@ -19,7 +19,11 @@ final class MainWindowCoordinator {
             forName: NSWindow.willCloseNotification, object: window, queue: .main
         ) { [weak self] _ in
             // Notification is delivered synchronously on the main queue.
-            MainActor.assumeIsolated { self?.window = nil }
+            MainActor.assumeIsolated {
+                self?.window = nil
+                // With the window gone, its previews are no longer needed: free them.
+                PreviewImageCache.clear()
+            }
         }
     }
 
