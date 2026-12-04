@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.62.1 (56)**, built 4 December 2026 on branch `feature/0.62`. It is 0.62 (55), which built on macOS with all 174 tests passing (CI run 47303867228), with "Author" renamed to "Artist" throughout the app. The macOS check for 0.62.1 is recorded in [RELEASE_STATUS.md](RELEASE_STATUS.md). It is not merged into `main` yet and has not been uploaded to the App Store.
+**0.62.1 (56)**, built 4 December 2026 on branch `feature/0.62`. It is 0.62 (55), which built on macOS with all 174 tests passing (CI run 47303867228), with "Author" renamed to "Artist" throughout the app. 0.62.1 also builds on macOS with all 174 tests passing (CI run 47309075542). It is not merged into `main` yet and has not been uploaded to the App Store.
 
 - **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 is merged.
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is now set for both targets (Aether Engine and AetherWidgets).
