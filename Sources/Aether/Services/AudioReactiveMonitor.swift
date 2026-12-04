@@ -18,7 +18,11 @@ final class AudioLevelBus: @unchecked Sendable {
         }
         set {
             lock.lock()
-            var cleaned = newValue.prefix(AudioBands.count).map { $0.isFinite ? min(max($0, 0), 1) : 0 }
+            var cleaned: [Float] = []
+            for value in newValue.prefix(AudioBands.count) {
+                let safe: Float = value.isFinite ? min(max(value, 0), 1) : 0
+                cleaned.append(safe)
+            }
             while cleaned.count < AudioBands.count { cleaned.append(0) }
             bandValues = cleaned
             lock.unlock()
@@ -60,19 +64,8 @@ final class AudioReactiveMonitor: ObservableObject {
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { status = String(localized: "No microphone input is available"); return }
         let sampleRate = format.sampleRate
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-            guard let channel = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
-            var energy: Float = 0
-            for index in 0..<Int(buffer.frameLength) { energy += channel[index] * channel[index] }
-            let rms = sqrt(energy / Float(buffer.frameLength))
-            let previous = AudioLevelBus.shared.level
-            AudioLevelBus.shared.level = previous * 0.7 + min(1, rms * 8) * 0.3
-            // Eight sound bands for the visualiser: rise quickly, fall slowly.
-            let fresh = AudioBands.levels(channel, count: Int(buffer.frameLength), sampleRate: sampleRate)
-            let old = AudioLevelBus.shared.bands
-            AudioLevelBus.shared.bands = zip(old, fresh).map { previous, next in
-                next > previous ? previous * 0.4 + next * 0.6 : previous * 0.85 + next * 0.15
-            }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { (buffer: AVAudioPCMBuffer, _: AVAudioTime) in
+            AudioBands.listen(to: buffer, sampleRate: sampleRate)
         }
         do {
             try engine.start()
@@ -101,6 +94,42 @@ final class AudioReactiveMonitor: ObservableObject {
 enum AudioBands {
     static let count = 8
     static let frequencies: [Double] = [60, 150, 350, 700, 1400, 2800, 5600, 11000]
+
+    /// Called for each microphone buffer. Written step by step with plain types so the
+    /// compiler checks it quickly on slower Macs.
+    static func listen(to buffer: AVAudioPCMBuffer, sampleRate: Double) {
+        guard let channels = buffer.floatChannelData, buffer.frameLength > 0 else { return }
+        let samples: UnsafeMutablePointer<Float> = channels[0]
+        let frames = Int(buffer.frameLength)
+        var energy: Float = 0
+        for index in 0..<frames {
+            let sample: Float = samples[index]
+            energy += sample * sample
+        }
+        let rms: Float = (energy / Float(frames)).squareRoot()
+        let previousLevel: Float = AudioLevelBus.shared.level
+        let loudness: Float = min(1, rms * 8)
+        AudioLevelBus.shared.level = previousLevel * 0.7 + loudness * 0.3
+        // Eight sound bands for the visualiser: rise quickly, fall slowly.
+        let fresh: [Float] = levels(samples, count: frames, sampleRate: sampleRate)
+        AudioLevelBus.shared.bands = smoothed(old: AudioLevelBus.shared.bands, fresh: fresh)
+    }
+
+    /// Bands rise quickly when the sound gets louder and fall slowly when it gets quieter.
+    static func smoothed(old: [Float], fresh: [Float]) -> [Float] {
+        var result: [Float] = []
+        result.reserveCapacity(fresh.count)
+        for index in 0..<min(old.count, fresh.count) {
+            let previous: Float = old[index]
+            let next: Float = fresh[index]
+            if next > previous {
+                result.append(previous * 0.4 + next * 0.6)
+            } else {
+                result.append(previous * 0.85 + next * 0.15)
+            }
+        }
+        return result
+    }
 
     static func levels(_ samples: UnsafePointer<Float>, count: Int, sampleRate: Double) -> [Float] {
         guard count > 0, sampleRate.isFinite, sampleRate > 0 else { return [Float](repeating: 0, count: Self.count) }

@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.63.5 (62)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63.4 (61), which compiled with all 198 tests passing (`swift test`, owner's Mac), with a clearer way to paint where an effect shows. Not compiled on macOS yet (UNVERIFIED). The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`. The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
+**0.63.6 (63)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63.5 (62) with two pieces of code split up so that the compiler checks them in time on slower Macs: the paid macOS check of 0.63.5 stopped there (CI run 47428004174). No change in what the app does. Not compiled on macOS yet (UNVERIFIED); the paid macOS check runs again on this build. The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`. Not merged into `main` and not uploaded to the App Store.
 
 - **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 and 0.63 are merged.
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).

@@ -23,7 +23,28 @@ struct ContentView: View {
         return library.previewedWallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]
     }
 
+    // `body` is built from smaller pieces so the compiler can type-check each one quickly,
+    // even on slower Macs. Together they are the same chain of modifiers, in the same order.
     var body: some View {
+        withSystemObservers
+        .sheet(isPresented: Binding(
+            get: { !completedOnboarding },
+            set: { if !$0 { completedOnboarding = true } }
+        ), onDismiss: {
+            if importAfterOnboarding {
+                importAfterOnboarding = false
+                library.presentImporter = true
+            }
+        }) {
+            OnboardingView(complete: { lastSeenVersion = WhatsNew.currentVersion; completedOnboarding = true }, beginImport: {
+                importAfterOnboarding = true
+                lastSeenVersion = WhatsNew.currentVersion
+                completedOnboarding = true
+            })
+        }
+    }
+
+    private var withImporting: some View {
         decoratedLayout
         // Violet instead of the system blue for checkboxes, sliders and selection.
         .tint(AetherTheme.violet)
@@ -57,6 +78,10 @@ struct ContentView: View {
         } message: {
             Text(library.importError ?? library.operationError ?? "The operation could not be completed.")
         }
+    }
+
+    private var withStartup: some View {
+        withImporting
         .task {
             guard !didRestore else { return }
             didRestore = true
@@ -77,6 +102,10 @@ struct ContentView: View {
             await library.refreshCatalog()
             await CommunityStore.shared.recordActiveDay()
         }
+    }
+
+    private var withDisplayObservers: some View {
+        withStartup
         .onChange(of: displays.displays) { _, _ in
             engine.reconcileDisplays(library: library, displayManager: displays)
         }
@@ -87,6 +116,10 @@ struct ContentView: View {
         .task {
             await LayoutCaptureRunner.run(library: library, preferences: preferences, engine: engine, displays: displays, system: system) { section = $0 }
         }
+    }
+
+    private var withSystemObservers: some View {
+        withDisplayObservers
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
@@ -101,22 +134,8 @@ struct ContentView: View {
         .onChange(of: system.hasFullScreenForegroundApp) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: engine.pauseForFullScreenApps) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .sheet(isPresented: Binding(
-            get: { !completedOnboarding },
-            set: { if !$0 { completedOnboarding = true } }
-        ), onDismiss: {
-            if importAfterOnboarding {
-                importAfterOnboarding = false
-                library.presentImporter = true
-            }
-        }) {
-            OnboardingView(complete: { lastSeenVersion = WhatsNew.currentVersion; completedOnboarding = true }, beginImport: {
-                importAfterOnboarding = true
-                lastSeenVersion = WhatsNew.currentVersion
-                completedOnboarding = true
-            })
-        }
     }
+
     /// 0.56 additions kept out of `body` so the compiler can type-check it quickly.
     private var decoratedLayout: some View {
         windowLayout
@@ -648,3 +667,4 @@ struct PauseNoticeView: View {
         }
     }
 }
+

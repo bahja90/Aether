@@ -1,3 +1,11 @@
+# 0.63.6 (63) — Compiles in time on slower Macs
+
+The owner asked to push 0.63.5 (62) on 4 December 2026. Its paid macOS check (CI run 47428004174) stopped at `swift test`: the compiler could not type-check two expressions in time on GitHub's Mac. 0.63.4 (61) had compiled on the owner's faster Mac. Not compiled on macOS yet (UNVERIFIED).
+
+- The microphone callback for the sound visualiser is now two small helper functions with plain types (`AudioBands.listen` and `AudioBands.smoothed`).
+- The main window's long chain of modifiers is split into four smaller pieces, in the same order as before.
+- No change in what the app does.
+
 # 0.63.5 (62) — Painting an effect's area, made clear
 
 From the owner's testing of 0.63.4 (61) on 4 December 2026: the painter started with the effect everywhere, so painting changed nothing visible, and there was no brush outline. Not compiled on macOS yet (UNVERIFIED).
