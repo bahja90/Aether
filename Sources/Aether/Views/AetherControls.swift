@@ -137,3 +137,23 @@ struct PanelCloseButton: View {
         .accessibilityLabel("Close wallpaper details")
     }
 }
+
+/// A quiet secondary button: soft glass fill, readable label, no blue. For actions next to a
+/// ribbon button (Edit, Select All), so they are visible without competing with the main action.
+struct SoftButtonStyle: ButtonStyle {
+    var destructive = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(destructive ? AnyShapeStyle(Color.red.opacity(0.85)) : AnyShapeStyle(.primary))
+            .padding(.horizontal, 12)
+            .frame(minHeight: 28)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(Color.primary.opacity(configuration.isPressed ? 0.12 : 0.07)))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.primary.opacity(0.1)))
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+    }
+}

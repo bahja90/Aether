@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.63 (57)**, built 4 December 2026 on branch `feature/0.63` (stage 1 of 0.63). The owner built it in Xcode on 4 December 2026 (Build Succeeded); `swift test` ran 186 tests with 1 failure in a preview-size check, fixed on the branch for 0.63.1. The paid macOS check runs once, on the finished version. It is not merged into `main` and has not been uploaded to the App Store.
+**0.63.1 (58)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63 (57) with fixes and the Playlists redesign from the owner's testing of 0.63 (57). Not compiled on macOS yet (UNVERIFIED): the owner builds it in Xcode (⌘B) and runs the tests with `swift test` in Terminal (the Xcode project has no test target, so ⌘U does nothing there). 0.63 (57) built in Xcode and passed 185 of 186 tests; the failing preview-size check is fixed here. The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
 
 - **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 and 0.63 are merged.
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,10 +18,11 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.63
 
-- **Automation is now Playlists:** same page, clearer name.
+- **Automation is now Playlists, redesigned (0.63.1):** pick wallpapers by their pictures with check circles, search and Select All; open a playlist to see its pictures, drag to reorder, remove with ×, or add more any time; visible Edit and Delete buttons on each playlist instead of a "…" menu.
 - **Your choice wins:** when you pick a wallpaper yourself, a running playlist or Time of Day pauses on that display, with a note and a Resume button (in the app, on the Playlists page and in the menu bar).
 - **Details panel:** a clearly visible close button, and clicking empty space in the gallery closes the panel.
 - **Aurora controls:** violet segmented controls and sliders replace the blue system ones.
+- **Fixes (0.63.1):** previews with effects or depth no longer show orange wallpapers blue; preview sizes are reported correctly on Retina screens.
 - **Smoother and lighter:** pictures load at the size they are shown, hover effects wait while you scroll, and the preview cache is cleared when the window closes.
 - **Displays:** span one video across all displays in sync, let a display copy another, an intro video at login, and HDR video on displays that support it.
 - **Full-screen apps** pause only the display they cover; quitting Aether restores the desktop cleanly.
@@ -71,7 +72,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.
 - Screen saver mode inside the app.
-- Playlists page: playlists with a wallpaper editor (reorder, remove, add, drag in), shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter. Choosing a wallpaper yourself pauses them on that display until you resume.
+- Playlists page: playlists picked by their pictures, with an editor to reorder by dragging, remove, add any time or drag in from Discover, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter. Choosing a wallpaper yourself pauses them on that display until you resume.
 - Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
 - Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.
 - System, Light and Dark appearance, optional wallpaper-derived interface colours and Reduce Motion support.

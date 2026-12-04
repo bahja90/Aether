@@ -12,6 +12,9 @@ struct WallpaperMediaView: View {
     var depthAllowed = true
     /// Draw the clock inside the preview (Studio's clock designer).
     var showsClock = false
+    /// Always a plain still or video poster, never the Metal effects preview: for small
+    /// thumbnails in grids and lists, where many Metal views would cost memory.
+    var stillThumbnail = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -35,7 +38,7 @@ struct WallpaperMediaView: View {
     private var media: some View {
         Group {
             if let url = mediaURL {
-                if wallpaper.usesScene || livingDepth || (showsClock && wallpaper.kind == .staticImage) {
+                if !stillThumbnail && (wallpaper.usesScene || livingDepth || (showsClock && wallpaper.kind == .staticImage)) {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
                                  mode: scalingMode, speed: 1,
                                  playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,

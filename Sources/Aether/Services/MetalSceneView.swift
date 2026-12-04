@@ -152,6 +152,37 @@ final class MetalSceneView: MTKView {
 
 private enum SceneFailure: Error { case unavailable }
 
+enum PreviewTexture {
+    /// Draws a picture into plain RGBA bytes and uploads them as an rgba8Unorm texture.
+    /// ImageIO thumbnails are often stored BGRA (alpha first, little-endian); MTKTextureLoader
+    /// can keep that byte order in an RGBA texture, which swaps red and blue (0.63 (57) showed
+    /// orange wallpapers blue in previews). Drawing first makes the byte order explicit.
+    static func rgba(from image: CGImage, device: MTLDevice) -> MTLTexture? {
+        let width = image.width, height = image.height
+        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let bytesPerRow = width * 4
+        var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height,
+                                          bitsPerComponent: 8, bytesPerRow: bytesPerRow, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                                              | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm,
+                                                                  width: width, height: height, mipmapped: false)
+        descriptor.usage = .shaderRead
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        pixels.withUnsafeBytes { buffer in
+            texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0,
+                            withBytes: buffer.baseAddress!, bytesPerRow: bytesPerRow)
+        }
+        return texture
+    }
+}
+
 private final class SceneRenderer: NSObject, MTKViewDelegate {
     private let device: MTLDevice
     private let queue: MTLCommandQueue
@@ -217,8 +248,9 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             let options: [MTKTextureLoader.Option: Any] = [
                 .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
             ]
-            if let maxPixel, let small = PreviewImageCache.downsample(url: url, maxPixel: maxPixel) {
-                texture = try loader.newTexture(cgImage: small, options: options)
+            if let maxPixel, let small = PreviewImageCache.downsample(url: url, maxPixel: maxPixel),
+               let rgba = PreviewTexture.rgba(from: small, device: device) {
+                texture = rgba
             } else {
                 texture = try loader.newTexture(URL: url, options: options)
             }

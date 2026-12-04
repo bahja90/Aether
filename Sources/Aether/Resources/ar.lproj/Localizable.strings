@@ -1101,3 +1101,26 @@
 "Dusk wallpaper · local time" = "خلفية الغسق · التوقيت المحلي";
 "Night wallpaper · local time" = "خلفية الليل · التوقيت المحلي";
 "Paused while a playlist is active" = "متوقف مؤقتًا أثناء تشغيل قائمة تشغيل";
+
+/* 0.63.1 */
+"Edit" = "تعديل";
+"See, add, remove and reorder the wallpapers in this playlist" = "عرض خلفيات قائمة التشغيل هذه وإضافتها وإزالتها وإعادة ترتيبها";
+"Delete playlist %@" = "حذف قائمة التشغيل %@";
+"%lld wallpapers, played in random order." = "%lld من الخلفيات، تُعرض بترتيب عشوائي.";
+"%lld wallpapers, played in this order. Drag a picture to move it." = "%lld من الخلفيات، تُعرض بهذا الترتيب. اسحب صورة لنقلها.";
+"Add more downloaded wallpapers to this playlist" = "أضف المزيد من الخلفيات التي نزّلتها إلى قائمة التشغيل هذه";
+"Not downloaded" = "غير منزّلة";
+"Skipped until you download it" = "يتم تخطيها حتى تنزّلها";
+"Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here." = "كل الخلفيات المنزّلة موجودة بالفعل في قائمة التشغيل هذه. نزّل المزيد من «اكتشف» لإضافتها هنا.";
+"Every wallpaper you heart joins this playlist, and removing the heart takes it out. Only downloaded wallpapers play." = "كل خلفية تضع عليها قلبًا تنضم إلى قائمة التشغيل هذه، وإزالة القلب تخرجها منها. تُعرض الخلفيات المنزّلة فقط.";
+"Download some wallpapers in Discover first; only downloaded wallpapers can play in a playlist." = "نزّل بعض الخلفيات من «اكتشف» أولًا؛ يمكن تشغيل الخلفيات المنزّلة فقط في قائمة التشغيل.";
+"Create Playlist" = "إنشاء قائمة تشغيل";
+"Search by name" = "البحث بالاسم";
+"Clear Selection" = "إلغاء التحديد";
+"No wallpapers match." = "لا توجد خلفيات مطابقة.";
+"Show" = "عرض";
+"Pictures" = "صور";
+"Videos" = "مقاطع فيديو";
+"Follow my favourites" = "متابعة مفضلاتي";
+"Choose wallpapers" = "اختيار الخلفيات";
+"A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "اسم أوضح ومظهر جديد: اختر الخلفيات من صورها، ثم أضفها أو أزلها أو أعد ترتيبها في أي وقت. وعندما تختار خلفية بنفسك، تتوقف قائمة التشغيل مؤقتًا على تلك الشاشة حتى تستأنفها.";

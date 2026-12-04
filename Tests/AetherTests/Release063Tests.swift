@@ -1,4 +1,6 @@
 import XCTest
+import Metal
+import AppKit
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
@@ -164,5 +166,28 @@ final class Release063Tests: XCTestCase {
         wallpaper.focusPoint = CropPosition(x: 0.3, y: 0.6)
         let decoded = try JSONDecoder().decode(Wallpaper.self, from: JSONEncoder().encode(wallpaper))
         XCTAssertEqual(decoded.focusPoint, CropPosition(x: 0.3, y: 0.6))
+    }
+
+    func testPreviewTextureKeepsRedRed() throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("No Metal device") }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Aether-063-red-\(UUID())")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("red.png")
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 64, pixelsHigh: 32, bitsPerSample: 8,
+                                                 samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor(srgbRed: 0.9, green: 0.3, blue: 0.1, alpha: 1).setFill()
+        NSRect(x: 0, y: 0, width: 64, height: 32).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: url)
+        let small = try XCTUnwrap(PreviewImageCache.downsample(url: url, maxPixel: 32))
+        let texture = try XCTUnwrap(PreviewTexture.rgba(from: small, device: device))
+        XCTAssertEqual(texture.pixelFormat, .rgba8Unorm)
+        var pixel = [UInt8](repeating: 0, count: 4)
+        texture.getBytes(&pixel, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0)
+        XCTAssertGreaterThan(pixel[0], pixel[2], "red must stay in the red channel, not swap with blue")
     }
 }

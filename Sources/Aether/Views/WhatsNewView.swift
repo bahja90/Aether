@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.63"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.63.1"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -58,7 +58,7 @@ enum WhatsNew {
 
     static let highlights: [Item] = [
         Item(symbol: "play.rectangle.on.rectangle", title: String(localized: "Automation is now Playlists"),
-             detail: String(localized: "Same page, a clearer name. And when you pick a wallpaper yourself, the playlist pauses on that display until you resume it.")),
+             detail: String(localized: "A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it.")),
         Item(symbol: "hare", title: String(localized: "Smoother and lighter"),
              detail: String(localized: "Galleries scroll smoothly, pictures load at the size they are shown, and Aether uses less memory.")),
         Item(symbol: "rectangle.split.3x1", title: String(localized: "Videos across all your displays"),

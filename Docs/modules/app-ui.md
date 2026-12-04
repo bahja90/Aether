@@ -52,3 +52,10 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - The Automation page is shown as Playlists; type names are unchanged.
 - `PauseNoticeView` at the bottom of `ContentView` shows `AutomationManager.pauseNotice` (Resume, Dismiss, hides after 12 seconds).
 - Large SwiftUI bodies must stay split into small views; the 0.62 type-check timeout came from one big gallery body.
+
+## 0.63.1 additions
+
+- `WallpaperPickerGrid` (picture grid with check circles, filter, search, Select All), `WallpaperThumbnailTile`, `SelectionCheck` and `SoftButtonStyle`. Use them instead of `List(selection:)`, which draws the system blue highlight.
+- `WallpaperMediaView(stillThumbnail: true)` never builds the Metal preview; use it for grids and small thumbnails.
+- `PreviewTexture.rgba(from:device:)` uploads downsampled previews to Metal as explicit RGBA. `MTKTextureLoader.newTexture(cgImage:)` swapped red and blue for ImageIO thumbnails.
+- Tests run through Swift Package Manager (`swift test`, or Package.swift opened in Xcode). `AetherEngine.xcodeproj` has no test target: the tests import the module `Aether` and use SwiftPM resources, while the app target's module is `AetherEngine`.

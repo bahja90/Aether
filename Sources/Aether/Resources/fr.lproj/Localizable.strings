@@ -1000,3 +1000,26 @@
 "Dusk wallpaper · local time" = "Fond du crépuscule · heure locale";
 "Night wallpaper · local time" = "Fond de nuit · heure locale";
 "Paused while a playlist is active" = "En pause pendant qu’une playlist est active";
+
+/* 0.63.1 */
+"Edit" = "Modifier";
+"See, add, remove and reorder the wallpapers in this playlist" = "Voir, ajouter, retirer et réordonner les fonds d’écran de cette playlist";
+"Delete playlist %@" = "Supprimer la playlist %@";
+"%lld wallpapers, played in random order." = "%lld fonds d’écran, lus dans un ordre aléatoire.";
+"%lld wallpapers, played in this order. Drag a picture to move it." = "%lld fonds d’écran, lus dans cet ordre. Faites glisser une image pour la déplacer.";
+"Add more downloaded wallpapers to this playlist" = "Ajouter d’autres fonds d’écran téléchargés à cette playlist";
+"Not downloaded" = "Non téléchargé";
+"Skipped until you download it" = "Ignoré jusqu’à ce que vous le téléchargiez";
+"Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here." = "Tous les fonds d’écran téléchargés sont déjà dans cette playlist. Téléchargez-en d’autres dans Découvrir pour les ajouter ici.";
+"Every wallpaper you heart joins this playlist, and removing the heart takes it out. Only downloaded wallpapers play." = "Chaque fond d’écran que vous aimez rejoint cette playlist ; retirer le cœur l’en sort. Seuls les fonds d’écran téléchargés sont lus.";
+"Download some wallpapers in Discover first; only downloaded wallpapers can play in a playlist." = "Téléchargez d’abord quelques fonds d’écran dans Découvrir ; seuls les fonds d’écran téléchargés peuvent être lus dans une playlist.";
+"Create Playlist" = "Créer la playlist";
+"Search by name" = "Rechercher par nom";
+"Clear Selection" = "Tout désélectionner";
+"No wallpapers match." = "Aucun fond d’écran ne correspond.";
+"Show" = "Afficher";
+"Pictures" = "Images";
+"Videos" = "Vidéos";
+"Follow my favourites" = "Suivre mes favoris";
+"Choose wallpapers" = "Choisir des fonds d’écran";
+"A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "Un nom plus clair et un nouveau look : choisissez les fonds d’écran d’après leurs images, puis ajoutez, retirez ou réordonnez-les à tout moment. Quand vous choisissez vous-même un fond d’écran, la playlist se met en pause sur cet écran jusqu’à ce que vous la repreniez.";

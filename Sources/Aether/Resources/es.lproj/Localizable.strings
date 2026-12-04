@@ -1000,3 +1000,26 @@
 "Dusk wallpaper · local time" = "Fondo del atardecer · hora local";
 "Night wallpaper · local time" = "Fondo de noche · hora local";
 "Paused while a playlist is active" = "En pausa mientras hay una lista activa";
+
+/* 0.63.1 */
+"Edit" = "Editar";
+"See, add, remove and reorder the wallpapers in this playlist" = "Ver, añadir, quitar y reordenar los fondos de esta lista";
+"Delete playlist %@" = "Eliminar la lista %@";
+"%lld wallpapers, played in random order." = "%lld fondos, en orden aleatorio.";
+"%lld wallpapers, played in this order. Drag a picture to move it." = "%lld fondos, en este orden. Arrastra una imagen para moverla.";
+"Add more downloaded wallpapers to this playlist" = "Añadir más fondos descargados a esta lista";
+"Not downloaded" = "No descargado";
+"Skipped until you download it" = "Se omite hasta que lo descargues";
+"Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here." = "Todos los fondos descargados ya están en esta lista. Descarga más en Descubrir para añadirlos aquí.";
+"Every wallpaper you heart joins this playlist, and removing the heart takes it out. Only downloaded wallpapers play." = "Cada fondo que marques con un corazón se une a esta lista, y quitar el corazón lo saca. Solo se reproducen los fondos descargados.";
+"Download some wallpapers in Discover first; only downloaded wallpapers can play in a playlist." = "Primero descarga algunos fondos en Descubrir; solo los fondos descargados pueden reproducirse en una lista.";
+"Create Playlist" = "Crear lista";
+"Search by name" = "Buscar por nombre";
+"Clear Selection" = "Quitar selección";
+"No wallpapers match." = "Ningún fondo coincide.";
+"Show" = "Mostrar";
+"Pictures" = "Imágenes";
+"Videos" = "Vídeos";
+"Follow my favourites" = "Seguir mis favoritos";
+"Choose wallpapers" = "Elegir fondos";
+"A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "Un nombre más claro y un aspecto nuevo: elige fondos por sus imágenes y añádelos, quítalos o reordénalos cuando quieras. Si eliges un fondo tú mismo, la lista se pausa en esa pantalla hasta que la reanudes.";

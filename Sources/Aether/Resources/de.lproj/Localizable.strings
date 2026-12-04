@@ -1101,3 +1101,26 @@
 "Dusk wallpaper · local time" = "Abenddämmerung · Ortszeit";
 "Night wallpaper · local time" = "Nacht · Ortszeit";
 "Paused while a playlist is active" = "Pausiert, solange eine Wiedergabeliste läuft";
+
+/* 0.63.1 */
+"Edit" = "Bearbeiten";
+"See, add, remove and reorder the wallpapers in this playlist" = "Hintergrundbilder dieser Wiedergabeliste ansehen, hinzufügen, entfernen und neu ordnen";
+"Delete playlist %@" = "Wiedergabeliste %@ löschen";
+"%lld wallpapers, played in random order." = "%lld Hintergrundbilder, in zufälliger Reihenfolge.";
+"%lld wallpapers, played in this order. Drag a picture to move it." = "%lld Hintergrundbilder, in dieser Reihenfolge. Zieh ein Bild, um es zu verschieben.";
+"Add more downloaded wallpapers to this playlist" = "Weitere geladene Hintergrundbilder zu dieser Wiedergabeliste hinzufügen";
+"Not downloaded" = "Nicht geladen";
+"Skipped until you download it" = "Wird übersprungen, bis du es lädst";
+"Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here." = "Alle geladenen Hintergrundbilder sind schon in dieser Wiedergabeliste. Lade weitere in „Entdecken“, um sie hier hinzuzufügen.";
+"Every wallpaper you heart joins this playlist, and removing the heart takes it out. Only downloaded wallpapers play." = "Jedes Hintergrundbild mit Herz kommt in diese Wiedergabeliste, ohne Herz fliegt es wieder raus. Nur geladene Hintergrundbilder werden abgespielt.";
+"Download some wallpapers in Discover first; only downloaded wallpapers can play in a playlist." = "Lade zuerst einige Hintergrundbilder in „Entdecken“; nur geladene Hintergrundbilder können in einer Wiedergabeliste laufen.";
+"Create Playlist" = "Wiedergabeliste erstellen";
+"Search by name" = "Nach Namen suchen";
+"Clear Selection" = "Auswahl aufheben";
+"No wallpapers match." = "Keine passenden Hintergrundbilder.";
+"Show" = "Anzeigen";
+"Pictures" = "Bilder";
+"Videos" = "Videos";
+"Follow my favourites" = "Meinen Favoriten folgen";
+"Choose wallpapers" = "Hintergrundbilder wählen";
+"A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "Ein klarerer Name und ein neues Aussehen: Wähle Hintergrundbilder anhand ihrer Bilder und füge sie jederzeit hinzu, entferne oder ordne sie neu. Wenn du selbst ein Hintergrundbild wählst, pausiert die Wiedergabeliste auf diesem Bildschirm, bis du sie fortsetzt.";

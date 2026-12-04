@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AutomationView: View {
     @EnvironmentObject private var automation: AutomationManager
@@ -258,7 +259,7 @@ struct PlaylistCard: View {
             Button(action: open) {
                 HStack(spacing: 6) {
                     ForEach(items.prefix(4)) { wallpaper in
-                        WallpaperMediaView(wallpaper: wallpaper, isPlaybackEnabled: false)
+                        WallpaperMediaView(wallpaper: wallpaper, isPlaybackEnabled: false, stillThumbnail: true)
                             .aspectRatio(16 / 10, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
@@ -299,24 +300,31 @@ struct PlaylistCard: View {
                     }
                 }
                 Spacer(minLength: 8)
-                if isPaused {
-                    Button("Resume") { automation.resume() }
+                // Every action is a visible button; no "…" menu that people might not notice.
+                HStack(spacing: 8) {
+                    if isPaused {
+                        Button("Resume") { automation.resume() }
+                            .buttonStyle(RibbonButtonStyle(compact: true))
+                        Button("Stop") { automation.stop() }
+                            .buttonStyle(SoftButtonStyle())
+                    } else {
+                        Button(LocalizedStringKey(isActive ? "Stop" : "Start")) {
+                            if isActive { automation.stop() } else { automation.activate(playlist) }
+                        }
                         .buttonStyle(RibbonButtonStyle(compact: true))
-                } else {
-                    Button(LocalizedStringKey(isActive ? "Stop" : "Start")) {
-                        if isActive { automation.stop() } else { automation.activate(playlist) }
+                        .disabled(!isActive && items.isEmpty)
                     }
-                    .buttonStyle(RibbonButtonStyle(compact: true))
-                    .disabled(!isActive && items.isEmpty)
+                    Button(action: open) { Label("Edit", systemImage: "square.grid.2x2") }
+                        .buttonStyle(SoftButtonStyle())
+                        .help("See, add, remove and reorder the wallpapers in this playlist")
+                    Button { confirmingDelete = true } label: {
+                        Image(systemName: "trash").frame(width: 14)
+                    }
+                    .buttonStyle(SoftButtonStyle(destructive: true))
+                    .help("Delete Playlist…")
+                    .accessibilityLabel("Delete playlist \(playlist.name)")
                 }
-                Menu {
-                    Button("Show Wallpapers…", action: open)
-                    if isPaused { Button("Stop Playlist") { automation.stop() } }
-                    Button("Delete Playlist…", role: .destructive) { confirmingDelete = true }
-                } label: { Image(systemName: "ellipsis.circle") }
-                .menuStyle(.borderlessButton)
                 .fixedSize()
-                .accessibilityLabel("Playlist actions for \(playlist.name)")
             }
         }
         .padding(14)
@@ -354,6 +362,7 @@ private struct PlaylistDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var intervalIsValid = true
     @State private var adding = false
+    @State private var dragging: UUID?
 
     private var playlist: WallpaperPlaylist? { automation.playlists.first { $0.id == playlistID } }
 
@@ -388,15 +397,20 @@ private struct PlaylistDetailView: View {
                 if playlist.usesFavorites == true {
                     Text("This playlist follows your favourites: heart a wallpaper to add it, remove the heart to take it out.")
                         .font(.callout).foregroundStyle(.secondary)
-                    wallpaperList(playlist.availableWallpapers(in: library.wallpapers), editable: false)
+                    playlistGrid(playlist.availableWallpapers(in: library.wallpapers), playlist: playlist, editable: false)
                 } else {
                     HStack {
-                        Text("\(playlist.wallpaperIDs.count) wallpapers. Drag to change the order.")
-                            .font(.callout).foregroundStyle(.secondary)
+                        if playlist.shuffles {
+                            Text("\(playlist.wallpaperIDs.count) wallpapers, played in random order.")
+                        } else {
+                            Text("\(playlist.wallpaperIDs.count) wallpapers, played in this order. Drag a picture to move it.")
+                        }
                         Spacer()
                         Button { adding = true } label: { Label("Add Wallpapers…", systemImage: "plus") }
+                            .buttonStyle(RibbonButtonStyle(compact: true))
                     }
-                    wallpaperList(playlist.wallpaperIDs.compactMap { library.wallpaper(id: $0) }, editable: true)
+                    .font(.callout).foregroundStyle(.secondary)
+                    playlistGrid(playlist.wallpaperIDs.compactMap { library.wallpaper(id: $0) }, playlist: playlist, editable: true)
                 }
             } else {
                 Text("This playlist no longer exists.").foregroundStyle(.secondary)
@@ -404,37 +418,65 @@ private struct PlaylistDetailView: View {
             }
         }
         .padding(24)
-        .frame(width: 560, height: 600)
+        .frame(width: 780, height: 640)
         .sheet(isPresented: $adding) { AddToPlaylistView(playlistID: playlistID) }
     }
 
-    @ViewBuilder private func wallpaperList(_ wallpapers: [Wallpaper], editable: Bool) -> some View {
-        List {
-            ForEach(wallpapers) { wallpaper in
-                HStack(spacing: 12) {
-                    WallpaperMediaView(wallpaper: wallpaper, isPlaybackEnabled: false)
-                        .frame(width: 64, height: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(wallpaper.title).lineLimit(1).truncationMode(.middle)
-                        if wallpaper.playableURL == nil {
-                            Text("Not downloaded: skipped until you download it").font(.caption).foregroundStyle(.orange)
+    private func playlistGrid(_ wallpapers: [Wallpaper], playlist: WallpaperPlaylist, editable: Bool) -> some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 16) {
+                ForEach(Array(wallpapers.enumerated()), id: \.element.id) { index, wallpaper in
+                    PlaylistTile(wallpaper: wallpaper,
+                                 position: editable && !playlist.shuffles ? index + 1 : nil,
+                                 isDragging: dragging == wallpaper.id,
+                                 remove: editable ? { remove(wallpaper.id) } : nil)
+                        .onDrag {
+                            guard editable else { return NSItemProvider() }
+                            dragging = wallpaper.id
+                            return NSItemProvider(object: wallpaper.id.uuidString as NSString)
                         }
-                    }
-                    Spacer()
-                    if editable {
-                        Button { remove(wallpaper.id) } label: { Image(systemName: "minus.circle") }
-                            .buttonStyle(.borderless)
-                            .help("Remove from this playlist")
-                            .accessibilityLabel("Remove \(wallpaper.title) from this playlist")
-                    }
+                        .onDrop(of: [.text], delegate: ReorderDropDelegate(
+                            target: wallpaper.id, enabled: editable, dragging: $dragging, move: reorder))
                 }
-                .padding(.vertical, 2)
+                if editable {
+                    Button { adding = true } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: "plus").font(.title2.weight(.semibold))
+                            Text("Add Wallpapers").font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(AetherTheme.violet)
+                        .frame(maxWidth: .infinity)
+                        .aspectRatio(16 / 10, contentMode: .fit)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(AetherTheme.violet.opacity(0.06)))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(AetherTheme.violet.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .focusEffectDisabled()
+                    .help("Add more downloaded wallpapers to this playlist")
+                }
             }
-            .onMove(perform: editable ? move : nil)
+            .padding(4)
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            if wallpapers.isEmpty && !editable {
+                Text("Heart some wallpapers to fill this playlist").foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Moves the dragged wallpaper to where the target is. Wallpapers missing from the
+    /// library stay in the saved list, at the end.
+    private func reorder(_ moving: UUID, to target: UUID) {
+        guard var copy = playlist, moving != target,
+              let from = copy.wallpaperIDs.firstIndex(of: moving),
+              let to = copy.wallpaperIDs.firstIndex(of: target) else { return }
+        withAnimation(.snappy(duration: 0.2)) {
+            copy.wallpaperIDs.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+            automation.updatePlaylist(copy)
+        }
     }
 
     private func remove(_ id: UUID) {
@@ -443,15 +485,83 @@ private struct PlaylistDetailView: View {
         automation.updatePlaylist(copy)
     }
 
-    private func move(from source: IndexSet, to destination: Int) {
-        guard var copy = playlist else { return }
-        // Wallpapers missing from the library are not listed; keep them at the end.
-        let shown = copy.wallpaperIDs.filter { library.wallpaper(id: $0) != nil }
-        let missing = copy.wallpaperIDs.filter { library.wallpaper(id: $0) == nil }
-        var reordered = shown
-        reordered.move(fromOffsets: source, toOffset: destination)
-        copy.wallpaperIDs = reordered + missing
-        automation.updatePlaylist(copy)
+}
+
+/// One wallpaper in an open playlist: its picture, name, place in the order and a remove button.
+private struct PlaylistTile: View {
+    let wallpaper: Wallpaper
+    let position: Int?
+    let isDragging: Bool
+    let remove: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            WallpaperThumbnailTile(wallpaper: wallpaper)
+                .overlay(alignment: .topLeading) {
+                    if let position {
+                        Text("\(position)")
+                            .font(.caption2.weight(.bold).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .frame(minWidth: 20, minHeight: 20)
+                            .background(Circle().fill(AetherTheme.night.opacity(0.7)))
+                            .padding(6)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if let remove {
+                        Button(action: remove) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(AetherTheme.night.opacity(0.85)))
+                                .overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .focusEffectDisabled()
+                        .padding(6)
+                        .help("Remove from this playlist")
+                        .accessibilityLabel("Remove \(wallpaper.title) from this playlist")
+                    }
+                }
+                .overlay(alignment: .bottomLeading) {
+                    if wallpaper.playableURL == nil {
+                        Text("Not downloaded")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 6).padding(.vertical, 3)
+                            .background(Capsule().fill(AetherTheme.night.opacity(0.75)))
+                            .padding(6)
+                            .help("Skipped until you download it")
+                    }
+                }
+            Text(wallpaper.title).font(.caption).lineLimit(1).truncationMode(.middle)
+        }
+        .opacity(isDragging ? 0.4 : 1)
+        .help(wallpaper.title)
+    }
+}
+
+/// Reorders playlist tiles while one is dragged over another.
+private struct ReorderDropDelegate: DropDelegate {
+    let target: UUID
+    let enabled: Bool
+    @Binding var dragging: UUID?
+    let move: (UUID, UUID) -> Void
+
+    func validateDrop(info: DropInfo) -> Bool { enabled && dragging != nil }
+
+    func dropEntered(info: DropInfo) {
+        guard enabled, let dragging, dragging != target else { return }
+        move(dragging, target)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
+
+    func performDrop(info: DropInfo) -> Bool {
+        dragging = nil
+        return true
     }
 }
 
@@ -469,18 +579,17 @@ private struct AddToPlaylistView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Text("Add Wallpapers").font(.title2.bold())
             if candidates.isEmpty {
-                Text("Every downloaded wallpaper is already in this playlist.").foregroundStyle(.secondary)
-            }
-            List(selection: $selected) {
-                ForEach(candidates) { wallpaper in
-                    Label(wallpaper.title, systemImage: wallpaper.kind == .animated ? "play.rectangle" : "photo").tag(wallpaper.id)
-                }
+                Text("Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                WallpaperPickerGrid(wallpapers: candidates, selection: $selected)
             }
             HStack {
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button("Cancel", role: .cancel) { dismiss() }.buttonStyle(SoftButtonStyle())
                 Spacer()
                 Button("Add \(selected.count)") {
                     guard var copy = automation.playlists.first(where: { $0.id == playlistID }) else { return }
@@ -490,10 +599,11 @@ private struct AddToPlaylistView: View {
                 }
                 .buttonStyle(RibbonButtonStyle(compact: true))
                 .disabled(selected.isEmpty)
+                .keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)
-        .frame(width: 460, height: 520)
+        .frame(width: 760, height: 600)
     }
 }
 
@@ -691,47 +801,73 @@ struct PlaylistEditorView: View {
     private var imported: [Wallpaper] { library.wallpapers.filter { $0.playableURL != nil } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 16) {
             Text("New Playlist").font(.title2.bold())
             TextField("Playlist name", text: $name)
-            HStack {
-                PlaylistIntervalEditor(minutes: $interval, isValid: $intervalIsValid)
-                Spacer()
-                Toggle("Shuffle", isOn: $shuffles)
-            }
-            Picker("Display", selection: $displayID) {
-                Text("Main display").tag(Optional<String>.none)
-                ForEach(displays.displays) { display in Text(display.name).tag(Optional(display.id)) }
-            }
-            Toggle("Rotate my favorites automatically", isOn: $usesFavorites)
-            Text("Only downloaded wallpapers rotate. Favorite additions and removals update a favorites playlist automatically.")
-                .font(.caption).foregroundStyle(.secondary)
-            List(selection: $selected) {
-                ForEach(imported) { wallpaper in
-                    Label(wallpaper.title, systemImage: wallpaper.kind == .animated ? "play.rectangle" : "photo")
-                        .tag(wallpaper.id)
+                .textFieldStyle(.plain)
+                .font(.title3)
+                .padding(.horizontal, 12)
+                .frame(height: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.06)))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.1)))
+            HStack(spacing: 18) {
+                AetherSegmented("Wallpapers", selection: $usesFavorites, options: [false, true]) {
+                    $0 ? "Follow my favourites" : "Choose wallpapers"
                 }
+                .fixedSize()
+                Spacer(minLength: 8)
+                Picker("Display", selection: $displayID) {
+                    Text("Main display").tag(Optional<String>.none)
+                    ForEach(displays.displays) { display in Text(display.name).tag(Optional(display.id)) }
+                }
+                .fixedSize()
             }
-            .disabled(usesFavorites)
-            .frame(minHeight: 160)
-            HStack {
-                Button("Cancel", role: .cancel) { dismiss() }
+            HStack(spacing: 18) {
+                PlaylistIntervalEditor(minutes: $interval, isValid: $intervalIsValid)
+                Toggle("Shuffle", isOn: $shuffles).toggleStyle(AuroraToggleStyle()).fixedSize()
                 Spacer()
-                Button("Create") {
+            }
+            if usesFavorites {
+                VStack(spacing: 10) {
+                    Image(systemName: "heart.fill").font(.largeTitle).foregroundStyle(AetherTheme.ribbon)
+                    Text("Every wallpaper you heart joins this playlist, and removing the heart takes it out. Only downloaded wallpapers play.")
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: 420)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            } else if imported.isEmpty {
+                Text("Download some wallpapers in Discover first; only downloaded wallpapers can play in a playlist.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            } else {
+                WallpaperPickerGrid(wallpapers: imported, selection: $selected)
+            }
+            HStack {
+                Button("Cancel", role: .cancel) { dismiss() }.buttonStyle(SoftButtonStyle())
+                Spacer()
+                if !usesFavorites {
+                    Text("\(selected.count) selected").font(.callout).foregroundStyle(.secondary)
+                }
+                Button("Create Playlist") {
                     automation.createPlaylist(
                         name: name,
-                        wallpaperIDs: Array(selected),
+                        // Keep the order the wallpapers are shown in, not the order they were ticked.
+                        wallpaperIDs: imported.map(\.id).filter { selected.contains($0) },
                         intervalMinutes: interval,
                         shuffles: shuffles, usesFavorites: usesFavorites, displayID: displayID
                     )
                     dismiss()
                 }
                 .buttonStyle(RibbonButtonStyle(compact: true))
+                .keyboardShortcut(.defaultAction)
                 .disabled(!intervalIsValid || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (!usesFavorites && selected.isEmpty))
             }
         }
         .padding(24)
-        .frame(width: 520, height: 580)
+        .frame(width: 780, height: 680)
     }
 }
 

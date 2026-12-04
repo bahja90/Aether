@@ -1000,3 +1000,26 @@
 "Dusk wallpaper · local time" = "夕暮れの壁紙・現地時間";
 "Night wallpaper · local time" = "夜の壁紙・現地時間";
 "Paused while a playlist is active" = "プレイリストの再生中は一時停止";
+
+/* 0.63.1 */
+"Edit" = "編集";
+"See, add, remove and reorder the wallpapers in this playlist" = "このプレイリストの壁紙を表示・追加・削除・並べ替え";
+"Delete playlist %@" = "プレイリスト%@を削除";
+"%lld wallpapers, played in random order." = "壁紙%lld件、ランダムな順番で再生";
+"%lld wallpapers, played in this order. Drag a picture to move it." = "壁紙%lld件、この順番で再生。画像をドラッグして移動できます。";
+"Add more downloaded wallpapers to this playlist" = "ダウンロード済みの壁紙をこのプレイリストに追加";
+"Not downloaded" = "未ダウンロード";
+"Skipped until you download it" = "ダウンロードするまでスキップされます";
+"Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here." = "ダウンロード済みの壁紙はすべてこのプレイリストに入っています。「見つける」でさらにダウンロードして追加できます。";
+"Every wallpaper you heart joins this playlist, and removing the heart takes it out. Only downloaded wallpapers play." = "ハートを付けた壁紙はこのプレイリストに入り、ハートを外すと外れます。再生されるのはダウンロード済みの壁紙だけです。";
+"Download some wallpapers in Discover first; only downloaded wallpapers can play in a playlist." = "まず「見つける」で壁紙をダウンロードしてください。プレイリストで再生できるのはダウンロード済みの壁紙だけです。";
+"Create Playlist" = "プレイリストを作成";
+"Search by name" = "名前で検索";
+"Clear Selection" = "選択を解除";
+"No wallpapers match." = "一致する壁紙はありません。";
+"Show" = "表示";
+"Pictures" = "画像";
+"Videos" = "動画";
+"Follow my favourites" = "お気に入りに合わせる";
+"Choose wallpapers" = "壁紙を選ぶ";
+"A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "わかりやすい名前と新しいデザイン：壁紙を画像で選び、いつでも追加・削除・並べ替えができます。自分で壁紙を選ぶと、再開するまでそのディスプレイのプレイリストは一時停止します。";

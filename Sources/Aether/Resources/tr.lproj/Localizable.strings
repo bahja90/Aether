@@ -1000,3 +1000,26 @@
 "Dusk wallpaper · local time" = "Alacakaranlık duvar kâğıdı · yerel saat";
 "Night wallpaper · local time" = "Gece duvar kâğıdı · yerel saat";
 "Paused while a playlist is active" = "Bir oynatma listesi etkinken duraklatıldı";
+
+/* 0.63.1 */
+"Edit" = "Düzenle";
+"See, add, remove and reorder the wallpapers in this playlist" = "Bu listedeki duvar kâğıtlarını görün, ekleyin, kaldırın ve yeniden sıralayın";
+"Delete playlist %@" = "%@ oynatma listesini sil";
+"%lld wallpapers, played in random order." = "%lld duvar kâğıdı, rastgele sırayla oynatılır.";
+"%lld wallpapers, played in this order. Drag a picture to move it." = "%lld duvar kâğıdı, bu sırayla oynatılır. Taşımak için bir resmi sürükleyin.";
+"Add more downloaded wallpapers to this playlist" = "Bu listeye daha fazla indirilmiş duvar kâğıdı ekleyin";
+"Not downloaded" = "İndirilmedi";
+"Skipped until you download it" = "İndirene kadar atlanır";
+"Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here." = "İndirilen tüm duvar kâğıtları zaten bu listede. Buraya eklemek için Keşfet'ten daha fazlasını indirin.";
+"Every wallpaper you heart joins this playlist, and removing the heart takes it out. Only downloaded wallpapers play." = "Kalp verdiğiniz her duvar kâğıdı bu listeye katılır, kalbi kaldırınca çıkar. Yalnızca indirilen duvar kâğıtları oynatılır.";
+"Download some wallpapers in Discover first; only downloaded wallpapers can play in a playlist." = "Önce Keşfet'ten birkaç duvar kâğıdı indirin; listelerde yalnızca indirilen duvar kâğıtları oynatılabilir.";
+"Create Playlist" = "Oynatma Listesi Oluştur";
+"Search by name" = "Ada göre ara";
+"Clear Selection" = "Seçimi Temizle";
+"No wallpapers match." = "Eşleşen duvar kâğıdı yok.";
+"Show" = "Göster";
+"Pictures" = "Resimler";
+"Videos" = "Videolar";
+"Follow my favourites" = "Favorilerimi izle";
+"Choose wallpapers" = "Duvar kâğıdı seç";
+"A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "Daha net bir ad ve yeni bir görünüm: duvar kâğıtlarını resimlerine bakarak seçin, istediğiniz zaman ekleyin, kaldırın veya yeniden sıralayın. Kendiniz bir duvar kâğıdı seçtiğinizde liste, siz sürdürene kadar o ekranda duraklar.";

@@ -1,3 +1,22 @@
+# 0.63.1 (58) — Playlists redesign and fixes from testing 0.63
+
+From the owner's testing of 0.63 (57) on 4 December 2026. Not compiled on macOS yet (UNVERIFIED). Stage 2 of 0.63 (Studio 2, live elements, 2 GB downloads) follows as 0.63.2 (59).
+
+Playlists
+- New Playlist and Add Wallpapers show wallpapers as small pictures in a grid, each with a check circle, instead of a list of names with a blue selection. A filter (All, Pictures, Videos), a name search and Select All / Clear Selection sit above the grid; the footer shows how many are selected.
+- New Playlist: "Choose wallpapers" or "Follow my favourites" is one switch at the top; Shuffle is an Aurora switch. The chosen wallpapers keep the order they are shown in.
+- Open a playlist (Edit) to see its wallpapers as pictures, numbered when it plays in order. Drag a picture to move it, remove it with the × in its corner, or click the "Add Wallpapers" tile at the end to add more at any time. Wallpapers that aren't downloaded say so on the picture.
+- Each playlist card shows Start (or Stop / Resume), Edit and a Delete button instead of a "…" menu that was easy to miss.
+- Playlist pictures are plain stills or video posters, not live effect previews, so the page stays light.
+
+Fixes
+- Previews with effects or depth (the details panel and some cards) showed orange and red wallpapers blue: the smaller preview picture reached Metal with red and blue swapped. Pictures are now converted to RGBA before upload.
+- Previews reported twice their pixel size on Retina screens; they now report their real size (the one failing test in 0.63 (57)).
+- Two scroll-wheel handlers no longer pass NSEvent out of the main actor (Swift 6 warnings in Xcode).
+
+Tests
+- New: a red preview picture stays red after upload to Metal.
+
 # 0.63 (57) — Your choice wins, Playlists and smoother browsing (stage 1)
 
 From the owner's testing of 0.62 (4 December 2026). Stage 2 (Studio masks, artist sliders, preview clips, the calendar line on the clock, the music visualiser and 2 GB downloads) follows as 0.63.1 (58). Not compiled on macOS yet (UNVERIFIED).
