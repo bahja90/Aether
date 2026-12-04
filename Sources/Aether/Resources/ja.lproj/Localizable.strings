@@ -1023,3 +1023,6 @@
 "Follow my favourites" = "お気に入りに合わせる";
 "Choose wallpapers" = "壁紙を選ぶ";
 "A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "わかりやすい名前と新しいデザイン：壁紙を画像で選び、いつでも追加・削除・並べ替えができます。自分で壁紙を選ぶと、再開するまでそのディスプレイのプレイリストは一時停止します。";
+"Hearts decide what plays: adding a wallpaper here gives it a heart, and × takes the heart away. To pick wallpapers and their order yourself, choose “Choose wallpapers”." = "再生される壁紙はハートで決まります。ここで追加した壁紙にはハートが付き、×でハートが外れます。壁紙と順番を自分で選ぶには「壁紙を選ぶ」を選んでください。";
+"This playlist follows your favourites, so the wallpapers you add get a heart." = "このプレイリストはお気に入りに合わせるため、追加した壁紙にはハートが付きます。";
+"Take the heart away" = "ハートを外す";

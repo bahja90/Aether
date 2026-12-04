@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.63.1 (58)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63 (57) with fixes and the Playlists redesign from the owner's testing of 0.63 (57). It builds in Xcode and all 187 tests pass with `swift test` (owner's Mac, 4 December 2026; the Xcode project has no test target, so ⌘U does nothing there). The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
+**0.63.2 (59)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63.1 (58), which built in Xcode with all 187 tests passing (`swift test`, owner's Mac), plus editing for playlists that follow favourites. Not compiled on macOS yet (UNVERIFIED). The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`. The paid macOS check runs once, on the finished 0.63. Not merged into `main` and not uploaded to the App Store.
 
 - **Download for Xcode:** the pinned ZIP link in the hand-over. `main` still has 0.61 (54) until 0.62 and 0.63 are merged.
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,7 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.63
 
-- **Automation is now Playlists, redesigned (0.63.1):** pick wallpapers by their pictures with check circles, search and Select All; open a playlist to see its pictures, drag to reorder, remove with ×, or add more any time; visible Edit and Delete buttons on each playlist instead of a "…" menu.
+- **Automation is now Playlists, redesigned (0.63.1):** pick wallpapers by their pictures with check circles, search and Select All; open a playlist to see its pictures, drag to reorder, remove with ×, or add more any time (also in playlists that follow your favourites, where adding gives a heart and × takes it away, or switch them to a hand-picked list, 0.63.2); visible Edit and Delete buttons on each playlist instead of a "…" menu.
 - **Your choice wins:** when you pick a wallpaper yourself, a running playlist or Time of Day pauses on that display, with a note and a Resume button (in the app, on the Playlists page and in the menu bar).
 - **Details panel:** a clearly visible close button, and clicking empty space in the gallery closes the panel.
 - **Aurora controls:** violet segmented controls and sliders replace the blue system ones.

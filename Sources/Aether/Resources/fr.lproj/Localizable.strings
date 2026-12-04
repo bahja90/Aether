@@ -1023,3 +1023,6 @@
 "Follow my favourites" = "Suivre mes favoris";
 "Choose wallpapers" = "Choisir des fonds d’écran";
 "A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "Un nom plus clair et un nouveau look : choisissez les fonds d’écran d’après leurs images, puis ajoutez, retirez ou réordonnez-les à tout moment. Quand vous choisissez vous-même un fond d’écran, la playlist se met en pause sur cet écran jusqu’à ce que vous la repreniez.";
+"Hearts decide what plays: adding a wallpaper here gives it a heart, and × takes the heart away. To pick wallpapers and their order yourself, choose “Choose wallpapers”." = "Les cœurs décident de ce qui est lu : un fond d’écran ajouté ici reçoit un cœur, et × le lui retire. Pour choisir vous-même les fonds d’écran et leur ordre, choisissez « Choisir des fonds d’écran ».";
+"This playlist follows your favourites, so the wallpapers you add get a heart." = "Cette playlist suit vos favoris : les fonds d’écran que vous ajoutez reçoivent un cœur.";
+"Take the heart away" = "Retirer le cœur";

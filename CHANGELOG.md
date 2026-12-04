@@ -1,3 +1,11 @@
+# 0.63.2 (59) — Edit playlists that follow your favourites
+
+From the owner's testing of 0.63.1 (58) on 4 December 2026: clicking Edit on a playlist that follows favourites only showed its pictures, with no way to add or remove one. Not compiled on macOS yet (UNVERIFIED). Stage 2 of 0.63 follows as 0.63.3 (60).
+
+- The playlist editor has the same "Choose wallpapers / Follow my favourites" switch as New Playlist. Switching to "Choose wallpapers" keeps the wallpapers the playlist shows now, in the same order, and then lets you reorder them; switching back follows favourites again (the hand-picked list is kept, not deleted).
+- In a playlist that follows favourites, "Add Wallpapers…" and the Add tile let you pick wallpapers that get a heart, and the × on a picture takes its heart away ("Take the heart away"). A line above the pictures explains this.
+- 0.63.1 (58) built in Xcode on the owner's Mac and all 187 tests passed; the details panel now shows wallpapers in their real colours.
+
 # 0.63.1 (58) — Playlists redesign and fixes from testing 0.63
 
 From the owner's testing of 0.63 (57) on 4 December 2026. Not compiled on macOS yet (UNVERIFIED). Stage 2 of 0.63 (Studio 2, live elements, 2 GB downloads) follows as 0.63.2 (59).

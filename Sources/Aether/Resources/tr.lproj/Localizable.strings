@@ -1023,3 +1023,6 @@
 "Follow my favourites" = "Favorilerimi izle";
 "Choose wallpapers" = "Duvar kâğıdı seç";
 "A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "Daha net bir ad ve yeni bir görünüm: duvar kâğıtlarını resimlerine bakarak seçin, istediğiniz zaman ekleyin, kaldırın veya yeniden sıralayın. Kendiniz bir duvar kâğıdı seçtiğinizde liste, siz sürdürene kadar o ekranda duraklar.";
+"Hearts decide what plays: adding a wallpaper here gives it a heart, and × takes the heart away. To pick wallpapers and their order yourself, choose “Choose wallpapers”." = "Ne oynatılacağını kalpler belirler: buraya eklediğiniz duvar kâğıdı kalp alır, × kalbi kaldırır. Duvar kâğıtlarını ve sıralarını kendiniz seçmek için “Duvar kâğıdı seç”i seçin.";
+"This playlist follows your favourites, so the wallpapers you add get a heart." = "Bu liste favorilerinizi izler, bu yüzden eklediğiniz duvar kâğıtları kalp alır.";
+"Take the heart away" = "Kalbi kaldır";

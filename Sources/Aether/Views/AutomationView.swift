@@ -394,23 +394,32 @@ private struct PlaylistDetailView: View {
                     .toggleStyle(AuroraToggleStyle())
                     .fixedSize()
                 }
-                if playlist.usesFavorites == true {
-                    Text("This playlist follows your favourites: heart a wallpaper to add it, remove the heart to take it out.")
-                        .font(.callout).foregroundStyle(.secondary)
-                    playlistGrid(playlist.availableWallpapers(in: library.wallpapers), playlist: playlist, editable: false)
-                } else {
-                    HStack {
-                        if playlist.shuffles {
-                            Text("\(playlist.wallpaperIDs.count) wallpapers, played in random order.")
-                        } else {
-                            Text("\(playlist.wallpaperIDs.count) wallpapers, played in this order. Drag a picture to move it.")
-                        }
-                        Spacer()
-                        Button { adding = true } label: { Label("Add Wallpapers…", systemImage: "plus") }
-                            .buttonStyle(RibbonButtonStyle(compact: true))
+                AetherSegmented("Wallpapers", selection: Binding(
+                    get: { playlist.usesFavorites == true },
+                    set: { follow in switchSource(of: playlist, toFavourites: follow) }
+                ), options: [false, true]) {
+                    $0 ? "Follow my favourites" : "Choose wallpapers"
+                }
+                .fixedSize()
+                HStack(alignment: .firstTextBaseline) {
+                    if playlist.usesFavorites == true {
+                        Text("Hearts decide what plays: adding a wallpaper here gives it a heart, and × takes the heart away. To pick wallpapers and their order yourself, choose “Choose wallpapers”.")
+                    } else if playlist.shuffles {
+                        Text("\(playlist.wallpaperIDs.count) wallpapers, played in random order.")
+                    } else {
+                        Text("\(playlist.wallpaperIDs.count) wallpapers, played in this order. Drag a picture to move it.")
                     }
-                    .font(.callout).foregroundStyle(.secondary)
-                    playlistGrid(playlist.wallpaperIDs.compactMap { library.wallpaper(id: $0) }, playlist: playlist, editable: true)
+                    Spacer(minLength: 12)
+                    Button { adding = true } label: { Label("Add Wallpapers…", systemImage: "plus") }
+                        .buttonStyle(RibbonButtonStyle(compact: true))
+                }
+                .font(.callout).foregroundStyle(.secondary)
+                if playlist.usesFavorites == true {
+                    playlistGrid(playlist.availableWallpapers(in: library.wallpapers), playlist: playlist,
+                                 reorderable: false, remove: unheart)
+                } else {
+                    playlistGrid(playlist.wallpaperIDs.compactMap { library.wallpaper(id: $0) }, playlist: playlist,
+                                 reorderable: true, remove: remove)
                 }
             } else {
                 Text("This playlist no longer exists.").foregroundStyle(.secondary)
@@ -422,46 +431,46 @@ private struct PlaylistDetailView: View {
         .sheet(isPresented: $adding) { AddToPlaylistView(playlistID: playlistID) }
     }
 
-    private func playlistGrid(_ wallpapers: [Wallpaper], playlist: WallpaperPlaylist, editable: Bool) -> some View {
+    private func playlistGrid(_ wallpapers: [Wallpaper], playlist: WallpaperPlaylist,
+                              reorderable: Bool, remove: @escaping (UUID) -> Void) -> some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 16) {
                 ForEach(Array(wallpapers.enumerated()), id: \.element.id) { index, wallpaper in
                     PlaylistTile(wallpaper: wallpaper,
-                                 position: editable && !playlist.shuffles ? index + 1 : nil,
+                                 position: reorderable && !playlist.shuffles ? index + 1 : nil,
                                  isDragging: dragging == wallpaper.id,
-                                 remove: editable ? { remove(wallpaper.id) } : nil)
+                                 remove: { remove(wallpaper.id) },
+                                 removeHelp: playlist.usesFavorites == true ? "Take the heart away" : "Remove from this playlist")
                         .onDrag {
-                            guard editable else { return NSItemProvider() }
+                            guard reorderable else { return NSItemProvider() }
                             dragging = wallpaper.id
                             return NSItemProvider(object: wallpaper.id.uuidString as NSString)
                         }
                         .onDrop(of: [.text], delegate: ReorderDropDelegate(
-                            target: wallpaper.id, enabled: editable, dragging: $dragging, move: reorder))
+                            target: wallpaper.id, enabled: reorderable, dragging: $dragging, move: reorder))
                 }
-                if editable {
-                    Button { adding = true } label: {
-                        VStack(spacing: 6) {
-                            Image(systemName: "plus").font(.title2.weight(.semibold))
-                            Text("Add Wallpapers").font(.caption.weight(.semibold))
-                        }
-                        .foregroundStyle(AetherTheme.violet)
-                        .frame(maxWidth: .infinity)
-                        .aspectRatio(16 / 10, contentMode: .fit)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(AetherTheme.violet.opacity(0.06)))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(AetherTheme.violet.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
-                        .contentShape(Rectangle())
+                Button { adding = true } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: "plus").font(.title2.weight(.semibold))
+                        Text("Add Wallpapers").font(.caption.weight(.semibold))
                     }
-                    .buttonStyle(.plain)
-                    .focusEffectDisabled()
-                    .help("Add more downloaded wallpapers to this playlist")
+                    .foregroundStyle(AetherTheme.violet)
+                    .frame(maxWidth: .infinity)
+                    .aspectRatio(16 / 10, contentMode: .fit)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(AetherTheme.violet.opacity(0.06)))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(AetherTheme.violet.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .focusEffectDisabled()
+                .help("Add more downloaded wallpapers to this playlist")
             }
             .padding(4)
         }
         .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
-            if wallpapers.isEmpty && !editable {
+            if wallpapers.isEmpty && playlist.usesFavorites == true {
                 Text("Heart some wallpapers to fill this playlist").foregroundStyle(.secondary)
             }
         }
@@ -485,6 +494,25 @@ private struct PlaylistDetailView: View {
         automation.updatePlaylist(copy)
     }
 
+    /// In a favourites playlist, × takes the heart away, which takes the wallpaper out.
+    private func unheart(_ id: UUID) {
+        guard let wallpaper = library.wallpaper(id: id), wallpaper.isFavorite else { return }
+        library.toggleFavorite(wallpaper)
+    }
+
+    /// Switches between following favourites and a hand-picked list. Going to a hand-picked
+    /// list starts from the wallpapers the playlist shows now, so nothing seems to disappear.
+    private func switchSource(of playlist: WallpaperPlaylist, toFavourites follow: Bool) {
+        guard (playlist.usesFavorites == true) != follow else { return }
+        var copy = playlist
+        if !follow {
+            let current = playlist.availableWallpapers(in: library.wallpapers).map(\.id)
+            copy.wallpaperIDs = current + copy.wallpaperIDs.filter { !current.contains($0) }
+        }
+        copy.usesFavorites = follow
+        automation.updatePlaylist(copy)
+    }
+
 }
 
 /// One wallpaper in an open playlist: its picture, name, place in the order and a remove button.
@@ -493,6 +521,7 @@ private struct PlaylistTile: View {
     let position: Int?
     let isDragging: Bool
     let remove: (() -> Void)?
+    var removeHelp: LocalizedStringKey = "Remove from this playlist"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -521,7 +550,7 @@ private struct PlaylistTile: View {
                         .buttonStyle(.plain)
                         .focusEffectDisabled()
                         .padding(6)
-                        .help("Remove from this playlist")
+                        .help(removeHelp)
                         .accessibilityLabel("Remove \(wallpaper.title) from this playlist")
                     }
                 }
@@ -573,14 +602,24 @@ private struct AddToPlaylistView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selected = Set<UUID>()
 
+    private var playlist: WallpaperPlaylist? { automation.playlists.first { $0.id == playlistID } }
+    private var followsFavourites: Bool { playlist?.usesFavorites == true }
+
     private var candidates: [Wallpaper] {
-        let existing = Set(automation.playlists.first { $0.id == playlistID }?.wallpaperIDs ?? [])
+        if followsFavourites {
+            return library.wallpapers.filter { $0.playableURL != nil && !$0.isFavorite }
+        }
+        let existing = Set(playlist?.wallpaperIDs ?? [])
         return library.wallpapers.filter { $0.playableURL != nil && !existing.contains($0.id) }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Add Wallpapers").font(.title2.bold())
+            if followsFavourites {
+                Text("This playlist follows your favourites, so the wallpapers you add get a heart.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             if candidates.isEmpty {
                 Text("Every downloaded wallpaper is already in this playlist. Download more from Discover to add them here.")
                     .foregroundStyle(.secondary)
@@ -592,9 +631,14 @@ private struct AddToPlaylistView: View {
                 Button("Cancel", role: .cancel) { dismiss() }.buttonStyle(SoftButtonStyle())
                 Spacer()
                 Button("Add \(selected.count)") {
-                    guard var copy = automation.playlists.first(where: { $0.id == playlistID }) else { return }
-                    copy.wallpaperIDs += candidates.map(\.id).filter { selected.contains($0) }
-                    automation.updatePlaylist(copy)
+                    guard var copy = playlist else { return }
+                    if followsFavourites {
+                        // A favourites playlist is its hearts: adding gives these wallpapers a heart.
+                        library.setFavorites(library.favoriteIDs.union(selected))
+                    } else {
+                        copy.wallpaperIDs += candidates.map(\.id).filter { selected.contains($0) }
+                        automation.updatePlaylist(copy)
+                    }
                     dismiss()
                 }
                 .buttonStyle(RibbonButtonStyle(compact: true))
