@@ -131,14 +131,16 @@ private final class ChipScrollBridgeView: NSView {
         ) { [weak self] _ in MainActor.assumeIsolated { self?.scroller.update() } })
         // A mouse wheel only scrolls up and down; over this row it scrolls sideways instead.
         wheelMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
-            MainActor.assumeIsolated { () -> NSEvent? in
+            // Return a Bool (Sendable) from the main-actor closure, not the NSEvent itself.
+            let handled = MainActor.assumeIsolated { () -> Bool in
                 guard let self, let scrollView = self.scroller.scrollView, event.window === self.window,
                       !event.hasPreciseScrollingDeltas, event.scrollingDeltaX == 0, event.scrollingDeltaY != 0,
                       scrollView.bounds.contains(scrollView.convert(event.locationInWindow, from: nil)),
-                      self.scroller.canScrollLeft || self.scroller.canScrollRight else { return event }
+                      self.scroller.canScrollLeft || self.scroller.canScrollRight else { return false }
                 self.scroller.scroll(by: -event.scrollingDeltaY * 12, animated: false)
-                return nil
+                return true
             }
+            return handled ? nil : event
         }
         DispatchQueue.main.async { [weak self] in self?.scroller.update() }
     }

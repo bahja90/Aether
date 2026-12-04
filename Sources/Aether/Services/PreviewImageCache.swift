@@ -135,10 +135,9 @@ enum ScrollActivity {
     static func startMonitoring() {
         guard monitor == nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
-            MainActor.assumeIsolated { () -> NSEvent? in
-                ScrollActivity.noteScroll()
-                return event
-            }
+            // Only Sendable values leave the main-actor closure; NSEvent is not Sendable.
+            MainActor.assumeIsolated { ScrollActivity.noteScroll() }
+            return event
         }
     }
 

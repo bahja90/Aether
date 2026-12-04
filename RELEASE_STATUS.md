@@ -4,7 +4,7 @@
 
 Updated 4 December 2026:
 
-- **0.63 (57)** (stage 1 of 0.63) is on branch `feature/0.63`, built on 0.62.1. Not compiled on macOS yet (UNVERIFIED): the owner builds it in Xcode first; one paid macOS check runs on the finished 0.63. Not merged into `main`; that needs the owner's go-ahead.
+- **0.63 (57)** (stage 1 of 0.63) is on branch `feature/0.63`, built on 0.62.1. The owner built it in Xcode on 4 December 2026 at 16:39: Build Succeeded with 3 warnings (two NSEvent Sendable warnings, fixed on the branch afterwards for 0.63.1; one "not stripping binary because it is signed" note for the widget, harmless). Tests (⌘U) not reported yet (UNVERIFIED). One paid macOS check runs on the finished 0.63. Not merged into `main`; that needs the owner's go-ahead.
 - **0.62.1 (56)** is on branch `feature/0.62`: 0.62 (55) plus "Author" renamed to "Artist" in the app's text. It compiles on macOS and all 174 tests pass: CI run 47309075542 on 4 December 2026.
 - **0.62 (55)** was on branch `feature/0.62` (draft PR #31). It compiles on macOS and all 174 tests pass: CI run 47303867228 on 4 December 2026 (the first run, 47303383238, failed because the gallery view took too long to type-check; it was split into smaller views). Not merged into `main` yet; that needs the owner's go-ahead.
 - **0.61 (54)** passed its macOS check on 3 December 2026 (Actions run 47128959879) and was merged into `main` on 4 December 2026 (PR #30, merge commit d60d07b, `[skip ci]`).
