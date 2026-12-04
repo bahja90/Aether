@@ -9,6 +9,7 @@ struct ContentView: View {
     @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var automation: AutomationManager
     @EnvironmentObject private var system: SystemStateMonitor
+    @EnvironmentObject private var launchAtLogin: LaunchAtLoginManager
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
     @State private var section: SidebarSection = SidebarSection(storageKey: UserDefaults.standard.string(forKey: SidebarSection.lastKey) ?? "") ?? .discover
@@ -22,8 +23,31 @@ struct ContentView: View {
         return library.previewedWallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]
     }
 
+    // `body` is built from smaller pieces so the compiler can type-check each one quickly,
+    // even on slower Macs. Together they are the same chain of modifiers, in the same order.
     var body: some View {
+        withSystemObservers
+        .sheet(isPresented: Binding(
+            get: { !completedOnboarding },
+            set: { if !$0 { completedOnboarding = true } }
+        ), onDismiss: {
+            if importAfterOnboarding {
+                importAfterOnboarding = false
+                library.presentImporter = true
+            }
+        }) {
+            OnboardingView(complete: { lastSeenVersion = WhatsNew.currentVersion; completedOnboarding = true }, beginImport: {
+                importAfterOnboarding = true
+                lastSeenVersion = WhatsNew.currentVersion
+                completedOnboarding = true
+            })
+        }
+    }
+
+    private var withImporting: some View {
         decoratedLayout
+        // Violet instead of the system blue for checkboxes, sliders and selection.
+        .tint(AetherTheme.violet)
         .toolbar { mainToolbar }
         .toolbarBackground(.visible, for: .windowToolbar)
         .fileImporter(
@@ -54,6 +78,10 @@ struct ContentView: View {
         } message: {
             Text(library.importError ?? library.operationError ?? "The operation could not be completed.")
         }
+    }
+
+    private var withStartup: some View {
+        withImporting
         .task {
             guard !didRestore else { return }
             didRestore = true
@@ -63,23 +91,35 @@ struct ContentView: View {
             if preferences.restoreOnLaunch {
                 engine.restoreAssignments(library: library, displayManager: displays)
             }
+            let playsIntro = engine.playIntroIfNeeded(library: library, displayManager: displays,
+                                                      launchAtLoginEnabled: launchAtLogin.isEnabled)
             engine.updatePlaybackPolicy(system: system)
             automation.start(library: library, engine: engine, displayManager: displays)
-            automation.tick(library: library, engine: engine, displayManager: displays)
+            // During the intro, playlists wait for their next regular check.
+            if !playsIntro { automation.tick(library: library, engine: engine, displayManager: displays) }
         }
         .task {
             await library.refreshCatalog()
             await CommunityStore.shared.recordActiveDay()
         }
+    }
+
+    private var withDisplayObservers: some View {
+        withStartup
         .onChange(of: displays.displays) { _, _ in
             engine.reconcileDisplays(library: library, displayManager: displays)
         }
         .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .background(WindowAppearance(appearance: preferences.appearance))
+        .background(HiddenWindowTitle())
         .background(MainWindowRegistration { openWindow(id: "aether-main") })
         .task {
             await LayoutCaptureRunner.run(library: library, preferences: preferences, engine: engine, displays: displays, system: system) { section = $0 }
         }
+    }
+
+    private var withSystemObservers: some View {
+        withDisplayObservers
         .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
@@ -94,22 +134,8 @@ struct ContentView: View {
         .onChange(of: system.hasFullScreenForegroundApp) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
         .onChange(of: engine.pauseForFullScreenApps) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .sheet(isPresented: Binding(
-            get: { !completedOnboarding },
-            set: { if !$0 { completedOnboarding = true } }
-        ), onDismiss: {
-            if importAfterOnboarding {
-                importAfterOnboarding = false
-                library.presentImporter = true
-            }
-        }) {
-            OnboardingView(complete: { lastSeenVersion = WhatsNew.currentVersion; completedOnboarding = true }, beginImport: {
-                importAfterOnboarding = true
-                lastSeenVersion = WhatsNew.currentVersion
-                completedOnboarding = true
-            })
-        }
     }
+
     /// 0.56 additions kept out of `body` so the compiler can type-check it quickly.
     private var decoratedLayout: some View {
         windowLayout
@@ -169,7 +195,7 @@ struct ContentView: View {
                             AutomationView()
                         } else if section == .studio || section == .history {
                             VStack(alignment: .leading, spacing: 0) {
-                                SectionChips(section: section)
+                                SectionChips(section: section, sort: .constant(LibrarySort.newest.rawValue))
                                     .padding(.horizontal, 28).padding(.top, 14)
                                 if section == .studio { WallpaperStudioView() } else { WallpaperHistoryView() }
                             }
@@ -206,6 +232,14 @@ struct ContentView: View {
                     }
                 }
                 .animation(.spring(duration: 0.35), value: library.selection?.id)
+                .overlay(alignment: .bottom) {
+                    if let notice = automation.pauseNotice {
+                        PauseNoticeView(notice: notice)
+                            .padding(16)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(duration: 0.35), value: automation.pauseNotice?.id)
                 }
             }
             .background(.clear)
@@ -320,7 +354,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .category: "Wallpapers from the Aether catalog in this category"
         case .favorites: "Wallpapers you have marked with a heart"
         case .downloaded: "Catalog wallpapers saved on this Mac for offline use"
-        case .scenes: "Wallpapers with built-in effects or their own clock"
+        case .scenes: "Scenes from artists and the ones you make in Studio, with their own effects and clock"
         case .library: "Your own images and videos, plus downloaded wallpapers"
         case .studio: "Turn your images and videos into scenes: effects, a clock design, loops, then export or submit"
         case .automation: "Rotate wallpapers with playlists and schedules"
@@ -339,7 +373,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .scenes: "Scenes"
         case .library: "Library"
         case .studio: "Studio"
-        case .automation: "Automation"
+        case .automation: "Playlists"
         case .history: "History"
         }
     }
@@ -384,7 +418,7 @@ private struct Sidebar: View {
             SidebarNavButton(title: "Discover", icon: "sparkles", isOn: selection.navGroup == .discover) { selection = .discover }
             SidebarNavButton(title: "Community", icon: "person.2", isOn: selection.navGroup == .community) { selection = .community }
             SidebarNavButton(title: "Library", icon: "square.stack", isOn: selection.navGroup == .library) { selection = .library }
-            SidebarNavButton(title: "Automation", icon: "calendar.badge.clock", isOn: selection.navGroup == .automation) { selection = .automation }
+            SidebarNavButton(title: "Playlists", icon: "play.rectangle.on.rectangle", isOn: selection.navGroup == .automation) { selection = .automation }
 
             Text("Your displays")
                 .font(.caption).foregroundStyle(.secondary)
@@ -422,7 +456,7 @@ private struct Sidebar: View {
     }
 }
 
-private struct SidebarNavButton: View {
+struct SidebarNavButton: View {
     let title: LocalizedStringKey
     let icon: String
     let isOn: Bool
@@ -497,11 +531,11 @@ private struct SidebarDisplayRow: View {
                   let item = library.wallpaper(id: id) else { return false }
             if item.playableURL != nil {
                 engine.apply(item, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill,
-                             displayManager: displays)
+                             displayManager: displays, byUser: true)
             } else {
                 Task {
                     if let downloaded = await library.downloadWallpaper(item) {
-                        engine.apply(downloaded, to: display, scalingMode: .fill, displayManager: displays)
+                        engine.apply(downloaded, to: display, scalingMode: .fill, displayManager: displays, byUser: true)
                     }
                 }
             }
@@ -602,3 +636,35 @@ private struct SidebarSupportButton: View {
         }
     }
 }
+
+
+/// "Your choice wins": tells the person that a playlist or Time of Day paused because they
+/// picked a wallpaper themselves, with a one-click way back.
+struct PauseNoticeView: View {
+    let notice: AutomationManager.PauseNotice
+    @EnvironmentObject private var automation: AutomationManager
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "pause.circle.fill").foregroundStyle(AetherTheme.ember).imageScale(.large)
+            Text(notice.message).font(.callout).lineLimit(2)
+            Spacer(minLength: 8)
+            Button("Resume") { automation.resume(displayIDs: notice.displayIDs) }
+                .buttonStyle(RibbonButtonStyle(compact: true))
+            Button { automation.pauseNotice = nil } label: { Image(systemName: "xmark") }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help("Dismiss")
+                .accessibilityLabel("Dismiss")
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .frame(maxWidth: 560)
+        .glassPanel(radius: 14)
+        .shadow(color: .black.opacity(0.3), radius: 16, y: 6)
+        .task(id: notice.id) {
+            try? await Task.sleep(for: .seconds(12))
+            if automation.pauseNotice?.id == notice.id { automation.pauseNotice = nil }
+        }
+    }
+}
+

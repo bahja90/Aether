@@ -9,17 +9,26 @@ final class MainWindowCoordinator {
     var registeredWindow: NSWindow? { window }
     private var createWindow: (() -> Void)?
     private var closeObserver: NSObjectProtocol?
+    private var closedWindow: ObjectIdentifier?
 
     func register(_ window: NSWindow, create: @escaping () -> Void) {
         createWindow = create
         guard self.window !== window else { return }
+        // A window that has started closing is never registered again.
+        guard closedWindow != ObjectIdentifier(window) || window.isVisible else { return }
         if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
         self.window = window
         closeObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.willCloseNotification, object: window, queue: .main
-        ) { [weak self] _ in
+        ) { [weak self] note in
+            let closing = (note.object as? NSWindow).map(ObjectIdentifier.init)
             // Notification is delivered synchronously on the main queue.
-            MainActor.assumeIsolated { self?.window = nil }
+            MainActor.assumeIsolated {
+                self?.closedWindow = closing
+                self?.window = nil
+                // With the window gone, its previews are no longer needed: free them.
+                PreviewImageCache.clear()
+            }
         }
     }
 
@@ -63,8 +72,14 @@ final class MainWindowAnchor: NSView {
         super.viewDidMoveToWindow()
         registerWindow()
     }
+    /// Registers on the next turn of the main loop, never during a view update. When the window
+    /// is closing, AppKit and SwiftUI may still update this view while the window is being freed;
+    /// taking a weak reference to a window in that state stops the app ("Cannot form weak
+    /// reference"). One turn later the window is either alive and showing, or this view has left it.
     func registerWindow() {
-        guard let window, let createWindow else { return }
-        MainWindowCoordinator.shared.register(window, create: createWindow)
+        Task { @MainActor [weak self] in
+            guard let self, let window = self.window, let createWindow = self.createWindow else { return }
+            MainWindowCoordinator.shared.register(window, create: createWindow)
+        }
     }
 }

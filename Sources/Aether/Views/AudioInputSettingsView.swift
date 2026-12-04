@@ -5,7 +5,7 @@ struct AudioInputSettingsView: View {
     @EnvironmentObject private var engine: WallpaperEngine
 
     var body: some View {
-        Section("Audio-Reactive Layers · Experimental") {
+        VStack(alignment: .leading, spacing: 10) {
             Text(audio.status).foregroundStyle(.secondary)
             Text("Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready.")
                 .font(.caption).foregroundStyle(.secondary)

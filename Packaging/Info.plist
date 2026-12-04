@@ -31,14 +31,18 @@
     <string>Aether.icns</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Aether Engine shows your next calendar event under the desktop clock when you turn this on. Only the event's time and title are read, on this Mac; nothing is stored or sent.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Aether Engine shows your next calendar event under the desktop clock when you turn this on. Only the event's time and title are read, on this Mac; nothing is stored or sent.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Aether Engine uses microphone loudness only when you enable audio-reactive scene effects. Audio is not recorded, stored or uploaded.</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.61</string>
+    <string>0.63.6</string>
     <key>CFBundleVersion</key>
-    <string>54</string>
+    <string>63</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSArchitecturePriority</key>

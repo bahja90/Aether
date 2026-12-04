@@ -63,6 +63,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             add(String(localized: "Revert"), to: menu, action: #selector(revertTrial))
             menu.addItem(.separator())
         }
+        if automation.isAutomationPaused {
+            let note = NSMenuItem(title: String(localized: "Playlist paused: you chose a wallpaper"), action: nil, keyEquivalent: "")
+            note.isEnabled = false; menu.addItem(note)
+            add(String(localized: "Resume Playlist"), to: menu, action: #selector(resumeAutomation))
+            menu.addItem(.separator())
+        }
         add(String(localized: "Open Aether Engine"), to: menu, action: #selector(openApp))
         add(String(localized: "Next Wallpaper"), to: menu, action: #selector(nextWallpaper))
         add(String(localized: "Previous Wallpaper"), to: menu, action: #selector(previousWallpaper), enabled: !engine.history.isEmpty)
@@ -137,6 +143,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func stopPlaylist() { automation.stop() }
+    @objc private func resumeAutomation() { automation.resume() }
     @objc private func setQuality(_ sender: NSMenuItem) {
         if let raw = sender.representedObject as? String, let mode = PerformanceMode(rawValue: raw) {
             engine.performanceMode = mode
@@ -147,7 +154,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
               let wallpaper = library.wallpaper(id: id) else { return }
         for display in displays.displays {
             engine.apply(wallpaper, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill,
-                         displayManager: displays)
+                         displayManager: displays, byUser: true)
         }
     }
     @objc private func nextWallpaper() {

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Combine
 
 @MainActor
 final class AutomationManager: ObservableObject {
@@ -13,9 +14,26 @@ final class AutomationManager: ObservableObject {
     private var lastDayNightPhase: String?
     private var scheduler: Timer?
     private var shuffleMemory: [UUID: ShuffleMemory] = [:]
+    /// Displays where automatic changes are paused because the person chose a wallpaper there.
+    @Published private(set) var pausedDisplayIDs: Set<String> = []
+    /// The latest "paused" notice for the main window; cleared when dismissed or resumed.
+    @Published var pauseNotice: PauseNotice?
+    private var userChoiceSubscription: AnyCancellable?
+    private weak var displayManagerRef: DisplayManager?
+
+    struct PauseNotice: Identifiable, Equatable {
+        let id = UUID()
+        let message: String
+        let displayIDs: [String]
+    }
 
     func start(library: WallpaperLibrary, engine: WallpaperEngine, displayManager: DisplayManager) {
         guard scheduler == nil else { return }
+        displayManagerRef = displayManager
+        userChoiceSubscription = engine.userChoices
+            .sink { [weak self] ids in
+                Task { @MainActor in self?.personChose(on: ids) }
+            }
         let timer = Timer(timeInterval: 30, repeats: true) { [weak self, weak library, weak engine, weak displayManager] _ in
             Task { @MainActor in
                 guard let self, let library, let engine, let displayManager else { return }
@@ -86,6 +104,9 @@ final class AutomationManager: ObservableObject {
     }
 
     func activate(_ playlist: WallpaperPlaylist) {
+        // Starting a playlist by hand (or a Focus filter starting one) resumes its display.
+        pausedDisplayIDs.subtract(automationDisplayIDs(playlist: playlist))
+        pauseNotice = nil
         lastDayNightPhase = nil
         activePlaylistID = playlist.id
         playlistIndexes[playlist.id] = 0
@@ -94,6 +115,10 @@ final class AutomationManager: ObservableObject {
     }
 
     func stop() {
+        if let playlist = activePlaylistID.flatMap({ id in playlists.first { $0.id == id } }) {
+            pausedDisplayIDs.subtract(automationDisplayIDs(playlist: playlist))
+        }
+        pauseNotice = nil
         activePlaylistID = nil
         nextRotationDate = nil
         save()
@@ -121,15 +146,67 @@ final class AutomationManager: ObservableObject {
         save()
     }
 
+    // MARK: Your choice wins
+
+    /// The displays an automatic change would touch right now: the active playlist's display,
+    /// or Time of Day's display when no playlist is running.
+    func automationDisplayIDs(playlist: WallpaperPlaylist? = nil) -> Set<String> {
+        let firstDisplay = displayManagerRef?.displays.first?.id
+        if let playlist = playlist ?? activePlaylistID.flatMap({ id in playlists.first { $0.id == id } }) {
+            return Set([playlist.displayID ?? firstDisplay].compactMap { $0 })
+        }
+        if dayNight.isEnabled, let id = dayNight.displayID { return [id] }
+        return []
+    }
+
+    /// The person applied a wallpaper themselves: pause automatic changes on those displays.
+    func personChose(on displayIDs: [String]) {
+        let affected = automationDisplayIDs().intersection(displayIDs)
+        guard !affected.isEmpty else { return }
+        pausedDisplayIDs.formUnion(affected)
+        let names = affected.compactMap { id in displayManagerRef?.profile(for: id)?.name }.sorted()
+        let where_ = names.isEmpty ? String(localized: "this display") : names.joined(separator: ", ")
+        if let playlist = activePlaylistID.flatMap({ id in playlists.first { $0.id == id } }) {
+            pauseNotice = PauseNotice(message: String(localized: "Playlist “\(playlist.name)” paused on \(where_)"),
+                                      displayIDs: Array(affected))
+        } else {
+            pauseNotice = PauseNotice(message: String(localized: "Time of Day paused on \(where_)"),
+                                      displayIDs: Array(affected))
+        }
+        save()
+    }
+
+    func isPaused(displayID: String?) -> Bool {
+        guard let displayID else { return false }
+        return pausedDisplayIDs.contains(displayID)
+    }
+
+    /// True when the running playlist or Time of Day is paused on its display.
+    var isAutomationPaused: Bool { !automationDisplayIDs().isDisjoint(with: pausedDisplayIDs) }
+
+    /// Resume automatic changes; with no displays given, resumes everywhere.
+    func resume(displayIDs: [String]? = nil) {
+        if let displayIDs { pausedDisplayIDs.subtract(displayIDs) } else { pausedDisplayIDs.removeAll() }
+        pauseNotice = nil
+        lastDayNightPhase = nil          // Time of Day shows the right wallpaper again at once
+        nextRotationDate = Date()        // a playlist continues with its next wallpaper
+        save()
+    }
+
     func tick(
         library: WallpaperLibrary,
         engine: WallpaperEngine,
         displayManager: DisplayManager,
         now: Date = Date()
     ) {
+        displayManagerRef = displayManager
         migrateDisplayIDs(displayManager)
         evaluateSchedules(at: now)
         if activePlaylistID == nil {
+            if let id = dayNight.displayID, pausedDisplayIDs.contains(id) {
+                dayNightStatus = "Paused because you chose a wallpaper"
+                return
+            }
             evaluateDayNight(now: now, library: library, engine: engine, displays: displayManager)
         } else if dayNight.isEnabled {
             lastDayNightPhase = nil
@@ -139,6 +216,7 @@ final class AutomationManager: ObservableObject {
         guard let activePlaylistID,
               let playlist = playlists.first(where: { $0.id == activePlaylistID }),
               rotationIsDue else { return }
+        guard automationDisplayIDs(playlist: playlist).isDisjoint(with: pausedDisplayIDs) else { return }
         applyNext(in: playlist, library: library, engine: engine, displayManager: displayManager)
     }
 
@@ -227,9 +305,9 @@ final class AutomationManager: ObservableObject {
         }
         switch phase {
         case .dawn: dayNightStatus = "Dawn wallpaper · local time"
-        case .day: dayNightStatus = "Day profile · local time"
+        case .day: dayNightStatus = "Day wallpaper · local time"
         case .dusk: dayNightStatus = "Dusk wallpaper · local time"
-        case .night: dayNightStatus = "Night profile · local time"
+        case .night: dayNightStatus = "Night wallpaper · local time"
         }
     }
 
@@ -337,6 +415,7 @@ final class AutomationManager: ObservableObject {
         activePlaylistID = state.activePlaylistID
         dayNight = state.dayNight ?? DayNightProfile()
         nextRotationDate = state.nextRotationDate
+        pausedDisplayIDs = Set(state.pausedDisplayIDs ?? [])
     }
 
     private func save() {
@@ -345,7 +424,8 @@ final class AutomationManager: ObservableObject {
             playlists: playlists,
             schedules: schedules,
             activePlaylistID: activePlaylistID,
-            nextRotationDate: nextRotationDate
+            nextRotationDate: nextRotationDate,
+            pausedDisplayIDs: pausedDisplayIDs.isEmpty ? nil : pausedDisplayIDs.sorted()
         )
         guard let data = try? JSONEncoder().encode(state) else { return }
         try? data.write(to: stateURL, options: .atomic)

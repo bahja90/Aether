@@ -105,14 +105,14 @@ struct QuickLookView: View {
         guard let display = mainDisplay, !downloading else { return }
         ReviewPrompt.noteApply()
         if current.playableURL != nil {
-            engine.apply(current, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill, displayManager: displays)
+            engine.apply(current, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill, displayManager: displays, byUser: true)
             return
         }
         let item = current
         downloading = true
         Task {
             if let downloaded = await library.downloadWallpaper(item) {
-                engine.apply(downloaded, to: display, scalingMode: .fill, displayManager: displays)
+                engine.apply(downloaded, to: display, scalingMode: .fill, displayManager: displays, byUser: true)
             }
             downloading = false
         }

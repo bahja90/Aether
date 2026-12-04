@@ -1,0 +1,84 @@
+import AppKit
+import Foundation
+
+/// Brings plain videos from a Wallpaper Engine folder into Aether, for people moving from
+/// Windows. Wallpaper Engine keeps each item in its own folder with a `project.json`.
+/// Video items are imported with their titles; scene, web and application items are skipped,
+/// because they contain code or Wallpaper Engine's own scene format (Aether wallpapers never
+/// contain code).
+enum WallpaperEngineImport {
+    struct Item: Equatable {
+        let url: URL
+        let title: String?
+    }
+
+    struct Scan: Equatable {
+        var items: [Item] = []
+        var skipped = 0
+    }
+
+    static let videoExtensions: Set<String> = ["mp4", "m4v", "mov"]
+
+    /// Reads one `project.json`. Returns the media file and title for a video item, nil for
+    /// anything else (scene, web, application) or a file that can't be read.
+    static func videoItem(projectJSON data: Data, in folder: URL) -> Item? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              (object["type"] as? String)?.lowercased() == "video",
+              let file = object["file"] as? String, !file.isEmpty,
+              !file.contains(".."), !file.hasPrefix("/") else { return nil }
+        let url = folder.appendingPathComponent(file)
+        guard videoExtensions.contains(url.pathExtension.lowercased()) else { return nil }
+        let title = (object["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Item(url: url, title: title?.isEmpty == false ? String(title!.prefix(80)) : nil)
+    }
+
+    /// Looks through the chosen folder and the folders inside it (two levels, which covers both
+    /// one item's folder and the whole Workshop folder).
+    static func scan(folder: URL, fileManager: FileManager = .default) -> Scan {
+        var scan = Scan()
+        var folders = [folder]
+        if let children = try? fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey],
+                                                               options: [.skipsHiddenFiles]) {
+            folders += children.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        }
+        for candidate in folders.prefix(2000) {
+            let project = candidate.appendingPathComponent("project.json")
+            guard let data = try? Data(contentsOf: project), data.count < 1_000_000 else { continue }
+            if let item = videoItem(projectJSON: data, in: candidate),
+               fileManager.isReadableFile(atPath: item.url.path) {
+                scan.items.append(item)
+            } else {
+                scan.skipped += 1
+            }
+        }
+        return scan
+    }
+
+    /// Asks for the folder, imports every video item, and reports what happened.
+    @MainActor
+    static func run(library: WallpaperLibrary) async {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.message = String(localized: "Choose a Wallpaper Engine folder, or the Workshop folder that holds many of them.")
+        panel.prompt = String(localized: "Import")
+        guard panel.runModal() == .OK, let folder = panel.url else { return }
+        let access = folder.startAccessingSecurityScopedResource()
+        defer { if access { folder.stopAccessingSecurityScopedResource() } }
+        let scan = await Task.detached(priority: .userInitiated) { Self.scan(folder: folder) }.value
+        var imported = 0
+        for item in scan.items {
+            guard let wallpaper = await library.importWallpaper(from: item.url) else { continue }
+            if let title = item.title, wallpaper.title != title { library.rename(wallpaper, to: title) }
+            imported += 1
+        }
+        if scan.items.isEmpty, scan.skipped == 0 {
+            library.notice = String(localized: "No Wallpaper Engine items were found in that folder.")
+        } else if scan.skipped > 0 {
+            library.notice = String(localized: "Imported \(imported) videos from Wallpaper Engine. \(scan.skipped) scene, web or app wallpapers were skipped: they contain code, which Aether doesn’t run.")
+        } else {
+            library.notice = String(localized: "Imported \(imported) videos from Wallpaper Engine.")
+        }
+    }
+}

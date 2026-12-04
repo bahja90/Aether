@@ -26,7 +26,7 @@ Keyboard: ⌘O import, ⌘F search, ⌘R refresh catalog, ⌘L favorite selectio
 
 ## Gotchas
 
-Minimum main window is 820×560 points, not physical pixels. Keep Apply under Author and gallery cards within available width. Keep appearance/preference notifications outside scene reconstruction. Audio opt-in requests OS permission and reduces samples to a transient clamped scalar; stopping must cancel late permission results.
+Minimum main window is 820×560 points, not physical pixels. Keep Apply under Artist and gallery cards within available width. Keep appearance/preference notifications outside scene reconstruction. Audio opt-in requests OS permission and reduces samples to a transient clamped scalar; stopping must cancel late permission results.
 
 ## Change together
 
@@ -35,6 +35,33 @@ If changing layout, inspect Light/Dark, short/narrow windows and sheet/inline de
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 ## 0.56 additions
-- Sidebar: Community, plus author pages (`SidebarSection.author`) opened from wallpaper details through `WallpaperLibrary.navigationRequest`.
+- Sidebar: Community, plus artist pages (`SidebarSection.author`) opened from wallpaper details through `WallpaperLibrary.navigationRequest`.
 - `WhatsNewView` appears when `Aether.LastSeenVersion` differs from the bundle version after onboarding. New installs record the version when onboarding finishes. It is hidden during layout or store captures.
 - `NotificationService`: opt-in notifications for arrivals (computed in `acceptCatalog`) and for queue downloads finishing while the app is inactive.
+
+## 0.62 additions
+
+- **Settings:** `SettingsView` is a sidebar (`SettingsSection`: General, Playback, Displays, Shortcuts, Backup & Sync, Storage, About) of `SettingsCard`s on `AetherBackground`, tinted violet with no focus rings. `LivingSceneSettingsView` (Settings → Effects) and the unused `MenuBarView` were removed; the status-item menu (`StatusItemController`) is the only menu-bar menu.
+- **Effects tab:** the only place for the clock, cursor trail, pointer light and, for videos, "Show on video wallpapers". `SceneLayerEditor` saves through `WallpaperEngine.wallpaperDidChange` so the desktop updates at once.
+- **Gallery:** `SectionChips` uses `ChipScrollRow` (fades, arrow buttons, mouse-wheel sideways scrolling through `ChipScroller`), an All Categories menu and the sort menu (`LibrarySort` with `title`, new `popular`). Selecting several: the card's circle is a button in the badge corner, `WallpaperLibrary.toggleSelection(_:extendingRange:)` handles Shift-click ranges, ⌘A selects all shown.
+- **Titles:** `HiddenWindowTitle` hides the title-bar text in the main and Settings windows; each page shows its own `PageHeader`.
+
+## 0.63 additions
+
+- `AetherControls.swift`: `AetherSegmented`, `AetherSlider` (keeps a system `Slider` for accessibility) and `PanelCloseButton`. Use these instead of system pickers and sliders so no blue accents appear.
+- The Automation page is shown as Playlists; type names are unchanged.
+- `PauseNoticeView` at the bottom of `ContentView` shows `AutomationManager.pauseNotice` (Resume, Dismiss, hides after 12 seconds).
+- Large SwiftUI bodies must stay split into small views; the 0.62 type-check timeout came from one big gallery body.
+
+## 0.63.1 additions
+
+- `WallpaperPickerGrid` (picture grid with check circles, filter, search, Select All), `WallpaperThumbnailTile`, `SelectionCheck` and `SoftButtonStyle`. Use them instead of `List(selection:)`, which draws the system blue highlight.
+- `WallpaperMediaView(stillThumbnail: true)` never builds the Metal preview; use it for grids and small thumbnails.
+- `PreviewTexture.rgba(from:device:)` uploads downsampled previews to Metal as explicit RGBA. `MTKTextureLoader.newTexture(cgImage:)` swapped red and blue for ImageIO thumbnails.
+- Tests run through Swift Package Manager (`swift test`, or Package.swift opened in Xcode). `AetherEngine.xcodeproj` has no test target: the tests import the module `Aether` and use SwiftPM resources, while the app target's module is `AetherEngine`.
+
+## 0.63.3 additions
+
+- `EffectMaskPainter` (sheet from `SceneLayerEditor`): paints a `SceneMask` with a soft brush over the picture.
+- `SceneLayerEditor(authoring: true)` in Studio shows the artist-slider editor; elsewhere, offered sliders appear under "From the artist".
+- `ClockDesignControls`: "Show my next calendar event", with the privacy note or the way to allow access.

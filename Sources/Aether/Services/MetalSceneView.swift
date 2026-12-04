@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import MetalKit
 import simd
 
@@ -54,7 +55,10 @@ final class MetalSceneView: MTKView {
         didSet { sceneRenderer?.speed = speed }
     }
 
-    init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode) throws {
+    /// `previewMaxPixel` limits the picture's texture for in-app previews (the details panel,
+    /// Studio), so a preview of a 5504×3072 wallpaper doesn't keep a full-size copy in memory.
+    /// The desktop passes nil and keeps full resolution.
+    init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode, previewMaxPixel: Int? = nil) throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw SceneFailure.unavailable }
         imageURL = url
         isOverlay = false
@@ -63,7 +67,8 @@ final class MetalSceneView: MTKView {
         framebufferOnly = true
         refreshFrameRate()
         enableSetNeedsDisplay = false
-        let renderer = try SceneRenderer(device: device, url: url, effect: effect, mode: mode)
+        let renderer = try SceneRenderer(device: device, url: url, effect: effect, mode: mode,
+                                         maxPixel: previewMaxPixel)
         sceneRenderer = renderer
         delegate = renderer
     }
@@ -148,6 +153,37 @@ final class MetalSceneView: MTKView {
 
 private enum SceneFailure: Error { case unavailable }
 
+enum PreviewTexture {
+    /// Draws a picture into plain RGBA bytes and uploads them as an rgba8Unorm texture.
+    /// ImageIO thumbnails are often stored BGRA (alpha first, little-endian); MTKTextureLoader
+    /// can keep that byte order in an RGBA texture, which swaps red and blue (0.63 (57) showed
+    /// orange wallpapers blue in previews). Drawing first makes the byte order explicit.
+    static func rgba(from image: CGImage, device: MTLDevice) -> MTLTexture? {
+        let width = image.width, height = image.height
+        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let bytesPerRow = width * 4
+        var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height,
+                                          bitsPerComponent: 8, bytesPerRow: bytesPerRow, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                                              | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm,
+                                                                  width: width, height: height, mipmapped: false)
+        descriptor.usage = .shaderRead
+        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
+        pixels.withUnsafeBytes { buffer in
+            texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0,
+                            withBytes: buffer.baseAddress!, bytesPerRow: bytesPerRow)
+        }
+        return texture
+    }
+}
+
 private final class SceneRenderer: NSObject, MTKViewDelegate {
     private let device: MTLDevice
     private let queue: MTLCommandQueue
@@ -156,6 +192,9 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private let sparkPipeline: MTLRenderPipelineState
     private let texture: MTLTexture
     private let fallbackTexture: MTLTexture
+    /// One slice per effect layer: where that effect shows (SceneMask), white when unmasked.
+    private let maskTexture: MTLTexture
+    private var maskKey: [SceneMask?] = []
     private var depthTexture: MTLTexture?
     private var clockTexture: MTLTexture?
     private var clockRect = CGRect.zero
@@ -186,7 +225,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private var pointerLightOn = false
     private let overlay: Bool
 
-    init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode) throws {
+    init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode, maxPixel: Int? = nil) throws {
         guard let queue = device.makeCommandQueue() else { throw SceneFailure.unavailable }
         self.device = device
         self.queue = queue
@@ -208,15 +247,114 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         var pixel: [UInt8] = [128, 128, 128, 0]
         fallback.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: &pixel, bytesPerRow: 4)
         fallbackTexture = fallback
+        let maskDescriptor = MTLTextureDescriptor()
+        maskDescriptor.textureType = .type2DArray
+        maskDescriptor.pixelFormat = .r8Unorm
+        maskDescriptor.width = SceneMask.columns
+        maskDescriptor.height = SceneMask.rows
+        maskDescriptor.arrayLength = SceneLayer.limit
+        maskDescriptor.usage = .shaderRead
+        guard let masks = device.makeTexture(descriptor: maskDescriptor) else { throw SceneFailure.unavailable }
+        maskTexture = masks
         if let url {
             let loader = MTKTextureLoader(device: device)
-            texture = try loader.newTexture(URL: url, options: [
+            let options: [MTKTextureLoader.Option: Any] = [
                 .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
-            ])
+            ]
+            if let maxPixel, let small = PreviewImageCache.downsample(url: url, maxPixel: maxPixel),
+               let rgba = PreviewTexture.rgba(from: small, device: device) {
+                texture = rgba
+            } else {
+                texture = try loader.newTexture(URL: url, options: options)
+            }
         } else {
             texture = fallback
         }
+        super.init()
+        uploadMasks([])
     }
+
+    /// The layers drawn now, in shader order (the shader's layer index is the index here).
+    private var activeLayers: [SceneLayer] {
+        Array((layers ?? (effect == .fog ? [SceneLayer(kind: .fog, intensity: 1)] :
+            effect == .embers ? [SceneLayer(kind: .embers, intensity: 1)] : []))
+            .filter { $0.isEnabled && !(overlay && $0.kind.needsPicture) }.prefix(SceneLayer.limit))
+    }
+
+    /// Uploads each active layer's mask into its slice; unmasked slices are white.
+    private func uploadMasks(_ active: [SceneLayer]) {
+        let key = (0..<SceneLayer.limit).map { index in index < active.count ? active[index].mask : nil }
+        guard key != maskKey || maskKey.isEmpty else { return }
+        maskKey = key
+        for (slice, mask) in key.enumerated() {
+            let bytes = (mask ?? .everywhere).bytes
+            bytes.withUnsafeBytes { buffer in
+                guard let address = buffer.baseAddress else { return }
+                maskTexture.replace(region: MTLRegionMake2D(0, 0, SceneMask.columns, SceneMask.rows), mipmapLevel: 0,
+                                    slice: slice, withBytes: address, bytesPerRow: SceneMask.columns,
+                                    bytesPerImage: SceneMask.cellCount)
+            }
+        }
+    }
+
+    /// The shader's constant buffer: aligned float4 values, indices 0…12.
+    private func sceneUniforms(time: Float, drawableSize: CGSize, active: [SceneLayer], audio: Float, bands: [Float],
+                               tilt: SIMD2<Float>, depthStrength: Float, clockOn: Bool,
+                               pointer: SIMD2<Float>, pointerOn: Bool) -> [SIMD4<Float>] {
+        var uniforms: [SIMD4<Float>] = [
+            SIMD4(time, Float(drawableSize.width), Float(drawableSize.height), effect.shaderIndex),
+            SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, overlay ? 1 : 0),
+            SIMD4(Float(crop.horizontal), Float(crop.vertical), Float(active.count), audio)
+        ]
+        uniforms += active.map { SIMD4($0.kind.shaderIndex, $0.safeIntensity, $0.safeSpeed, $0.reactsToAudio ? 1 : 0) }
+        while uniforms.count < 3 + SceneLayer.limit { uniforms.append(.zero) }
+        uniforms.append(SIMD4(tilt.x, tilt.y, depthTexture == nil ? 0 : depthStrength, depthTexture == nil ? 0 : 1))
+        uniforms.append(SIMD4(Float(clockRect.minX), Float(clockRect.minY), Float(clockRect.width), Float(clockRect.height)))
+        uniforms.append(SIMD4(clockOn ? 1 : 0, 0.62, living.clock.behindSubject ? 1 : 0, 0.5))
+        uniforms.append(SIMD4(pointer.x, pointer.y, pointerOn ? 1 : 0, 0))
+        var b = Array(bands.prefix(AudioBands.count))
+        while b.count < AudioBands.count { b.append(0) }
+        uniforms.append(SIMD4(b[0], b[1], b[2], b[3]))
+        uniforms.append(SIMD4(b[4], b[5], b[6], b[7]))
+        return uniforms
+    }
+
+    /// Draws one frame of the picture and its effects into `target` (bgra8Unorm) without a
+    /// window: no pointer, tilt, clock or trail. Used to record a Scene's preview clip.
+    func renderOffscreen(into target: MTLTexture, time: Float) -> Bool {
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        guard let command = queue.makeCommandBuffer(),
+              let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return false }
+        let active = activeLayers
+        uploadMasks(active)
+        // A made-up, gently moving sound so a visualiser in the clip moves.
+        let bands = (0..<AudioBands.count).map { index in
+            Float(0.35 + 0.3 * sin(Double(time) * 2.1 + Double(index) * 0.9))
+        }
+        var uniforms = sceneUniforms(time: time, drawableSize: CGSize(width: target.width, height: target.height),
+                                     active: active, audio: 0.3, bands: bands, tilt: .zero, depthStrength: 0,
+                                     clockOn: false, pointer: SIMD2(0.5, 0.5), pointerOn: false)
+        encoder.setRenderPipelineState(pipeline)
+        uniforms.withUnsafeMutableBytes { bytes in
+            if let address = bytes.baseAddress { encoder.setFragmentBytes(address, length: bytes.count, index: 0) }
+        }
+        encoder.setFragmentTexture(texture, index: 0)
+        encoder.setFragmentTexture(fallbackTexture, index: 1)
+        encoder.setFragmentTexture(fallbackTexture, index: 2)
+        encoder.setFragmentTexture(maskTexture, index: 3)
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        encoder.endEncoding()
+        command.commit()
+        command.waitUntilCompleted()
+        return command.status == .completed
+    }
+
+    /// Size of the loaded picture, in pixels.
+    var pictureSize: CGSize { CGSize(width: texture.width, height: texture.height) }
 
     private static func additivePipeline(device: MTLDevice, library: MTLLibrary, vertex: String, fragment: String) throws -> MTLRenderPipelineState {
         let descriptor = MTLRenderPipelineDescriptor()
@@ -333,8 +471,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         let second = Int(now.timeIntervalSince1970)
         guard second != clockSecond else { return false }
         clockSecond = second
-        let lines = ClockFace.lines(for: now, settings: living.clock)
-        let key = "\(lines.time)|\(lines.date ?? "")|\(lines.greeting ?? "")|\(drawableSize.width)x\(drawableSize.height)"
+        let lines = ClockFace.lines(for: now, settings: living.clock, nextEvent: CalendarLineBus.shared.next)
+        let key = "\(lines.time)|\(lines.date ?? "")|\(lines.greeting ?? "")|\(lines.event ?? "")|\(drawableSize.width)x\(drawableSize.height)"
         guard key != clockKey else { return false }
         clockKey = key
         clockLines = lines
@@ -357,9 +495,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         let dt = Float(min(max(elapsed, 0), 0.1))
         if lastFrame != nil { time += SceneFrameTiming.animationStep(elapsed: elapsed, speed: speed) }
         lastFrame = now
-        let activeLayers = Array((layers ?? (effect == .fog ? [SceneLayer(kind: .fog, intensity: 1)] :
-            effect == .embers ? [SceneLayer(kind: .embers, intensity: 1)] : []))
-            .filter { $0.isEnabled && !(overlay && $0.kind.needsPicture) }.prefix(SceneLayer.limit))
+        let activeLayers = self.activeLayers
 
         // Read everything from AppKit here, then work with plain values.
         let boundsSize = view.bounds.size
@@ -409,18 +545,10 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         needsFrame = false
         let audio = AudioLevelBus.shared.level
         let strength = living.safeDepthStrength * depthBlend
-        // Aligned float4 values, matching the shader's constant buffer (indices 0…9).
-        var uniforms: [SIMD4<Float>] = [
-            SIMD4(time, Float(drawableSize.width), Float(drawableSize.height), effect.shaderIndex),
-            SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, overlay ? 1 : 0),
-            SIMD4(Float(crop.horizontal), Float(crop.vertical), Float(activeLayers.count), audio)
-        ]
-        uniforms += activeLayers.map { SIMD4($0.kind.shaderIndex, $0.safeIntensity, $0.safeSpeed, $0.reactsToAudio ? 1 : 0) }
-        while uniforms.count < 3 + SceneLayer.limit { uniforms.append(.zero) }
-        uniforms.append(SIMD4(tilt.current.x, tilt.current.y, depthTexture == nil ? 0 : strength, depthTexture == nil ? 0 : 1))
-        uniforms.append(SIMD4(Float(clockRect.minX), Float(clockRect.minY), Float(clockRect.width), Float(clockRect.height)))
-        uniforms.append(SIMD4(clockTexture == nil ? 0 : 1, 0.62, living.clock.behindSubject ? 1 : 0, 0.5))
-        uniforms.append(SIMD4(pointerUV.x, pointerUV.y, pointerLightOn ? 1 : 0, 0))
+        uploadMasks(activeLayers)
+        var uniforms = sceneUniforms(time: time, drawableSize: drawableSize, active: activeLayers, audio: audio,
+                                     bands: AudioLevelBus.shared.bands, tilt: tilt.current, depthStrength: strength,
+                                     clockOn: clockTexture != nil, pointer: pointerUV, pointerOn: pointerLightOn)
         encoder.setRenderPipelineState(pipeline)
         uniforms.withUnsafeMutableBytes { bytes in
             if let address = bytes.baseAddress {
@@ -430,6 +558,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         encoder.setFragmentTexture(texture, index: 0)
         encoder.setFragmentTexture(depthTexture ?? fallbackTexture, index: 1)
         encoder.setFragmentTexture(clockTexture ?? fallbackTexture, index: 2)
+        encoder.setFragmentTexture(maskTexture, index: 3)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
 
         if isDesktop, living.trailEnabled {
@@ -479,7 +608,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     }
     fragment float4 sceneFragment(Vertex v [[stage_in]],
         constant float4 *u [[buffer(0)]], texture2d<float> image [[texture(0)]],
-        texture2d<float> depth [[texture(1)]], texture2d<float> clock [[texture(2)]]) {
+        texture2d<float> depth [[texture(1)]], texture2d<float> clock [[texture(2)]],
+        texture2d_array<float> masks [[texture(3)]]) {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
         float t=u[0].x, aspect=u[0].y/max(u[0].z,1.0);
         float source=u[1].x/max(u[1].y,1.0);
@@ -506,12 +636,14 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             near=depth.sample(s,uv).r;
         }
         bool overlay=u[1].w>0.5;
+        // Masks are painted on the picture, so they follow the picture, not the screen.
+        float2 puv=clamp(uv,0.0,1.0);
         // Picture effects move where the image is read: water ripple, heat shimmer, sway.
         if(!overlay) {
           for(int layer=0; layer<int(u[2].z); layer++) {
             float4 st=u[3+layer];
             float lt=t*st.z+float(layer)*19.7;
-            float k=st.y*(1.0+u[2].w*st.w*1.5);
+            float k=st.y*(1.0+u[2].w*st.w*1.5)*masks.sample(s,puv,uint(layer)).r;
             if(st.x>8.5 && st.x<9.5) {
               float m=smoothstep(0.62,0.8,v.uv.y);
               uv.x+=sin(v.uv.y*140.0+lt*2.2)*0.0016*k*m;
@@ -536,7 +668,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         for(int layer=0; layer<int(u[2].z); layer++) {
           float4 settings=u[3+layer];
           float lt=t*settings.z+float(layer)*19.7;
-          float strengthL=settings.y*(1.0+u[2].w*settings.w*1.5);
+          float strengthL=settings.y*(1.0+u[2].w*settings.w*1.5)*masks.sample(s,puv,uint(layer)).r;
           if(settings.x<1.5) {
             float n=noise(v.uv*float2(5,3)+float2(lt*0.025,0));
             n+=0.5*noise(v.uv*float2(11,7)-float2(lt*0.017,0));
@@ -608,10 +740,31 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             }
             b/=8.0;
             color+=max(b-0.55,0.0)*0.9*strengthL;
-          } else {
+          } else if(settings.x<15.5) {
             float2 d=(v.uv-0.5)*float2(aspect/1.6,1.0);
             float vg=smoothstep(0.85,0.25,length(d)*1.25);
             color*=mix(1.0,vg,0.55*strengthL);
+          } else {
+            // Sound visualiser: bars along the bottom; heights from eight bands (u[11], u[12]).
+            float bands[8]={u[11].x,u[11].y,u[11].z,u[11].w,u[12].x,u[12].y,u[12].z,u[12].w};
+            float count=56.0;
+            float x=clamp(v.uv.x,0.0,0.9999);
+            float bar=floor(x*count);
+            float pos=bar/(count-1.0)*7.0;
+            int b0=min(int(floor(pos)),7);
+            int b1=min(b0+1,7);
+            float level=mix(bands[b0],bands[b1],fract(pos));
+            level=max(level,0.03+0.02*sin(lt*1.3+bar*0.7));
+            float height=level*(0.12+0.22*settings.y);
+            float within=fract(x*count);
+            float column=step(0.2,within)*step(within,0.8);
+            float up=1.0-v.uv.y;
+            float filled=column*step(up,height);
+            float glow=column*exp(-max(up-height,0.0)*45.0)*0.3;
+            float3 tint=mix(float3(0.56,0.46,1.0),float3(1.0,0.62,0.48),clamp(up/max(height,0.001),0.0,1.0));
+            float shown=masks.sample(s,puv,uint(layer)).r;
+            blendOver(color,alpha,tint,filled*0.85*shown);
+            color+=tint*glow*shown;
           }
         }
         // Pointer light: u[10] = pointer (unit, top-left origin), enabled.
@@ -676,5 +829,122 @@ enum SceneFrameTiming {
         guard elapsed.isFinite, speed.isFinite else { return 0 }
         // Avoid a large visual jump after stalls; pausing separately resets the clock.
         return Float(min(max(elapsed, 0), 0.1)) * max(speed, 0)
+    }
+}
+
+enum ScenePreviewClipError: LocalizedError {
+    case unavailable, failed
+
+    var errorDescription: String? {
+        switch self {
+        case .unavailable: String(localized: "This Mac can't record a preview clip.")
+        case .failed: String(localized: "The preview clip could not be recorded.")
+        }
+    }
+}
+
+/// A Scene's preview clip: a few seconds of the picture with its effects (or the start of the
+/// video), so reviewers and people browsing see the Scene move without opening it.
+enum ScenePreviewClip {
+    static let seconds = 6.0
+    static let framesPerSecond = 30
+    static let maximumSide = 1280
+    static let maximumBytes: Int64 = 40 * 1024 * 1024
+
+    /// The clip's size: the picture's shape, the long side at most `maximumSide`, even numbers.
+    static func clipSize(for picture: CGSize, maximumSide: Int = maximumSide) -> CGSize {
+        guard picture.width > 0, picture.height > 0, picture.width.isFinite, picture.height.isFinite else {
+            return CGSize(width: 1280, height: 720)
+        }
+        let width = Double(picture.width), height = Double(picture.height)
+        let long = max(width, height), target = min(long, Double(maximumSide))
+        func even(_ value: Double) -> Double { max(2, (value / 2).rounded(.down) * 2) }
+        // The long side is exactly `target`; only the short side is scaled.
+        return width >= height
+            ? CGSize(width: even(target), height: even(height * target / long))
+            : CGSize(width: even(width * target / long), height: even(target))
+    }
+
+    /// Renders a still Scene frame by frame (no window) and encodes it as H.264 MP4.
+    /// Runs for a few seconds; call it off the main thread.
+    static func recordStill(picture: URL, layers: [SceneLayer], effect: SceneEffect, to output: URL) throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { throw ScenePreviewClipError.unavailable }
+        let renderer = try SceneRenderer(device: device, url: picture, effect: effect, mode: .fill, maxPixel: maximumSide)
+        renderer.layers = layers
+        let size = clipSize(for: renderer.pictureSize)
+        let width = Int(size.width), height = Int(size.height)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: width, height: height, mipmapped: false)
+        descriptor.usage = [.renderTarget, .shaderRead]
+        descriptor.storageMode = .shared
+        guard let target = device.makeTexture(descriptor: descriptor) else { throw ScenePreviewClipError.unavailable }
+
+        try? FileManager.default.removeItem(at: output)
+        let writer = try AVAssetWriter(outputURL: output, fileType: .mp4)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: width,
+            AVVideoHeightKey: height,
+            AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 4_000_000]
+        ])
+        input.expectsMediaDataInRealTime = false
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: width,
+            kCVPixelBufferHeightKey as String: height
+        ])
+        guard writer.canAdd(input) else { throw ScenePreviewClipError.failed }
+        writer.add(input)
+        guard writer.startWriting() else { throw writer.error ?? ScenePreviewClipError.failed }
+        writer.startSession(atSourceTime: .zero)
+
+        let frames = Int(seconds * Double(framesPerSecond))
+        for frame in 0..<frames {
+            guard renderer.renderOffscreen(into: target, time: Float(frame) / Float(framesPerSecond)) else {
+                writer.cancelWriting()
+                throw ScenePreviewClipError.failed
+            }
+            var waited = 0
+            while !input.isReadyForMoreMediaData {
+                Thread.sleep(forTimeInterval: 0.005)
+                waited += 1
+                if waited > 2000 { writer.cancelWriting(); throw ScenePreviewClipError.failed }
+            }
+            guard let pool = adaptor.pixelBufferPool else { writer.cancelWriting(); throw ScenePreviewClipError.failed }
+            var pixelBuffer: CVPixelBuffer?
+            CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pixelBuffer)
+            guard let buffer = pixelBuffer else { writer.cancelWriting(); throw ScenePreviewClipError.failed }
+            CVPixelBufferLockBaseAddress(buffer, [])
+            if let base = CVPixelBufferGetBaseAddress(buffer) {
+                target.getBytes(base, bytesPerRow: CVPixelBufferGetBytesPerRow(buffer),
+                                from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+            }
+            CVPixelBufferUnlockBaseAddress(buffer, [])
+            guard adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(framesPerSecond))) else {
+                writer.cancelWriting()
+                throw writer.error ?? ScenePreviewClipError.failed
+            }
+        }
+        input.markAsFinished()
+        let finished = DispatchSemaphore(value: 0)
+        writer.finishWriting { finished.signal() }
+        finished.wait()
+        guard writer.status == .completed else { throw writer.error ?? ScenePreviewClipError.failed }
+    }
+
+    /// The first seconds of a video Scene, scaled down, as MP4.
+    static func recordVideo(from video: URL, to output: URL) async throws {
+        try? FileManager.default.removeItem(at: output)
+        let asset = AVURLAsset(url: video)
+        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1280x720) else {
+            throw ScenePreviewClipError.unavailable
+        }
+        let duration = try await asset.load(.duration)
+        let length = CMTimeMinimum(duration, CMTime(seconds: seconds, preferredTimescale: 600))
+        session.outputURL = output
+        session.outputFileType = .mp4
+        session.timeRange = CMTimeRange(start: .zero, duration: length)
+        session.shouldOptimizeForNetworkUse = true
+        await session.export()
+        guard session.status == .completed else { throw session.error ?? ScenePreviewClipError.failed }
     }
 }

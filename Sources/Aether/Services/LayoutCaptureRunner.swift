@@ -94,11 +94,12 @@ enum LayoutCaptureRunner {
             let fixtureAutomation = AutomationManager(storageDirectory: fixtureDirectory.appendingPathComponent("Automation"))
             fixtureAutomation.createPlaylist(name: "Two-hour playlist — narrow controls", wallpaperIDs: [UUID()], intervalMinutes: 120, shuffles: true)
             if let playlist = fixtureAutomation.playlists.first {
-                let rowHost = NSHostingView(rootView: PlaylistRow(playlist: playlist)
-                    .environmentObject(fixtureAutomation).padding(20).frame(width: 400))
+                let rowHost = NSHostingView(rootView: PlaylistCard(playlist: playlist)
+                    .environmentObject(fixtureAutomation).environmentObject(library).environmentObject(preferences)
+                    .padding(20).frame(width: 400))
                 let rowWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 220),
                     styleMask: [.titled, .closable], backing: .buffered, defer: false)
-                rowWindow.title = "Compact playlist controls"
+                rowWindow.title = "Playlist card"
                 rowWindow.contentView = rowHost
                 rowWindow.makeKeyAndOrderFront(nil)
                 try await Task.sleep(for: .milliseconds(700))
@@ -182,7 +183,7 @@ enum LayoutCaptureRunner {
         settingsWindow.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .seconds(5))
         try saveStoreShot(host, to: folder.appendingPathComponent("03-purchase-review.png"),
-            title: "Remove Watermark", subtitle: "Aether Engine → Settings → General → Purchase")
+            title: "Remove Watermark", subtitle: "Aether Engine → Settings → General → Support This Art")
         settingsWindow.orderOut(nil)
         let report: [String: Any] = [
             "files": ["01-discover.png", "02-studio.png", "03-purchase-review.png"],

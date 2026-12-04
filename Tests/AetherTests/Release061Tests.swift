@@ -173,15 +173,16 @@ final class Release061Tests: XCTestCase {
         custom.style = .rounded
         custom.placement = .topRight
 
-        XCTAssertEqual(global.resolved(for: id, displayID: "main", wallpaperClocks: [:]).clock.style, .thin)
-        let withAuthor = global.resolved(for: id, displayID: "main", authorClock: author, wallpaperClocks: [:])
+        XCTAssertEqual(global.resolved(for: id, displayID: "main", artistClockOff: []).clock.style, .thin)
+        let withAuthor = global.resolved(for: id, displayID: "main", authorClock: author, artistClockOff: [])
         XCTAssertEqual(withAuthor.clock.style, .serif)
         XCTAssertTrue(withAuthor.clock.isEnabled, "the user's switch decides whether it shows")
-        let withCustom = global.resolved(for: id, displayID: "main", authorClock: author, wallpaperClocks: [id: custom])
-        XCTAssertEqual(withCustom.clock.style, .rounded, "the user's own clock wins over the author's")
-        XCTAssertEqual(global.resolved(for: id, displayID: "second", wallpaperClocks: [id: custom]).clock.placement, .bottomLeft)
+        let mine = global.resolved(for: id, displayID: "main", authorClock: author, artistClockOff: [id])
+        XCTAssertEqual(mine.clock.style, .thin, "Use My Clock replaces the artist's design with the one clock")
+        XCTAssertEqual(global.resolved(for: id, displayID: "second", artistClockOff: []).clock.placement, .bottomLeft)
         global.clock.isEnabled = false
-        XCTAssertFalse(global.resolved(for: id, displayID: "main", wallpaperClocks: [id: custom]).clock.isEnabled)
+        XCTAssertFalse(global.resolved(for: id, displayID: "main", authorClock: author, artistClockOff: []).clock.isEnabled)
+        _ = custom
     }
 
     func testGreetingFollowsTheHour() {

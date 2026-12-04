@@ -32,6 +32,10 @@ struct AetherApp: App {
                                                       automation: automation, system: system)
                     engine.restoreTimedPause(system: system)
                     library.removeStalePartialDownloads()
+                    // The calendar line under the clock, only if it is on and access was already given.
+                    if engine.livingScene.clock.showsNextEvent, NextEventProvider.currentAccess() == .allowed {
+                        await NextEventProvider.shared.start()
+                    }
                     let perform: (HotKeyManager.Action) -> Void = { [library, engine, displays, automation, system] action in
                         switch action {
                         case .next: automation.skip(.next, library: library, engine: engine, displayManager: displays)
@@ -99,6 +103,7 @@ private struct WallpaperCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
+            Button("Import from Wallpaper Engine…") { Task { await WallpaperEngineImport.run(library: library) } }
         }
         CommandGroup(replacing: .help) {
             Button("Welcome to Aether") {

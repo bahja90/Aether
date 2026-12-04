@@ -28,5 +28,5 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 ## 0.56 catalog fields and limits
 - `authorURL` (optional, https only, ≤ 200 characters) credits a community artist's website. An invalid value rejects the manifest, as with any other field.
-- Community wallpapers use `collection: "Community"`; the app shows them in the Community section and on author pages.
+- Community wallpapers use `collection: "Community"`; the app shows them in the Community section and on artist pages.
 - `maximumAssetBytes` is 2 GB in 0.56, but 0.54 and 0.55 still allow 512 MiB and reject the **whole** manifest above that. Keep every asset ≤ 512 MiB until those versions are rarely used.

@@ -8,15 +8,42 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.61 (54)**, built 3 December 2026. It passed the macOS check (run 47128959879: 165 tests, App Store compile including the widget, launch smoke test and layout screenshots).
+**0.63.6 (63)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63.5 (62) with two pieces of code split up so that the compiler checks them in time on slower Macs: the paid macOS check of 0.63.5 stopped there (CI run 47428004174). No change in what the app does. It compiles on macOS and all 198 tests pass: CI run 47428526708 on 4 December 2026 (tests, App Store Release build, preview build, and a 30-second launch check with memory at most 177 MB). Merged into `main` on 4 December 2026 with the owner's go-ahead. Not uploaded to the App Store yet. The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`.
 
-- **Download for Xcode:** https://github.com/bahja90/Aether/archive/refs/heads/main.zip (merged into `main` on 4 December 2026, PR #30). Each hand-over also gives a pinned ZIP link for the exact commit.
-- **Archive:** open `AetherEngine.xcodeproj`, choose your team in Signing & Capabilities for both targets (Aether Engine and AetherWidgets), then Product → Archive → Distribute → App Store Connect.
+- **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
+- **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
 - **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
 
-## What's new in 0.61
+## What's new in 0.63
+
+- **Automation is now Playlists, redesigned (0.63.1):** pick wallpapers by their pictures with check circles, search and Select All; open a playlist to see its pictures, drag to reorder, remove with ×, or add more any time (also in playlists that follow your favourites, where adding gives a heart and × takes it away, or switch them to a hand-picked list, 0.63.2); visible Edit and Delete buttons on each playlist instead of a "…" menu.
+- **Your choice wins:** when you pick a wallpaper yourself, a running playlist or Time of Day pauses on that display, with a note and a Resume button (in the app, on the Playlists page and in the menu bar).
+- **Details panel:** a clearly visible close button, and clicking empty space in the gallery closes the panel.
+- **Aurora controls:** violet segmented controls and sliders replace the blue system ones.
+- **Studio for artists (0.63.3):** paint where each effect shows, offer people named sliders for an effect's strength or speed, and export Scenes with a 6-second preview clip.
+- **Sound visualiser (0.63.3):** a new effect: bars along the bottom that move with music from the microphone (Microphone for Effects must be on).
+- **Calendar line (0.63.3):** the clock can show your next calendar event, read on this Mac only, after you allow calendar access.
+- **Fixes (0.63.1):** previews with effects or depth no longer show orange wallpapers blue; preview sizes are reported correctly on Retina screens.
+- **Smoother and lighter:** pictures load at the size they are shown, hover effects wait while you scroll, and the preview cache is cleared when the window closes.
+- **Displays:** span one video across all displays in sync, let a display copy another, an intro video at login, and HDR video on displays that support it.
+- **Full-screen apps** pause only the display they cover; quitting Aether restores the desktop cleanly.
+- **Import from Wallpaper Engine:** File → Import from Wallpaper Engine brings in video wallpapers with their names; scene, web and app wallpapers are skipped because they contain code.
+
+## What's new in 0.62
+
+- **Artist, not Author:** every place that credited a wallpaper's maker now says Artist (0.62.1).
+- **Effects apply instantly:** adding or changing an effect, the clock or depth updates the desktop straight away.
+- **One clock, one place:** the clock is set up in any wallpaper's Effects tab and stays the same on every wallpaper; Scenes can show the artist's design until you choose Use My Clock.
+- **No duplicate settings:** the Settings → Effects tab is gone, transitions are one choice, and repeated buttons were removed.
+- **New Settings window:** a sidebar and glass cards that match the app, with Playback, Backup & Sync and Storage pages.
+- **Automation redesign:** a 24-hour timeline of your day, playlist cards with their wallpapers, a playlist editor (reorder, remove, add, drag in from Discover) and draggable start times.
+- **Browsing:** chips show when there are more (fades, arrows, mouse wheel, All Categories), sorting sits in the chip row with a new Popular order, and selecting several works with the circle, Shift-click and ⌘A.
+- **Scenes collection:** only artists' Scenes and your own Studio work.
+- **Maximum quality by default.**
+
+## What's new in 0.61 (54)
 
 - **Scenes:** share a picture or video together with its effects and clock as one `.aetherscene` file (Studio → Share as a Scene). Scenes contain only media and settings, never code, and every file is checked before use. Discover has a Scenes collection.
 - **Effects:** seven new effects (Water Ripple, Heat Shimmer, Gentle Sway, Lightning, Colour Pulse, Soft Bloom, Vignette). Effects, the cursor trail and the pointer light also work over videos, and draw at 30 fps on battery.
@@ -39,16 +66,16 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Current features
 
-- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, authors, favorites, search by name or colour, and wallpaper history.
+- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
-- Local image and video imports and file drops, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
-- Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene.
-- Living Scenes: depth tilt for stills, 14 Metal effects (particles, light and picture effects), the cursor trail, light that follows the pointer and a desktop clock with styles, colours, greeting, presets and a position per display. Effects work over still and video wallpapers.
+- Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
+- Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
+- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualiser), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
-- Per-display assignments, Fill/Fit, crop positioning, Span Across Displays, Apply to All Displays and a display-arrangement map.
-- Transitions between wallpapers; pausing on battery, Low Power Mode, full-screen use, when a window covers the desktop, or for a chosen time.
+- Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
+- Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.
 - Screen saver mode inside the app.
-- Playlists, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers and a Focus filter.
+- Playlists page: playlists picked by their pictures, with an editor to reorder by dragging, remove, add any time or drag in from Discover, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter. Choosing a wallpaper yourself pauses them on that display until you resume.
 - Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
 - Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.
 - System, Light and Dark appearance, optional wallpaper-derived interface colours and Reduce Motion support.

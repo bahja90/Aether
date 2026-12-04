@@ -189,10 +189,21 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     /// Effects and clock published with a catalog scene (catalog key `scene`, which older app
     /// versions ignore). Unknown effects from newer catalogs are skipped, never fatal.
     var scene: CatalogScene? = nil
+    /// The point the artist marked as the subject (0…1 from the top-left). Fill keeps it in
+    /// view on portrait and ultrawide displays when there is no crop of your own. Optional
+    /// catalog key `focusPoint`; older catalogs and libraries leave it empty.
+    var focusPoint: CropPosition? = nil
     /// The artist's clock: from an imported scene, or from the catalog.
     var authorClock: ClockSettings? { clockDesign ?? scene?.clock }
     /// A wallpaper with built-in effects or their own clock design.
-    var isScene: Bool { effectiveSceneLayers.contains(where: \.isEnabled) || authorClock != nil }
+    /// A Scene made by an artist or in Studio: catalog Scenes, imported .aetherscene files and your own
+    /// imports with effects or a clock design. Catalog wallpapers you only added effects to are not
+    /// Scenes (0.62: they used to fill the Scenes collection).
+    var isScene: Bool {
+        if scene != nil || collection == "Scenes" { return true }
+        guard remoteAsset == nil else { return false }
+        return effectiveSceneLayers.contains(where: \.isEnabled) || clockDesign != nil
+    }
     /// Published through the artist submission flow (aetherart.app/submit).
     var isCommunity: Bool { remoteAsset != nil && collection == "Community" }
 

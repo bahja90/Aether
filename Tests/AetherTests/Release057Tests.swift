@@ -247,7 +247,7 @@ final class Release057Tests: XCTestCase {
 
     func testAtmosphereEffectsHaveDistinctShaderSlots() {
         let kinds = SceneLayerKind.allCases
-        XCTAssertEqual(kinds.count, 14)
+        XCTAssertEqual(kinds.count, 15, "14 effects plus the sound visualiser (0.63.3)")
         XCTAssertEqual(Set(kinds.map(\.shaderIndex)).count, kinds.count)
         XCTAssertFalse(kinds.contains(.glow))
     }

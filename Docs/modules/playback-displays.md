@@ -53,4 +53,24 @@ When any Living Scenes feature is on, still wallpapers (not spanned slices) rend
 - **Pause when covered:** `SystemStateMonitor.coveredScreens` (one layer-0 window over ≥97% of a screen's visible area; only window bounds are read). The engine pauses just that display (`playingState`, `applyPlaybackStates`).
 - **Battery frame rate:** effects cap at 30 fps on battery (`lowerFrameRateOnBattery`).
 - **Screen saver mode:** `idleScreen`, `showIdleScreenNow()`, `IdleActivity`. See ADR 0009.
-- **Clocks:** colours and gradients, greeting, presets (`ClockPreset`), a position per display (`clockPlacementByDisplay`), a clock per wallpaper (`WallpaperClockStore`) and the author's design (`Wallpaper.clockDesign`). Resolution order: the user's clock for that wallpaper, then the author's design, then the global clock; the global switch always decides whether a clock shows.
+- **Clocks (0.62, ADR 0010):** one clock design (`LivingSceneSettings.clock`) for every wallpaper, edited in any wallpaper's Effects tab, with colours and gradients, greeting, presets (`ClockPreset`) and a position per display (`clockPlacementByDisplay`). A Scene's author design (`Wallpaper.authorClock`) replaces it unless the Scene is in `ArtistClockStore` (Use My Clock). The global switch always decides whether a clock shows. 0.61 per-wallpaper clocks (`Aether.WallpaperClocks.v1`) are no longer read.
+- **Instant effects (0.62):** `wallpaperDidChange(_:library:displayManager:)` pushes new layers, clock and author design to every display showing that wallpaper, and moves a plain still to the scene renderer when it gains effects. Call it after any change to a wallpaper's effects or clock design.
+- **Quality (0.62):** Maximum by default; `migratedPerformanceMode(stored:defaults:)` moves a saved Balanced to Maximum once.
+
+## 0.63 additions
+
+- `apply(..., byUser:)` / `applySpanned(..., byUser:)` wrap `applyCore` / `applySpannedCore`; a user choice is sent on `userChoices` and removes a mirror for that display. Pass `byUser: true` only for a person's choice, never for retries, playlists or restores.
+- Spanned video: `SpanLayout.videoFrames`, `PlayerDesktopView.spanFrame`, `applySpannedVideo`, `syncSpannedVideos` (all players start at a shared host time). Scenes can't span. A display that pauses and resumes can drift out of step (known limit).
+- Mirrors: `mirrorSources` (`Aether.MirrorSources.v1`), `setMirror`, `mirrorChoices`, `copyToMirrors` at the end of `finishApply`.
+- Intro at login: `introWallpaperID` (`Aether.IntroWallpaper`), `isLoginLaunch(uptime:launchAtLoginEnabled:)`, `playIntroIfNeeded`; the first playlist tick waits for it.
+- Full screen: `SystemStateMonitor.fullScreenScreens` (per screen, refreshed on Space changes) joins covered screens; `PlaybackPolicy` gets `fullScreen: false` so only that display pauses.
+- Quit: `shutDownForQuit()` on `willTerminateNotification`.
+- HDR: `VideoSurfaceView` sets `wantsExtendedDynamicRangeContent` when available.
+- Crop default: `cropPosition ?? saved crop ?? wallpaper.focusPoint ?? .center`.
+
+## 0.63.3 additions
+
+- Masks: `maskTexture` (r8Unorm, 2D array, one slice per active layer), filled by `uploadMasks` when the active layers' masks change; the shader multiplies each layer's strength by `masks.sample(s, puv, layer)` in picture coordinates.
+- Uniforms are built by `sceneUniforms` (indices 0…12; 11 and 12 hold the eight sound bands). `renderOffscreen(into:time:)` draws a frame without a window for `ScenePreviewClip`.
+- Visualiser: shader slot 16, after Vignette (15).
+- Clock: `ClockFace.Lines.event` is drawn under the date when `showsNextEvent` is on and `CalendarLineBus` has an event.

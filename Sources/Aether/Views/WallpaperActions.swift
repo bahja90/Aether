@@ -22,7 +22,7 @@ struct WallpaperDownloadButton: View {
     var body: some View {
         Button {
             if ready, let display = targetDisplay {
-                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop, byUser: true)
             } else if task == nil {
                 task = Task { _ = await library.downloadWallpaper(current); task = nil }
             }
@@ -56,7 +56,7 @@ struct PlaybackSpeedControl: View {
         GroupBox("Playback Speed") {
             VStack(alignment: .leading, spacing: 8) {
                 LabeledContent("Speed", value: String(format: "%.2f×", current.effectivePlaybackRate))
-                Slider(value: Binding(get: { Double(current.effectivePlaybackRate) }, set: {
+                AetherSlider("Playback speed", value: Binding(get: { Double(current.effectivePlaybackRate) }, set: {
                     library.setPlaybackRate(Float($0), for: current)
                     engine.setPlaybackRate(Float($0), for: current.id)
                 }), in: 0.5...2, step: 0.05)
@@ -261,6 +261,7 @@ struct CommunityPrivacyControls: View {
     @ObservedObject private var community = CommunityStore.shared
     var body: some View {
         Toggle("Share usage statistics", isOn: $community.analyticsEnabled)
+            .toggleStyle(AuroraToggleStyle())
             .onChange(of: community.analyticsEnabled) { _, enabled in if enabled { Task { await community.recordActiveDay() } } }
         Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed catalog downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
             .font(.caption).foregroundStyle(.secondary)

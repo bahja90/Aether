@@ -31,6 +31,11 @@ struct WallpaperDetailView: View {
     var body: some View {
         GeometryReader { geometry in
         VStack(spacing: 0) {
+        HStack {
+            Spacer()
+            PanelCloseButton { library.selection = nil }
+        }
+        .padding(.horizontal, 12).padding(.top, 10)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 previewBox(panelHeight: geometry.size.height)
@@ -47,11 +52,9 @@ struct WallpaperDetailView: View {
                         .imageScale(.small)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Picker("Section", selection: $tab) {
-                    ForEach(InspectorTab.allCases) { item in Text(LocalizedStringKey(item.rawValue)).tag(item) }
+                AetherSegmented("Section", selection: $tab, options: InspectorTab.allCases) {
+                    LocalizedStringKey($0.rawValue)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
                 switch tab {
                 case .display: displayTab
                 case .living: livingTab
@@ -121,14 +124,6 @@ struct WallpaperDetailView: View {
             .background(.black)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.12)))
-            .overlay(alignment: .topTrailing) {
-                Button { library.selection = nil } label: { Image(systemName: "xmark") }
-                    .buttonStyle(GlassIconButtonStyle(size: 28))
-                    .environment(\.colorScheme, .dark)
-                    .padding(8)
-                    .help("Close wallpaper details (Esc)")
-                    .accessibilityLabel("Close wallpaper details")
-            }
             .overlay(alignment: .topLeading) {
                 WallpaperDownloadButton(wallpaper: preview, displayID: displayID, scalingMode: scalingMode, crop: crop).padding(8)
             }
@@ -227,10 +222,12 @@ struct WallpaperDetailView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Picker("Scaling", selection: $scalingMode) {
-                ForEach(WallpaperScalingMode.allCases) { mode in Text(mode.rawValue).tag(mode) }
+            LabeledContent("Scaling") {
+                AetherSegmented("Scaling", selection: $scalingMode, options: WallpaperScalingMode.allCases) {
+                    LocalizedStringKey($0.rawValue)
+                }
+                .frame(maxWidth: 160)
             }
-            .pickerStyle(.segmented)
             if scalingMode == .fill { CropControls(position: $crop) }
             if displays.displays.count > 1 {
                 Button { apply(to: displays.displays) } label: {
@@ -240,12 +237,12 @@ struct WallpaperDetailView: View {
                 .keyboardShortcut(.return, modifiers: [.command, .shift])
                 .help("Use this wallpaper on every connected display (⇧⌘↩)")
                 .disabled(!canApply)
-                if current.kind == .staticImage, !current.usesScene {
+                if !current.usesScene {
                     Button { span() } label: {
                         Label("Span Across Displays", systemImage: "rectangle.split.3x1").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .help("Spread one image across all displays, following their arrangement")
+                    .help("Spread one picture or video across all displays, following their arrangement")
                     .disabled(!canApply)
                 }
             }
@@ -261,13 +258,6 @@ struct WallpaperDetailView: View {
                 engine.setLivingScene(settings, library: library, displayManager: displays)
             }
         )
-    }
-
-    /// This wallpaper's own clock (saved per wallpaper), if any.
-    private var ownClock: Binding<ClockSettings>? {
-        guard let saved = engine.wallpaperClock(for: current.id) else { return nil }
-        return Binding(get: { engine.wallpaperClock(for: current.id) ?? saved },
-                       set: { engine.setWallpaperClock($0, for: current.id) })
     }
 
     private var livingTab: some View {
@@ -291,25 +281,34 @@ struct WallpaperDetailView: View {
                 }
                 .toggleStyle(AuroraToggleStyle())
                 Divider()
-            } else if !engine.livingScene.effectsOnVideos {
-                Text("The cursor trail, light and clock are turned off for videos in Settings → Effects.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
             Text("These apply to every wallpaper").font(.caption).foregroundStyle(.secondary)
-            Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
+            if current.kind == .animated {
+                Toggle(isOn: living(\.effectsOnVideos)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Show on video wallpapers")
+                        Text("The trail, light and clock over videos").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
                 .toggleStyle(AuroraToggleStyle())
-            if engine.livingScene.trailEnabled {
-                Picker("Trail colours", selection: living(\.trailStyle)) {
-                    ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
+            }
+            Group {
+                Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
+                    .toggleStyle(AuroraToggleStyle())
+                if engine.livingScene.trailEnabled {
+                    Picker("Trail colours", selection: living(\.trailStyle)) {
+                        ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
+                    }
+                }
+                Toggle(isOn: living(\.pointerLight)) { Text("Light that follows the pointer") }
+                    .toggleStyle(AuroraToggleStyle())
+                Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
+                    .toggleStyle(AuroraToggleStyle())
+                if engine.livingScene.clock.isEnabled {
+                    clockSection
                 }
             }
-            Toggle(isOn: living(\.pointerLight)) { Text("Light that follows the pointer") }
-                .toggleStyle(AuroraToggleStyle())
-            Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
-                .toggleStyle(AuroraToggleStyle())
-            if engine.livingScene.clock.isEnabled {
-                clockSection
-            }
+            .disabled(current.kind == .animated && !engine.livingScene.effectsOnVideos)
             if current.playableURL != nil {
                 Divider()
                 SceneLayerEditor(wallpaper: current)
@@ -317,47 +316,55 @@ struct WallpaperDetailView: View {
         }
     }
 
+    /// One clock for every wallpaper. A Scene can bring its artist's design, which you can swap for yours.
     @ViewBuilder private var clockSection: some View {
-        Toggle(isOn: Binding(
-            get: { ownClock != nil },
-            set: { on in
-                if on {
-                    var start = current.authorClock ?? engine.livingScene.clock
-                    start.isEnabled = true
-                    engine.setWallpaperClock(start, for: current.id)
-                } else {
-                    engine.setWallpaperClock(nil, for: current.id)
-                }
+        if current.authorClock != nil && engine.usesArtistClock(for: current.id) {
+            HStack {
+                Label("Showing the artist’s clock design", systemImage: "paintbrush.pointed")
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Use My Clock") { engine.setUsesArtistClock(false, for: current.id) }
+                    .controlSize(.small)
             }
-        )) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Its own clock")
-                Text("A clock look just for this wallpaper").font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .toggleStyle(AuroraToggleStyle())
-        if let ownClock {
-            ClockPresetMenu(clock: ownClock).fixedSize()
-            Toggle("Show the clock on this wallpaper", isOn: ownClock.isEnabled)
-            if ownClock.wrappedValue.isEnabled {
-                ClockDesignControls(clock: ownClock, showsBehindSubject: current.kind == .staticImage)
-            }
-        } else if current.authorClock != nil {
-            Label("Uses the artist’s clock design", systemImage: "paintbrush.pointed")
-                .font(.caption).foregroundStyle(.secondary)
         } else {
             HStack {
-                Text("Uses your clock from Settings → Effects").font(.caption).foregroundStyle(.secondary)
+                Text("The same clock on every wallpaper").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 ClockPresetMenu(clock: living(\.clock)).fixedSize()
             }
+            ClockDesignControls(clock: living(\.clock), showsBehindSubject: current.kind == .staticImage)
+            if displays.displays.count > 1 {
+                ForEach(displays.displays) { display in
+                    Picker(String(localized: "Position on \(display.name)"), selection: placementBinding(for: display.id)) {
+                        Text("Same as above").tag(Optional<ClockPlacement>.none)
+                        ForEach(ClockPlacement.allCases) { place in
+                            Text(LocalizedStringKey(place.rawValue)).tag(Optional(place))
+                        }
+                    }
+                }
+            }
+            if current.authorClock != nil {
+                Button("Use the Artist’s Clock Again") { engine.setUsesArtistClock(true, for: current.id) }
+                    .controlSize(.small)
+            }
         }
+    }
+
+    private func placementBinding(for displayID: String) -> Binding<ClockPlacement?> {
+        Binding(
+            get: { engine.livingScene.clockPlacementByDisplay[displayID] },
+            set: { value in
+                var settings = engine.livingScene
+                settings.clockPlacementByDisplay[displayID] = value
+                engine.setLivingScene(settings, library: library, displayManager: displays)
+            }
+        )
     }
 
     private var infoTab: some View {
         VStack(alignment: .leading, spacing: 12) {
             if current.remoteAsset != nil {
-                LabeledContent("Author") {
+                LabeledContent("Artist") {
                     HStack(spacing: 8) {
                         Button {
                             library.navigationRequest = .author(current.displayAuthor)
@@ -372,7 +379,7 @@ struct WallpaperDetailView: View {
                     }
                 }
             } else {
-                LabeledContent("Author", value: current.displayAuthor)
+                LabeledContent("Artist", value: current.displayAuthor)
             }
             WallpaperCommunityControls(wallpaper: current, includesRating: false)
             if current.canEditMetadata {
@@ -428,14 +435,14 @@ struct WallpaperDetailView: View {
         ReviewPrompt.noteApply()
         if current.playableURL != nil {
             for display in targets {
-                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop, byUser: true)
             }
         } else {
             let item = current
             downloadTask = Task {
                 if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
                     for display in targets {
-                        engine.apply(downloaded, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+                        engine.apply(downloaded, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop, byUser: true)
                     }
                 }
                 downloadTask = nil
@@ -461,12 +468,12 @@ struct WallpaperDetailView: View {
     /// Downloads first if needed, then spreads the image across the display arrangement.
     private func span() {
         if current.playableURL != nil {
-            engine.applySpanned(current, displayManager: displays)
+            engine.applySpanned(current, displayManager: displays, byUser: true)
         } else {
             let item = current
             downloadTask = Task {
                 if let downloaded = await library.downloadWallpaper(item), !Task.isCancelled {
-                    engine.applySpanned(downloaded, displayManager: displays)
+                    engine.applySpanned(downloaded, displayManager: displays, byUser: true)
                 }
                 downloadTask = nil
             }
@@ -475,9 +482,9 @@ struct WallpaperDetailView: View {
 
     private func loadDisplayCrop() {
         guard let assignment = engine.assignments[displayID], assignment.wallpaperID == current.id else {
-            crop = .center; scalingMode = .fill; return
+            crop = current.focusPoint ?? .center; scalingMode = .fill; return
         }
-        crop = assignment.cropPosition ?? .center
+        crop = assignment.cropPosition ?? current.focusPoint ?? .center
         scalingMode = assignment.scalingMode
     }
 }

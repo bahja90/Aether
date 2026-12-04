@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The clock's look: style, colour, position, size, lines and greeting. Shared by Settings, a
@@ -6,6 +7,7 @@ struct ClockDesignControls: View {
     @Binding var clock: ClockSettings
     var showsPlacement = true
     var showsBehindSubject = true
+    @ObservedObject private var calendarLine = NextEventProvider.shared
 
     var body: some View {
         Picker("Style", selection: $clock.style) {
@@ -27,7 +29,7 @@ struct ClockDesignControls: View {
             }
         }
         LabeledContent("Size") {
-            Slider(value: $clock.size, in: 0.5...2)
+            AetherSlider("Clock size", value: $clock.size, in: 0.5...2)
                 .frame(maxWidth: 240)
                 .accessibilityLabel("Clock size")
         }
@@ -38,6 +40,27 @@ struct ClockDesignControls: View {
             TextField("Your name (optional)", text: $clock.greetingName)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 240)
+        }
+        Toggle("Show my next calendar event", isOn: Binding(
+            get: { clock.showsNextEvent },
+            set: { on in
+                clock.showsNextEvent = on
+                if on { Task { await NextEventProvider.shared.start() } }
+            }))
+        if clock.showsNextEvent {
+            if calendarLine.access == .denied {
+                Text("Aether can't read your calendar. Allow it in System Settings → Privacy & Security → Calendars.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("Open Privacy Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                .buttonStyle(SoftButtonStyle())
+            } else {
+                Text("Only the next event's time and title are read, on this Mac. Nothing is sent anywhere.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
         if showsBehindSubject {
             Toggle("Place the clock behind the main subject", isOn: $clock.behindSubject)

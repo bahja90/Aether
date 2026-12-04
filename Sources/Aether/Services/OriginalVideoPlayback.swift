@@ -116,6 +116,10 @@ final class VideoSurfaceView: NSView {
         wantsLayer = true
         videoLayer.player = player
         videoLayer.videoGravity = .resize
+        // HDR videos keep their brighter highlights on displays that support it (Apple XDR and
+        // other EDR displays). Set through the selector so older systems simply skip it.
+        let edr = NSSelectorFromString("setWantsExtendedDynamicRangeContent:")
+        if videoLayer.responds(to: edr) { videoLayer.setValue(true, forKey: "wantsExtendedDynamicRangeContent") }
         videoLayer.backgroundColor = NSColor.clear.cgColor
         videoLayer.isOpaque = false
         readyObservation = videoLayer.observe(\.isReadyForDisplay, options: [.new]) { [weak self] _, _ in

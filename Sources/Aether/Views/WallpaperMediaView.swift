@@ -12,6 +12,9 @@ struct WallpaperMediaView: View {
     var depthAllowed = true
     /// Draw the clock inside the preview (Studio's clock designer).
     var showsClock = false
+    /// Always a plain still or video poster, never the Metal effects preview: for small
+    /// thumbnails in grids and lists, where many Metal views would cost memory.
+    var stillThumbnail = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -35,7 +38,7 @@ struct WallpaperMediaView: View {
     private var media: some View {
         Group {
             if let url = mediaURL {
-                if wallpaper.usesScene || livingDepth || (showsClock && wallpaper.kind == .staticImage) {
+                if !stillThumbnail && (wallpaper.usesScene || livingDepth || (showsClock && wallpaper.kind == .staticImage)) {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
                                  mode: scalingMode, speed: 1,
                                  playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,
@@ -56,16 +59,9 @@ struct WallpaperMediaView: View {
                         sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
                     )
                     }
-                } else if let image = PreviewImageCache.image(at: url) {
-                    GeometryReader { geometry in
-                        let rect = CropLayout.frame(source: image.size, container: geometry.size,
-                            mode: scalingMode, position: wallpaper.cropPosition ?? .center)
-                        Image(nsImage: image).resizable()
-                            .frame(width: rect.width, height: rect.height)
-                            .position(x: rect.midX, y: rect.midY)
-                    }
                 } else {
-                    placeholder
+                    StillPreviewView(url: url, mode: scalingMode, crop: wallpaper.cropPosition ?? .center,
+                                     colors: wallpaper.colors)
                 }
             } else if let asset = wallpaper.remoteAsset {
                 RemoteWallpaperThumbnail(url: asset.thumbnailURL, mode: scalingMode, colors: wallpaper.colors)
@@ -82,6 +78,39 @@ struct WallpaperMediaView: View {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
+    }
+}
+
+/// A still picture decoded off the main thread at the size it is shown, so scrolling a
+/// gallery of 5K wallpapers never waits for a full-size decode.
+private struct StillPreviewView: View {
+    let url: URL
+    let mode: WallpaperScalingMode
+    let crop: CropPosition
+    let colors: [Color]
+    @Environment(\.displayScale) private var displayScale
+    @State private var image: NSImage?
+
+    var body: some View {
+        GeometryReader { geometry in
+            let pixels = max(geometry.size.width, geometry.size.height) * max(displayScale, 1)
+            ZStack {
+                if let image {
+                    let rect = CropLayout.frame(source: image.size, container: geometry.size, mode: mode, position: crop)
+                    Image(nsImage: image).resizable().interpolation(.high)
+                        .frame(width: rect.width, height: rect.height)
+                        .position(x: rect.midX, y: rect.midY)
+                } else {
+                    LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                }
+            }
+            .task(id: "\(url.path)#\(PreviewImageCache.tier(forPixels: pixels))") {
+                let wanted = PreviewImageCache.tier(forPixels: pixels)
+                if let cached = PreviewImageCache.cachedImage(at: url, maxPixel: wanted) { image = cached; return }
+                image = await PreviewImageCache.image(at: url, maxPixel: wanted)
+            }
+        }
+        .clipped()
     }
 }
 
@@ -122,9 +151,10 @@ private struct ScenePreview: NSViewRepresentable {
     var showsClock = false
 
     func makeNSView(context: Context) -> NSView {
-        if let view = try? MetalSceneView(url: url, effect: effect, mode: mode) { return view }
+        // Previews never need more than 2400 px; the desktop keeps full resolution.
+        if let view = try? MetalSceneView(url: url, effect: effect, mode: mode, previewMaxPixel: 2400) { return view }
         let image = NSImageView()
-        image.image = NSImage(contentsOf: url)
+        image.image = PreviewImageCache.image(at: url)
         image.imageScaling = .scaleProportionallyUpOrDown
         return image
     }
@@ -242,6 +272,7 @@ private struct RemoteWallpaperThumbnail: View {
     let url: URL
     let mode: WallpaperScalingMode
     let colors: [Color]
+    @Environment(\.displayScale) private var displayScale
     @State private var image: NSImage?
     var body: some View {
         GeometryReader { geometry in
@@ -257,7 +288,8 @@ private struct RemoteWallpaperThumbnail: View {
         .task(id: url) {
             if let cached = PreviewImageCache.remoteThumbnail(for: url) { image = cached; return }
             guard let data = try? await RemoteWallpaperCatalog.thumbnail(url), !Task.isCancelled,
-                  let decoded = NSImage(data: data) else { return }
+                  let decoded = await PreviewImageCache.decodeThumbnail(data, maxPixel: 960),
+                  !Task.isCancelled else { return }
             PreviewImageCache.storeRemoteThumbnail(decoded, for: url)
             image = decoded
         }

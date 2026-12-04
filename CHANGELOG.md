@@ -1,3 +1,158 @@
+# 0.63.6 (63) — Compiles in time on slower Macs
+
+The owner asked to push 0.63.5 (62) on 4 December 2026. Its paid macOS check (CI run 47428004174) stopped at `swift test`: the compiler could not type-check two expressions in time on GitHub's Mac. 0.63.4 (61) had compiled on the owner's faster Mac. Not compiled on macOS yet (UNVERIFIED).
+
+- The microphone callback for the sound visualiser is now two small helper functions with plain types (`AudioBands.listen` and `AudioBands.smoothed`).
+- The main window's long chain of modifiers is split into four smaller pieces, in the same order as before.
+- No change in what the app does.
+
+# 0.63.5 (62) — Painting an effect's area, made clear
+
+From the owner's testing of 0.63.4 (61) on 4 December 2026: the painter started with the effect everywhere, so painting changed nothing visible, and there was no brush outline. Not compiled on macOS yet (UNVERIFIED).
+
+- A new painted area starts empty: the picture is dimmed and says "Paint here". Where you paint, it brightens and the effect itself appears live (for pictures), exactly where it will show on the desktop.
+- Three numbered steps at the top: paint where the effect should show, switch to Erase to take parts away, save.
+- A brush outline follows the pointer at its real size: solid for Paint, dashed for Erase.
+- Undo (⌘Z), Fill All and Clear All. Save waits until something is painted.
+- On the effect's card: "Shows on the whole picture" or "Shows only in a painted area", with "Paint an Area…" or "Edit Painted Area…" and "Show Everywhere".
+- 0.63.4 (61) compiled on the owner's Mac with all 198 tests passing.
+
+# 0.63.4 (61) — Closing the window no longer stops Aether
+
+From the owner's testing of 0.63.3 (60) on 4 December 2026. Not compiled on macOS yet (UNVERIFIED).
+
+- Closing the main window stopped the app ("Cannot form weak reference" in `MainWindowCoordinator.register`): while the window was being freed, it was registered again as the main window. The window is now registered one turn of the main loop later, never during a view update, and a window that has started closing is never taken back. Aether keeps running in the menu bar after the window closes, as intended.
+- Fixed the "Publishing changes from within view updates" warning from the calendar line's settings object, which set its permission state while a view was creating it.
+- 0.63.3 (60) compiled on the owner's Mac; 196 of 197 tests passed. The failing test still expected 14 effects; it now expects 15.
+- New test: a closed window is not registered again, and showing the window afterwards builds a new one.
+
+# 0.63.3 (60) — Stage 2: Studio for artists, sound visualiser and calendar line
+
+Stage 2 of 0.63, on top of 0.63.2 (59). Not compiled on macOS yet (UNVERIFIED).
+
+Studio for artists
+- **Paint where an effect shows:** every effect has "Paint Where It Shows…" (in Studio and in a wallpaper's Effects tab). Drag over the picture with a soft brush to show or hide the effect; "Show Everywhere" goes back to the whole picture. The painted area is a 32 × 18 grid that travels with the wallpaper and inside Scenes.
+- **Artist sliders:** in Studio, an artist can offer an effect's strength or speed as a slider with their own name ("Snowfall"). People who use the Scene see these under "From the artist" in the Effects tab. Names are one line, at most 32 characters.
+- **Preview clips:** "Export Scene…" records a 6-second preview clip by default (the picture with its effects, or the start of the video, up to 1280 pixels, H.264) and stores it in the `.aetherscene` file. If recording fails, the Scene exports without it and says so.
+
+Effects and the clock
+- **Sound visualiser:** a new effect with bars along the bottom in Aether's violet-to-ember colours, moving with eight sound bands from the microphone. It works over videos too. Only eight numbers are worked out from the sound; nothing is recorded or sent.
+- **Calendar line:** the clock can show the next calendar event ("14:00 · Team meeting", "Tomorrow 09:30 · Dentist", "All day · Holiday"). Off by default; turning it on asks for calendar access once. Only the event's time and title are read, on this Mac. If access is refused, the clock settings say where to allow it.
+
+Under the hood
+- New entitlement `com.apple.security.personal-information.calendars` and calendar usage text (App Store and direct-download builds).
+- Scene files may hold one optional preview clip (role "clip", MP4/MOV/M4V, at most 40 MB). Versions before 0.63.3 can't open Scenes that contain a clip or the visualiser.
+- 2 GB resumable downloads were already in the app since 0.56; publishing files above 512 MB remains a catalog decision for the owner.
+- Website (draft PR #15, not deployed): accepts and checks preview clips, painted areas, artist sliders and the visualiser in Scene uploads, and plays the clip on the admin review card.
+
+Tests
+- New Release0633Tests: sound bands, the visualiser's place, mask painting and decoding, artist slider labels, Scene clip rules, clip sizes, recording a real preview clip, the next event and the calendar line on the clock.
+
+# 0.63.2 (59) — Edit playlists that follow your favourites
+
+From the owner's testing of 0.63.1 (58) on 4 December 2026: clicking Edit on a playlist that follows favourites only showed its pictures, with no way to add or remove one. Not compiled on macOS yet (UNVERIFIED). Stage 2 of 0.63 follows as 0.63.3 (60).
+
+- The playlist editor has the same "Choose wallpapers / Follow my favourites" switch as New Playlist. Switching to "Choose wallpapers" keeps the wallpapers the playlist shows now, in the same order, and then lets you reorder them; switching back follows favourites again (the hand-picked list is kept, not deleted).
+- In a playlist that follows favourites, "Add Wallpapers…" and the Add tile let you pick wallpapers that get a heart, and the × on a picture takes its heart away ("Take the heart away"). A line above the pictures explains this.
+- 0.63.1 (58) built in Xcode on the owner's Mac and all 187 tests passed; the details panel now shows wallpapers in their real colours.
+
+# 0.63.1 (58) — Playlists redesign and fixes from testing 0.63
+
+From the owner's testing of 0.63 (57) on 4 December 2026. Not compiled on macOS yet (UNVERIFIED). Stage 2 of 0.63 (Studio 2, live elements, 2 GB downloads) follows as 0.63.2 (59).
+
+Playlists
+- New Playlist and Add Wallpapers show wallpapers as small pictures in a grid, each with a check circle, instead of a list of names with a blue selection. A filter (All, Pictures, Videos), a name search and Select All / Clear Selection sit above the grid; the footer shows how many are selected.
+- New Playlist: "Choose wallpapers" or "Follow my favourites" is one switch at the top; Shuffle is an Aurora switch. The chosen wallpapers keep the order they are shown in.
+- Open a playlist (Edit) to see its wallpapers as pictures, numbered when it plays in order. Drag a picture to move it, remove it with the × in its corner, or click the "Add Wallpapers" tile at the end to add more at any time. Wallpapers that aren't downloaded say so on the picture.
+- Each playlist card shows Start (or Stop / Resume), Edit and a Delete button instead of a "…" menu that was easy to miss.
+- Playlist pictures are plain stills or video posters, not live effect previews, so the page stays light.
+
+Fixes
+- Previews with effects or depth (the details panel and some cards) showed orange and red wallpapers blue: the smaller preview picture reached Metal with red and blue swapped. Pictures are now converted to RGBA before upload.
+- Previews reported twice their pixel size on Retina screens; they now report their real size (the one failing test in 0.63 (57)).
+- Two scroll-wheel handlers no longer pass NSEvent out of the main actor (Swift 6 warnings in Xcode).
+
+Tests
+- New: a red preview picture stays red after upload to Metal.
+
+# 0.63 (57) — Your choice wins, Playlists and smoother browsing (stage 1)
+
+From the owner's testing of 0.62 (4 December 2026). Stage 2 (Studio masks, artist sliders, preview clips, the calendar line on the clock, the music visualiser and 2 GB downloads) follows as 0.63.1 (58). Not compiled on macOS yet (UNVERIFIED).
+
+Playlists and your choice
+- The Automation page is now called Playlists, with a new icon and the subtitle "Let your wallpapers change on their own: in playlists, by time of day or on a schedule."
+- When you choose a wallpaper yourself (details panel, Quick Look, a dragged card, menu-bar favourites, Shortcuts, Studio, keeping a 15-second trial), a running playlist or Time of Day pauses on that display only. A note at the bottom of the window says so with Resume and Dismiss; the playlist card shows "Paused because you chose a wallpaper" with Resume; the menu bar has Resume Playlist. Playlists changing wallpapers on their own, retries and restored assignments do not pause anything.
+- The pause is saved, so it survives quitting; starting or stopping a playlist clears it.
+
+Details panel and controls
+- The close button sits at the top of the panel as a solid dark circle with a white outline, no longer hidden over the preview. Clicking empty space in the gallery closes the panel.
+- New violet segmented controls and sliders replace the blue system ones in the details panel, Discover, Studio, cropping, Scene layers, clock design and wallpaper actions.
+- Span Across Displays shows for pictures and videos, with the help text "Spread one picture or video across all displays, following their arrangement".
+
+Speed and memory
+- Gallery cards, previews and Scene previews decode pictures at the size they are shown (480, 960, 1600 or 2400 pixels) instead of full size; caches have size and count limits and are cleared when the main window closes.
+- Hover effects wait while you scroll; card shadows appear only on hover; badges use solid fills instead of blur.
+
+Displays
+- Span Across Displays works for videos: each display shows its part, and all start together.
+- A display can be a copy of another (Settings → Displays → Copy of) and follows its changes.
+- Intro at login (Settings → General → Startup): a video plays once on every display when Aether starts at login, then your wallpapers return. Needs Launch at login.
+- HDR videos play with their full brightness range on displays that support it; Settings → Displays says whether this Mac can.
+- Catalog wallpapers can carry a focus point (`focusPoint`), used as the starting crop on screens with a different shape.
+
+Fixes
+- A full-screen app pauses only the display it is on, detected per screen, including after switching Spaces.
+- Quitting Aether stops playback and audio, closes desktop windows and restores the desktop if the intro was still playing.
+- Time of Day status says "Day wallpaper · local time" instead of "Day profile".
+
+Import from Wallpaper Engine
+- File → Import from Wallpaper Engine… reads a Wallpaper Engine item folder or a Workshop folder (two levels), imports video items (MP4, M4V, MOV) with their titles, and skips scene, web and app items because they contain code. File paths that leave the item folder are refused.
+
+Not built in this stage
+- Popular ranked by how many people keep a wallpaper: a storage plan is written in Docs/plans/popular-by-keeps.md and waits for the owner's approval. Popular still means most ratings.
+
+Tests
+- New Release063Tests: pause and resume, saved pause, older automation files, preview sizes, slider snapping, span frames, full-screen detection, login launch, Wallpaper Engine parsing and scanning, focus point encoding.
+
+# 0.62.1 (56) — Artist, not Author
+
+- Every place in the app that credited a wallpaper's maker now says Artist instead of Author: the Artist row in a wallpaper's details, the search hint (titles, tags, artists, colours, collections and categories) and the wallpaper-pack import note. Translated into all seven languages.
+- Removed two unused translations that still said "author".
+- Internal names (`author`, `authorURL`, `SidebarSection.author`) and the catalog format are unchanged, so existing libraries, catalogs and Scenes keep working.
+
+# 0.62 (55) — Clean-up and redesign
+
+From the owner's testing of 0.61 (3 December 2026).
+
+Effects and the clock
+- Adding, changing, reordering or removing an effect updates the desktop straight away; no need to apply the wallpaper again. The same goes for the clock, depth and a Studio clock design.
+- One clock for every wallpaper, set up in any wallpaper's Effects tab (preset, style, colour, greeting, size and a position for each display). "Its own clock" and the clock in Settings are gone. A Scene shows its artist's clock design until you choose Use My Clock.
+- The cursor trail, trail colours and the light that follows the pointer are only in the Effects tab. For a video wallpaper, the same tab has "Show on video wallpapers".
+
+Settings
+- Redesigned to match the app: a sidebar (General, Playback, Displays, Shortcuts, Backup & Sync, Storage, About), glass cards and Aurora switches, no blue accents or focus rings.
+- The Settings → Effects tab is gone. Transitions, saving energy, screen saver mode, the battery frame rate and the microphone are in Playback; depth and preview caches are in Storage.
+- "Animate wallpaper changes" and the transition style are one choice: None, Fade, Slow Dissolve or Slide.
+- Playback quality starts at Maximum. A saved Balanced (the old default) moves to Maximum once; Efficient and Maximum stay as chosen.
+- Removed duplicates: Stop All Wallpapers (in the menu bar and the Wallpaper menu), Try It Now for screen saver mode (Wallpaper → Show Wallpaper Over Everything), the status and display count rows, and an unused copy of the menu-bar menu in the code.
+
+Browsing
+- The category chips show soft fades and arrow buttons when more are hidden, scroll with a mouse wheel, and have an All Categories button.
+- Sorting moved from the toolbar into the chip row and shows the current order ("Sort: Newest"). New Popular order (most ratings first); Rating is now called Top Rated.
+- Selecting several: the circle on a card works, it no longer covers the Static/Animated badge, Shift-click selects a range and ⌘A selects every wallpaper shown.
+- The Scenes collection shows only artists' Scenes, imported .aetherscene files and your own Studio work, not catalog wallpapers you added effects to.
+- Page titles appear once, in the page, not again in the title bar.
+
+Automation
+- Redesigned: a 24-hour timeline of your day (dawn, day, dusk and night with their wallpapers, schedules and the current time), playlist cards with a strip of their wallpapers and the next change, and the same look as the rest of the app.
+- Open a playlist to see every wallpaper, drag to reorder, remove, add more, rename, or change its interval and shuffle. Drag a wallpaper card from Discover or Library onto a playlist to add it.
+- Time of Day editor: drag the dots on the timeline to change when each part of the day starts.
+
+Under the hood
+- The project file now names the owner's team for the app and the widget, so both are signed the same way.
+- The version check also fails when README.md or CHANGELOG.md does not match the version, and runs on every push.
+- Per-wallpaper clocks from 0.61 (`Aether.WallpaperClocks.v1`) are no longer read; Scenes whose artist clock you replaced are stored in `Aether.ArtistClockOff.v1`.
+
 # 0.61 (54) — The whole roadmap in one update
 
 Effects and scenes

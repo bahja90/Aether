@@ -252,7 +252,10 @@ struct AetherBadge: View {
         }
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 9).padding(.vertical, 5)
-        .background(.ultraThinMaterial, in: Capsule())
+        // A solid tint instead of a live blur: dozens of badges blurring during a scroll is
+        // one of the costliest things a gallery can draw.
+        .background(AetherTheme.night.opacity(0.62), in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.14)))
         .environment(\.colorScheme, .dark)
         .foregroundStyle(.white)
     }

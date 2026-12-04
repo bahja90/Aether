@@ -122,6 +122,8 @@ private struct WallpaperStudioEditor: View {
     @State private var authorName = ""
     @State private var sceneMessage: String?
     @State private var isExportingScene = false
+    @State private var includesClip = true
+    @State private var exportStep: LocalizedStringKey?
     private var preview: Wallpaper {
         var item = current
         item.cropPosition = crop
@@ -167,7 +169,7 @@ private struct WallpaperStudioEditor: View {
 
                 inspectionPanel
 
-                SceneLayerEditor(wallpaper: current)
+                SceneLayerEditor(wallpaper: current, authoring: true)
                 clockDesigner
                 scenePanel
 
@@ -241,7 +243,7 @@ private struct WallpaperStudioEditor: View {
     private var applyButton: some View {
         Button {
             guard let display = selectedDisplay else { return }
-            engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop)
+            engine.apply(current, to: display, scalingMode: scalingMode, displayManager: displays, cropPosition: crop, byUser: true)
         } label: {
             Text("Apply Wallpaper").lineLimit(1)
         }
@@ -265,7 +267,13 @@ private struct WallpaperStudioEditor: View {
 
     private var clockDesign: Binding<ClockSettings> {
         Binding(get: { current.clockDesign ?? ClockSettings() },
-                set: { library.setClockDesign($0, for: current) })
+                set: { saveClockDesign($0) })
+    }
+
+    /// Saves the artist's clock design and shows it on the desktop at once if this wallpaper is there.
+    private func saveClockDesign(_ design: ClockSettings?) {
+        library.setClockDesign(design, for: current)
+        engine.wallpaperDidChange(current, library: library, displayManager: displays)
     }
 
     private var clockDesigner: some View {
@@ -276,7 +284,7 @@ private struct WallpaperStudioEditor: View {
                     set: { on in
                         var design = engine.livingScene.clock
                         design.isEnabled = true
-                        library.setClockDesign(on ? design : nil, for: current)
+                        saveClockDesign(on ? design : nil)
                     }
                 ))
                 if current.clockDesign != nil {
@@ -303,9 +311,16 @@ private struct WallpaperStudioEditor: View {
                     .frame(maxWidth: 300)
                     .onSubmit { library.setAuthor(authorName, for: current) }
                 submissionChecks
+                Toggle("Include a 6-second preview clip", isOn: $includesClip)
+                    .toggleStyle(AuroraToggleStyle())
+                    .help("Records the picture with its effects (or the start of the video) so people can see the Scene move before they open it")
                 HStack {
                     Button(isExportingScene ? "Exporting…" : "Export Scene…") { Task { await exportScene() } }
                         .disabled(isExportingScene || isInspecting || inspectionError != nil)
+                    if let exportStep {
+                        ProgressView().controlSize(.small)
+                        Text(exportStep).font(.caption).foregroundStyle(.secondary)
+                    }
                     Link(destination: AetherLinks.submitArt) { Label("Submit to the Community", systemImage: "arrow.up.right") }
                 }
             }
@@ -356,11 +371,39 @@ private struct WallpaperStudioEditor: View {
             authorURL: nil, kind: item.kind, layers: item.effectiveSceneLayers, clock: item.clockDesign,
             depth: item.kind == .staticImage && engine.isDepthEnabled(for: item.id),
             files: [], createdWith: "Aether \(ProblemReporter.appVersion())")
+        var clip: URL?
+        var clipFailed = false
+        if includesClip {
+            exportStep = "Recording the preview clip…"
+            let clipURL = FileManager.default.temporaryDirectory.appendingPathComponent("aether-clip-\(UUID().uuidString).mp4")
+            do {
+                if isVideo {
+                    try await ScenePreviewClip.recordVideo(from: media, to: clipURL)
+                } else {
+                    let layers = item.effectiveSceneLayers, effect = item.sceneEffect ?? .fog
+                    try await Task.detached(priority: .userInitiated) {
+                        try ScenePreviewClip.recordStill(picture: media, layers: layers, effect: effect, to: clipURL)
+                    }.value
+                }
+                if (try? SceneArchive.size(of: clipURL)) ?? 0 <= ScenePreviewClip.maximumBytes { clip = clipURL }
+            } catch {
+                // The Scene still exports; only the clip is left out.
+                clipFailed = true
+            }
+        }
+        defer {
+            exportStep = nil
+            if let clip { try? FileManager.default.removeItem(at: clip) }
+        }
+        exportStep = "Writing the Scene…"
+        let clipToWrite = clip
         do {
             try await Task.detached(priority: .userInitiated) {
-                try SceneArchive.write(manifest: manifest, media: media, preview: previewData, to: destination)
+                try SceneArchive.write(manifest: manifest, media: media, preview: previewData, clip: clipToWrite, to: destination)
             }.value
-            sceneMessage = String(localized: "Scene exported. Anyone with Aether can open it with Import Wallpaper.")
+            sceneMessage = clipFailed
+                ? String(localized: "Scene exported without a preview clip: the clip could not be recorded. Anyone with Aether can open the Scene with Import Wallpaper.")
+                : String(localized: "Scene exported. Anyone with Aether can open it with Import Wallpaper.")
         } catch {
             sceneMessage = error.localizedDescription
         }
@@ -427,9 +470,9 @@ private struct WallpaperStudioEditor: View {
             VStack(alignment: .leading, spacing: 14) {
                 if let duration = report?.duration, duration >= 0.5 {
                     LabeledContent("Loop start", value: timeLabel(loopStart))
-                    Slider(value: $loopStart, in: 0...max(0, min(loopEnd - 0.25, duration - 0.25)), step: 0.05)
+                    AetherSlider("Loop start", value: $loopStart, in: 0...max(0, min(loopEnd - 0.25, duration - 0.25)), step: 0.05)
                     LabeledContent("Loop end", value: timeLabel(loopEnd))
-                    Slider(value: $loopEnd, in: min(max(loopStart + 0.25, 0.25), duration)...duration, step: 0.05)
+                    AetherSlider("Loop end", value: $loopEnd, in: min(max(loopStart + 0.25, 0.25), duration)...duration, step: 0.05)
                     HStack {
                         Button("Use Full Video") {
                             loopStart = 0
@@ -468,12 +511,12 @@ private struct WallpaperStudioEditor: View {
                         Text("\(display.name) · \(display.resolutionLabel)").tag(display.id)
                     }
                 }
-                Picker("Presentation", selection: $scalingMode) {
-                    ForEach(WallpaperScalingMode.allCases) { mode in
-                        Text(mode.rawValue).tag(mode)
+                LabeledContent("Presentation") {
+                    AetherSegmented("Presentation", selection: $scalingMode, options: WallpaperScalingMode.allCases) {
+                        LocalizedStringKey($0.rawValue)
                     }
+                    .frame(maxWidth: 160)
                 }
-                .pickerStyle(.segmented)
             }
             .padding(.top, 5)
         }

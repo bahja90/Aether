@@ -25,13 +25,13 @@ struct LivingSceneSettings: Codable, Equatable, Sendable {
 
     /// The settings one desktop window uses: the wallpaper's own clock (a saved per-wallpaper clock,
     /// else the author's design) and the clock position chosen for that display.
+    /// The clock for one display. There is one clock design (0.62); a Scene from an artist shows the
+    /// artist's design unless the user chose "Use My Clock" for it. The global switch decides whether
+    /// any clock shows, and each display can have its own position.
     func resolved(for wallpaperID: UUID?, displayID: String?, authorClock: ClockSettings? = nil,
-                  wallpaperClocks: [UUID: ClockSettings] = WallpaperClockStore.load()) -> LivingSceneSettings {
+                  artistClockOff: Set<UUID> = ArtistClockStore.load()) -> LivingSceneSettings {
         var copy = self
-        if let wallpaperID, let custom = wallpaperClocks[wallpaperID] {
-            copy.clock = custom
-            copy.clock.isEnabled = clock.isEnabled && custom.isEnabled
-        } else if let authorClock {
+        if let authorClock, !(wallpaperID.map { artistClockOff.contains($0) } ?? false) {
             copy.clock = authorClock
             copy.clock.isEnabled = clock.isEnabled
             copy.clock.showsSeconds = clock.showsSeconds
@@ -159,6 +159,8 @@ struct ClockSettings: Codable, Hashable, Sendable {
     var showsGreeting = false
     /// Optional name after the greeting ("Good evening, Sam"). Never read from the system.
     var greetingName = ""
+    /// The next calendar event under the clock ("14:00 · Team meeting"). Needs calendar access.
+    var showsNextEvent = false
 
     var safeSize: Float { size.isFinite ? min(max(size, 0.5), 2) : 1 }
     var resolvedColor: ClockColor { color ?? (style == .bold ? .aurora : .white) }
@@ -180,6 +182,7 @@ struct ClockSettings: Codable, Hashable, Sendable {
         color = try? c.decode(ClockColor.self, forKey: .color)
         showsGreeting = (try? c.decode(Bool.self, forKey: .showsGreeting)) ?? f.showsGreeting
         greetingName = (try? c.decode(String.self, forKey: .greetingName)) ?? f.greetingName
+        showsNextEvent = (try? c.decode(Bool.self, forKey: .showsNextEvent)) ?? f.showsNextEvent
     }
 }
 
@@ -220,23 +223,19 @@ struct ClockPreset: Codable, Hashable, Identifiable, Sendable {
 }
 
 /// Clocks the user saved for individual wallpapers (wallpaper ID → clock).
-enum WallpaperClockStore {
-    static let storageKey = "Aether.WallpaperClocks.v1"
+/// Scenes whose artist's clock the user replaced with their own (0.62). Per-wallpaper clock designs
+/// from 0.61 (`Aether.WallpaperClocks.v1`) are no longer read: there is one clock design.
+enum ArtistClockStore {
+    static let storageKey = "Aether.ArtistClockOff.v1"
 
-    static func load(from defaults: UserDefaults = .standard) -> [UUID: ClockSettings] {
-        guard let data = defaults.data(forKey: storageKey),
-              let raw = try? JSONDecoder().decode([String: ClockSettings].self, from: data) else { return [:] }
-        var result: [UUID: ClockSettings] = [:]
-        for (key, value) in raw { if let id = UUID(uuidString: key) { result[id] = value } }
-        return result
+    static func load(from defaults: UserDefaults = .standard) -> Set<UUID> {
+        Set((defaults.stringArray(forKey: storageKey) ?? []).compactMap(UUID.init(uuidString:)))
     }
 
-    static func set(_ clock: ClockSettings?, for id: UUID, in defaults: UserDefaults = .standard) {
-        var all = load(from: defaults)
-        all[id] = clock
-        var raw: [String: ClockSettings] = [:]
-        for (key, value) in all { raw[key.uuidString] = value }
-        if let data = try? JSONEncoder().encode(raw) { defaults.set(data, forKey: storageKey) }
+    static func setUsesArtistClock(_ uses: Bool, for id: UUID, in defaults: UserDefaults = .standard) {
+        var off = load(from: defaults)
+        if uses { off.remove(id) } else { off.insert(id) }
+        defaults.set(off.map(\.uuidString).sorted(), forKey: storageKey)
     }
 }
 

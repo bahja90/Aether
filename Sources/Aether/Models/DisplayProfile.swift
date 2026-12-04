@@ -73,6 +73,24 @@ enum SpanLayout {
         }
         return result
     }
+
+    /// For a video spread across every display: where the whole video sits in each display's
+    /// own coordinates (points, bottom-left origin, as AppKit views use). Each display shows
+    /// the part of this frame that falls inside it, so together they form one picture.
+    static func videoFrames(videoSize: CGSize, screens: [(id: String, frame: CGRect)]) -> [String: CGRect] {
+        guard videoSize.width > 0, videoSize.height > 0, screens.count > 1 else { return [:] }
+        let bounds = screens.map(\.frame).reduce(CGRect.null) { $0.union($1) }
+        guard bounds.width > 0, bounds.height > 0 else { return [:] }
+        let scale = max(bounds.width / videoSize.width, bounds.height / videoSize.height)
+        let size = CGSize(width: videoSize.width * scale, height: videoSize.height * scale)
+        let video = CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
+                           width: size.width, height: size.height)
+        var result: [String: CGRect] = [:]
+        for screen in screens {
+            result[screen.id] = video.offsetBy(dx: -screen.frame.minX, dy: -screen.frame.minY)
+        }
+        return result
+    }
 }
 
 

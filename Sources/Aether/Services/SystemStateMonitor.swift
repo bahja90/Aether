@@ -12,6 +12,9 @@ final class SystemStateMonitor: ObservableObject {
     @Published private(set) var isThermallyConstrained = false
     /// Screens (NSScreenNumber) whose desktop is completely hidden behind a window.
     @Published private(set) var coveredScreens: Set<UInt32> = []
+    /// Screens (NSScreenNumber) where the frontmost app is full screen (including games that
+    /// draw above other windows). Only these displays pause, not every display.
+    @Published private(set) var fullScreenScreens: Set<UInt32> = []
 
     private var powerObserver: NSObjectProtocol?
     private var workspaceObserver: NSObjectProtocol?
@@ -37,6 +40,11 @@ final class SystemStateMonitor: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in Task { @MainActor in self?.refreshForegroundState() } }
+        // Entering or leaving a full-screen Space changes what covers each display at once,
+        // so check right away instead of waiting for the 3-second timer.
+        lifecycleObservers.append(NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in Task { @MainActor in self?.refreshForegroundState() } })
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.refreshForegroundState()
@@ -94,24 +102,48 @@ final class SystemStateMonitor: ObservableObject {
         if covered != coveredScreens { coveredScreens = covered }
         guard let application = NSWorkspace.shared.frontmostApplication,
               application.processIdentifier != ProcessInfo.processInfo.processIdentifier else {
+            if !fullScreenScreens.isEmpty { fullScreenScreens = [] }
             hasFullScreenForegroundApp = false
             return
         }
-        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-        guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
-            hasFullScreenForegroundApp = false
-            return
-        }
-        hasFullScreenForegroundApp = windows.contains { window in
-            guard let owner = window[kCGWindowOwnerPID as String] as? NSNumber,
-                  owner.int32Value == application.processIdentifier,
-                  (window[kCGWindowLayer as String] as? Int) == 0,
+        let screens = Self.fullScreenScreens(windows: onScreen, ownerPID: application.processIdentifier)
+        if screens != fullScreenScreens { fullScreenScreens = screens }
+        hasFullScreenForegroundApp = !screens.isEmpty
+    }
+
+    /// Normal windows (layer 0) and the top "shielding" layer that full-screen games use.
+    nonisolated static func isCoveringLayer(_ layer: Int) -> Bool {
+        layer == 0 || layer == Int(CGShieldingWindowLevel())
+    }
+
+    /// The screens on which `ownerPID` has a window as large as the whole screen.
+    static func fullScreenScreens(windows: [[String: Any]], ownerPID: pid_t,
+                                  screens: [NSScreen] = NSScreen.screens) -> Set<UInt32> {
+        guard let primary = screens.first else { return [] }
+        var result = Set<UInt32>()
+        for window in windows {
+            guard let owner = window[kCGWindowOwnerPID as String] as? NSNumber, owner.int32Value == ownerPID,
+                  let layer = window[kCGWindowLayer as String] as? Int, isCoveringLayer(layer),
                   let bounds = window[kCGWindowBounds as String] as? NSDictionary,
-                  let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { return false }
-            return NSScreen.screens.contains { screen in
-                abs(rect.width - screen.frame.width) < 2 && abs(rect.height - screen.frame.height) < 2
+                  let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { continue }
+            for screen in screens {
+                guard let number = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+                else { continue }
+                // Window bounds use a top-left origin on the primary display.
+                let frame = CGRect(x: screen.frame.minX, y: primary.frame.maxY - screen.frame.maxY,
+                                   width: screen.frame.width, height: screen.frame.height)
+                if isFullScreen(rect, on: frame) { result.insert(number) }
             }
         }
+        return result
+    }
+
+    /// A window fills a screen when it covers at least 99% of the whole screen, menu bar included.
+    nonisolated static func isFullScreen(_ window: CGRect, on screen: CGRect) -> Bool {
+        guard screen.width > 0, screen.height > 0 else { return false }
+        let overlap = window.intersection(screen)
+        guard !overlap.isNull else { return false }
+        return overlap.width * overlap.height >= screen.width * screen.height * 0.99
     }
 
     /// A screen counts as covered when one normal window hides at least 97% of its usable area
@@ -119,7 +151,7 @@ final class SystemStateMonitor: ObservableObject {
     static func coveredScreens(windows: [[String: Any]], screens: [NSScreen] = NSScreen.screens) -> Set<UInt32> {
         guard let primary = screens.first else { return [] }
         let rects: [CGRect] = windows.compactMap { window in
-            guard (window[kCGWindowLayer as String] as? Int) == 0,
+            guard let layer = window[kCGWindowLayer as String] as? Int, Self.isCoveringLayer(layer),
                   ((window[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) > 0.1,
                   let bounds = window[kCGWindowBounds as String] as? NSDictionary,
                   let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { return nil }
