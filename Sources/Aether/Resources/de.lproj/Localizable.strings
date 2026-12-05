@@ -388,7 +388,7 @@
 "Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene." = "Importiere ein Bild oder Video über „Hintergrund importieren“ in der Seitenleiste. Hier kannst du Effekte und ein Uhrdesign hinzufügen, Schleifen kürzen und es als Szene exportieren.";
 "Import an image or video, then select it to inspect and prepare it." = "Importiere ein Bild oder Video und wähle es dann aus, um es zu prüfen und vorzubereiten.";
 "Import failed after %lld files: %@. Successfully imported files were kept." = "Import nach %lld Dateien fehlgeschlagen: %@. Erfolgreich importierte Dateien wurden behalten.";
-"Imported wallpapers" = "Importierte Hintergrundbilder";
+"Wallpapers on this Mac" = "Hintergrundbilder auf diesem Mac";
 "Importing %@…" = "%@ wird importiert …";
 "Imports & Downloads" = "Importe und Downloads";
 "In Motion" = "In Bewegung";

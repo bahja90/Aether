@@ -308,7 +308,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var storage: some View {
         SettingsCard("Wallpaper Library") {
-            LabeledContent("Imported wallpapers", value: "\(library.wallpapers.filter { $0.sourceURL != nil }.count)")
+            LabeledContent("Wallpapers on this Mac", value: "\(library.wallpapers.filter { $0.sourceURL != nil }.count)")
             LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: library.libraryStorageBytes, countStyle: .file))
             Button("Manage Storage…") { showingStorage = true }
                 .buttonStyle(RibbonButtonStyle(compact: true))

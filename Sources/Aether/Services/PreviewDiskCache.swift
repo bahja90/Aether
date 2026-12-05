@@ -23,10 +23,14 @@ enum PreviewDiskCache {
     /// The copy's file for `source` at `tier`, or nil when the source can't be read. The name
     /// includes the file's size and modification date, so an edited file gets a new copy.
     static func file(for source: URL, tier: Int, kind: String = "p") -> URL? {
+        // Read the size and date from the file system each time: `URL.resourceValues` caches them on
+        // the URL value, so an original edited while Aether runs kept its old (stale) copy.
         guard source.isFileURL,
-              let values = try? source.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
+              let attributes = try? FileManager.default.attributesOfItem(atPath: source.path),
               let folder else { return nil }
-        let stamp = "\(source.path)|\(values.fileSize ?? 0)|\(values.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(tier)|\(kind)"
+        let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+        let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+        let stamp = "\(source.path)|\(size)|\(modified)|\(tier)|\(kind)"
         let name = SHA256.hash(data: Data(stamp.utf8)).map { String(format: "%02x", $0) }.joined()
         return folder.appendingPathComponent(name).appendingPathExtension("jpg")
     }

@@ -50,7 +50,6 @@ struct AetherBackground: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drift = false
 
     var body: some View {
         let increased = contrast == .increased
@@ -62,35 +61,127 @@ struct AetherBackground: View {
             ZStack {
                 (colorScheme == .dark ? AetherTheme.night : Color(nsColor: .windowBackgroundColor))
                     .frame(width: size.width, height: size.height)
-                if !palette.isEmpty {
+                if !palette.isEmpty, drifts, !reduceMotion {
+                    // The drifting lights are moved by Core Animation, outside the app: a SwiftUI
+                    // repeat-forever animation recomputed the window's layout on every frame and
+                    // kept about 10% of a processor core busy whenever the main window was open.
+                    AuroraDriftLights(first: first, second: second, glow: glow, animateChanges: animationKey)
+                        .frame(width: size.width, height: size.height)
+                } else if !palette.isEmpty {
                     // Soft round lights: blurred circles fade to nothing on every side, so they
                     // never leave a hard edge (the "white band" in 0.58/0.59).
                     let diameter = max(size.width, size.height) * 0.6
                     Circle().fill(first.opacity(glow))
                         .frame(width: diameter, height: diameter)
                         .blur(radius: diameter * 0.22)
-                        .position(x: size.width * (drift ? 0.3 : 0.24), y: size.height * (drift ? 0.22 : 0.3))
-                        .animation(driftAnimation, value: drift)
+                        .position(x: size.width * 0.24, y: size.height * 0.3)
                     Circle().fill(second.opacity(glow * 0.85))
                         .frame(width: diameter * 0.9, height: diameter * 0.9)
                         .blur(radius: diameter * 0.22)
-                        .position(x: size.width * (drift ? 0.8 : 0.74), y: size.height * (drift ? 0.74 : 0.82))
-                        .animation(driftAnimation, value: drift)
+                        .position(x: size.width * 0.74, y: size.height * 0.82)
                 }
             }
         }
         .ignoresSafeArea()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.8), value: animationKey)
-        // The drift is attached to the two lights only (not a global transaction), so it can
-        // never animate the layout of the content in front of it.
-        .onAppear { if drifts && !reduceMotion { drift = true } }
         .accessibilityHidden(true)
     }
 }
 
-extension AetherBackground {
-    fileprivate var driftAnimation: Animation? {
-        drifts && !reduceMotion ? .easeInOut(duration: 16).repeatForever(autoreverses: true) : nil
+/// The main window's two soft lights, drifting slowly for 16 seconds each way. Core Animation
+/// runs the drift in the window server, so the app does no work per frame. Each light is a radial
+/// gradient shaped like the blurred circle it replaces (a disk blurred by 0.44 of its radius).
+struct AuroraDriftLights: NSViewRepresentable {
+    let first: Color
+    let second: Color
+    let glow: Double
+    /// Colour changes fade over 0.8 s when this changes (a newly previewed wallpaper).
+    let animateChanges: UUID?
+
+    func makeNSView(context: Context) -> AuroraDriftView { AuroraDriftView() }
+
+    func updateNSView(_ view: AuroraDriftView, context: Context) {
+        view.setColors([NSColor(first).withAlphaComponent(glow), NSColor(second).withAlphaComponent(glow * 0.85)],
+                       animated: view.lastKey != animateChanges)
+        view.lastKey = animateChanges
+    }
+}
+
+final class AuroraDriftView: NSView {
+    var lastKey: UUID?
+    private let lights = [CAGradientLayer(), CAGradientLayer()]
+    private var colors: [NSColor] = []
+    private var laidOutSize: CGSize = .zero
+    /// Opacity of the blurred circle from its centre to its outer edge (2.32 × its radius).
+    static let falloff: [(location: Double, alpha: Double)] = [
+        (0, 0.99), (0.2, 0.89), (0.3, 0.76), (0.4, 0.57), (0.5, 0.36),
+        (0.6, 0.19), (0.7, 0.08), (0.8, 0.03), (0.9, 0.007), (1, 0)
+    ]
+    /// Start and end of each light's drift, as fractions of the window (top-left origin).
+    static let paths: [(from: CGPoint, to: CGPoint, scale: CGFloat)] = [
+        (CGPoint(x: 0.24, y: 0.3), CGPoint(x: 0.3, y: 0.22), 1),
+        (CGPoint(x: 0.74, y: 0.82), CGPoint(x: 0.8, y: 0.74), 0.9)
+    ]
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        for light in lights {
+            light.type = .radial
+            light.startPoint = CGPoint(x: 0.5, y: 0.5)
+            light.endPoint = CGPoint(x: 1, y: 1)
+            light.locations = Self.falloff.map { NSNumber(value: $0.location) }
+            layer?.addSublayer(light)
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func setColors(_ new: [NSColor], animated: Bool) {
+        guard new != colors else { return }
+        colors = new
+        CATransaction.begin()
+        if animated {
+            CATransaction.setAnimationDuration(0.8)
+            CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
+        } else {
+            CATransaction.setDisableActions(true)
+        }
+        for (light, color) in zip(lights, new) {
+            let base = color.usingColorSpace(.sRGB) ?? color
+            light.colors = Self.falloff.map { base.withAlphaComponent(base.alphaComponent * $0.alpha).cgColor }
+        }
+        CATransaction.commit()
+    }
+
+    override func layout() {
+        super.layout()
+        let size = bounds.size
+        guard size != laidOutSize, size.width > 0, size.height > 0 else { return }
+        laidOutSize = size
+        let diameter = max(size.width, size.height) * 0.6
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (light, path) in zip(lights, Self.paths) {
+            let side = diameter * path.scale * 2.32
+            light.bounds = CGRect(x: 0, y: 0, width: side, height: side)
+            // Layers measure y from the bottom; the fractions above measure it from the top.
+            let from = CGPoint(x: size.width * path.from.x, y: size.height * (1 - path.from.y))
+            let to = CGPoint(x: size.width * path.to.x, y: size.height * (1 - path.to.y))
+            light.position = from
+            let drift = CABasicAnimation(keyPath: "position")
+            drift.fromValue = NSValue(point: from)
+            drift.toValue = NSValue(point: to)
+            drift.duration = 16
+            drift.autoreverses = true
+            drift.repeatCount = .infinity
+            drift.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            drift.isRemovedOnCompletion = false
+            light.add(drift, forKey: "drift")
+        }
+        CATransaction.commit()
     }
 }
 

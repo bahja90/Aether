@@ -33,7 +33,7 @@ struct StorageManagerView: View {
                             .frame(width: 76, height: 48).clipShape(RoundedRectangle(cornerRadius: 6))
                         VStack(alignment: .leading, spacing: 4) {
                             Text(wallpaper.title).lineLimit(1).truncationMode(.middle)
-                            Text("\(wallpaper.kind.rawValue) · \(wallpaper.resolution)")
+                            Text("\(wallpaper.kind == .animated ? String(localized: "Animated") : String(localized: "Static")) · \(wallpaper.resolution)")
                                 .font(.caption).foregroundStyle(.secondary)
                             if engine.assignments.values.contains(where: { $0.wallpaperID == wallpaper.id }) {
                                 Label("Applied", systemImage: "display").font(.caption)

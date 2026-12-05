@@ -388,7 +388,7 @@
 "Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene." = "استورد صورة أو فيديو عبر استيراد خلفية في الشريط الجانبي. هنا يمكنك إضافة تأثيرات وتصميم ساعة وقص الحلقات وتصديره كمشهد.";
 "Import an image or video, then select it to inspect and prepare it." = "استورد صورة أو فيديو ثم حدده لفحصه وتجهيزه.";
 "Import failed after %lld files: %@. Successfully imported files were kept." = "فشل الاستيراد بعد %lld ملفات: %@. تم الاحتفاظ بالملفات المستوردة بنجاح.";
-"Imported wallpapers" = "الخلفيات المستوردة";
+"Wallpapers on this Mac" = "الخلفيات على هذا الـ Mac";
 "Importing %@…" = "جارٍ استيراد %@…";
 "Imports & Downloads" = "الواردات والتنزيلات";
 "In Motion" = "متحركة";

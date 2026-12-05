@@ -337,7 +337,7 @@
 "Import a wallpaper in Aether Engine" = "Aether Engine’e duvar kâğıdı içe aktar";
 "Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene." = "Kenar çubuğundaki Duvar Kâğıdı İçe Aktar ile bir görsel veya video içe aktarın. Burada efekt ve saat tasarımı ekleyebilir, döngüleri kırpabilir ve sahne olarak dışa aktarabilirsiniz.";
 "Import an image or video, then select it to inspect and prepare it." = "Bir görsel veya video içe aktarın, ardından incelemek ve hazırlamak için seçin.";
-"Imported wallpapers" = "İçe aktarılan duvar kâğıtları";
+"Wallpapers on this Mac" = "Bu Mac’teki duvar kâğıtları";
 "Importing %@…" = "%@ içe aktarılıyor…";
 "Imports & Downloads" = "İçe aktarmalar ve İndirmeler";
 "In Motion" = "Hareketli";

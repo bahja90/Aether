@@ -113,16 +113,22 @@ final class SystemStateMonitor: ObservableObject {
 
     func refreshPowerState() {
         defer { playbackEngine?.updatePlaybackPolicy(system: self) }
-        isReduceMotionEnabled = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
+        // Assign only real changes: every assignment to a @Published value, even of the same
+        // value, makes the views that watch this monitor (the whole main window and Settings)
+        // redraw, and this runs every 3 seconds.
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if isReduceMotionEnabled != reduceMotion { isReduceMotionEnabled = reduceMotion }
+        let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        if isLowPowerModeEnabled != lowPower { isLowPowerModeEnabled = lowPower }
         let thermal = ProcessInfo.processInfo.thermalState
-        isThermallyConstrained = thermal == .serious || thermal == .critical
-        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
-              let source = IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() else {
-            isOnBattery = false
-            return
+        let constrained = thermal == .serious || thermal == .critical
+        if isThermallyConstrained != constrained { isThermallyConstrained = constrained }
+        var battery = false
+        if let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+           let source = IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() {
+            battery = (source as String) == kIOPSBatteryPowerValue
         }
-        isOnBattery = (source as String) == kIOPSBatteryPowerValue
+        if isOnBattery != battery { isOnBattery = battery }
     }
 
     func refreshForegroundState() {
@@ -133,12 +139,12 @@ final class SystemStateMonitor: ObservableObject {
         guard let application = NSWorkspace.shared.frontmostApplication,
               application.processIdentifier != ProcessInfo.processInfo.processIdentifier else {
             if !fullScreenScreens.isEmpty { fullScreenScreens = [] }
-            hasFullScreenForegroundApp = false
+            if hasFullScreenForegroundApp { hasFullScreenForegroundApp = false }
             return
         }
         let screens = Self.fullScreenScreens(windows: onScreen, ownerPID: application.processIdentifier)
         if screens != fullScreenScreens { fullScreenScreens = screens }
-        hasFullScreenForegroundApp = !screens.isEmpty
+        if hasFullScreenForegroundApp != !screens.isEmpty { hasFullScreenForegroundApp = !screens.isEmpty }
     }
 
     /// Normal windows (layer 0) and the top "shielding" layer that full-screen games use.

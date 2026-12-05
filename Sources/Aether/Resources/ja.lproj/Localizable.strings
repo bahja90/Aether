@@ -337,7 +337,7 @@
 "Import a wallpaper in Aether Engine" = "Aether Engineに壁紙を読み込む";
 "Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene." = "サイドバーの「壁紙を読み込む」で画像やビデオを読み込みます。ここでエフェクトや時計デザインを加え、ループを調整し、シーンとして書き出せます。";
 "Import an image or video, then select it to inspect and prepare it." = "画像やビデオを読み込み、選択して確認・準備します。";
-"Imported wallpapers" = "読み込んだ壁紙";
+"Wallpapers on this Mac" = "このMacにある壁紙";
 "Importing %@…" = "%@を読み込み中…";
 "Imports & Downloads" = "読み込みとダウンロード";
 "In Motion" = "動く壁紙";

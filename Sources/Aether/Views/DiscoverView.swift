@@ -840,6 +840,10 @@ struct WallpaperCardContent: View, Equatable {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilitySummary))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        // Pressing the card with VoiceOver (or any accessibility client) does what a click does.
+        // Without this, the combined card took the first inner button's action and applied the
+        // wallpaper to the desktop instead of showing its details.
+        .accessibilityAction { if pickState != nil { toggleSelection() } else { actions.select() } }
         .accessibilityAction(named: "Show Details") { actions.select() }
         .accessibilityAction(named: wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { actions.toggleFavorite() }
     }
