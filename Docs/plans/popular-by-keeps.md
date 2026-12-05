@@ -1,8 +1,8 @@
 # Plan: Popular, by who keeps a wallpaper
 
-Status: **proposed, waiting for the owner's approval** (written 4 December 2026 for 0.63).
-Nothing in this plan is built yet. AGENTS.md rule 4 requires an approved written plan before
-data storage changes, and this one adds a table to the website's database.
+Status: **approved by the owner on 5 December 2026** (written 4 December 2026). Built in Aether 0.64.1 (65)
+and on Aether-Website branch `feature/0.64`; not deployed yet. AGENTS.md rule 4 requires an approved
+written plan before data storage changes, and this one adds a table to the website's database.
 
 ## Why
 
@@ -60,5 +60,5 @@ and needs no extra effort from anyone. Wallpaper Animator ranks its gallery the 
 1. Owner approves this plan.
 2. Website: migration `0004-keeps.sql`, the `keeps` route, the delete-list change and the
    privacy-policy line, in one pull request; published only with the owner's go-ahead.
-3. App: the local tally, the report and the new Popular order, in the 0.63 branch.
+3. App: the local tally (`KeepTally`), the report and the new Popular order, in 0.64.1 on `feature/0.64`.
 4. Remove anything here that the owner changes, so this file stays true.

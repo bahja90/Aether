@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64.1"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -65,6 +65,10 @@ enum WhatsNew {
              detail: String(localized: "While your Mac restarts and on the login screen, macOS now shows a soft, blurred copy of your wallpaper instead of an unrelated picture.")),
         Item(symbol: "cursorarrow.motionlines", title: String(localized: "Effects start at once"),
              detail: String(localized: "Minimise or hide your windows and the pointer trail and depth effect start straight away. The desktop widget keeps its picture when macOS dims widgets.")),
+        Item(symbol: "line.3.horizontal.decrease.circle", title: String(localized: "Find the right wallpaper"),
+             detail: String(localized: "Filter Discover by mood, size and artist, and browse picks for the season and what’s new this week.")),
+        Item(symbol: "chart.bar", title: String(localized: "Popular, by what people keep"),
+             detail: String(localized: "Popular now ranks wallpapers by how many people keep them on their desktop for a day, counted only from people who share anonymous usage.")),
         Item(symbol: "text.bubble", title: String(localized: "Clearer words"),
              detail: String(localized: "Plainer messages and settings throughout, with fewer technical terms.")),
     ]

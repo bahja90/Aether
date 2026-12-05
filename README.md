@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64 (64)**, built 5 December 2026 on branch `feature/0.64` (stage 1 of 0.64, the polish update). Not compiled on macOS yet (UNVERIFIED): the owner builds it in Xcode and runs `swift test` from the pinned ZIP. `main` still has 0.63.6 (63), which compiles on macOS with all 198 tests passing (CI run 47428526708, 4 December 2026). Not uploaded to the App Store yet. The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`.
+**0.64.1 (65)**, built 5 December 2026 on branch `feature/0.64` (stages 1 and 2 of 0.64, the polish update). The website part is on Aether-Website branch `feature/0.64`, not deployed. Not compiled on macOS yet (UNVERIFIED): the owner builds it in Xcode and runs `swift test` from the pinned ZIP. `main` still has 0.63.6 (63), which compiles on macOS with all 198 tests passing (CI run 47428526708, 4 December 2026). Not uploaded to the App Store yet. The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -22,6 +22,9 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 - **Back right after a restart:** when Aether opens at login, your wallpapers, playlists, the menu-bar icon, shortcuts and the widget buttons start at once, even when macOS reopens no window.
 - **A matching login screen:** macOS shows its own desktop picture while the Mac restarts, after quitting and on the login screen. Aether now sets it to your own still images, or to a soft, blurred copy of other wallpapers (Settings → Displays → macOS Desktop Picture).
 - **Effects start at once:** the pointer trail and depth tilt start as soon as minimised or hidden windows uncover the desktop, without a click. The desktop widget keeps its picture when macOS dims widgets.
+- **Find the right wallpaper (0.64.1):** Discover's Filters menu adds mood (calm, moody, bright, vivid, warm, cool), size and shape (4K, 5K, ultrawide, portrait) and artist; new rows show picks for the season (by tags, hemisphere-aware) and New This Week.
+- **Popular, by what people keep (0.64.1):** Popular ranks by how many installations kept a wallpaper on screen for a day, then by ratings. Counted on this Mac and reported once, only with Share Anonymous Usage on (approved plan `Docs/plans/popular-by-keeps.md`).
+- **Focus filters (0.64.1):** a Focus filter can resume playlists that paused because you chose a wallpaper yourself.
 - **Clearer words:** no "R2", "catalog" or "Download All" in the gallery; Wallpaper → Check for New Wallpapers instead of a Refresh Catalog button; plainer error messages; one Free Up Space button; no developer readouts or update checker in Settings.
 
 ## What's new in 0.63
@@ -74,7 +77,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Current features
 
-- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
+- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, filters by mood, size and artist, seasonal picks and New This Week, sorting (Newest, Popular by what people keep, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
 - Studio: file check, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.

@@ -31,3 +31,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 - **iCloud sync** is off by default and uses the user's own iCloud key-value storage for favourites, playlists, effect settings and clock looks (ADR 0009). No Aether account.
 - **Help → Report a Problem** opens an email to contact@aetherart.app. Optional diagnostics contain versions, Mac model, display sizes, settings, counts and the anonymised event log; never titles, display names, paths or media. The user sees the text before sending.
+
+## 0.64.1 additions
+
+- **Keeps (approved plan `Docs/plans/popular-by-keeps.md`):** `KeepTally` (UserDefaults `Aether.KeepTally.v1`, `Aether.KeepsReported.v1`; wallpaper IDs and seconds only) adds a minute per tick for each Aether wallpaper on a display, skips while the displays sleep, and reports a wallpaper once after 24 hours in total via `CommunityStore.recordKeep` (`POST /api/keeps`), only with Share Anonymous Usage on. `deleteParticipation()` calls `KeepTally.forget()`.
+- `CommunityStore.keepCounts` comes from the optional `keeps` array of `GET /api/ratings`; `LibrarySort.popular` uses it first.
+

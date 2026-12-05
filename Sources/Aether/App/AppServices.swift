@@ -70,6 +70,8 @@ final class AppServices {
                 library: library, displays: displays, system: system, automation: automation)
         }
         CloudSyncService.shared.connect(library: library, automation: automation, engine: engine, displays: displays)
+        // Popular counts what people keep for a day (only reported with usage sharing on).
+        KeepTally.shared.start(engine: engine, library: library, system: system)
 
         // 3. Housekeeping.
         library.removeStalePartialDownloads()

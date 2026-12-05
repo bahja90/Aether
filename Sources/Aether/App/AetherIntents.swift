@@ -187,6 +187,11 @@ struct AetherFocusFilter: SetFocusFilterIntent {
     @Parameter(title: "Pause animation", default: false)
     var pauseAnimation: Bool
 
+    /// Playlists and Time of Day that paused because you chose a wallpaper yourself start
+    /// changing wallpapers again when this Focus turns on (0.64).
+    @Parameter(title: "Resume paused playlists", default: false)
+    var resumePlaylists: Bool
+
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(title: "\(wallpaper?.title ?? String(localized: "Keep the current wallpaper"))",
                               subtitle: pauseAnimation ? "Animation paused" : nil)
@@ -200,6 +205,10 @@ struct AetherFocusFilter: SetFocusFilterIntent {
             c.engine.applyForFocus(item, displayManager: c.displays)
         } else {
             c.engine.endFocus(library: c.library, displayManager: c.displays)
+        }
+        if resumePlaylists, c.automation.isAutomationPaused {
+            c.automation.resume()
+            c.automation.tick(library: c.library, engine: c.engine, displayManager: c.displays)
         }
         if c.engine.isManuallyPaused != pauseAnimation {
             c.engine.isManuallyPaused = pauseAnimation

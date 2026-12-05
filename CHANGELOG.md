@@ -1,3 +1,14 @@
+# 0.64.1 (65) — Polish, stage 2: filters, seasonal picks, Popular by keeps
+
+Built 5 December 2026 on `feature/0.64`. Not compiled on macOS yet (UNVERIFIED).
+
+- **Filters:** `WallpaperMood` (from palette colours and title/tag words), `ResolutionFilter` (4K, 5K, ultrawide, portrait) and an artist filter, in one Filters menu next to the colour filter in Discover.
+- **Curated rows that change by themselves:** `CuratedCollections` — the season's picks (northern or southern hemisphere from the Mac's region, matched by title, tags and category) and New This Week (first seen in the last seven days; Just Added otherwise). No catalog change.
+- **Popular by keeps** (approved plan, 5 December 2026): `KeepTally` counts minutes each Aether wallpaper is on a display (not while the displays sleep) and reports a wallpaper once after 24 hours in total, only with Share Anonymous Usage on (`POST /api/keeps`). `CommunityStore.keepCounts` reads `keeps` from `GET /api/ratings`; `LibrarySort.popular` orders by keeps, then rating count, then rating. Delete My Participation also clears the tally on this Mac.
+- **Focus filter:** new "Resume paused playlists" option.
+- Website part (not deployed): Aether-Website `feature/0.64` — keeps table and route, Artists view with emails and Featured Artist, 2 GB uploads, privacy policy line.
+- Tests: `Release0641Tests`. Translations in all seven languages.
+
 # 0.64 (64) — Polish, stage 1: restart, login screen, screen savers, clearer words
 
 From the owner's testing on 4 and 5 December 2026. Not compiled on macOS yet (UNVERIFIED).

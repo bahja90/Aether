@@ -14,6 +14,9 @@ struct DiscoverView: View {
     @EnvironmentObject private var automation: AutomationManager
     @State private var kindFilter: KindFilter = .all
     @State private var colorFilter: ColorFamily?
+    @State private var moodFilter: WallpaperMood?
+    @State private var resolutionFilter: ResolutionFilter?
+    @State private var artistFilter: String?
     @FocusState private var focusedID: UUID?
     @AppStorage("Aether.RecentSearches") private var recentSearches = ""
     @State private var confirmingBulkDelete = false
@@ -58,7 +61,10 @@ struct DiscoverView: View {
             case .staticImage: kindMatches = wallpaper.kind == .staticImage
             }
             let colorMatches = colorFilter.map { ColorFamily.families(of: wallpaper.palette).contains($0) } ?? true
-            return sectionMatches && kindMatches && colorMatches
+            let moodMatches = moodFilter.map { WallpaperMood.moods(of: wallpaper).contains($0) } ?? true
+            let sizeMatches = resolutionFilter?.matches(wallpaper) ?? true
+            let artistMatches = artistFilter.map { wallpaper.displayAuthor == $0 } ?? true
+            return sectionMatches && kindMatches && colorMatches && moodMatches && sizeMatches && artistMatches
         }
         let order = LibrarySort(rawValue: librarySort) ?? .newest
         let ratings = community.summaries.mapValues(\.average)
@@ -66,9 +72,9 @@ struct DiscoverView: View {
         if section == .newContent {
             let ids = Set(filtered.filter { $0.remoteAsset != nil }.map(\.id))
             let recent = library.recentCatalog.filter { ids.contains($0.id) }
-            return order == .newest ? recent : order.sorted(recent, ratings: ratings, ratingCounts: counts)
+            return order == .newest ? recent : order.sorted(recent, ratings: ratings, ratingCounts: counts, keepCounts: community.keepCounts)
         }
-        return section == .library || order != .newest ? order.sorted(filtered, ratings: ratings, ratingCounts: counts) : filtered
+        return section == .library || order != .newest ? order.sorted(filtered, ratings: ratings, ratingCounts: counts, keepCounts: community.keepCounts) : filtered
     }
 
     var body: some View {
@@ -140,7 +146,7 @@ struct DiscoverView: View {
         return VStack(spacing: 12) {
             ContentUnavailableView(title, systemImage: symbol, description: Text(emptyMessage))
             if isFiltering {
-                Button("Clear Search and Filters") { library.searchText = ""; kindFilter = .all; colorFilter = nil }
+                Button("Clear Search and Filters") { library.searchText = ""; kindFilter = .all; clearFilters() }
             }
             Button("Import Wallpaper…") { library.presentImporter = true }
                 .buttonStyle(.borderedProminent)
@@ -260,7 +266,12 @@ struct DiscoverView: View {
         return picks
     }
 
-    private var isFiltering: Bool { !library.searchText.isEmpty || kindFilter != .all || colorFilter != nil }
+    private var isFiltering: Bool { !library.searchText.isEmpty || kindFilter != .all || hasExtraFilters }
+    private var hasExtraFilters: Bool { colorFilter != nil || moodFilter != nil || resolutionFilter != nil || artistFilter != nil }
+
+    private func clearFilters() {
+        colorFilter = nil; moodFilter = nil; resolutionFilter = nil; artistFilter = nil
+    }
 
     private var searchField: some View {
         TextField("Search wallpapers", text: $library.searchText)
@@ -300,6 +311,9 @@ struct DiscoverView: View {
         let topRated = Array(LibrarySort.rating.sorted(wallpapers.filter { ratings[$0.id] != nil }, ratings: ratings).prefix(10))
         let animated = Array(wallpapers.filter { $0.kind == .animated && $0.remoteAsset != nil }.prefix(10))
         let recent = Array(library.recentCatalog.filter { item in wallpapers.contains { $0.id == item.id } }.prefix(10))
+        let thisWeek = CuratedCollections.newThisWeek(recent, firstSeen: library.firstSeenCatalogDates)
+        let season = CuratedCollections.season(on: Date(), region: Locale.current.region?.identifier)
+        let seasonal = Array(wallpapers.filter { $0.remoteAsset != nil && CuratedCollections.matches($0, season: season) }.prefix(10))
         if !scenes.isEmpty {
             CollectionRow(title: "Scenes", subtitle: "From artists and from your Studio", wallpapers: Array(scenes.prefix(10))) {
                 library.navigationRequest = .scenes
@@ -311,7 +325,14 @@ struct DiscoverView: View {
         if animated.count >= 3 {
             CollectionRow(title: "In Motion", subtitle: "Animated wallpapers", wallpapers: animated) { kindFilter = .animated }
         }
-        if recent.count >= 3 {
+        if seasonal.count >= 3 {
+            CollectionRow(title: LocalizedStringKey(season.title), subtitle: LocalizedStringKey(season.subtitle), wallpapers: seasonal, seeAll: nil)
+        }
+        if thisWeek.count >= 3 {
+            CollectionRow(title: "New This Week", subtitle: "Added in the last seven days", wallpapers: thisWeek) {
+                library.navigationRequest = .newContent
+            }
+        } else if recent.count >= 3 {
             CollectionRow(title: "Just Added", subtitle: "New wallpapers", wallpapers: recent) {
                 library.navigationRequest = .newContent
             }
@@ -430,6 +451,7 @@ struct DiscoverView: View {
             }
             .fixedSize()
             colorMenu
+            filtersMenu
         }
     }
 
@@ -449,8 +471,48 @@ struct DiscoverView: View {
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
-        .help(colorFilter.map { "Colour: \($0.title)" } ?? "Filter by colour")
+        .help(colorFilter.map { Text("Colour: \($0.title)") } ?? Text("Filter by colour"))
         .accessibilityLabel("Colour filter")
+    }
+
+    /// Artists with at least one Aether wallpaper, by name.
+    private var artists: [String] {
+        Set(library.wallpapers.filter { $0.remoteAsset != nil }.map(\.displayAuthor).filter { !$0.isEmpty })
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Mood, size and artist, in one menu next to the colour filter.
+    private var filtersMenu: some View {
+        Menu {
+            Section("Mood") {
+                ForEach(WallpaperMood.allCases) { mood in
+                    Toggle(isOn: Binding(get: { moodFilter == mood }, set: { moodFilter = $0 ? mood : nil })) {
+                        Label(mood.title, systemImage: mood.symbol)
+                    }
+                }
+            }
+            Section("Size and Shape") {
+                ForEach(ResolutionFilter.allCases) { size in
+                    Toggle(size.title, isOn: Binding(get: { resolutionFilter == size }, set: { resolutionFilter = $0 ? size : nil }))
+                }
+            }
+            if !artists.isEmpty {
+                Section("Artist") {
+                    ForEach(artists, id: \.self) { artist in
+                        Toggle(artist, isOn: Binding(get: { artistFilter == artist }, set: { artistFilter = $0 ? artist : nil }))
+                    }
+                }
+            }
+            if hasExtraFilters {
+                Divider()
+                Button("Clear Filters") { clearFilters() }
+            }
+        } label: {
+            Label("Filters", systemImage: hasExtraFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help("Filter by mood, size and artist")
     }
 
     private var emptyMessage: String {
