@@ -45,7 +45,7 @@ enum DesktopStandIn {
     /// Cuts `image` to the display's shape around `anchor` (the wallpaper's crop point, used like
     /// CSS object-position). macOS then shows the whole copy instead of cutting its sides off, so
     /// the watermark in the corner is never cropped (0.64.5).
-    nonisolated static func cropped(_ image: CGImage, toAspect aspect: CGFloat, anchor: CropPosition) -> CGImage {
+    static func cropped(_ image: CGImage, toAspect aspect: CGFloat, anchor: CropPosition) -> CGImage {
         let width = CGFloat(image.width), height = CGFloat(image.height)
         guard aspect > 0, width > 0, height > 0 else { return image }
         var rect = CGRect(x: 0, y: 0, width: width, height: height)

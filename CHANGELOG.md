@@ -1,3 +1,7 @@
+# 0.64.6 (70) — Build fix for 0.64.5
+
+0.64.5 (69) did not build on the owner's Mac (5 December 2026, Xcode): rewriting `PerformanceCheck` for the guided check dropped `static let shared`, so `AetherApp` reported "Type 'PerformanceCheck' has no member 'shared'" and `PerformanceCheckView` "Failed to produce diagnostic for expression". `shared` is back; nothing else changed apart from removing a redundant `nonisolated` on `DesktopStandIn.cropped`. Everything listed under 0.64.5 is in this build. Not compiled on macOS yet (UNVERIFIED).
+
 # 0.64.5 (69) — Clock while paused, whole watermark on the lock screen, guided performance check
 
 From the owner's test of 0.64.4 on 5 December 2026: the lock screen showed his chosen screen saver (the 0.64.4 fix works), but its watermark was cut off at the left edge; the desktop clock showed 16:02 at 16:05 while the wallpaper was paused on battery; Measure Performance (debug build, stopped after 28 s, 3 s with the window closed) reported 644 MB with the window open. Not compiled on macOS yet (UNVERIFIED).

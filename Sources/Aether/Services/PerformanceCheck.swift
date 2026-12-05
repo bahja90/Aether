@@ -123,6 +123,7 @@ struct PerformanceSummary: Equatable {
 /// Nothing is sent anywhere and nothing is kept after the app quits.
 @MainActor
 final class PerformanceCheck: ObservableObject {
+    static let shared = PerformanceCheck()
     static let windowSeconds: TimeInterval = 60
     static let settleSeconds: TimeInterval = 10
     static let wallpaperSeconds: TimeInterval = 60

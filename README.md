@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.5 (69)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests of 0.64.3 and 0.64.4 (lower memory, the chosen screen saver on the lock screen with its watermark whole, a clock that keeps time while the wallpaper is paused, a guided performance check). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.4 (68) compiled and ran on the owner's Mac (debug build, 5 December 2026); 0.64.5 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.6 (70)**, built 5 December 2026 on branch `feature/0.64` (0.64.5 plus a build fix): the complete 0.64 polish update in one build, with the fixes from the owner's tests of 0.64.3 and 0.64.4 (lower memory, the chosen screen saver on the lock screen with its watermark whole, a clock that keeps time while the wallpaper is paused, a guided performance check). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.4 (68) compiled and ran on the owner's Mac (debug build, 5 December 2026); 0.64.5 (69) failed to build; 0.64.6 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).

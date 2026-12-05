@@ -4,6 +4,8 @@
 
 Updated 5 December 2026:
 
+- **0.64.6 (70)** is on branch `feature/0.64`: 0.64.5 with the build fix (`PerformanceCheck.shared` was missing). Not compiled on macOS yet (UNVERIFIED).
+- **0.64.5 (69) owner's build, 5 December 2026:** failed with 2 errors, both from the missing `PerformanceCheck.shared`.
 - **0.64.5 (69)** is on branch `feature/0.64`: the complete 0.64 with fixes from the owner's test of 0.64.4 (clock keeps time while paused, whole watermark on the lock screen, guided performance check, ⌘R runs Release). Not compiled on macOS yet (UNVERIFIED).
 - **0.64.4 (68) owner's test, 5 December 2026:** compiled and ran (debug build). The lock screen showed the chosen screen saver instead of the wallpaper (fix confirmed), with the watermark cut off at the left. The desktop clock lagged three minutes while the wallpaper was paused on battery. Measure Performance (28 s, 3 s window closed, video wallpaper paused): window open 644 MB average, 767 MB peak, 59% processor, 84.6% of frames on time, longest pause 283 ms; window closed 612 MB (too short to judge). `swift test` result: not reported.
 - **0.64.4 (68)** is on branch `feature/0.64`: the complete 0.64 with fixes from the owner's test of 0.64.3 (lower memory, the shader prepared once, the screen saver on the lock screen, choosing a screen saver switches it on). Not compiled on macOS yet (UNVERIFIED).
