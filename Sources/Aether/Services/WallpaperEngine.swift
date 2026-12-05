@@ -1220,9 +1220,12 @@ final class WallpaperEngine: ObservableObject {
         if !spanned, SystemDesktopSync.isEligible(wallpaper) {
             SystemDesktopSync.apply(url, to: screen, mode: mode)
         } else {
+            // The copy is cut to the display's shape around the same point as the live wallpaper.
+            let saved = purpose == .desktop ? assignments[displayID].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil } : nil
             DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
                                  watermarked: wallpaper.requiresWatermark && !PurchaseStore.shared.isWatermarkRemoved,
-                                 wallpaperID: wallpaper.id, displayID: displayID, screen: screen, purpose: purpose)
+                                 wallpaperID: wallpaper.id, displayID: displayID, screen: screen, purpose: purpose,
+                                 crop: saved ?? wallpaper.focusPoint ?? .center)
         }
     }
 

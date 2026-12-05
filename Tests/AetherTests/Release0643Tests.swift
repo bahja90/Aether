@@ -42,11 +42,12 @@ final class Release0643Tests: XCTestCase {
         XCTAssertEqual(summary.wallpaperOnly?.seconds, 3)
         XCTAssertEqual(summary.wallpaperOnly?.peakMemory, 220 * mb)
         XCTAssertEqual(summary.wallpaperOnly?.averageCPU ?? 0, 3, accuracy: 0.001)
-        XCTAssertEqual(summary.memoryTargetsMet, true)
+        XCTAssertNil(summary.memoryTargetsMet, "parts shorter than 20 seconds are not judged (0.64.5)")
     }
 
     func testMemoryTargetsAreTheOnesFrom063() {
-        let over = PerformanceSummary(samples: [PerformanceSample(windowOpen: false, memoryBytes: 260 * mb, cpuPercent: 1)], frames: FrameTally())
+        let over = PerformanceSummary(samples: Array(repeating: PerformanceSample(windowOpen: false, memoryBytes: 260 * mb, cpuPercent: 1), count: 25),
+                                      frames: FrameTally())
         XCTAssertEqual(over.memoryTargetsMet, false)
         XCTAssertNil(PerformanceSummary(samples: [], frames: FrameTally()).memoryTargetsMet)
         XCTAssertEqual(PerformanceSummary.windowMemoryTarget, 500 * mb)
@@ -57,7 +58,7 @@ final class Release0643Tests: XCTestCase {
         var frames = FrameTally()
         for _ in 0..<90 { frames.add(gap: 1.0 / 120, interval: 1.0 / 120) }
         frames.add(gap: 11.0 / 120, interval: 1.0 / 120) // ten skipped: 90 of 100 on time
-        let text = PerformanceSummary(samples: [PerformanceSample(windowOpen: true, memoryBytes: 300 * mb, cpuPercent: 12)],
+        let text = PerformanceSummary(samples: Array(repeating: PerformanceSample(windowOpen: true, memoryBytes: 300 * mb, cpuPercent: 12), count: 25),
                                       frames: frames).text(context: ["Aether Engine test"])
         XCTAssertTrue(text.hasPrefix("Aether performance check\nAether Engine test"))
         XCTAssertTrue(text.contains("Memory: average 300 MB, peak 300 MB (target under 500 MB: met)"))
@@ -73,7 +74,7 @@ final class Release0643Tests: XCTestCase {
 
     @MainActor
     func testCheckStartsIdle() {
-        XCTAssertEqual(PerformanceCheck.duration, 180)
+        XCTAssertEqual(PerformanceCheck.duration, 130, "one minute with the window, 10 s to settle, one minute without (0.64.5)")
         XCTAssertNotEqual(PerformanceCheck.shared.state, .recording)
     }
 }

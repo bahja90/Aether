@@ -47,12 +47,12 @@ final class Release064Tests: XCTestCase {
     func testDesktopCopyFileNamesArePerDisplayWallpaperAndWatermark() {
         let wallpaper = UUID()
         let name = DesktopStandIn.fileName(displayID: "ABC/12:3 4", wallpaperID: wallpaper, watermarked: false)
-        XCTAssertEqual(name, "ABC_12_3_4-\(wallpaper.uuidString).jpg")
+        XCTAssertEqual(name, "ABC_12_3_4-\(wallpaper.uuidString)-c50x50.jpg")
         XCTAssertFalse(name.contains("/"))
         XCTAssertNotEqual(name, DesktopStandIn.fileName(displayID: "ABC/12:3 4", wallpaperID: UUID(), watermarked: false),
                           "a new file per wallpaper, so macOS notices the change")
         XCTAssertEqual(DesktopStandIn.fileName(displayID: "A", wallpaperID: wallpaper, watermarked: true),
-                       "A-\(wallpaper.uuidString)-w.jpg", "removing the watermark makes a new copy")
+                       "A-\(wallpaper.uuidString)-c50x50-w.jpg", "removing the watermark makes a new copy")
         XCTAssertEqual(DesktopStandIn.maximumSize, 3840)
     }
 

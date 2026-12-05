@@ -1,3 +1,13 @@
+# 0.64.5 (69) — Clock while paused, whole watermark on the lock screen, guided performance check
+
+From the owner's test of 0.64.4 on 5 December 2026: the lock screen showed his chosen screen saver (the 0.64.4 fix works), but its watermark was cut off at the left edge; the desktop clock showed 16:02 at 16:05 while the wallpaper was paused on battery; Measure Performance (debug build, stopped after 28 s, 3 s with the window closed) reported 644 MB with the window open. Not compiled on macOS yet (UNVERIFIED).
+
+- **Clock while paused:** a paused scene view (desktop or clock layer over a video) redraws once at each new minute, or each second when the clock shows seconds (`MetalSceneView.updateClockTicker`, `nextClockChange`). Before, pausing froze the clock at the last minute drawn.
+- **Watermark on the lock screen:** the copy macOS shows (desktop and screen saver) is now cut to the display's exact shape around the wallpaper's crop point (`DesktopStandIn.cropped`), so macOS no longer crops its sides, and the watermark sits 3.5% in from the edges. The crop point is part of the copy's file name, so older uncropped copies are not reused.
+- **Guided performance check:** one minute with the window open, then the check asks to close the window (its window comes forward), waits 10 seconds for memory to settle and measures one more minute; it finishes on its own. A part shorter than 20 seconds is reported as "too short to judge" instead of failing.
+- **⌘R runs the Release build:** the shared scheme's Run action now uses Release without the debugger, so tests on the owner's Mac measure what users get. To debug, choose Debug in Edit Scheme. CI is unaffected (it names its configuration).
+- Translations in all seven languages; new `Release0645Tests`; `Release0643Tests` and `Release064Tests` updated.
+
 # 0.64.4 (68) — Lighter, smoother, and the screen saver on the lock screen
 
 From the owner's test of 0.64.3 on 5 December 2026: Activity Monitor showed 755 MB, and Help → Measure Performance reported 709 MB average with the window open, 505 MB with only the (paused, still) wallpaper, 87.1% of frames on time and a 278 ms pause. That run was a debug build started from Xcode, which uses more than an App Store build. The chosen screen saver did not show. Not compiled on macOS yet (UNVERIFIED); new figures come from the owner's next check.

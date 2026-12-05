@@ -23,12 +23,12 @@ struct PerformanceCheckView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("For three minutes, Aether measures its own memory, processor use and how smoothly it draws. Nothing is sent anywhere.")
+            Text("For two minutes, Aether measures its own memory, processor use and how smoothly it draws. Nothing is sent anywhere.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 8) {
-                Label("Press Start, then scroll through Discover for about a minute.", systemImage: "1.circle")
-                Label("Close the Aether window and use your Mac as usual until the check ends.", systemImage: "2.circle")
+                Label("Press Start, then scroll through Discover for one minute.", systemImage: "1.circle")
+                Label("When asked, close the Aether window and leave your Mac alone for another minute.", systemImage: "2.circle")
                 Label("The result appears here and is copied, ready to paste into a message.", systemImage: "3.circle")
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -45,14 +45,20 @@ struct PerformanceCheckView: View {
 
     private var recording: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ProgressView(value: PerformanceCheck.duration - Double(check.secondsLeft), total: PerformanceCheck.duration)
+            ProgressView(value: check.progress, total: PerformanceCheck.duration)
                 .tint(AetherTheme.violet)
-            Text("Recording… \(timeLeft) left").font(.headline).monospacedDigit()
-            if check.latest?.windowOpen == false {
-                Text("Window closed: measuring the wallpaper on its own.")
+            switch check.stage {
+            case .scrolling:
+                Text("Recording… \(timeLeft) left").font(.headline).monospacedDigit()
+                Text("Scroll through Discover now.")
                     .foregroundStyle(.secondary)
-            } else {
-                Text("Scroll through Discover now, then close the Aether window.")
+            case .closeWindow:
+                Text("Now close the Aether window. The check continues on its own.")
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+            case .settling, .wallpaperOnly:
+                Text("Recording… \(timeLeft) left").font(.headline).monospacedDigit()
+                Text("Window closed: measuring the wallpaper on its own.")
                     .foregroundStyle(.secondary)
             }
             if let latest = check.latest {

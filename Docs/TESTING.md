@@ -49,3 +49,11 @@ Before any release run the applicable automated suite and physical acceptance ab
 `community-validation.yml` also prints compressed JPEG thumbnails of the 1440×900 page captures and details/toolbar captures into the job log between `BEGIN_THUMB name` / `END_THUMB` markers. Use these when the Actions artifact store is unreachable; the full PNG artifact remains the reference.
 
 Localization: `DesignBatchTests.testTranslationsAreCompleteAndFormatSafe` checks German/Arabic key parity and format specifiers. Visual review of German text length and Arabic right-to-left layout on a physical Mac is UNVERIFIED.
+
+## Measuring performance on a Mac (0.64.5)
+
+The shared `AetherEngine` scheme runs (⌘R) the **Release** configuration without the debugger, so
+memory and processor figures match what users get; a debug build with the debugger attached uses
+noticeably more. To debug, set Edit Scheme → Run → Build Configuration to Debug and tick "Debug
+executable". Help → Measure Performance runs a guided two-minute check (one minute with the window
+open, then one with it closed) and says in its report which build it measured.

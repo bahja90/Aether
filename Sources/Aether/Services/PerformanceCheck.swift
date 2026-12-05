@@ -47,6 +47,9 @@ struct PerformanceSummary: Equatable {
     static let wallpaperOnlyMemoryTarget: UInt64 = 250 * megabyte
     /// At least 95 % of frames on time while the window is open.
     static let smoothnessTarget = 0.95
+    /// A part shorter than this is reported as "too short to judge" instead of passing or failing
+    /// (0.64.5: two early runs had only 3 and 12 seconds with the window closed).
+    static let minimumSeconds = 20
 
     var windowOpen: Part?
     var wallpaperOnly: Part?
@@ -69,14 +72,17 @@ struct PerformanceSummary: Equatable {
     }
 
     var memoryTargetsMet: Bool? {
-        let checks = [windowOpen.map { $0.peakMemory < Self.windowMemoryTarget },
-                      wallpaperOnly.map { $0.peakMemory < Self.wallpaperOnlyMemoryTarget }].compactMap { $0 }
+        let checks = [windowOpen.flatMap { $0.seconds >= Self.minimumSeconds ? $0.peakMemory < Self.windowMemoryTarget : nil },
+                      wallpaperOnly.flatMap { $0.seconds >= Self.minimumSeconds ? $0.peakMemory < Self.wallpaperOnlyMemoryTarget : nil }]
+            .compactMap { $0 }
         return checks.isEmpty ? nil : !checks.contains(false)
     }
 
     static func megabytes(_ bytes: UInt64) -> String { "\(Int((Double(bytes) / Double(megabyte)).rounded())) MB" }
     private static func percent(_ value: Double) -> String { "\(Int(value.rounded()))%" }
-    private static func verdict(_ met: Bool) -> String { met ? "met" : "NOT met" }
+    private static func verdict(_ met: Bool, seconds: Int) -> String {
+        seconds < minimumSeconds ? "too short to judge, let the check run to the end" : met ? "met" : "NOT met"
+    }
 
     /// The report is in English on purpose: it is meant to be sent to support, like the diagnostics.
     func text(context: [String]) -> String {
@@ -86,11 +92,11 @@ struct PerformanceSummary: Equatable {
         lines.append("")
         lines.append("With the Aether window open")
         if let part = windowOpen {
-            lines.append("  Memory: average \(Self.megabytes(part.averageMemory)), peak \(Self.megabytes(part.peakMemory)) (target under 500 MB: \(Self.verdict(part.peakMemory < Self.windowMemoryTarget)))")
+            lines.append("  Memory: average \(Self.megabytes(part.averageMemory)), peak \(Self.megabytes(part.peakMemory)) (target under 500 MB: \(Self.verdict(part.peakMemory < Self.windowMemoryTarget, seconds: part.seconds)))")
             lines.append("  Processor: average \(Self.percent(part.averageCPU)) of one core, peak \(Self.percent(part.peakCPU))")
             if let smooth = frames.smoothness {
                 let pause = Int((frames.longestGap * 1000).rounded())
-                lines.append("  Smoothness: \(String(format: "%.1f", smooth * 100))% of frames on time (\(frames.delivered) frames, \(frames.missed) skipped; longest pause \(pause) ms) (target 95%: \(Self.verdict(smooth >= Self.smoothnessTarget)))")
+                lines.append("  Smoothness: \(String(format: "%.1f", smooth * 100))% of frames on time (\(frames.delivered) frames, \(frames.missed) skipped; longest pause \(pause) ms) (target 95%: \(Self.verdict(smooth >= Self.smoothnessTarget, seconds: part.seconds)))")
             } else {
                 lines.append("  Smoothness: not measured")
             }
@@ -98,9 +104,9 @@ struct PerformanceSummary: Equatable {
             lines.append("  Not measured: the window was not open during the check.")
         }
         lines.append("")
-        lines.append("Wallpaper only (window closed)")
+        lines.append("Wallpaper only (window closed, measured from 10 s after closing)")
         if let part = wallpaperOnly {
-            lines.append("  Memory: average \(Self.megabytes(part.averageMemory)), peak \(Self.megabytes(part.peakMemory)) (target under 250 MB: \(Self.verdict(part.peakMemory < Self.wallpaperOnlyMemoryTarget)))")
+            lines.append("  Memory: average \(Self.megabytes(part.averageMemory)), peak \(Self.megabytes(part.peakMemory)) (target under 250 MB: \(Self.verdict(part.peakMemory < Self.wallpaperOnlyMemoryTarget, seconds: part.seconds)))")
             lines.append("  Processor: average \(Self.percent(part.averageCPU)) of one core, peak \(Self.percent(part.peakCPU))")
         } else {
             lines.append("  Not measured: the window stayed open during the whole check.")
@@ -111,18 +117,29 @@ struct PerformanceSummary: Equatable {
     }
 }
 
-/// Help → Measure Performance (0.64.3). Records memory, processor use and frame timing for three
-/// minutes while the person uses Aether normally, then shows a plain report and copies it.
+/// Help → Measure Performance (0.64.3, guided since 0.64.5). One minute with the window open
+/// (scroll through Discover), then the person is asked to close the window; after 10 seconds for
+/// memory to settle, one more minute with only the wallpaper. The report is shown and copied.
 /// Nothing is sent anywhere and nothing is kept after the app quits.
 @MainActor
 final class PerformanceCheck: ObservableObject {
-    static let shared = PerformanceCheck()
-    static let duration: TimeInterval = 180
+    static let windowSeconds: TimeInterval = 60
+    static let settleSeconds: TimeInterval = 10
+    static let wallpaperSeconds: TimeInterval = 60
+    /// How long the check waits for the window to be closed before finishing with what it has.
+    static let closeWaitSeconds: TimeInterval = 90
+    /// The measured time in total (the wait for the window to close is not counted).
+    static let duration = windowSeconds + settleSeconds + wallpaperSeconds
 
     enum State: Equatable { case idle, recording, finished }
+    enum Stage: Equatable { case scrolling, closeWindow, settling, wallpaperOnly }
 
     @Published private(set) var state: State = .idle
-    @Published private(set) var secondsLeft = Int(duration)
+    @Published private(set) var stage: Stage = .scrolling
+    /// Seconds left in the current step (0 while waiting for the window to close).
+    @Published private(set) var secondsLeft = Int(windowSeconds)
+    /// Measured seconds so far, for the progress bar.
+    @Published private(set) var progress: TimeInterval = 0
     @Published private(set) var latest: PerformanceSample?
     @Published private(set) var report = ""
     /// Set by the Help menu, so the result window can open again if it was closed during the check.
@@ -132,7 +149,7 @@ final class PerformanceCheck: ObservableObject {
     private var frames = FrameTally()
     private var timer: Timer?
     private var previous: ProcessMetrics?
-    private var startedAt: Date?
+    private var stageStarted = Date()
     private var activity: NSObjectProtocol?
     private let clock = FrameClock()
 
@@ -140,9 +157,8 @@ final class PerformanceCheck: ObservableObject {
         guard state != .recording else { return }
         samples = []; frames = FrameTally(); report = ""; latest = nil
         previous = ProcessMetrics.sample()
-        startedAt = Date()
-        secondsLeft = Int(Self.duration)
         state = .recording
+        enter(.scrolling)
         // Without this, macOS slows timers down while Aether has no visible window (App Nap).
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep],
                                                          reason: "Measuring Aether's performance")
@@ -158,20 +174,60 @@ final class PerformanceCheck: ObservableObject {
 
     func stop() { finish() }
 
+    private func enter(_ next: Stage) {
+        stage = next
+        stageStarted = Date()
+        update(inStage: 0)
+        // Bring the check's window forward so the request to close the main window is seen.
+        if next == .closeWindow { presentWindow?() }
+    }
+
     private func tick() {
-        guard state == .recording, let startedAt else { return }
+        guard state == .recording else { return }
         let open = Self.mainWindowVisible
-        clock.follow(open ? MainWindowCoordinator.shared.registeredWindow : nil)
+        // Smoothness is counted only while scrolling with the window on screen.
+        clock.follow(open && stage == .scrolling ? MainWindowCoordinator.shared.registeredWindow : nil)
+        // Sample every second so processor use is always per second, but keep only the parts asked for.
+        var sample: PerformanceSample?
         if let now = ProcessMetrics.sample(), let memory = ProcessMetrics.footprintBytes() {
             let cpu = previous.map { now.cpuPercent(since: $0) } ?? 0
             previous = now
-            let sample = PerformanceSample(windowOpen: open, memoryBytes: memory, cpuPercent: cpu)
-            samples.append(sample)
+            sample = PerformanceSample(windowOpen: open, memoryBytes: memory, cpuPercent: cpu)
             latest = sample
         }
-        let elapsed = Date().timeIntervalSince(startedAt)
-        secondsLeft = max(0, Int((Self.duration - elapsed).rounded(.up)))
-        if elapsed >= Self.duration { finish() }
+        let inStage = Date().timeIntervalSince(stageStarted)
+        switch stage {
+        case .scrolling:
+            if open, let sample { samples.append(sample) }
+            if inStage >= Self.windowSeconds {
+                if open { enter(.closeWindow) } else { enter(.settling) }
+            } else if !open, samples.contains(where: \.windowOpen) {
+                enter(.settling) // closed early: go straight on to the wallpaper-only part
+            }
+        case .closeWindow:
+            if !open { enter(.settling) } else if inStage >= Self.closeWaitSeconds { finish() }
+        case .settling:
+            if open { enter(.closeWindow) } else if inStage >= Self.settleSeconds { enter(.wallpaperOnly) }
+        case .wallpaperOnly:
+            if !open, let sample { samples.append(sample) }
+            if inStage >= Self.wallpaperSeconds { finish() }
+        }
+        if state == .recording { update(inStage: Date().timeIntervalSince(stageStarted)) }
+    }
+
+    private func update(inStage: TimeInterval) {
+        let left: (TimeInterval) -> Int = { max(0, Int(($0 - inStage).rounded(.up))) }
+        switch stage {
+        case .scrolling:
+            secondsLeft = left(Self.windowSeconds); progress = min(inStage, Self.windowSeconds)
+        case .closeWindow:
+            secondsLeft = 0; progress = Self.windowSeconds
+        case .settling:
+            secondsLeft = left(Self.settleSeconds + Self.wallpaperSeconds); progress = Self.windowSeconds + min(inStage, Self.settleSeconds)
+        case .wallpaperOnly:
+            secondsLeft = left(Self.wallpaperSeconds)
+            progress = Self.windowSeconds + Self.settleSeconds + min(inStage, Self.wallpaperSeconds)
+        }
     }
 
     private func finish() {

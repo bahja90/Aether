@@ -16,10 +16,10 @@ final class MetalSceneView: MTKView {
     var frameRateLimit = 0 { didSet { refreshFrameRate() } }
 
     /// Desktop windows show the cursor trail and the clock; previews only tilt with the pointer.
-    var isDesktop = false { didSet { sceneRenderer?.isDesktop = isDesktop } }
+    var isDesktop = false { didSet { sceneRenderer?.isDesktop = isDesktop; updateClockTicker() } }
     /// Draws the clock in a preview (Studio); desktops always draw it when it is on.
-    var showsClock = false { didSet { if showsClock != oldValue { sceneRenderer?.showsClock = showsClock; sceneRenderer?.resetClock(); requestRedraw() } } }
-    var living = LivingSceneSettings() { didSet { if living != oldValue || !livingApplied { applyLiving(oldValue) } } }
+    var showsClock = false { didSet { if showsClock != oldValue { sceneRenderer?.showsClock = showsClock; sceneRenderer?.resetClock(); requestRedraw(); updateClockTicker() } } }
+    var living = LivingSceneSettings() { didSet { if living != oldValue || !livingApplied { applyLiving(oldValue); updateClockTicker() } } }
     /// Per-wallpaper depth switch (Settings can turn depth off for one wallpaper).
     var depthAllowed = true { didSet { if depthAllowed != oldValue { applyLiving(nil) } } }
 
@@ -36,6 +36,7 @@ final class MetalSceneView: MTKView {
         }
         refreshFrameRate()
         sceneRenderer?.invalidate()
+        updateClockTicker()
     }
 
     @objc private func screenDidChange(_ notification: Notification) {
@@ -137,6 +138,34 @@ final class MetalSceneView: MTKView {
             sceneRenderer?.clearInteraction()
             requestRedraw()
         }
+        updateClockTicker()
+    }
+
+    /// 0.64.5: a paused wallpaper (on battery, covered, or paused by hand) still shows the right
+    /// time. While paused with the clock on, the view draws once each time the clock's text can
+    /// change: at every new minute, or every second when the clock shows seconds.
+    private var clockTicker: Timer?
+
+    private func updateClockTicker() {
+        clockTicker?.invalidate()
+        clockTicker = nil
+        guard isPaused, window != nil, isDesktop || showsClock, living.clock.isEnabled else { return }
+        let step: TimeInterval = living.clock.showsSeconds ? 1 : 60
+        let fire = Date(timeIntervalSince1970: Self.nextClockChange(after: Date().timeIntervalSince1970, step: step))
+        let timer = Timer(fire: fire, interval: 0, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.requestRedraw()
+                self?.updateClockTicker()
+            }
+        }
+        timer.tolerance = step > 1 ? 0.3 : 0.05
+        RunLoop.main.add(timer, forMode: .common)
+        clockTicker = timer
+    }
+
+    /// The moment just after the clock's next change (a whole minute or second).
+    nonisolated static func nextClockChange(after time: TimeInterval, step: TimeInterval) -> TimeInterval {
+        (floor(time / step) + 1) * step + 0.05
     }
 
     /// Draws once more while paused (a running view picks changes up on its next frame).

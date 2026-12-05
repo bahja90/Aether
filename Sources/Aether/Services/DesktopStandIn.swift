@@ -34,8 +34,31 @@ enum DesktopStandIn {
 
     /// One file per display, wallpaper and watermark state, so macOS notices a change (it caches
     /// by file name) and buying Support This Art produces a new, unmarked copy.
-    static func fileName(displayID: String, wallpaperID: UUID, watermarked: Bool, purpose: Purpose = .desktop) -> String {
-        "\(purpose.prefix)\(safe(displayID))-\(wallpaperID.uuidString)\(watermarked ? "-w" : "").jpg"
+    /// The crop point is part of the name too (0.64.5), so moving the crop makes a new copy and
+    /// the uncropped copies made by 0.64.2 to 0.64.4 are never reused.
+    static func fileName(displayID: String, wallpaperID: UUID, watermarked: Bool, purpose: Purpose = .desktop,
+                         crop: CropPosition = .center) -> String {
+        let cropTag = "-c\(Int((crop.horizontal * 100).rounded()))x\(Int((crop.vertical * 100).rounded()))"
+        return "\(purpose.prefix)\(safe(displayID))-\(wallpaperID.uuidString)\(cropTag)\(watermarked ? "-w" : "").jpg"
+    }
+
+    /// Cuts `image` to the display's shape around `anchor` (the wallpaper's crop point, used like
+    /// CSS object-position). macOS then shows the whole copy instead of cutting its sides off, so
+    /// the watermark in the corner is never cropped (0.64.5).
+    nonisolated static func cropped(_ image: CGImage, toAspect aspect: CGFloat, anchor: CropPosition) -> CGImage {
+        let width = CGFloat(image.width), height = CGFloat(image.height)
+        guard aspect > 0, width > 0, height > 0 else { return image }
+        var rect = CGRect(x: 0, y: 0, width: width, height: height)
+        if width / height > aspect + 0.001 {
+            rect.size.width = (height * aspect).rounded(.down)
+            rect.origin.x = ((width - rect.width) * CGFloat(anchor.horizontal)).rounded()
+        } else if width / height < aspect - 0.001 {
+            rect.size.height = (width / aspect).rounded(.down)
+            rect.origin.y = ((height - rect.height) * CGFloat(anchor.vertical)).rounded()
+        } else {
+            return image
+        }
+        return image.cropping(to: rect) ?? image
     }
 
     static func safe(_ displayID: String) -> String {
@@ -52,10 +75,11 @@ enum DesktopStandIn {
     /// `screen`. Older copies for the same display are removed.
     @MainActor
     static func apply(source url: URL, isVideo: Bool, watermarked: Bool, wallpaperID: UUID,
-                      displayID: String, screen: NSScreen, purpose: Purpose = .desktop) {
+                      displayID: String, screen: NSScreen, purpose: Purpose = .desktop, crop: CropPosition = .center) {
         guard let folder = directory else { return }
         let destination = folder.appendingPathComponent(fileName(displayID: displayID, wallpaperID: wallpaperID,
-                                                                 watermarked: watermarked, purpose: purpose))
+                                                                 watermarked: watermarked, purpose: purpose, crop: crop))
+        let aspect = screen.frame.height > 0 ? screen.frame.width / screen.frame.height : 0
         let prefix = purpose.prefix + safe(displayID) + "-"
         let size = longSide(for: screen)
         Task {
@@ -67,6 +91,7 @@ enum DesktopStandIn {
                     await DiagnosticsService.shared.record("Desktop copy could not be made")
                     return
                 }
+                picture = cropped(picture, toAspect: aspect, anchor: crop)
                 if watermarked, let marked = try? WallpaperWatermarkView.posterCopy(of: picture) { picture = marked }
                 writeJPEG(picture, to: destination)
             }

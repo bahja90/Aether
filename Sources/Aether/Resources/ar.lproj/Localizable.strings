@@ -1321,3 +1321,8 @@
 "Copied" = "تم النسخ";
 "Copy Report" = "نسخ التقرير";
 "While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays." = "عندما يكون جهاز Mac مقفلاً أو يعرض شاشة التوقف الخاصة بـ macOS، تعرض الشاشة التي لها شاشة توقف خاصة بها صورتها هناك (الفيديو كصورة ثابتة)، وتعود خلفيتك عند رجوعك. أثناء إعادة التشغيل وفي شاشة تسجيل الدخول، يعرض macOS خلفيتك. يمكنك إيقاف ذلك من الإعدادات ← الشاشات.";
+"For two minutes, Aether measures its own memory, processor use and how smoothly it draws. Nothing is sent anywhere." = "لمدة دقيقتين، يقيس Aether استخدامه للذاكرة والمعالج ومدى سلاسة الرسم. لا يُرسَل أي شيء إلى أي مكان.";
+"Press Start, then scroll through Discover for one minute." = "اضغط «بدء»، ثم مرّر في «اكتشف» لمدة دقيقة.";
+"When asked, close the Aether window and leave your Mac alone for another minute." = "عند الطلب، أغلق نافذة Aether واترك جهاز Mac دون استخدام لدقيقة أخرى.";
+"Scroll through Discover now." = "مرّر الآن في «اكتشف».";
+"Now close the Aether window. The check continues on its own." = "أغلق الآن نافذة Aether. سيستمر القياس من تلقاء نفسه.";

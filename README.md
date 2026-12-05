@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.4 (68)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's test of 0.64.3 (lower memory, a smoother window, the chosen screen saver on the lock screen). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.3 (67) compiled and ran on the owner's Mac (debug build from Xcode, 5 December 2026); 0.64.4 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.5 (69)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests of 0.64.3 and 0.64.4 (lower memory, the chosen screen saver on the lock screen with its watermark whole, a clock that keeps time while the wallpaper is paused, a guided performance check). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.4 (68) compiled and ran on the owner's Mac (debug build, 5 December 2026); 0.64.5 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Clock keeps time while paused (0.64.5):** when the wallpaper pauses (on battery, covered, or by hand) the desktop clock still changes every minute.
 - **Lighter and smoother (0.64.4):** still wallpapers are loaded at the size the display needs instead of the file's full size, the depth model leaves memory once a wallpaper's depth map is made, the effects shader is prepared once instead of on every change (which briefly froze the window), effect views keep two frame buffers instead of three, picture caches are smaller and the Featured video plays only while the pointer is over it.
 - **Measure performance (0.64.3):** Help → Measure Performance records Aether's memory, processor use and how smoothly it draws for three minutes, with the window open and then with only the wallpaper running, and compares them with the targets (under 500 MB with the window, under 250 MB without, 95% of frames on time). Nothing is sent; the report is copied for you to paste.
 - **A screen saver for each display:** the Screen Saver page in the sidebar (0.64.2; it was in Settings in 0.64) picks a different screen saver for every display, from your own wallpapers and the ones from the Aether website, separate from the desktop. Displays without one show their desktop wallpaper, as before. Since 0.64.4, choosing one switches the screen saver on, and the lock screen and macOS's own screen saver show it too (a video as a still picture).

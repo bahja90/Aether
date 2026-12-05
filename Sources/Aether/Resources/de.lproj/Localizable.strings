@@ -1321,3 +1321,8 @@
 "Copied" = "Kopiert";
 "Copy Report" = "Bericht kopieren";
 "While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays." = "Solange dein Mac gesperrt ist oder den Bildschirmschoner von macOS zeigt, erscheint auf einem Bildschirm mit eigenem Bildschirmschoner dessen Bild (Videos als Standbild). Dein Hintergrundbild kehrt zurück, sobald du wieder da bist. Beim Neustart und im Anmeldefenster zeigt macOS dein Hintergrundbild. Das kannst du in „Einstellungen“ → „Bildschirme“ ausschalten.";
+"For two minutes, Aether measures its own memory, processor use and how smoothly it draws. Nothing is sent anywhere." = "Zwei Minuten lang misst Aether seinen eigenen Arbeitsspeicher, die Prozessorauslastung und wie flüssig es zeichnet. Es wird nichts gesendet.";
+"Press Start, then scroll through Discover for one minute." = "Klicke auf „Start“ und scrolle dann eine Minute lang durch „Entdecken“.";
+"When asked, close the Aether window and leave your Mac alone for another minute." = "Wenn du dazu aufgefordert wirst, schließe das Aether-Fenster und lass deinen Mac eine weitere Minute in Ruhe.";
+"Scroll through Discover now." = "Scrolle jetzt durch „Entdecken“.";
+"Now close the Aether window. The check continues on its own." = "Schließe jetzt das Aether-Fenster. Die Messung läuft von selbst weiter.";

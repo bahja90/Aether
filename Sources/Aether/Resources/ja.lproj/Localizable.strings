@@ -1220,3 +1220,8 @@
 "Copied" = "コピーしました";
 "Copy Report" = "レポートをコピー";
 "While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays." = "Mac がロックされているときや macOS のスクリーンセーバーの表示中は、専用のスクリーンセーバーがあるディスプレイにその画像が表示されます（ビデオは静止画）。戻ると壁紙が元に戻ります。再起動中とログイン画面では、macOS は壁紙を表示します。これは設定 → ディスプレイでオフにできます。";
+"For two minutes, Aether measures its own memory, processor use and how smoothly it draws. Nothing is sent anywhere." = "Aether は 2 分間、自身のメモリ、プロセッサの使用量、描画の滑らかさを測定します。どこにも何も送信されません。";
+"Press Start, then scroll through Discover for one minute." = "「開始」を押してから、「見つける」を 1 分間スクロールしてください。";
+"When asked, close the Aether window and leave your Mac alone for another minute." = "指示が出たら Aether のウインドウを閉じ、さらに 1 分間 Mac を操作しないでください。";
+"Scroll through Discover now." = "今「見つける」をスクロールしてください。";
+"Now close the Aether window. The check continues on its own." = "Aether のウインドウを閉じてください。測定は自動的に続きます。";
