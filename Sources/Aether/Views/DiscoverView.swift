@@ -567,6 +567,10 @@ private struct CommunityBanner: View {
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 12)
+            // Artists who already sent work can follow it on their artist page (0.64.10).
+            Link("See Your Art", destination: AetherLinks.artistPage)
+                .aetherLink()
+                .help("Your submissions and how many people download, keep and rate them")
             Link(destination: AetherLinks.submitArt) { Label("Submit Your Art", systemImage: "arrow.up.right") }
                 .buttonStyle(.borderedProminent)
         }

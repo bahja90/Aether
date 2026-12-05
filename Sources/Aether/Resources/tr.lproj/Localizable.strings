@@ -1245,3 +1245,7 @@
 "Freeing Up Space…" = "Alan boşaltılıyor…";
 "Freed %@" = "%@ boşaltıldı";
 "Nothing to free" = "Boşaltılacak bir şey yok";
+"Your Art (for Artists)…" = "Eserlerin (sanatçılar için)…";
+"See Your Art" = "Eserlerini gör";
+"Your submissions and how many people download, keep and rate them" = "Gönderilerin ve kaç kişinin onları indirdiği, tuttuğu ve puanladığı";
+"When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac." = "Bir Aether duvar kâğıdının indirilmesi bittiğinde Aether, sanatçılar eserlerinin ne sıklıkla kullanıldığını görebilsin diye sunucusuna hangisi olduğunu bildirir. Yalnızca duvar kâğıdı gönderilir; sana veya Mac’ine ait bir tanımlayıcı asla gönderilmez.";

@@ -4,7 +4,7 @@ Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. 
 
 ## Purpose
 
-GET ratings supplies aggregate values; POST ratings and reports send wallpaper IDs plus stars or bounded report text. POST events runs only when usage is enabled, which defaults off. Mutations send X-Aether-Client with a locally stored UUID. This is pseudonymous participation, not account authentication.
+GET ratings supplies aggregate values; POST ratings and reports send wallpaper IDs plus stars or bounded report text. POST events runs only when usage is enabled, which defaults off. Mutations send X-Aether-Client with a locally stored UUID. Exception since 0.64.10: every finished catalog download sends `POST downloads` with `{"wallpaperID": …}` only, without X-Aether-Client and without cookies (`CommunityStore.downloadCountRequest`), so artists see real download numbers on their artist page (`https://aetherart.app/artist.html`, Help → Your Art (for Artists)…). The server counts it once per network, wallpaper and day (Aether-Website ADR 0003). App Privacy: Product Interaction is already declared in `PrivacyInfo.xcprivacy`; the App Store Connect answers must still list Product Interaction (owner to confirm before submitting 0.64, UNVERIFIED). This is pseudonymous participation, not account authentication.
 
 ## Key files and interfaces
 

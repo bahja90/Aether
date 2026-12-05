@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.9 (73)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests of 0.64.3, 0.64.4 and 0.64.8 and from Claude's full walkthrough of 0.64.7 on the owner's Mac. The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.9 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.10 (74)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough, plus download counts for artists and a link to their new artist page. The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.9 and 0.64.10 are not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **For artists (0.64.10):** every finished download is counted anonymously (only the wallpaper's ID), and Help → Your Art (for Artists)… opens a page where artists see each submission's status and how many people download, keep and rate their work.
 - **Opens on Discover, quicker Library (0.64.9):** Aether always opens on Discover; Free Up Space shows how much space temporary files use and what it freed; Library opens from small saved copies of your pictures; gallery cards redraw only when they change, so scrolling is smoother.
 - **Walkthrough fixes (0.64.8):** Winter Picks and the moods match whole words (no more Vice City in winter, no fights under Calm), the Filters menu shows how many filters are on, Sort shows the current order, the Community page explains that artists' work appears after review, small cards of downloaded pictures load at once, History and Studio have proper titles, and the app's text uses one spelling and is translated everywhere.
 - **Smooth gallery (0.64.7):** library card pictures are kept on disk after the first download and decoded at the card's size, so scrolling back shows them at once instead of downloading them again.
@@ -87,7 +88,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
 - Studio: file check, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
-- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualiser), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
+- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualizer), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
 - Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.
@@ -95,12 +96,12 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - The macOS desktop picture follows Aether (your own stills as they are, other wallpapers as a sharp copy with the watermark unless removed), so restarts match; while the Mac is locked or shows macOS's screen saver, displays with a screen saver of their own show it there.
 - Playlists page: playlists picked by their pictures, with an editor to reorder by dragging, remove, add any time or drag in from Discover, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter. Choosing a wallpaper yourself pauses them on that display until you resume.
 - Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
-- Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.
-- System, Light and Dark appearance, optional wallpaper-derived interface colours and Reduce Motion support.
+- Backup and restore to a file; optional iCloud sync of favorites, playlists and effect settings.
+- System, Light and Dark appearance, optional wallpaper-derived interface colors and Reduce Motion support.
 - English, German, Arabic, French, Spanish, Turkish and Japanese.
-- Five-star ratings, private reports, Community artists and Submit Your Art. Personal imports have no community controls.
+- Five-star ratings, private reports, Community artists, Submit Your Art and an artist page on the website (Help → Your Art) where artists follow their submissions, downloads, keeps and ratings. Personal imports have no community controls.
 - StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for Aether wallpapers.
-- Optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
+- Anonymous download counts for artists (the wallpaper's ID only), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
 - Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
 
 Playback uses original video frames rather than frame interpolation.

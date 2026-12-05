@@ -386,6 +386,8 @@ extension WallpaperCategory {
 
 enum AetherLinks {
     static let submitArt = URL(string: "https://aetherart.app/submit.html")!
+    /// Where artists see their submissions and how each wallpaper is doing (0.64.10).
+    static let artistPage = URL(string: "https://aetherart.app/artist.html")!
     static let website = URL(string: "https://aetherart.app")!
     static let support = URL(string: "https://aetherart.app/support.html")!
     /// Release notes for every version; the fragment jumps to one version (`#v0.57`).

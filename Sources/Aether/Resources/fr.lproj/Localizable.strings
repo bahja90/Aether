@@ -1245,3 +1245,7 @@
 "Freeing Up Space…" = "Libération de l’espace…";
 "Freed %@" = "%@ libérés";
 "Nothing to free" = "Rien à libérer";
+"Your Art (for Artists)…" = "Vos œuvres (pour les artistes)…";
+"See Your Art" = "Voir vos œuvres";
+"Your submissions and how many people download, keep and rate them" = "Vos envois et combien de personnes les téléchargent, les gardent et les notent";
+"When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac." = "Quand un fond d’écran Aether a fini de se télécharger, Aether indique à son serveur lequel, pour que les artistes voient combien leur travail est utilisé. Seul le fond d’écran est envoyé, jamais un identifiant de vous ou de votre Mac.";

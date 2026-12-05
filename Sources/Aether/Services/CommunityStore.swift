@@ -80,9 +80,24 @@ final class CommunityStore: ObservableObject {
         } catch { message = String(localized: "Your report was not sent. Please try again or contact contact@aetherart.app."); return false }
     }
 
+    /// Counts a finished download so artists can see how often their work is used (0.64.10).
+    /// Sent for everyone, with only the wallpaper's ID: no installation identifier. With usage
+    /// sharing on, the usage record is also sent, as before.
     func recordDownload(_ id: UUID) async {
+        _ = try? await URLSession.shared.data(for: Self.downloadCountRequest(wallpaperID: id))
         guard analyticsEnabled else { return }
         _ = try? await request("events", body: ["type": "download", "wallpaperID": id.uuidString.lowercased()])
+    }
+
+    /// The anonymous download count: the wallpaper's ID and nothing else (no X-Aether-Client).
+    nonisolated static func downloadCountRequest(wallpaperID: UUID) -> URLRequest {
+        var request = URLRequest(url: URL(string: "https://aetherart.app/api/downloads")!, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.httpShouldHandleCookies = false
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(#"{"wallpaperID":"\#(wallpaperID.uuidString.lowercased())"}"#.utf8)
+        return request
     }
 
     /// Reports once that this installation kept an Aether wallpaper for a day (only with usage

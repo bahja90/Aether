@@ -1,3 +1,11 @@
+# 0.64.10 (74) — Download counts for artists, and their artist page
+
+At the owner's request (5 December 2026): artists can follow their own work. The owner approved the plan (`Docs/plans/artist-dashboard.md`) and chose sign-in by emailed link and counting every download. The page itself is on Aether-Website `feature/0.64` (`artist.html`, migration `0006-artist-access.sql`, ADR 0003), not deployed. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **Every download counted for artists:** when an Aether wallpaper finishes downloading, the app sends the wallpaper's ID to `https://aetherart.app/api/downloads`, with no installation identifier and no cookies, for everyone. Before, downloads were counted only with "Share usage statistics" on (off by default). With sharing on, the usage record is still sent as before. Settings → About → Privacy says so in plain words.
+- **Artist page:** Help → Your Art (for Artists)… and a "See Your Art" link on the Community page open `aetherart.app/artist.html`, where an artist signs in with an emailed link and sees each submission's status (with the reviewer's reason when not accepted, and withdraw while in review) and, per published wallpaper, downloads (all time, last 30 days, 12 weekly bars), people who kept it and ratings.
+- Translations in all seven languages; new `Release06410Tests`.
+
 # 0.64.9 (73) — Opens on Discover, Free Up Space shows what it did, quicker Library and scrolling
 
 From the owner's test of 0.64.8 on 5 December 2026: the app opened on Playlists after installing a new build; Settings → Storage → Free Up Space gave no sign that anything happened; Library took about a second to appear; scrolling was still a little choppy. The owner confirmed the details panel scrolls with his trackpad. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
