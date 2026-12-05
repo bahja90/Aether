@@ -1,3 +1,16 @@
+# 0.64 (64) — Polish, stage 1: restart, login screen, screen savers, clearer words
+
+From the owner's testing on 4 and 5 December 2026. Not compiled on macOS yet (UNVERIFIED).
+
+- **Starts at login without the window.** Restoring wallpapers, playlists, the menu-bar icon, shortcuts, widget buttons, iCloud sync and the 6-hourly check for new wallpapers moved from the main window into `AppServices`, which `AppLifecycleDelegate` starts at launch. Display changes, waking from sleep and new-arrival notices are watched there too, so they work with the window closed. Reopening the window no longer restores the wallpapers a second time.
+- **Blurred macOS desktop picture (`DesktopStandIn`).** When "Match the macOS desktop picture to Aether" is on (the default), your own still images are used as they are and every other wallpaper as a small, heavily blurred copy, so restarts, force quits and the login screen show its colours instead of an unrelated picture. ADR 0013.
+- **Screen saver per display.** New Settings → Screen Saver section (the old Screen Saver Mode card moved there). `IdleScreenSettings.screenSavers` (optional, display ID → wallpaper ID) picks a wallpaper per display; `ScreenSaverWindows` shows it in its own window above everything, with the watermark when it applies. Displays without one raise their desktop wallpaper as before.
+- **Effects wake up at once.** `SystemStateMonitor` now also checks when Aether's windows change visibility and when apps hide, show, deactivate or quit, and again after 0.45 s and 1.1 s while windows finish minimising.
+- **Widget:** the picture is drawn as content, so it stays visible when macOS dims desktop widgets (Widget style "Automatic"); how it looks dimmed is UNVERIFIED until tested.
+- **Clearer words:** removed "R2 · N wallpapers · Up to date" and Download All from the gallery heading (a short note appears only if new wallpapers can't be checked), the Refresh Catalog toolbar button (menu: Wallpaper → Check for New Wallpapers), the Updates row in Settings → About, the CPU readout in Settings → Playback, codec and frame rate in Studio, and Export Diagnostic Log (Report a Problem already attaches anonymised diagnostics). "Catalog" became "Aether wallpapers"; error messages were rewritten in plain language; purchase and community messages are now translated.
+- Removed the unused Publisher Packs screen and its installer, and the performance monitor view.
+- New translations in all seven languages. Tests: `Release064Tests`.
+
 # 0.63.6 (63) — Compiles in time on slower Macs
 
 The owner asked to push 0.63.5 (62) on 4 December 2026. Its paid macOS check (CI run 47428004174) stopped at `swift test`: the compiler could not type-check two expressions in time on GitHub's Mac. 0.63.4 (61) had compiled on the owner's faster Mac. Not compiled on macOS yet (UNVERIFIED).

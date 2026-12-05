@@ -65,3 +65,11 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - `EffectMaskPainter` (sheet from `SceneLayerEditor`): paints a `SceneMask` with a soft brush over the picture.
 - `SceneLayerEditor(authoring: true)` in Studio shows the artist-slider editor; elsewhere, offered sliders appear under "From the artist".
 - `ClockDesignControls`: "Show my next calendar event", with the privacy note or the way to allow access.
+
+## 0.64 additions
+
+- `App/AppServices.swift` owns the long-lived objects and starts them once at launch (ADR 0013); `AetherApp` reads them from `AppServices.shared` and injects them as before. Don't start services from a window's `.task` again: macOS may reopen no window after a restart.
+- Settings: new Screen Saver section (`ScreenSaverSettingsView`, after Playback); "Temporary Files" with one Free Up Space button; no Diagnostics card (Report a Problem attaches anonymised diagnostics) and no Updates row.
+- Discover's heading shows `WallpaperLibrary.catalogProblem` only when new wallpapers can't be checked; there is no Download All button.
+- Widget: the picture is content, not only `containerBackground`, so it survives macOS dimming widgets.
+

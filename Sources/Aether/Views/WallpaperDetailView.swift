@@ -393,13 +393,13 @@ struct WallpaperDetailView: View {
                     }
                 }
             } else {
-                LabeledContent("Tags", value: current.displayTags.isEmpty ? "No tags" : current.displayTags.joined(separator: ", "))
+                LabeledContent("Tags", value: current.displayTags.isEmpty ? String(localized: "No tags") : current.displayTags.joined(separator: ", "))
                 LabeledContent("Category", value: current.category.localizedBrowsingTitle)
             }
-            LabeledContent("Type", value: current.kind.rawValue)
+            LabeledContent("Type") { Text(LocalizedStringKey(current.kind.rawValue)) }
             if current.kind == .animated { PlaybackSpeedControl(wallpaper: current) }
             if current.previewResource != nil, let variant = current.variants.first {
-                Text("Concept artwork · \(variant.pixelWidth) × \(variant.pixelHeight). May appear soft on higher-resolution displays.")
+                Text("Preview picture, \(variant.pixelWidth) × \(variant.pixelHeight). It may look soft on large, sharp displays.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Text(engine.status).font(.caption).foregroundStyle(.secondary)

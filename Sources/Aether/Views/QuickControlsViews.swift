@@ -148,7 +148,7 @@ struct DownloadsPanel: View {
             }
             .frame(maxHeight: 320)
             if !library.hasDownloadActivity && library.finishedDownloads.isEmpty && library.failedDownloads.isEmpty {
-                Text("No downloads. Use “Download All” in a category to save several wallpapers for offline use.")
+                Text("No downloads. Wallpapers you download appear here.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }

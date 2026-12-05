@@ -220,7 +220,7 @@ struct DiscoverView: View {
             .confirmationDialog("Move the selected imports to Trash?", isPresented: $confirmingBulkDelete, titleVisibility: .visible) {
                 Button("Move to Trash", role: .destructive) { deleteSelected() }
                 Button("Cancel", role: .cancel) {}
-            } message: { Text("Only Aether’s imported copies are moved; catalog downloads are removed and can be downloaded again. Your original files are preserved.") }
+            } message: { Text("Only Aether’s imported copies are moved; downloaded Aether wallpapers are removed and can be downloaded again. Your original files are kept.") }
             .alert("Rename Wallpaper", isPresented: renameBinding) {
                 TextField("Wallpaper name", text: $editedTitle)
                 Button("Cancel", role: .cancel) { renaming = nil }
@@ -312,7 +312,7 @@ struct DiscoverView: View {
             CollectionRow(title: "In Motion", subtitle: "Animated wallpapers", wallpapers: animated) { kindFilter = .animated }
         }
         if recent.count >= 3 {
-            CollectionRow(title: "Just Added", subtitle: "New in the catalog", wallpapers: recent) {
+            CollectionRow(title: "Just Added", subtitle: "New wallpapers", wallpapers: recent) {
                 library.navigationRequest = .newContent
             }
         }
@@ -403,26 +403,22 @@ struct DiscoverView: View {
 
     private var filterTitle: some View {
         HStack(alignment: .firstTextBaseline, spacing: AetherTheme.Spacing.s) {
-            Text(section == .discover ? "All Wallpapers" : "Wallpapers")
-                .font(AetherTheme.Font.sectionTitle)
-                .accessibilityAddTraits(.isHeader)
+            if section == .discover {
+                Text("All Wallpapers")
+                    .font(AetherTheme.Font.sectionTitle)
+                    .accessibilityAddTraits(.isHeader)
+            } else {
+                Text("Wallpapers")
+                    .font(AetherTheme.Font.sectionTitle)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text("\(wallpapers.count)")
                 .font(.callout.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(Text("\(wallpapers.count) wallpapers"))
-            if section == .discover {
-                Text(library.catalogStatus).font(.caption).foregroundStyle(.tertiary)
+            if section == .discover, let problem = library.catalogProblem {
+                Text(problem).font(.caption).foregroundStyle(.secondary)
                     .lineLimit(1)
-            }
-            let missing = wallpapers.filter { $0.remoteAsset != nil && $0.playableURL == nil }
-            if missing.count > 1 {
-                Button {
-                    library.enqueueDownloads(missing)
-                } label: {
-                    Label("Download All (\(missing.count))", systemImage: "arrow.down.circle")
-                }
-                .controlSize(.small)
-                .help("Save these \(missing.count) wallpapers for offline use. Progress appears under Downloads in the toolbar.")
             }
         }
     }

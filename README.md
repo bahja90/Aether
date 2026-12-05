@@ -8,13 +8,21 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.63.6 (63)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63.5 (62) with two pieces of code split up so that the compiler checks them in time on slower Macs: the paid macOS check of 0.63.5 stopped there (CI run 47428004174). No change in what the app does. It compiles on macOS and all 198 tests pass: CI run 47428526708 on 4 December 2026 (tests, App Store Release build, preview build, and a 30-second launch check with memory at most 177 MB). Merged into `main` on 4 December 2026 with the owner's go-ahead. Not uploaded to the App Store yet. The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`.
+**0.64 (64)**, built 5 December 2026 on branch `feature/0.64` (stage 1 of 0.64, the polish update). Not compiled on macOS yet (UNVERIFIED): the owner builds it in Xcode and runs `swift test` from the pinned ZIP. `main` still has 0.63.6 (63), which compiles on macOS with all 198 tests passing (CI run 47428526708, 4 December 2026). Not uploaded to the App Store yet. The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
 - **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
+
+## What's new in 0.64
+
+- **A screen saver for each display:** Settings → Screen Saver picks a different screen saver for every display, from your own wallpapers and the ones from the Aether website, separate from the desktop. Displays without one show their desktop wallpaper, as before.
+- **Back right after a restart:** when Aether opens at login, your wallpapers, playlists, the menu-bar icon, shortcuts and the widget buttons start at once, even when macOS reopens no window.
+- **A matching login screen:** macOS shows its own desktop picture while the Mac restarts, after quitting and on the login screen. Aether now sets it to your own still images, or to a soft, blurred copy of other wallpapers (Settings → Displays → macOS Desktop Picture).
+- **Effects start at once:** the pointer trail and depth tilt start as soon as minimised or hidden windows uncover the desktop, without a click. The desktop widget keeps its picture when macOS dims widgets.
+- **Clearer words:** no "R2", "catalog" or "Download All" in the gallery; Wallpaper → Check for New Wallpapers instead of a Refresh Catalog button; plainer error messages; one Free Up Space button; no developer readouts or update checker in Settings.
 
 ## What's new in 0.63
 
@@ -69,19 +77,20 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
-- Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
+- Studio: file check, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
 - Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualiser), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
 - Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.
-- Screen saver mode inside the app.
+- A screen saver per display (Settings → Screen Saver), chosen separately from the desktop.
+- The macOS desktop picture follows Aether (your own stills as they are, other wallpapers as a soft blurred copy), so restarts and the login screen match.
 - Playlists page: playlists picked by their pictures, with an editor to reorder by dragging, remove, add any time or drag in from Discover, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter. Choosing a wallpaper yourself pauses them on that display until you resume.
 - Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
 - Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.
 - System, Light and Dark appearance, optional wallpaper-derived interface colours and Reduce Motion support.
 - English, German, Arabic, French, Spanish, Turkish and Japanese.
 - Five-star ratings, private reports, Community artists and Submit Your Art. Personal imports have no community controls.
-- StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for catalog wallpapers.
+- StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for Aether wallpapers.
 - Optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
 - Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
 

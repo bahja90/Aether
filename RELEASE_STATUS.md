@@ -2,8 +2,9 @@
 
 ## Current build
 
-Updated 4 December 2026:
+Updated 5 December 2026:
 
+- **0.64 (64)** is on branch `feature/0.64`: stage 1 of 0.64 (starting at login without the window, the blurred macOS desktop picture, a screen saver per display, effects waking up at once, the widget picture, clearer words). Not compiled on macOS yet (UNVERIFIED); the owner builds it in Xcode and runs `swift test`. One paid macOS check is planned for the finished 0.64, preferably after 1 January 2027.
 - **0.63.6 (63)** is on `main`, merged on 4 December 2026 with the owner's go-ahead (PR #32, which also brings in 0.62 and 0.62.1 from PR #31). It is 0.63.5 (62) with two expressions split up so they type-check in time: the paid macOS check of 0.63.5 (CI run 47428004174) failed at `swift test` for that reason alone. It compiles on macOS and all 198 tests pass: CI run 47428526708 on 4 December 2026 (tests, App Store Release build, preview build, 30-second launch check with memory at most 177 MB). Archive and upload to App Store Connect / TestFlight: by the owner, in Xcode; not done yet (UNVERIFIED).
 - **0.63.5 (62)** is on branch `feature/0.63`: 0.63.4 (61) plus the clearer effect-area painter (starts empty, live effect, brush outline, numbered steps, undo). The owner asked to push it on 4 December 2026; his own test run of it was not reported. The paid macOS check (CI run 47428004174) failed: two expressions took too long to type-check on GitHub's Mac. Fixed in 0.63.6 (63).
 - **0.63.4 (61)** is on branch `feature/0.63`: 0.63.3 (60) plus the fix for a crash when the main window closes (seen by the owner at 21:22) and a SwiftUI publishing warning. The owner ran `swift test` on 4 December 2026 at 21:27: it compiled and all 198 tests passed, including the new closed-window test. Closing the window in the running app: not reported yet (UNVERIFIED).

@@ -147,8 +147,8 @@ private enum InspectionFailure: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingFile: String(localized: "The wallpaper file is missing.")
-        case .unreadableMedia: String(localized: "Aether could not read this media file. For videos, export H.264 MP4 or Apple-compatible HEVC (hvc1), then retry. Your existing wallpaper was kept.")
-        case .cannotDecode: String(localized: "This video contains no frame that macOS can decode. Export it as H.264 MP4, or Apple-compatible HEVC with the hvc1 tag, then import it again. Renaming the extension will not fix the encoding. Your existing wallpaper was kept.")
+        case .unreadableMedia: String(localized: "Aether can’t read this file. For a video, save it again as an MP4 (H.264 or HEVC), then import it again. Your current wallpaper is unchanged.")
+        case .cannotDecode: String(localized: "Aether can’t play this video. Save it again as an MP4 (H.264 or HEVC) in your video app, then import it again; renaming the file won’t help. Your current wallpaper is unchanged.")
         }
     }
 }

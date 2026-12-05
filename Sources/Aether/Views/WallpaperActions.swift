@@ -133,7 +133,7 @@ struct FooterPurchaseButton: View {
                     }
                 }
                 .disabled(store.isBusy || store.isWatermarkRemoved)
-                .help("One-time purchase to remove the watermark from catalog wallpapers")
+                .help("One-time purchase to remove the watermark from Aether wallpapers")
                 Button("Restore Purchases") {
                     Task { await store.restore(); showMessage = store.message != nil }
                 }
@@ -263,7 +263,7 @@ struct CommunityPrivacyControls: View {
         Toggle("Share usage statistics", isOn: $community.analyticsEnabled)
             .toggleStyle(AuroraToggleStyle())
             .onChange(of: community.analyticsEnabled) { _, enabled in if enabled { Task { await community.recordActiveDay() } } }
-        Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed catalog downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
+        Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed wallpaper downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
             .font(.caption).foregroundStyle(.secondary)
         Button("Delete My Community Data") { Task { await community.deleteParticipation() } }
             .disabled(community.busy)

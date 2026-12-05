@@ -334,7 +334,7 @@ private struct WallpaperStudioEditor: View {
             let longSide = max(report.pixelWidth, report.pixelHeight)
             let shortSide = min(report.pixelWidth, report.pixelHeight)
             checkRow(longSide >= 3840 && shortSide >= 2160, "4K or larger (3840 × 2160)",
-                     "\(report.pixelWidth) × \(report.pixelHeight): the community catalog needs 4K.")
+                     "\(report.pixelWidth) × \(report.pixelHeight): wallpapers shared with the community need 4K.")
             checkRow(report.warnings.isEmpty, "Plays smoothly on every Mac", report.warnings.first ?? "")
             checkRow(!authorName.trimmingCharacters(in: .whitespaces).isEmpty, "Credited to you", "Add your artist name.")
         }
@@ -431,7 +431,7 @@ private struct WallpaperStudioEditor: View {
     }
 
     private var inspectionPanel: some View {
-        GroupBox("Asset Inspection") {
+        GroupBox("About This File") {
             VStack(alignment: .leading, spacing: 10) {
                 if let report {
                     LabeledContent("Resolution", value: report.resolution)
@@ -439,14 +439,8 @@ private struct WallpaperStudioEditor: View {
                     if let duration = report.durationLabel {
                         LabeledContent("Duration", value: duration)
                     }
-                    if let fps = report.nominalFrameRate {
-                        LabeledContent("Source frame rate", value: String(format: "%.2f fps", fps))
-                    }
-                    if let codec = report.codec {
-                        LabeledContent("Format", value: codec)
-                    }
                     if report.warnings.isEmpty {
-                        Label("No compatibility warnings", systemImage: "checkmark.circle")
+                        Label("Ready to use", systemImage: "checkmark.circle")
                             .foregroundStyle(.green)
                     } else {
                         ForEach(report.warnings, id: \.self) { warning in
@@ -458,7 +452,7 @@ private struct WallpaperStudioEditor: View {
                     Label(inspectionError, systemImage: "xmark.octagon")
                         .foregroundStyle(.red)
                 } else {
-                    ProgressView("Inspecting media…")
+                    ProgressView("Checking the file…")
                 }
             }
             .padding(.top, 5)

@@ -227,9 +227,9 @@ enum RemoteWallpaperCatalog {
         case invalidCatalog, download, integrity
         var errorDescription: String? {
             switch self {
-            case .invalidCatalog: String(localized: "The wallpaper catalog is invalid. Your existing library was preserved.")
+            case .invalidCatalog: String(localized: "Aether couldn’t read the latest wallpaper list. Your library is unchanged.")
             case .download: String(localized: "The wallpaper could not be downloaded. Check your connection and try again.")
-            case .integrity: String(localized: "The download was incomplete or changed. Please refresh the catalog and try again.")
+            case .integrity: String(localized: "The download didn’t finish. Try again.")
             }
         }
     }

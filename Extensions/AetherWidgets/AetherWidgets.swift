@@ -80,6 +80,26 @@ struct NowShowingView: View {
     let entry: NowShowingEntry
 
     var body: some View {
+        // The picture is part of the content, not only the background: when macOS dims desktop
+        // widgets (Widget style "Automatic" while an app is in front) it removes the background,
+        // which made the widget black. Content stays, shown in the dimmed style.
+        ZStack {
+            if let image = entry.image {
+                Image(nsImage: image).resizable().scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .accessibilityHidden(true)
+                LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .bottom, endPoint: .center)
+            }
+            details
+        }
+        .containerBackground(for: .widget) {
+            LinearGradient(colors: [Color(red: 0.36, green: 0.26, blue: 0.85), Color(red: 0.89, green: 0.42, blue: 1.0)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+    }
+
+    private var details: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 5) {
                 Circle().fill(entry.paused ? Color.white.opacity(0.6) : Color.green).frame(width: 7, height: 7)
@@ -110,16 +130,6 @@ struct NowShowingView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .containerBackground(for: .widget) {
-            ZStack {
-                LinearGradient(colors: [Color(red: 0.36, green: 0.26, blue: 0.85), Color(red: 0.89, green: 0.42, blue: 1.0)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                if let image = entry.image {
-                    Image(nsImage: image).resizable().scaledToFill()
-                }
-                LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .bottom, endPoint: .center)
-            }
-        }
     }
 }
 

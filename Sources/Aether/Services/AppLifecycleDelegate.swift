@@ -13,6 +13,8 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         CrashRecoveryService.shared.startSession()
+        // Bring the wallpapers back even when macOS reopens no window (for example after a restart).
+        AppServices.shared.start()
         if let path = ProcessInfo.processInfo.environment["AETHER_SMOKE_HEARTBEAT"] {
             let timer = Timer(timeInterval: 0.5, repeats: true) { _ in
                 let stamp = String(ProcessInfo.processInfo.systemUptime)

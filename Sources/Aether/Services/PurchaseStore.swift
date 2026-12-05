@@ -57,13 +57,13 @@ final class PurchaseStore: ObservableObject {
             product = try await Product.products(for: [Self.watermarkProductID])
                 .first(where: { $0.id == Self.watermarkProductID && $0.type == .nonConsumable })
             if product == nil {
-                message = "Purchases are currently unavailable. You can keep using wallpapers with the watermark."
+                message = String(localized: "Purchases are currently unavailable. You can keep using wallpapers with the watermark.")
             } else {
                 message = nil
             }
         } catch {
             product = nil
-            message = "Couldn't load the App Store price. Check your connection and try again."
+            message = String(localized: "Couldn't load the App Store price. Check your connection and try again.")
         }
     }
 
@@ -78,21 +78,21 @@ final class PurchaseStore: ObservableObject {
                 guard case .verified(let transaction) = result,
                       transaction.productID == Self.watermarkProductID,
                       transaction.revocationDate == nil else {
-                    message = "The purchase could not be verified. Try Restore Purchases."
+                    message = String(localized: "The purchase could not be verified. Try Restore Purchases.")
                     return
                 }
                 await refreshEntitlements()
                 await transaction.finish()
-                message = isWatermarkRemoved ? "Watermark removed. Thank you for supporting Aether Engine." : "Purchase received. Try Restore Purchases if the watermark remains."
+                message = isWatermarkRemoved ? String(localized: "Watermark removed. Thank you for supporting Aether Engine.") : String(localized: "Purchase received. Try Restore Purchases if the watermark remains.")
             case .pending:
-                message = "Purchase awaiting approval. The watermark will disappear after approval."
+                message = String(localized: "Purchase awaiting approval. The watermark will disappear after approval.")
             case .userCancelled:
                 break
             @unknown default:
-                message = "The purchase hasn't completed. Please try again."
+                message = String(localized: "The purchase hasn't completed. Please try again.")
             }
         } catch {
-            message = "Purchase failed: \(error.localizedDescription)"
+            message = String(localized: "Purchase failed: \(error.localizedDescription)")
         }
     }
 
@@ -105,9 +105,9 @@ final class PurchaseStore: ObservableObject {
             // Explicit user action only; normal startup uses currentEntitlements.
             try await AppStore.sync()
             await refreshEntitlements()
-            message = isWatermarkRemoved ? "Purchase restored. Watermark removed." : "No watermark-removal purchase was found for this Apple Account."
+            message = isWatermarkRemoved ? String(localized: "Purchase restored. Watermark removed.") : String(localized: "No watermark-removal purchase was found for this Apple Account.")
         } catch {
-            message = "Restore failed: \(error.localizedDescription)"
+            message = String(localized: "Restore failed: \(error.localizedDescription)")
         }
     }
 }

@@ -3,16 +3,16 @@ import SwiftUI
 @main
 struct AetherApp: App {
     @NSApplicationDelegateAdaptor(AppLifecycleDelegate.self) private var appDelegate
-    @State private var library = WallpaperLibrary(storageDirectory: LayoutCaptureRunner.storageDirectory)
-    @State private var engine = WallpaperEngine()
-    @State private var displays = DisplayManager()
-    @State private var automation = AutomationManager()
-    @State private var system = SystemStateMonitor()
-    @State private var launchAtLogin = LaunchAtLoginManager()
-    @State private var updates = UpdateService()
-    // Keep preference notifications in the window views, outside Scene rebuilding.
-    @State private var preferences = AppPreferences()
-    @State private var statusItem: StatusItemController?
+    // The objects that run the desktop belong to the app, not to a window, so they start at
+    // login even when macOS reopens no window (see AppServices).
+    private let services = AppServices.shared
+    private var preferences: AppPreferences { services.preferences }
+    private var library: WallpaperLibrary { services.library }
+    private var engine: WallpaperEngine { services.engine }
+    private var displays: DisplayManager { services.displays }
+    private var automation: AutomationManager { services.automation }
+    private var system: SystemStateMonitor { services.system }
+    private var launchAtLogin: LaunchAtLoginManager { services.launchAtLogin }
 
     var body: some Scene {
         WindowGroup("Aether Engine", id: "aether-main") {
@@ -24,43 +24,10 @@ struct AetherApp: App {
                 .environmentObject(automation)
                 .environmentObject(system)
                 .environmentObject(launchAtLogin)
-                .environmentObject(updates)
                 .frame(minWidth: AppLayout.minimumWindowWidth, minHeight: AppLayout.minimumWindowHeight)
-                .task { await PurchaseStore.shared.start() }
-                .task {
-                    AetherIntentBridge.shared.connect(library: library, engine: engine, displays: displays,
-                                                      automation: automation, system: system)
-                    engine.restoreTimedPause(system: system)
-                    library.removeStalePartialDownloads()
-                    // The calendar line under the clock, only if it is on and access was already given.
-                    if engine.livingScene.clock.showsNextEvent, NextEventProvider.currentAccess() == .allowed {
-                        await NextEventProvider.shared.start()
-                    }
-                    let perform: (HotKeyManager.Action) -> Void = { [library, engine, displays, automation, system] action in
-                        switch action {
-                        case .next: automation.skip(.next, library: library, engine: engine, displayManager: displays)
-                        case .previous: automation.skip(.previous, library: library, engine: engine, displayManager: displays)
-                        case .pause:
-                            engine.isManuallyPaused.toggle()
-                            engine.updatePlaybackPolicy(system: system)
-                        }
-                    }
-                    HotKeyManager.shared.start(handler: perform)
-                    // The desktop widget's Next and Pause buttons.
-                    WidgetBridge.shared.start(perform)
-                    CloudSyncService.shared.connect(library: library, automation: automation, engine: engine, displays: displays)
-                    if preferences.autoCleanDownloads {
-                        let lastUsed = Dictionary(engine.history.map { ($0.assignment.wallpaperID, $0.date) },
-                                                  uniquingKeysWith: { max($0, $1) })
-                        let unused = library.unusedCatalogDownloads(applied: Set(engine.assignments.values.map(\.wallpaperID)).union(automation.playlists.flatMap(\.wallpaperIDs)),
-                                                                    lastUsed: lastUsed, olderThanDays: 30)
-                        library.removeDownloads(unused)
-                    }
-                    if statusItem == nil {
-                        statusItem = StatusItemController(preferences: preferences, engine: engine,
-                            library: library, displays: displays, system: system, automation: automation)
-                    }
-                }
+                // Normally already started at launch by AppLifecycleDelegate; this only matters
+                // if SwiftUI shows the window first.
+                .task { AppServices.shared.start() }
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
@@ -86,7 +53,6 @@ struct AetherApp: App {
                 .environmentObject(library)
                 .environmentObject(system)
                 .environmentObject(launchAtLogin)
-                .environmentObject(updates)
         }
 
     }
@@ -131,7 +97,7 @@ private struct WallpaperCommands: Commands {
             .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
             .disabled(engine.history.isEmpty)
             Divider()
-            Button("Refresh Catalog") { Task { await library.refreshCatalog() } }
+            Button("Check for New Wallpapers") { Task { await library.refreshCatalog() } }
                 .keyboardShortcut("r")
                 .disabled(library.isRefreshingCatalog)
             Button(library.selection?.isFavorite == true ? "Remove from Favorites" : "Add to Favorites") {

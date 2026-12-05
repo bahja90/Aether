@@ -10,7 +10,6 @@ struct SettingsView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var system: SystemStateMonitor
     @EnvironmentObject private var launchAtLogin: LaunchAtLoginManager
-    @EnvironmentObject private var updates: UpdateService
     @EnvironmentObject private var automation: AutomationManager
     @ObservedObject private var cloud = CloudSyncService.shared
     @ObservedObject private var hotKeys = HotKeyManager.shared
@@ -21,7 +20,6 @@ struct SettingsView: View {
     @State private var restoredNeedsRestart = false
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @State private var confirmingReset = false
-    @State private var exportError: String?
     @State private var showingStorage = false
 
     @State private var section: SettingsSection = .general
@@ -84,9 +82,6 @@ struct SettingsView: View {
             Button("Restore") { restorePending() }
             Button("Cancel", role: .cancel) { pendingRestore = nil }
         } message: { Text(restoreSummary) }
-        .alert("Diagnostic Export Failed", isPresented: Binding(
-            get: { exportError != nil }, set: { if !$0 { exportError = nil } }
-        )) { Button("OK") { exportError = nil } } message: { Text(exportError ?? "Could not save the log.") }
         .alert("Launch at Login", isPresented: Binding(
             get: { launchAtLogin.errorMessage != nil },
             set: { if !$0 { launchAtLogin.errorMessage = nil } }
@@ -101,6 +96,7 @@ struct SettingsView: View {
         switch section {
         case .general: general
         case .playback: playback
+        case .screenSaver: ScreenSaverSettingsView()
         case .displays: displaySettings
         case .shortcuts: shortcutSettings
         case .backup: backupSettings
@@ -183,21 +179,8 @@ struct SettingsView: View {
             Toggle("Draw effects at 30 fps on battery", isOn: livingBinding(\.lowerFrameRateOnBattery))
             SettingsNote("Animation also pauses during display sleep and serious thermal pressure.")
         }
-        SettingsCard("Screen Saver Mode") {
-            Toggle("Show the wallpaper over everything when the Mac is idle", isOn: $engine.idleScreen.isEnabled)
-            Picker("After", selection: $engine.idleScreen.minutes) {
-                ForEach(IdleScreenSettings.choices, id: \.self) { minutes in
-                    Text(minutes == 1 ? String(localized: "1 minute") : String(localized: "\(minutes) minutes")).tag(minutes)
-                }
-            }
-            .fixedSize()
-            .disabled(!engine.idleScreen.isEnabled)
-            SettingsNote("Your wallpapers, effects and clock fill the screen until you move the pointer or press a key. It doesn't start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything.")
-        }
         SettingsCard("Right Now") {
             EnergyOverview()
-            Divider()
-            PerformanceMonitorView()
         }
         SettingsCard("Microphone for Effects") { AudioInputSettingsView() }
     }
@@ -278,8 +261,8 @@ struct SettingsView: View {
             Toggle("Give newly connected displays the main display’s wallpaper", isOn: $engine.mirrorToNewDisplays)
         }
         SettingsCard("macOS Desktop Picture") {
-            Toggle("Also set my own still images as the macOS desktop picture", isOn: $engine.syncSystemDesktop)
-            SettingsNote("Keeps the lock screen, Mission Control and the desktop after quitting in step. Catalog wallpapers are never copied out of Aether.")
+            Toggle("Match the macOS desktop picture to Aether", isOn: $engine.syncSystemDesktop)
+            SettingsNote("When Aether isn’t drawing your desktop – while your Mac restarts, after quitting and on the login screen – macOS shows its own desktop picture. Aether sets it to your own still images, and to a soft, blurred copy of other wallpapers.")
         }
     }
 
@@ -296,7 +279,7 @@ struct SettingsView: View {
         }
         .disabled(!hotKeys.isEnabled)
         SettingsCard("In the App") {
-            Text("⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
+            Text("⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
                 .font(.callout).textSelection(.enabled)
         }
     }
@@ -330,19 +313,16 @@ struct SettingsView: View {
             LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: library.libraryStorageBytes, countStyle: .file))
             Button("Manage Storage…") { showingStorage = true }
                 .buttonStyle(RibbonButtonStyle(compact: true))
-            Toggle("Remove catalog downloads not used for 30 days", isOn: $preferences.autoCleanDownloads)
-                .help("Runs when Aether opens. Never removes your own imports, favourites, wallpapers on screen or in a playlist. Removed catalog wallpapers can be downloaded again.")
+            Toggle("Remove Aether wallpapers not used for 30 days", isOn: $preferences.autoCleanDownloads)
+                .help("Runs when Aether opens. Never removes your own imports, favourites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again.")
         }
-        SettingsCard("Caches") {
-            HStack {
-                Button("Clear Preview Cache") { PreviewImageCache.clear() }
-                Button("Clear Depth Cache") { Task { await DepthMapService.shared.clearCache() } }
+        SettingsCard("Temporary Files") {
+            Button("Free Up Space") {
+                PreviewImageCache.clear()
+                Task { await DepthMapService.shared.clearCache() }
             }
-            SettingsNote("Frees temporary previews and depth maps. They are made again when needed; your wallpapers are not affected.")
-        }
-        SettingsCard("Diagnostics") {
-            Button("Export Diagnostic Log…") { exportDiagnostics() }
-            SettingsNote("Logs use anonymous identifiers instead of wallpaper titles and display names, and hide your user folder. Media files are not included.")
+            .buttonStyle(RibbonButtonStyle(compact: true))
+            SettingsNote("Removes small previews and 3D depth data that Aether makes again when needed. Your wallpapers are not affected.")
         }
     }
 
@@ -360,19 +340,9 @@ struct SettingsView: View {
             }
             LabeledContent("Version", value: version)
             LabeledContent("Requires", value: String(localized: "macOS 14 on Apple Silicon"))
-            LabeledContent("Updates", value: updates.status)
-            HStack {
-                Button(updates.isChecking ? "Checking…" : "Check for Updates") {
-                    Task { await updates.checkForUpdates() }
-                }
-                .disabled(!updates.isConfigured || updates.isChecking)
-                if let update = updates.availableUpdate {
-                    Link("Download Aether Engine \(update.version)", destination: update.downloadURL)
-                }
-            }
         }
         SettingsCard("Privacy") {
-            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
+            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple's App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac.")
                 .foregroundStyle(.secondary)
         }
         SettingsCard("Acknowledgements") {
@@ -432,30 +402,20 @@ struct SettingsView: View {
             backupMessage = error.localizedDescription
         }
     }
-
-    private func exportDiagnostics() {
-        Task {
-            let text = await DiagnosticsService.shared.exportText()
-            let panel = NSSavePanel()
-            panel.nameFieldStringValue = "Aether Engine-Diagnostics.txt"
-            guard panel.runModal() == .OK, let url = panel.url else { return }
-            do { try text.write(to: url, atomically: true, encoding: .utf8) }
-            catch { exportError = error.localizedDescription }
-        }
-    }
 }
 
 
 
 /// The Settings sidebar, most used first.
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, playback, displays, shortcuts, backup, storage, about
+    case general, playback, screenSaver, displays, shortcuts, backup, storage, about
     var id: Self { self }
 
     var title: LocalizedStringKey {
         switch self {
         case .general: "General"
         case .playback: "Playback"
+        case .screenSaver: "Screen Saver"
         case .displays: "Displays"
         case .shortcuts: "Shortcuts"
         case .backup: "Backup & Sync"
@@ -467,7 +427,8 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var subtitle: LocalizedStringKey {
         switch self {
         case .general: "Startup, appearance, notifications and your purchase."
-        case .playback: "Quality, transitions, saving energy and screen saver mode."
+        case .playback: "Quality, transitions and saving energy."
+        case .screenSaver: "A screen saver for each display, and when it starts."
         case .displays: "What each display shows, and what new displays get."
         case .shortcuts: "Keys that work from any app."
         case .backup: "Keep your favourites, playlists and effects safe."
@@ -480,6 +441,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: "gearshape"
         case .playback: "play.rectangle"
+        case .screenSaver: "moon.stars"
         case .displays: "display.2"
         case .shortcuts: "command"
         case .backup: "icloud"

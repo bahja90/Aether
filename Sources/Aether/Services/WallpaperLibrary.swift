@@ -49,7 +49,8 @@ final class WallpaperLibrary: ObservableObject {
     }
 
     @Published private(set) var isRefreshingCatalog = false
-    @Published private(set) var catalogStatus = "R2 wallpaper library"
+    /// A short note shown in Discover only when new wallpapers could not be loaded; nil otherwise.
+    @Published private(set) var catalogProblem: String?
     @Published private(set) var downloadingID: UUID?
     @Published private(set) var downloadProgress: Double = 0
     /// Waiting downloads, oldest first; the running one is `downloadingID`.
@@ -99,7 +100,7 @@ final class WallpaperLibrary: ObservableObject {
             try acceptCatalog(data)
         } catch is CancellationError { }
         catch {
-            catalogStatus = "Catalog unavailable · Previous library kept. Downloaded wallpapers still work."
+            catalogProblem = String(localized: "Can’t check for new wallpapers right now. Everything you have still works.")
         }
     }
 
@@ -115,7 +116,7 @@ final class WallpaperLibrary: ObservableObject {
         mergeCatalog(manifest.wallpapers)
         // Only report arrivals after the first catalog this Mac has seen.
         newlyArrived = known.isEmpty ? [] : manifest.wallpapers.filter { !known.contains($0.id.uuidString) }
-        catalogStatus = "R2 · \(manifest.wallpapers.count) wallpapers · Up to date"
+        catalogProblem = nil
         registerCatalogEntries()
         save()
     }

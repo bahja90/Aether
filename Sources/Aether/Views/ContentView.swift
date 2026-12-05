@@ -13,7 +13,6 @@ struct ContentView: View {
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
     @State private var section: SidebarSection = SidebarSection(storageKey: UserDefaults.standard.string(forKey: SidebarSection.lastKey) ?? "") ?? .discover
-    @State private var didRestore = false
     @State private var isDropTargeted = false
     @State private var importAfterOnboarding = false
     @Environment(\.openWindow) private var openWindow
@@ -80,36 +79,14 @@ struct ContentView: View {
         }
     }
 
+    // Restoring wallpapers, playlists and the rest now starts with the app (AppServices), so it
+    // also happens at login when no window opens.
     private var withStartup: some View {
         withImporting
-        .task {
-            guard !didRestore else { return }
-            didRestore = true
-            engine.setSceneFrameLimit(preferences.sceneFPS)
-            system.bindPlaybackPolicy(to: engine)
-            guard engine.prepareSession(restoreSaved: preferences.restoreOnLaunch) else { return }
-            if preferences.restoreOnLaunch {
-                engine.restoreAssignments(library: library, displayManager: displays)
-            }
-            let playsIntro = engine.playIntroIfNeeded(library: library, displayManager: displays,
-                                                      launchAtLoginEnabled: launchAtLogin.isEnabled)
-            engine.updatePlaybackPolicy(system: system)
-            automation.start(library: library, engine: engine, displayManager: displays)
-            // During the intro, playlists wait for their next regular check.
-            if !playsIntro { automation.tick(library: library, engine: engine, displayManager: displays) }
-        }
-        .task {
-            await library.refreshCatalog()
-            await CommunityStore.shared.recordActiveDay()
-        }
     }
 
     private var withDisplayObservers: some View {
         withStartup
-        .onChange(of: displays.displays) { _, _ in
-            engine.reconcileDisplays(library: library, displayManager: displays)
-        }
-        .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .background(WindowAppearance(appearance: preferences.appearance))
         .background(HiddenWindowTitle())
         .background(MainWindowRegistration { openWindow(id: "aether-main") })
@@ -118,22 +95,9 @@ struct ContentView: View {
         }
     }
 
+    // Power, sleep and display changes are watched by AppServices so they work with the window closed.
     private var withSystemObservers: some View {
         withDisplayObservers
-        .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.isDisplaySleeping) { _, sleeping in
-            if !sleeping {
-                displays.refresh()
-                engine.reconcileDisplays(library: library, displayManager: displays)
-            }
-            engine.updatePlaybackPolicy(system: system)
-        }
-        .onChange(of: system.isOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.hasFullScreenForegroundApp) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: engine.pauseForFullScreenApps) { _, _ in engine.updatePlaybackPolicy(system: system) }
     }
 
     /// 0.56 additions kept out of `body` so the compiler can type-check it quickly.
@@ -141,16 +105,6 @@ struct ContentView: View {
         windowLayout
             .overlay(alignment: .top) { TrialBannerView().animation(.spring(duration: 0.35), value: engine.trial) }
             .overlay(alignment: .bottom) { UndoToastView().animation(.spring(duration: 0.35), value: engine.undoNotice) }
-            .onChange(of: library.newlyArrived.map(\.id)) { _, _ in
-                NotificationService.shared.announceArrivals(library.newlyArrived)
-            }
-            .task {
-                // Keep Discover current while Aether runs for days; the manifest is small.
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(6 * 3600))
-                    if !Task.isCancelled { await library.refreshCatalog() }
-                }
-            }
             .sheet(isPresented: whatsNewBinding) { WhatsNewView { lastSeenVersion = WhatsNew.currentVersion } }
             .overlay {
                 if let item = library.quickLook {
@@ -257,11 +211,6 @@ struct ContentView: View {
                 DownloadsToolbarButton()
                 SettingsLink { Label("Settings", systemImage: "gearshape") }
                     .help("Settings (⌘,)")
-                Button { Task { await library.refreshCatalog() } } label: {
-                    Label("Refresh Catalog", systemImage: "arrow.clockwise")
-                }
-                .disabled(library.isRefreshingCatalog)
-                .help("Refresh the published wallpaper catalog")
             }
     }
 
@@ -347,13 +296,13 @@ enum SidebarSection: Hashable, Identifiable {
     /// Short, section-specific line under the page title.
     var subtitle: LocalizedStringKey {
         switch self {
-        case .discover: "Hand-picked wallpapers from the Aether catalog"
-        case .newContent: "The latest additions to the catalog. New badges clear once you open a wallpaper."
+        case .discover: "Hand-picked wallpapers from Aether"
+        case .newContent: "The latest wallpapers in Aether. New badges clear once you open a wallpaper."
         case .community: "Made by independent artists and credited to them. Newest first; sort by rating to see what is popular."
-        case .author: "Every wallpaper by this artist in the Aether catalog"
-        case .category: "Wallpapers from the Aether catalog in this category"
+        case .author: "Every wallpaper by this artist in Aether"
+        case .category: "Aether wallpapers in this category"
         case .favorites: "Wallpapers you have marked with a heart"
-        case .downloaded: "Catalog wallpapers saved on this Mac for offline use"
+        case .downloaded: "Aether wallpapers saved on this Mac for offline use"
         case .scenes: "Scenes from artists and the ones you make in Studio, with their own effects and clock"
         case .library: "Your own images and videos, plus downloaded wallpapers"
         case .studio: "Turn your images and videos into scenes: effects, a clock design, loops, then export or submit"
@@ -631,7 +580,7 @@ private struct SidebarSupportButton: View {
             }
             .buttonStyle(RibbonButtonStyle(compact: true))
             .disabled(store.isBusy)
-            .help("One-time purchase to remove the watermark from catalog wallpapers. Restore Purchases is in Settings.")
+            .help("One-time purchase to remove the watermark from Aether wallpapers. Restore Purchases is in Settings.")
             .padding(.bottom, 4)
         }
     }

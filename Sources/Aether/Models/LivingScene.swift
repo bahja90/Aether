@@ -254,7 +254,19 @@ enum WallpaperTransition: String, Codable, CaseIterable, Identifiable, Sendable 
 struct IdleScreenSettings: Codable, Equatable, Sendable {
     var isEnabled = false
     var minutes = 5
+    /// A screen saver of its own per display (display ID → wallpaper ID), separate from the
+    /// desktop. Displays without one show their desktop wallpaper, as before 0.64. Optional, so
+    /// settings saved by earlier versions still load, and earlier versions ignore it.
+    var screenSavers: [String: UUID]?
     static let choices = [1, 2, 5, 10, 15, 30]
+
+    func screenSaver(for displayID: String) -> UUID? { screenSavers?[displayID] }
+
+    mutating func setScreenSaver(_ wallpaperID: UUID?, for displayID: String) {
+        var map = screenSavers ?? [:]
+        map[displayID] = wallpaperID
+        screenSavers = map.isEmpty ? nil : map
+    }
     static let storageKey = "Aether.IdleScreen.v1"
     var safeMinutes: Int { Self.choices.contains(minutes) ? minutes : 5 }
 

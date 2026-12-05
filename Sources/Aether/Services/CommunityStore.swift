@@ -55,8 +55,8 @@ final class CommunityStore: ObservableObject {
             summaries[wallpaper.id] = result
             ownRatings[wallpaper.id.uuidString] = stars
             UserDefaults.standard.set(ownRatings, forKey: "Aether.OwnRatings")
-            message = "Your rating was saved. Thank you."
-        } catch { message = "Your rating was not saved. Check your connection and try again." }
+            message = String(localized: "Your rating was saved. Thank you.")
+        } catch { message = String(localized: "Your rating was not saved. Check your connection and try again.") }
     }
 
     func report(_ wallpaper: Wallpaper, reason: String, details: String) async -> Bool {
@@ -65,9 +65,9 @@ final class CommunityStore: ObservableObject {
         defer { busy = false }
         do {
             _ = try await request("reports", body: ["wallpaperID": wallpaper.id.uuidString.lowercased(), "reason": reason, "details": String(details.prefix(1000))])
-            message = "Your report was sent to Aether for review."
+            message = String(localized: "Your report was sent to Aether for review.")
             return true
-        } catch { message = "Your report was not sent. Please try again or contact contact@aetherart.app."; return false }
+        } catch { message = String(localized: "Your report was not sent. Please try again or contact contact@aetherart.app."); return false }
     }
 
     func recordDownload(_ id: UUID) async {
@@ -91,8 +91,8 @@ final class CommunityStore: ObservableObject {
             UserDefaults.standard.removeObject(forKey: "Aether.CommunityID")
             lastRefresh = .distantPast
             await refresh()
-            message = "Your ratings, reports and optional usage records were deleted."
-        } catch { message = "Deletion did not complete. Your identifier was kept so you can retry. Usage sharing is off." }
+            message = String(localized: "Your ratings, reports and optional usage records were deleted.")
+        } catch { message = String(localized: "Not everything could be deleted. Try again. Usage sharing is off.") }
     }
 
     private func request(_ path: String, method: String = "POST", body: [String: Any]? = nil) async throws -> Data {

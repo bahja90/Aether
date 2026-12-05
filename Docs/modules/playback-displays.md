@@ -74,3 +74,11 @@ When any Living Scenes feature is on, still wallpapers (not spanned slices) rend
 - Uniforms are built by `sceneUniforms` (indices 0…12; 11 and 12 hold the eight sound bands). `renderOffscreen(into:time:)` draws a frame without a window for `ScenePreviewClip`.
 - Visualiser: shader slot 16, after Vignette (15).
 - Clock: `ClockFace.Lines.event` is drawn under the date when `showsNextEvent` is on and `CalendarLineBus` has an event.
+
+## 0.64 additions (ADR 0013)
+
+- Startup: `AppServices.start()` (called from `AppLifecycleDelegate` at launch) runs `prepareSession`, `restoreAssignments`, the intro and the first playlist tick, and watches display changes, wake and the pause settings. Nothing about playback depends on the main window any more.
+- Covered displays: `SystemStateMonitor.refreshSoon()` runs on `NSWindow.didChangeOcclusionStateNotification` and on apps hiding, showing, deactivating or quitting, then again after 0.45 s and 1.1 s (minimise animations). The 3-second timer stays as a safety net.
+- macOS desktop picture: `syncSystemDesktop` ("Match the macOS desktop picture to Aether") uses the user's own stills as they are and `DesktopStandIn.apply` (a blurred copy, at most 360 px before the blur) for everything else.
+- Screen savers per display: `IdleScreenSettings.screenSavers` / `screenSaver(for:)` / `setScreenSaver(_:for:)`; `WallpaperEngine.screenSaverPicks()` and `ScreenSaverWindows` show a chosen wallpaper in its own window above everything; other displays raise their desktop window as before. `screenSaverLibrary` and `screenSaverDisplays` are set by `AppServices`.
+

@@ -45,6 +45,19 @@ final class SystemStateMonitor: ObservableObject {
         lifecycleObservers.append(NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in Task { @MainActor in self?.refreshForegroundState() } })
+        // Minimising, hiding or closing windows doesn't switch apps, so nothing above notices it.
+        // macOS reports right away when Aether's own wallpaper windows become visible or hidden,
+        // and when other apps hide, show or quit; check on each of these, so effects start without
+        // waiting for the timer (which macOS slows down while Aether's windows are hidden).
+        lifecycleObservers.append(NotificationCenter.default.addObserver(
+            forName: NSWindow.didChangeOcclusionStateNotification, object: nil, queue: .main
+        ) { [weak self] _ in Task { @MainActor in self?.refreshSoon() } })
+        for name in [NSWorkspace.didHideApplicationNotification, NSWorkspace.didUnhideApplicationNotification,
+                     NSWorkspace.didDeactivateApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            lifecycleObservers.append(NSWorkspace.shared.notificationCenter.addObserver(
+                forName: name, object: nil, queue: .main
+            ) { [weak self] _ in Task { @MainActor in self?.refreshSoon() } })
+        }
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.refreshForegroundState()
@@ -72,12 +85,29 @@ final class SystemStateMonitor: ObservableObject {
         }
     }
 
+    private var followUps: [Task<Void, Never>] = []
+
+    /// Checks now and twice more over the next second: a window that is being minimised still
+    /// counts as on screen until its animation ends.
+    func refreshSoon() {
+        refreshForegroundState()
+        for task in followUps { task.cancel() }
+        followUps = [0.45, 1.1].map { delay in
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(delay))
+                guard !Task.isCancelled else { return }
+                self?.refreshForegroundState()
+            }
+        }
+    }
+
     deinit {
         if let powerObserver { NotificationCenter.default.removeObserver(powerObserver) }
         if let workspaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(workspaceObserver) }
         timer?.invalidate()
         for observer in lifecycleObservers {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
+            NotificationCenter.default.removeObserver(observer)
         }
     }
 

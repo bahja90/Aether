@@ -130,6 +130,10 @@ final class WallpaperEngine: ObservableObject {
         didSet { idleScreen.save(); scheduleIdleCheck() }
     }
     @Published private(set) var isShowingIdleScreen = false
+    /// Set by AppServices, so screen savers chosen per display can find their wallpapers.
+    weak var screenSaverLibrary: WallpaperLibrary?
+    weak var screenSaverDisplays: DisplayManager?
+    private let screenSaverWindows = ScreenSaverWindows()
     /// Displays (screen numbers) whose desktop is fully covered by windows right now.
     @Published private(set) var coveredScreens: Set<UInt32> = []
     private var playingState: [String: Bool] = [:]
@@ -470,7 +474,7 @@ final class WallpaperEngine: ObservableObject {
             return false
         }
         if wallpaper.kind == .staticImage, imageOverride == nil, NSImage(contentsOf: url) == nil {
-            fail(String(localized: "The image cannot be decoded. Choose another wallpaper."), wallpaper: wallpaper, displayID: display.id)
+            fail(String(localized: "Aether can’t open this picture. Choose another wallpaper."), wallpaper: wallpaper, displayID: display.id)
             return false
         }
         if recordHistory, !isRestoringSnapshot {
@@ -543,7 +547,7 @@ final class WallpaperEngine: ObservableObject {
                           self.pendingWindows[display.id] === window else { return }
                     if video.player.currentItem?.status == .failed || video.player.status == .failed {
                         self.cancelPendingWallpaper(on: display.id)
-                        self.fail(String(localized: "This video could not be decoded. The previous wallpaper was kept."),
+                        self.fail(String(localized: "Aether can’t play this video. Your previous wallpaper is still showing."),
                                   wallpaper: wallpaper, displayID: display.id)
                         return
                     }
@@ -744,8 +748,15 @@ final class WallpaperEngine: ObservableObject {
             saveHistory()
         }
         saveAssignments()
-        if syncSystemDesktop, !spanned, SystemDesktopSync.isEligible(wallpaper), let url = wallpaper.playableURL {
-            SystemDesktopSync.apply(url, to: screen, mode: scalingMode)
+        if syncSystemDesktop, let url = wallpaper.playableURL {
+            if !spanned, SystemDesktopSync.isEligible(wallpaper) {
+                SystemDesktopSync.apply(url, to: screen, mode: scalingMode)
+            } else {
+                // Everything else gets a soft blurred copy, so a restart, a force quit and the
+                // login screen show the wallpaper's colours instead of an unrelated picture.
+                DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
+                                     wallpaperID: wallpaper.id, displayID: display.id, screen: screen)
+            }
         }
         status = String(localized: "Applied to \(display.name)")
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
@@ -1164,7 +1175,7 @@ final class WallpaperEngine: ObservableObject {
             if idle < 1 { setIdleScreen(false) }
             return
         }
-        guard idleScreen.isEnabled, idle >= Double(idleScreen.safeMinutes * 60), !desktopWindows.isEmpty,
+        guard idleScreen.isEnabled, idle >= Double(idleScreen.safeMinutes * 60), !desktopWindows.isEmpty || hasScreenSaverPicks,
               policySystem?.hasFullScreenForegroundApp != true, policySystem?.isDisplaySleeping != true,
               !IdleActivity.isSomethingKeepingTheDisplayAwake() else { return }
         setIdleScreen(true)
@@ -1172,7 +1183,7 @@ final class WallpaperEngine: ObservableObject {
 
     /// Shows the wallpapers above every window now (from the menu bar), until the next input.
     func showIdleScreenNow() {
-        guard !desktopWindows.isEmpty else { return }
+        guard !desktopWindows.isEmpty || hasScreenSaverPicks else { return }
         setIdleScreen(true)
     }
 
@@ -1180,8 +1191,14 @@ final class WallpaperEngine: ObservableObject {
         guard show != isShowingIdleScreen else { return }
         isShowingIdleScreen = show
         if show { idleShownAt = Date() }
-        for window in desktopWindows.values {
+        // Displays with a screen saver of their own get its window; the others raise their
+        // desktop wallpaper above every window.
+        let picks = show ? screenSaverPicks() : []
+        if show { screenSaverWindows.show(picks) } else { screenSaverWindows.hide() }
+        let ownScreenSaver = Set(picks.map(\.displayID))
+        for (displayID, window) in desktopWindows {
             if show {
+                guard !ownScreenSaver.contains(displayID) else { continue }
                 window.level = .screenSaver
                 window.orderFrontRegardless()
             } else {
@@ -1191,6 +1208,20 @@ final class WallpaperEngine: ObservableObject {
         }
         applyPlaybackStates(force: true)
         scheduleIdleCheck()
+    }
+
+    private var hasScreenSaverPicks: Bool { !(idleScreen.screenSavers ?? [:]).isEmpty }
+
+    /// The screen savers chosen in Settings → Screen Saver that can play now (downloaded,
+    /// display connected).
+    private func screenSaverPicks() -> [ScreenSaverWindows.Pick] {
+        guard let library = screenSaverLibrary, let displays = screenSaverDisplays else { return [] }
+        return displays.displays.compactMap { display in
+            guard let id = idleScreen.screenSaver(for: display.id), let wallpaper = library.wallpaper(id: id),
+                  let url = wallpaper.playableURL, FileManager.default.isReadableFile(atPath: url.path),
+                  let screen = displays.screen(for: display.id) else { return nil }
+            return ScreenSaverWindows.Pick(displayID: display.id, wallpaper: wallpaper, url: url, screen: screen)
+        }
     }
 
     // MARK: Focus filters

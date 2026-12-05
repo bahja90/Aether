@@ -8,10 +8,10 @@ struct PurchaseControls: View {
             if store.isWatermarkRemoved {
                 Label("Thank You for Your Support", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(.green)
-                Text("All catalog wallpapers are watermark-free.")
+                Text("All Aether wallpapers are watermark-free.")
                     .foregroundStyle(.secondary)
             } else {
-                Text("Use every catalog wallpaper for free with an Aether Engine watermark.")
+                Text("Use every Aether wallpaper for free with an Aether Engine watermark.")
                 Button {
                     Task { await store.purchase() }
                 } label: {
@@ -19,7 +19,7 @@ struct PurchaseControls: View {
                 }
                 .buttonStyle(RibbonButtonStyle(compact: true))
                 .disabled(store.product == nil || store.isBusy)
-                Text("One-time purchase. Removes the watermark from all current and future catalog wallpapers. No subscription.")
+                Text("One-time purchase. Removes the watermark from all current and future Aether wallpapers. No subscription.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

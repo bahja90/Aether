@@ -41,7 +41,7 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             Text("Welcome to Aether Engine").font(.largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
-            Text("Living wallpapers for every display. Browse the Aether catalog, or bring your own images and videos.")
+            Text("Living wallpapers for every display. Browse Aether’s wallpapers, or bring your own images and videos.")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 460)
         }
@@ -71,7 +71,7 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             Text("Support this art").font(.largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
-            Text("Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription.")
+            Text("Aether wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription.")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
             Text("Your own imports are always watermark-free. Restore Purchases is in Settings.")
