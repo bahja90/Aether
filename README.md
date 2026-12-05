@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.2 (66)**, built 5 December 2026 on branch `feature/0.64` (0.64, the polish update: stages 1 and 2 plus the owner's notes). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.1 (65) built in Xcode with 0 errors and passed `swift test` on the owner's Mac (5 December 2026); 0.64.2 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.3 (67)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build (everything from 0.64 to 0.64.2 plus Help → Measure Performance). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.1 (65) built in Xcode with 0 errors and passed `swift test` on the owner's Mac (5 December 2026); 0.64.3 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Measure performance (0.64.3):** Help → Measure Performance records Aether's memory, processor use and how smoothly it draws for three minutes, with the window open and then with only the wallpaper running, and compares them with the targets (under 500 MB with the window, under 250 MB without, 95% of frames on time). Nothing is sent; the report is copied for you to paste.
 - **A screen saver for each display:** the Screen Saver page in the sidebar (0.64.2; it was in Settings in 0.64) picks a different screen saver for every display, from your own wallpapers and the ones from the Aether website, separate from the desktop. Displays without one show their desktop wallpaper, as before.
 - **Back right after a restart:** when Aether opens at login, your wallpapers, playlists, the menu-bar icon, shortcuts and the widget buttons start at once, even when macOS reopens no window.
 - **A matching lock screen:** macOS shows its own desktop picture while the Mac restarts, after quitting, on the lock and login screens and in macOS's own screen saver. Aether now sets it to the wallpaper you chose: your own still images as they are, other wallpapers as a sharp copy at the display's size (up to 4K), with the watermark unless it was removed (Settings → Displays → macOS Desktop Picture). 0.64 used a blurred copy; 0.64.2 makes it clear at the owner's request.
@@ -63,7 +64,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 - **Time of day and Focus:** dawn and dusk wallpapers, and a wallpaper for each Focus.
 - **Browsing:** featured carousel and collections, colour search, recent searches, keyboard navigation, select several wallpapers, drag a card onto a display, Quick Look with Space.
 - **Library:** duplicate detection, backup and restore, optional iCloud sync, and a Now Showing widget with Next and Pause.
-- **Help:** Help → Report a Problem with optional anonymised diagnostics.
+- **Help:** Help → Report a Problem with optional anonymised diagnostics, and Help → Measure Performance (0.64.3): three minutes of memory, processor use and smoothness against the targets, as a report to paste into a message.
 - **Languages:** French, Spanish, Turkish and Japanese, alongside English, German and Arabic.
 
 ## Earlier versions

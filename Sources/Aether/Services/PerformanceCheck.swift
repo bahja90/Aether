@@ -1,0 +1,240 @@
+import AppKit
+import Foundation
+import QuartzCore
+
+/// One second of the performance check.
+struct PerformanceSample: Equatable, Sendable {
+    var windowOpen: Bool
+    var memoryBytes: UInt64
+    var cpuPercent: Double
+}
+
+/// Frame timing while the main window is on screen: how many frames arrived, and how many the
+/// display had to skip because Aether's main thread was busy (the stutter people see when scrolling).
+struct FrameTally: Equatable, Sendable {
+    var delivered = 0
+    var missed = 0
+    /// Longest time between two frames, in seconds.
+    var longestGap: Double = 0
+
+    mutating func add(gap: Double, interval: Double) {
+        guard gap > 0, interval > 0, gap.isFinite, interval.isFinite else { return }
+        delivered += 1
+        missed += max(0, Int((gap / interval).rounded()) - 1)
+        longestGap = max(longestGap, gap)
+    }
+
+    /// Share of frames shown on time, or nil when nothing was measured.
+    var smoothness: Double? {
+        let expected = delivered + missed
+        return expected > 0 ? Double(delivered) / Double(expected) : nil
+    }
+}
+
+/// Turns the samples into the plain report. Kept apart from the recording so it can be tested.
+struct PerformanceSummary: Equatable {
+    struct Part: Equatable {
+        var seconds: Int
+        var averageMemory: UInt64
+        var peakMemory: UInt64
+        var averageCPU: Double
+        var peakCPU: Double
+    }
+
+    static let megabyte: UInt64 = 1_048_576
+    /// The 0.63 targets: under 500 MB with the window open, under 250 MB with only the wallpaper.
+    static let windowMemoryTarget: UInt64 = 500 * megabyte
+    static let wallpaperOnlyMemoryTarget: UInt64 = 250 * megabyte
+    /// At least 95 % of frames on time while the window is open.
+    static let smoothnessTarget = 0.95
+
+    var windowOpen: Part?
+    var wallpaperOnly: Part?
+    var frames: FrameTally
+
+    init(samples: [PerformanceSample], frames: FrameTally) {
+        windowOpen = Self.part(samples.filter(\.windowOpen))
+        wallpaperOnly = Self.part(samples.filter { !$0.windowOpen })
+        self.frames = frames
+    }
+
+    private static func part(_ samples: [PerformanceSample]) -> Part? {
+        guard !samples.isEmpty else { return nil }
+        let memory = samples.map(\.memoryBytes), cpu = samples.map(\.cpuPercent)
+        return Part(seconds: samples.count,
+                    averageMemory: memory.reduce(0, +) / UInt64(samples.count),
+                    peakMemory: memory.max() ?? 0,
+                    averageCPU: cpu.reduce(0, +) / Double(samples.count),
+                    peakCPU: cpu.max() ?? 0)
+    }
+
+    var memoryTargetsMet: Bool? {
+        let checks = [windowOpen.map { $0.peakMemory < Self.windowMemoryTarget },
+                      wallpaperOnly.map { $0.peakMemory < Self.wallpaperOnlyMemoryTarget }].compactMap { $0 }
+        return checks.isEmpty ? nil : !checks.contains(false)
+    }
+
+    static func megabytes(_ bytes: UInt64) -> String { "\(Int((Double(bytes) / Double(megabyte)).rounded())) MB" }
+    private static func percent(_ value: Double) -> String { "\(Int(value.rounded()))%" }
+    private static func verdict(_ met: Bool) -> String { met ? "met" : "NOT met" }
+
+    /// The report is in English on purpose: it is meant to be sent to support, like the diagnostics.
+    func text(context: [String]) -> String {
+        var lines = ["Aether performance check"] + context
+        let total = (windowOpen?.seconds ?? 0) + (wallpaperOnly?.seconds ?? 0)
+        lines.append("Recorded: \(total / 60) min \(total % 60) s (window open \(windowOpen?.seconds ?? 0) s, wallpaper only \(wallpaperOnly?.seconds ?? 0) s)")
+        lines.append("")
+        lines.append("With the Aether window open")
+        if let part = windowOpen {
+            lines.append("  Memory: average \(Self.megabytes(part.averageMemory)), peak \(Self.megabytes(part.peakMemory)) (target under 500 MB: \(Self.verdict(part.peakMemory < Self.windowMemoryTarget)))")
+            lines.append("  Processor: average \(Self.percent(part.averageCPU)) of one core, peak \(Self.percent(part.peakCPU))")
+            if let smooth = frames.smoothness {
+                let pause = Int((frames.longestGap * 1000).rounded())
+                lines.append("  Smoothness: \(String(format: "%.1f", smooth * 100))% of frames on time (\(frames.delivered) frames, \(frames.missed) skipped; longest pause \(pause) ms) (target 95%: \(Self.verdict(smooth >= Self.smoothnessTarget)))")
+            } else {
+                lines.append("  Smoothness: not measured")
+            }
+        } else {
+            lines.append("  Not measured: the window was not open during the check.")
+        }
+        lines.append("")
+        lines.append("Wallpaper only (window closed)")
+        if let part = wallpaperOnly {
+            lines.append("  Memory: average \(Self.megabytes(part.averageMemory)), peak \(Self.megabytes(part.peakMemory)) (target under 250 MB: \(Self.verdict(part.peakMemory < Self.wallpaperOnlyMemoryTarget)))")
+            lines.append("  Processor: average \(Self.percent(part.averageCPU)) of one core, peak \(Self.percent(part.peakCPU))")
+        } else {
+            lines.append("  Not measured: the window stayed open during the whole check.")
+        }
+        lines.append("")
+        lines.append("Notes: memory is the figure Activity Monitor shows for Aether Engine. Video decoding runs in a separate macOS process (VTDecoderXPCService) and is not included. Smoothness counts frames on the main window's display while the window is visible; it is an estimate.")
+        return lines.joined(separator: "\n")
+    }
+}
+
+/// Help → Measure Performance (0.64.3). Records memory, processor use and frame timing for three
+/// minutes while the person uses Aether normally, then shows a plain report and copies it.
+/// Nothing is sent anywhere and nothing is kept after the app quits.
+@MainActor
+final class PerformanceCheck: ObservableObject {
+    static let shared = PerformanceCheck()
+    static let duration: TimeInterval = 180
+
+    enum State: Equatable { case idle, recording, finished }
+
+    @Published private(set) var state: State = .idle
+    @Published private(set) var secondsLeft = Int(duration)
+    @Published private(set) var latest: PerformanceSample?
+    @Published private(set) var report = ""
+    /// Set by the Help menu, so the result window can open again if it was closed during the check.
+    var presentWindow: (() -> Void)?
+
+    private var samples: [PerformanceSample] = []
+    private var frames = FrameTally()
+    private var timer: Timer?
+    private var previous: ProcessMetrics?
+    private var startedAt: Date?
+    private var activity: NSObjectProtocol?
+    private let clock = FrameClock()
+
+    func start() {
+        guard state != .recording else { return }
+        samples = []; frames = FrameTally(); report = ""; latest = nil
+        previous = ProcessMetrics.sample()
+        startedAt = Date()
+        secondsLeft = Int(Self.duration)
+        state = .recording
+        // Without this, macOS slows timers down while Aether has no visible window (App Nap).
+        activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep],
+                                                         reason: "Measuring Aether's performance")
+        clock.onFrame = { [weak self] gap, interval in self?.frames.add(gap: gap, interval: interval) }
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        timer.tolerance = 0.1
+        RunLoop.main.add(timer, forMode: .common) // keeps sampling while a list is being scrolled
+        self.timer = timer
+        clock.follow(Self.mainWindowVisible ? MainWindowCoordinator.shared.registeredWindow : nil)
+    }
+
+    func stop() { finish() }
+
+    private func tick() {
+        guard state == .recording, let startedAt else { return }
+        let open = Self.mainWindowVisible
+        clock.follow(open ? MainWindowCoordinator.shared.registeredWindow : nil)
+        if let now = ProcessMetrics.sample(), let memory = ProcessMetrics.footprintBytes() {
+            let cpu = previous.map { now.cpuPercent(since: $0) } ?? 0
+            previous = now
+            let sample = PerformanceSample(windowOpen: open, memoryBytes: memory, cpuPercent: cpu)
+            samples.append(sample)
+            latest = sample
+        }
+        let elapsed = Date().timeIntervalSince(startedAt)
+        secondsLeft = max(0, Int((Self.duration - elapsed).rounded(.up)))
+        if elapsed >= Self.duration { finish() }
+    }
+
+    private func finish() {
+        guard state == .recording else { return }
+        timer?.invalidate(); timer = nil
+        clock.follow(nil)
+        clock.onFrame = nil
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
+        report = PerformanceSummary(samples: samples, frames: frames).text(context: Self.context())
+        state = .finished
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(report, forType: .string)
+        NSApp.activate(ignoringOtherApps: true)
+        presentWindow?()
+    }
+
+    static var mainWindowVisible: Bool {
+        guard let window = MainWindowCoordinator.shared.registeredWindow else { return false }
+        return window.isVisible && !window.isMiniaturized && window.occlusionState.contains(.visible) && !NSApp.isHidden
+    }
+
+    private static func context() -> [String] {
+        let services = AppServices.shared
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let screens = NSScreen.screens.map { screen -> String in
+            let size = screen.convertRectToBacking(screen.frame).size
+            return "\(Int(size.width))×\(Int(size.height)) at \(screen.maximumFramesPerSecond) Hz"
+        }
+        let playing = services.engine.assignments.values
+            .map { services.library.wallpaper(id: $0.wallpaperID)?.kind == .animated ? "video" : "still" }.sorted()
+        let paused = services.engine.isSuspended || services.engine.isManuallyPaused
+        return ["Aether Engine \(ProblemReporter.appVersion()), macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) on \(ProblemReporter.macModel())",
+                "Displays: \(screens.count) (\(screens.joined(separator: "; ")))",
+                "Playing: \(playing.isEmpty ? "nothing" : playing.joined(separator: ", "))\(paused ? " (paused at the end)" : "")",
+                "Power: \(services.system.isOnBattery ? "battery" : "power adapter"), Low Power Mode \(services.system.isLowPowerModeEnabled ? "on" : "off"), playback quality \(services.engine.performanceMode.rawValue)"]
+    }
+}
+
+/// Follows the main window's display refresh (macOS 14 display link) and reports the time between
+/// frames. The callbacks run on the main thread, so a busy main thread shows up as a long gap.
+@MainActor
+final class FrameClock: NSObject {
+    var onFrame: ((Double, Double) -> Void)?
+    private var link: CADisplayLink?
+    private weak var window: NSWindow?
+    private var last: CFTimeInterval?
+
+    func follow(_ window: NSWindow?) {
+        if window === self.window, (window == nil) == (link == nil) { return }
+        link?.invalidate()
+        link = nil
+        last = nil
+        self.window = window
+        guard let window else { return }
+        let link = window.displayLink(target: self, selector: #selector(step(_:)))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc private func step(_ link: CADisplayLink) {
+        defer { last = link.timestamp }
+        guard let last else { return }
+        onFrame?(link.timestamp - last, link.duration)
+    }
+}

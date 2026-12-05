@@ -1,3 +1,11 @@
+# 0.64.3 (67) — The complete 0.64, with Measure Performance
+
+Built 5 December 2026 on `feature/0.64` at the owner's request: no more stages, one build containing all of 0.64 (0.64, 0.64.1, 0.64.2 and this). Not compiled on macOS yet (UNVERIFIED).
+
+- **Help → Measure Performance:** a three-minute check (`PerformanceCheck`) of memory (Activity Monitor's figure, `ProcessMetrics.footprintBytes`), processor use per second, and smoothness from a display link on the main window (`FrameClock`, frames skipped while the main thread is busy). It splits the window-open part from the wallpaper-only part and compares them with the 0.63 targets (500 MB, 250 MB, 95% of frames on time). The report (`PerformanceSummary`) is in English, shown in the window and copied; nothing is sent or kept. This is the last open 0.64 item (measurements).
+- Translations in all seven languages; new `Release0643Tests`.
+- Website (Aether-Website `feature/0.64`, not deployed): focus point on upload, from the approved plan `Docs/plans/focus-point-on-upload.md`.
+
 # 0.64.2 (66) — Screen Saver in the sidebar, a clear lock screen
 
 From the owner's notes on 5 December 2026. Not compiled on macOS yet (UNVERIFIED).

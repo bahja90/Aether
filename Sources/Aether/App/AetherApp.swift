@@ -44,6 +44,11 @@ struct AetherApp: App {
         }
         .windowResizability(.contentSize)
 
+        Window("Measure Performance", id: "performance-check") {
+            PerformanceCheckView()
+        }
+        .windowResizability(.contentSize)
+
         Settings {
             SettingsView()
                 .environmentObject(automation)
@@ -85,6 +90,7 @@ private struct WallpaperCommands: Commands {
             Button("Release Notes") { NSWorkspace.shared.open(AetherLinks.releaseNotes(for: WhatsNew.currentVersion)) }
             Button("Aether Support") { NSWorkspace.shared.open(AetherLinks.support) }
             Button("Report a Problem…") { openWindow(id: "report-problem") }
+            Button("Measure Performance…") { showPerformanceCheck() }
         }
         CommandMenu("Wallpaper") {
             Button("Next Wallpaper") {
@@ -134,6 +140,12 @@ private struct WallpaperCommands: Commands {
                 .keyboardShortcut(".", modifiers: [.command, .option])
                 .disabled(engine.assignments.isEmpty)
         }
+    }
+    /// The check reopens its window with the result if the person closed it while it ran.
+    @MainActor private func showPerformanceCheck() {
+        let open = openWindow
+        PerformanceCheck.shared.presentWindow = { open(id: "performance-check") }
+        open(id: "performance-check")
     }
 }
 
