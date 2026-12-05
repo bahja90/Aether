@@ -1,3 +1,13 @@
+# 0.64.13 (77) — Lighter when the window is open, from Claude's full recheck of 0.64.11
+
+Claude rechecked 0.64.11 on the owner's Mac (5 December 2026, Release build, 30 seconds each): idle processor use with the main window open went from 14% to 3.6% with these fixes, and all 246 tests passed (on top of 0.64.11, before 0.64.12 was added). 0.64.13 is 0.64.12 plus these fixes; not compiled on macOS as a whole yet (UNVERIFIED).
+
+- **Background lights drift without app work:** the main window's two aurora lights are moved by Core Animation (`AuroraDriftLights`, `AuroraDriftView`) instead of a SwiftUI repeat-forever animation, which recomputed the window's layout every frame. Same look; with Reduce Motion, or where the background doesn't drift (sheets), the lights stay still.
+- **No full-window redraw every 3 seconds:** `SystemStateMonitor` assigns its published power, thermal and full-screen values only when they change.
+- **Edited pictures get new small copies:** `PreviewDiskCache.file` reads the original's size and date from the file system each time; `URL.resourceValues` cached them, so a picture edited while Aether ran kept its old preview.
+- **VoiceOver opens details:** pressing a gallery card with VoiceOver selects it (shows details), or toggles it while picking several, instead of applying the wallpaper (not checked in the running app, UNVERIFIED).
+- **Storage labels:** Settings → Storage says "Wallpapers on this Mac" (it counted downloads too, not only imports); Manage Storage shows Animated and Static translated. In all seven languages.
+
 # 0.64.12 (76) — Entering a name ends with a confirmation
 
 From the owner's test on 5 December 2026: after typing their name for the clock greeting, pressing Return or clicking outside the field gave no sign that the name was taken, and the cursor kept blinking as if the field was still waiting. The greeting on the wallpaper did show the name. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.

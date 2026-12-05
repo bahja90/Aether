@@ -8,9 +8,9 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.12 (76)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough, plus download counts for artists and a link to their new artist page. 0.64.12 makes entering a name feel finished: Return or a click elsewhere ends editing and shows "Name saved". The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.10 failed to build on the owner's Mac (fixed in 0.64.11); 0.64.12 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.13 (77)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough and recheck, plus download counts for artists and a link to their new artist page. 0.64.13 makes the open window much lighter (idle processor use 14% → 3.6% in Claude's recheck of 0.64.11) and fixes stale previews, the VoiceOver card action and two storage labels; 0.64.12 made entering a name end with Return or a click elsewhere and show "Name saved". The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.10 failed to build on the owner's Mac (fixed in 0.64.11); 0.64.13 is not compiled on macOS yet as a whole (UNVERIFIED): the recheck fixes passed 246 tests on the owner's Mac on top of 0.64.11, without 0.64.12. Not yet checked on GitHub's Mac.
 
-- **Download for Xcode:** [0.64.12 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/feature/0.64.zip) (branch `feature/0.64`), or [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip). `main` has 0.63.6 (63).
+- **Download for Xcode:** [0.64.13 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/feature/0.64.zip) (branch `feature/0.64`), or [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip). `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
 - **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Lighter with the window open (0.64.13):** the window's soft background lights drift without the app redrawing anything, and the app no longer redraws the whole window every 3 seconds, so idle processor use with the window open fell from 14% to 3.6%. Edited pictures get new small previews; VoiceOver opens a card's details instead of applying it; Settings → Storage says "Wallpapers on this Mac" and Manage Storage translates Animated and Static.
 - **Entering a name (0.64.12):** after you type your name for the clock greeting (or your artist name in Studio), pressing Return or clicking anywhere else ends editing, so the cursor stops blinking, and a check mark says "Name saved". Escape puts back the previous name. This works for every text field in the app: a click outside one ends its editing.
 - **Build fix (0.64.11):** the gallery cards' buttons called themselves instead of the library, so 0.64.10 did not build in Xcode.
 - **For artists (0.64.10):** every finished download is counted anonymously (only the wallpaper's ID), and Help → Your Art (for Artists)… opens a page where artists see each submission's status and how many people download, keep and rate their work.

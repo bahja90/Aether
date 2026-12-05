@@ -80,3 +80,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 - `Views/CommitTextField.swift`: `CommitTextField` for one-line names that are saved when editing ends (Return or a click elsewhere): it drops focus, trims to a limit, calls `onCommit` only when the value changed and shows a check-mark confirmation (also announced to VoiceOver). Escape restores the last confirmed value. The binding still follows each keystroke, so live previews keep working. Use it for name fields instead of a bare `TextField` with `onSubmit`.
 - `EndEditingOnOutsideClick` (same file, installed in `AppLifecycleDelegate.applicationDidFinishLaunching`): a local mouse-down monitor that ends editing when a click lands outside the field being edited in that window. It never swallows the click.
+
+## 0.64.13 additions
+
+- `AetherBackground` drifts its two lights through `AuroraDriftLights` (an `NSViewRepresentable` with Core Animation `CAGradientLayer`s), not a SwiftUI repeat-forever animation, so an open window costs no per-frame layout. Static lights (Reduce Motion, `drifts == false`) stay plain SwiftUI circles.
+- `SystemStateMonitor` assigns `@Published` values only on change; it is observed by the whole main window and Settings and refreshes every 3 seconds.
+- Gallery cards have a default accessibility action that selects (or toggles while picking) instead of inheriting the first inner button's action.
