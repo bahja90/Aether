@@ -748,16 +748,7 @@ final class WallpaperEngine: ObservableObject {
             saveHistory()
         }
         saveAssignments()
-        if syncSystemDesktop, let url = wallpaper.playableURL {
-            if !spanned, SystemDesktopSync.isEligible(wallpaper) {
-                SystemDesktopSync.apply(url, to: screen, mode: scalingMode)
-            } else {
-                // Everything else gets a soft blurred copy, so a restart, a force quit and the
-                // login screen show the wallpaper's colours instead of an unrelated picture.
-                DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
-                                     wallpaperID: wallpaper.id, displayID: display.id, screen: screen)
-            }
-        }
+        matchSystemDesktop(wallpaper, displayID: display.id, screen: screen, mode: scalingMode, spanned: spanned)
         status = String(localized: "Applied to \(display.name)")
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
         if !spanned { copyToMirrors(wallpaper, from: display.id, scalingMode: scalingMode, crop: crop) }
@@ -1210,9 +1201,34 @@ final class WallpaperEngine: ObservableObject {
         scheduleIdleCheck()
     }
 
+    /// Keeps the macOS desktop picture (restart, lock and login screens, macOS's screen saver)
+    /// matched to `wallpaper`: your own still images as they are, everything else as a sharp copy
+    /// with the watermark unless it was removed.
+    private func matchSystemDesktop(_ wallpaper: Wallpaper, displayID: String, screen: NSScreen,
+                                    mode: WallpaperScalingMode, spanned: Bool) {
+        guard syncSystemDesktop, let url = wallpaper.playableURL else { return }
+        if !spanned, SystemDesktopSync.isEligible(wallpaper) {
+            SystemDesktopSync.apply(url, to: screen, mode: mode)
+        } else {
+            DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
+                                 watermarked: wallpaper.requiresWatermark && !PurchaseStore.shared.isWatermarkRemoved,
+                                 wallpaperID: wallpaper.id, displayID: displayID, screen: screen)
+        }
+    }
+
+    /// After Support This Art (or Restore Purchases) the macOS desktop picture loses its watermark.
+    func refreshSystemDesktopPictures(library: WallpaperLibrary, displayManager: DisplayManager) {
+        for assignment in assignments.values {
+            guard let wallpaper = library.wallpaper(id: assignment.wallpaperID),
+                  let screen = displayManager.screen(for: assignment.displayID) else { continue }
+            matchSystemDesktop(wallpaper, displayID: assignment.displayID, screen: screen,
+                               mode: assignment.scalingMode, spanned: assignment.spanned == true)
+        }
+    }
+
     private var hasScreenSaverPicks: Bool { !(idleScreen.screenSavers ?? [:]).isEmpty }
 
-    /// The screen savers chosen in Settings → Screen Saver that can play now (downloaded,
+    /// The screen savers chosen on the Screen Saver page that can play now (downloaded,
     /// display connected).
     private func screenSaverPicks() -> [ScreenSaverWindows.Pick] {
         guard let library = screenSaverLibrary, let displays = screenSaverDisplays else { return [] }

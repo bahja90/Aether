@@ -1,19 +1,20 @@
 import AppKit
-import CoreImage
+import AVFoundation
 import Foundation
+import UniformTypeIdentifiers
 
 /// What macOS shows when Aether isn't drawing the desktop: while restarting or shutting down,
-/// after quitting or a force quit, and on the login screen (no app can draw there).
+/// after quitting or a force quit, on the lock and login screens and in macOS's own screen saver
+/// (no app can draw there).
 ///
 /// Aether keeps the macOS desktop picture matched to its wallpaper: the user's own still images
 /// as they are (see `SystemDesktopSync`), and everything else (Aether wallpapers, videos, Scenes)
-/// as a small, heavily blurred copy. The blur keeps the colours and mood without giving away a
-/// usable copy of an artist's work. Owner's choice, 5 December 2026 (ADR 0013).
+/// as a sharp copy at the display's size. 0.64 used a blurred copy; the owner asked for it to be
+/// clear (5 December 2026, ADR 0013). The Aether Engine watermark is drawn into the copy unless it
+/// was removed with Support This Art, so the copy never unlocks more than the app does.
 enum DesktopStandIn {
-    /// Long side of the picture the blur is made from. Small on purpose.
-    static let sourceSize = 360
-    /// Blur strength, in points of the small picture.
-    static let blurRadius: Double = 14
+    /// The copy is never larger than this on its long side (5K and 6K displays get 4K).
+    static let maximumSize = 3840
 
     static var directory: URL? {
         guard let support = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
@@ -23,47 +24,45 @@ enum DesktopStandIn {
         return folder
     }
 
-    /// One file per display and wallpaper, so macOS notices the change (it caches by file name).
-    static func fileName(displayID: String, wallpaperID: UUID) -> String {
-        "\(safe(displayID))-\(wallpaperID.uuidString).jpg"
+    /// One file per display, wallpaper and watermark state, so macOS notices a change (it caches
+    /// by file name) and buying Support This Art produces a new, unmarked copy.
+    static func fileName(displayID: String, wallpaperID: UUID, watermarked: Bool) -> String {
+        "\(safe(displayID))-\(wallpaperID.uuidString)\(watermarked ? "-w" : "").jpg"
     }
 
     static func safe(_ displayID: String) -> String {
         String(displayID.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : "_" })
     }
 
-    /// A soft, blurred copy of `image`, the same shape, edges blurred without dark borders.
-    static func blurred(_ image: CGImage, radius: Double = blurRadius) -> CGImage? {
-        let input = CIImage(cgImage: image)
-        let extent = input.extent
-        guard extent.width > 0, extent.height > 0 else { return nil }
-        let output = input.clampedToExtent()
-            .applyingGaussianBlur(sigma: radius)
-            .cropped(to: extent)
-        return CIContext(options: [.useSoftwareRenderer: false]).createCGImage(output, from: extent)
+    /// The long side for a screen: its real pixel size, at most `maximumSize`.
+    static func longSide(for screen: NSScreen) -> Int {
+        let pixels = max(screen.frame.width, screen.frame.height) * screen.backingScaleFactor
+        return min(maximumSize, max(1280, Int(pixels.rounded())))
     }
 
-    /// Makes (or reuses) the stand-in for this wallpaper and sets it as the macOS desktop
-    /// picture of `screen`. Older stand-ins for the same display are removed.
+    /// Makes (or reuses) the copy for this wallpaper and sets it as the macOS desktop picture of
+    /// `screen`. Older copies for the same display are removed.
     @MainActor
-    static func apply(source url: URL, isVideo: Bool, wallpaperID: UUID, displayID: String, screen: NSScreen) {
+    static func apply(source url: URL, isVideo: Bool, watermarked: Bool, wallpaperID: UUID,
+                      displayID: String, screen: NSScreen) {
         guard let folder = directory else { return }
-        let destination = folder.appendingPathComponent(fileName(displayID: displayID, wallpaperID: wallpaperID))
+        let destination = folder.appendingPathComponent(fileName(displayID: displayID, wallpaperID: wallpaperID,
+                                                                 watermarked: watermarked))
         let prefix = safe(displayID) + "-"
+        let size = longSide(for: screen)
         Task {
             if !FileManager.default.fileExists(atPath: destination.path) {
                 let picture: CGImage? = isVideo
-                    ? await WidgetBridge.videoFrame(url)
-                    : WidgetBridge.imageThumbnail(url, maximum: sourceSize)
-                // Video frames come larger than 360 px, so the blur grows with the picture.
-                let scale = picture.map { Double(max($0.width, $0.height)) / Double(sourceSize) } ?? 1
-                guard let picture, let soft = blurred(picture, radius: blurRadius * max(1, scale)) else {
-                    await DiagnosticsService.shared.record("Desktop stand-in could not be made")
+                    ? await frame(of: url, longSide: size)
+                    : WidgetBridge.imageThumbnail(url, maximum: size)
+                guard var picture else {
+                    await DiagnosticsService.shared.record("Desktop copy could not be made")
                     return
                 }
-                WidgetBridge.writeJPEG(soft, to: destination)
+                if watermarked, let marked = try? WallpaperWatermarkView.posterCopy(of: picture) { picture = marked }
+                writeJPEG(picture, to: destination)
             }
-            // Only the newest stand-in per display is kept.
+            // Only the newest copy per display is kept.
             if let files = try? FileManager.default.contentsOfDirectory(atPath: folder.path) {
                 for file in files where file.hasPrefix(prefix) && file != destination.lastPathComponent {
                     try? FileManager.default.removeItem(at: folder.appendingPathComponent(file))
@@ -71,5 +70,19 @@ enum DesktopStandIn {
             }
             SystemDesktopSync.apply(destination, to: screen, mode: .fill)
         }
+    }
+
+    /// A sharp frame from early in a video, at most `longSide` pixels long.
+    static func frame(of url: URL, longSide: Int) async -> CGImage? {
+        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: longSide, height: longSide)
+        return try? await generator.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image
+    }
+
+    static func writeJPEG(_ image: CGImage, to url: URL) {
+        guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else { return }
+        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)
+        CGImageDestinationFinalize(destination)
     }
 }

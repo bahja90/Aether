@@ -141,6 +141,15 @@ final class AppServices {
                 engine.updatePlaybackPolicy(system: system)
             }
             .store(in: &subscriptions)
+        PurchaseStore.shared.$isWatermarkRemoved
+            .removeDuplicates()
+            .dropFirst()
+            .filter { $0 }
+            .sink { [weak self] _ in
+                guard let self else { return }
+                engine.refreshSystemDesktopPictures(library: library, displayManager: displays)
+            }
+            .store(in: &subscriptions)
         library.$newlyArrived
             .map { $0.map(\.id) }
             .removeDuplicates()

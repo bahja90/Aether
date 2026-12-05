@@ -1199,3 +1199,8 @@
 "Filter Discover by mood, size and artist, and browse picks for the season and what’s new this week." = "「見つける」を雰囲気、サイズ、アーティストで絞り込めます。季節のおすすめや今週の新着も見られます。";
 "Popular, by what people keep" = "人気順は「使い続けられているか」で";
 "Popular now ranks wallpapers by how many people keep them on their desktop for a day, counted only from people who share anonymous usage." = "人気順では、壁紙を1日デスクトップに表示し続けた人の数で並べるようになりました。匿名の利用状況を共有している人だけを数えます。";
+"Lock Screen and macOS Screen Saver" = "ロック画面とmacOSのスクリーンセーバー";
+"When your Mac is locked, restarting or showing its own screen saver, macOS uses its desktop picture. Aether keeps it matched to your wallpaper; you can turn this off in Settings → Displays." = "Macがロックされているとき、再起動中、macOS独自のスクリーンセーバーの表示中は、macOSのデスクトップピクチャが使われます。Aetherはこれを壁紙に合わせます。「設定」→「ディスプレイ」でオフにできます。";
+"When Aether isn’t drawing your desktop – while your Mac restarts, after quitting, on the lock and login screens and in macOS’s own screen saver – macOS shows its own desktop picture. Aether sets it to the wallpaper you chose, with the watermark if it hasn’t been removed." = "Aetherがデスクトップを描いていないとき（Macの再起動中、終了後、ロック画面とログイン画面、macOS独自のスクリーンセーバー）には、macOSが独自のデスクトップピクチャを表示します。Aetherはそれを選んだ壁紙に設定します。透かしを削除していない場合は透かし入りになります。";
+"Choose a different screen saver for every display on the new Screen Saver page in the sidebar, from your own wallpapers and the ones from the Aether website." = "サイドバーの新しい「スクリーンセーバー」ページで、ディスプレイごとに別のスクリーンセーバーを選べます。自分の壁紙とAetherのWebサイトの壁紙から選べます。";
+"While your Mac restarts, on the lock and login screens and in macOS’s own screen saver, you now see your Aether wallpaper instead of an unrelated picture." = "Macの再起動中、ロック画面とログイン画面、macOS独自のスクリーンセーバーで、関係のない画像ではなくAetherの壁紙が表示されるようになりました。";

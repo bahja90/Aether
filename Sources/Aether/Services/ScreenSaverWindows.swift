@@ -1,7 +1,7 @@
 import AppKit
 import AVFoundation
 
-/// The screen savers chosen per display (Settings → Screen Saver). Each one is its own window
+/// The screen savers chosen per display (the Screen Saver page in the sidebar). Each one is its own window
 /// above everything, so the desktop wallpaper underneath and its saved settings never change.
 /// Displays without a screen saver of their own keep showing their desktop wallpaper, raised
 /// above the windows as before.

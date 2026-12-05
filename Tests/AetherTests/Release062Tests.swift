@@ -126,6 +126,6 @@ final class Release062Tests: XCTestCase {
     // MARK: Settings
 
     func testSettingsSectionsAreInTheRoadmapOrder() {
-        XCTAssertEqual(SettingsSection.allCases, [.general, .playback, .screenSaver, .displays, .shortcuts, .backup, .storage, .about])
+        XCTAssertEqual(SettingsSection.allCases, [.general, .playback, .displays, .shortcuts, .backup, .storage, .about])
     }
 }

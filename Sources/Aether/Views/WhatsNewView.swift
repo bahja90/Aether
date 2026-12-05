@@ -44,7 +44,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64.1"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64.2"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -58,11 +58,11 @@ enum WhatsNew {
 
     static let highlights: [Item] = [
         Item(symbol: "moon.stars", title: String(localized: "A screen saver for each display"),
-             detail: String(localized: "Choose a different screen saver for every display in Settings → Screen Saver, from your own wallpapers and the ones from the Aether website.")),
+             detail: String(localized: "Choose a different screen saver for every display on the new Screen Saver page in the sidebar, from your own wallpapers and the ones from the Aether website.")),
         Item(symbol: "power", title: String(localized: "Back right after a restart"),
              detail: String(localized: "When Aether opens at login, your wallpapers, playlists and menu-bar controls return at once, without opening the window.")),
         Item(symbol: "photo", title: String(localized: "A matching login screen"),
-             detail: String(localized: "While your Mac restarts and on the login screen, macOS now shows a soft, blurred copy of your wallpaper instead of an unrelated picture.")),
+             detail: String(localized: "While your Mac restarts, on the lock and login screens and in macOS’s own screen saver, you now see your Aether wallpaper instead of an unrelated picture.")),
         Item(symbol: "cursorarrow.motionlines", title: String(localized: "Effects start at once"),
              detail: String(localized: "Minimise or hide your windows and the pointer trail and depth effect start straight away. The desktop widget keeps its picture when macOS dims widgets.")),
         Item(symbol: "line.3.horizontal.decrease.circle", title: String(localized: "Find the right wallpaper"),

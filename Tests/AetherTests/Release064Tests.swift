@@ -1,10 +1,9 @@
 import AppKit
-import CoreGraphics
 import XCTest
 @testable import Aether
 
 /// 0.64 stage 1: plainer wording, effects waking up at once, starting at login without the
-/// window, the blurred macOS desktop picture and a screen saver per display.
+/// window, the macOS desktop picture following Aether and a screen saver per display.
 final class Release064Tests: XCTestCase {
     // MARK: Screen savers per display
 
@@ -35,40 +34,26 @@ final class Release064Tests: XCTestCase {
         XCTAssertEqual(decoded, settings)
     }
 
-    func testSettingsHaveAScreenSaverSection() {
-        XCTAssertTrue(SettingsSection.allCases.contains(.screenSaver))
-        XCTAssertEqual(SettingsSection.allCases.firstIndex(of: .screenSaver), 2, "right after Playback")
+    func testScreenSaverIsAPageInTheSidebarNotInSettings() {
+        XCTAssertEqual(SidebarSection.screenSaver.navGroup, .screenSaver)
+        XCTAssertFalse(SidebarSection.screenSaver.isGallery)
+        XCTAssertEqual(SidebarSection(storageKey: "screensaver"), .screenSaver, "remembered between launches")
+        XCTAssertEqual(SidebarSection.screenSaver.title, "Screen Saver")
+        XCTAssertNil(SettingsSection(rawValue: "screenSaver"), "Settings has no Screen Saver section: each setting lives in one place")
     }
 
-    // MARK: Blurred macOS desktop picture
+    // MARK: macOS desktop picture
 
-    func testStandInFileNamesArePerDisplayAndWallpaper() {
+    func testDesktopCopyFileNamesArePerDisplayWallpaperAndWatermark() {
         let wallpaper = UUID()
-        let name = DesktopStandIn.fileName(displayID: "ABC/12:3 4", wallpaperID: wallpaper)
+        let name = DesktopStandIn.fileName(displayID: "ABC/12:3 4", wallpaperID: wallpaper, watermarked: false)
         XCTAssertEqual(name, "ABC_12_3_4-\(wallpaper.uuidString).jpg")
         XCTAssertFalse(name.contains("/"))
-        XCTAssertNotEqual(name, DesktopStandIn.fileName(displayID: "ABC/12:3 4", wallpaperID: UUID()),
+        XCTAssertNotEqual(name, DesktopStandIn.fileName(displayID: "ABC/12:3 4", wallpaperID: UUID(), watermarked: false),
                           "a new file per wallpaper, so macOS notices the change")
-    }
-
-    func testStandInIsTheSameShapeAndSofter() throws {
-        let width = 48, height = 24
-        let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                              bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
-        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
-        for y in stride(from: 0, to: height, by: 4) {
-            for x in stride(from: 0, to: width, by: 4) where (x / 4 + y / 4) % 2 == 0 {
-                context.fill(CGRect(x: x, y: y, width: 4, height: 4))
-            }
-        }
-        let sharp = try XCTUnwrap(context.makeImage())
-        let soft = try XCTUnwrap(DesktopStandIn.blurred(sharp, radius: 6))
-        XCTAssertEqual(soft.width, width)
-        XCTAssertEqual(soft.height, height)
-        XCTAssertLessThan(try Self.contrast(soft), try Self.contrast(sharp) * 0.5, "the copy is blurred")
+        XCTAssertEqual(DesktopStandIn.fileName(displayID: "A", wallpaperID: wallpaper, watermarked: true),
+                       "A-\(wallpaper.uuidString)-w.jpg", "removing the watermark makes a new copy")
+        XCTAssertEqual(DesktopStandIn.maximumSize, 3840)
     }
 
     // MARK: Plainer wording
@@ -83,18 +68,6 @@ final class Release064Tests: XCTestCase {
     }
 
     // MARK: Helpers
-
-    private static func contrast(_ image: CGImage) throws -> Double {
-        let width = image.width, height = image.height
-        let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                              bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        let bytes = try XCTUnwrap(context.data).bindMemory(to: UInt8.self, capacity: width * height * 4)
-        let values = stride(from: 0, to: width * height * 4, by: 4).map { Double(bytes[$0]) }
-        let mean = values.reduce(0, +) / Double(values.count)
-        return values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(values.count)
-    }
 
     private static func sources(in folder: String) throws -> [(String, String)] {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

@@ -96,7 +96,6 @@ struct SettingsView: View {
         switch section {
         case .general: general
         case .playback: playback
-        case .screenSaver: ScreenSaverSettingsView()
         case .displays: displaySettings
         case .shortcuts: shortcutSettings
         case .backup: backupSettings
@@ -262,7 +261,7 @@ struct SettingsView: View {
         }
         SettingsCard("macOS Desktop Picture") {
             Toggle("Match the macOS desktop picture to Aether", isOn: $engine.syncSystemDesktop)
-            SettingsNote("When Aether isn’t drawing your desktop – while your Mac restarts, after quitting and on the login screen – macOS shows its own desktop picture. Aether sets it to your own still images, and to a soft, blurred copy of other wallpapers.")
+            SettingsNote("When Aether isn’t drawing your desktop – while your Mac restarts, after quitting, on the lock and login screens and in macOS’s own screen saver – macOS shows its own desktop picture. Aether sets it to the wallpaper you chose, with the watermark if it hasn’t been removed.")
         }
     }
 
@@ -408,14 +407,13 @@ struct SettingsView: View {
 
 /// The Settings sidebar, most used first.
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, playback, screenSaver, displays, shortcuts, backup, storage, about
+    case general, playback, displays, shortcuts, backup, storage, about
     var id: Self { self }
 
     var title: LocalizedStringKey {
         switch self {
         case .general: "General"
         case .playback: "Playback"
-        case .screenSaver: "Screen Saver"
         case .displays: "Displays"
         case .shortcuts: "Shortcuts"
         case .backup: "Backup & Sync"
@@ -428,7 +426,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: "Startup, appearance, notifications and your purchase."
         case .playback: "Quality, transitions and saving energy."
-        case .screenSaver: "A screen saver for each display, and when it starts."
         case .displays: "What each display shows, and what new displays get."
         case .shortcuts: "Keys that work from any app."
         case .backup: "Keep your favourites, playlists and effects safe."
@@ -441,7 +438,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: "gearshape"
         case .playback: "play.rectangle"
-        case .screenSaver: "moon.stars"
         case .displays: "display.2"
         case .shortcuts: "command"
         case .backup: "icloud"

@@ -1,8 +1,23 @@
 import SwiftUI
 
-/// Settings → Screen Saver: when Aether's screen saver starts, and what each display shows.
-/// Each display can have a screen saver of its own, chosen from your wallpapers and the ones
-/// from the Aether website, or show its desktop wallpaper.
+/// The Screen Saver page in the main window's sidebar (moved out of Settings in 0.64.2 so people
+/// find it): when Aether's screen saver starts, and what each display shows. Each display can
+/// have a screen saver of its own, chosen from your wallpapers and the ones from the Aether
+/// website, or show its desktop wallpaper.
+struct ScreenSaverPage: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                PageHeader("Screen Saver", subtitle: "A screen saver for each display, and when it starts.")
+                ScreenSaverSettingsView()
+            }
+            .padding(30)
+            .frame(maxWidth: 1100, alignment: .leading)
+        }
+        .navigationTitle("Screen Saver")
+    }
+}
+
 struct ScreenSaverSettingsView: View {
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
@@ -30,6 +45,9 @@ struct ScreenSaverSettingsView: View {
                 if display.id != displays.displays.last?.id { Divider() }
             }
             SettingsNote("Videos play silently. If a chosen wallpaper isn’t downloaded yet, Aether downloads it, and the display shows its desktop wallpaper until then.")
+        }
+        SettingsCard("Lock Screen and macOS Screen Saver") {
+            SettingsNote("When your Mac is locked, restarting or showing its own screen saver, macOS uses its desktop picture. Aether keeps it matched to your wallpaper; you can turn this off in Settings → Displays.")
         }
         .sheet(item: $choosingFor) { display in
             ScreenSaverPicker(display: display) { choosingFor = nil }

@@ -1,4 +1,4 @@
-# 0013: Start with the app, a blurred macOS desktop picture, screen savers per display (0.64)
+# 0013: Start with the app, the macOS desktop picture following Aether, screen savers per display (0.64)
 
 Status: Accepted (owner's decisions and "build 0.64", 5 December 2026)
 
@@ -21,9 +21,14 @@ Cause of 2: when Aether is not drawing the desktop (quitting, a force quit, rest
 - **Screen savers per display:** `IdleScreenSettings.screenSavers` is an optional display-ID → wallpaper-ID map (additive; older versions ignore it and older settings decode with none). `ScreenSaverWindows` shows each choice in its own `.screenSaver`-level window, so assignments and the desktop never change. Displays without a choice raise their desktop wallpaper, as before.
 - **A real macOS screen saver** (System Settings → Screen Saver) and video on the lock screen are researched separately before anything is built (UNVERIFIED for App Store apps).
 
+## Update, 0.64.2 (owner, 5 December 2026)
+
+- **Clear, not blurred.** The owner saw the blurred copy in macOS's own screen saver and lock screen and asked for it to be clear. `DesktopStandIn` now writes a sharp copy at the display's size (at most 3840 px on the long side). To keep rule 6 (only a verified purchase removes the watermark), the Aether Engine watermark is drawn into the copy unless Support This Art was bought; after a purchase or restore the copies are replaced. The copy stays in Aether's own container and is only used as the desktop picture, which the content terms allow ("let users display it as a personal wallpaper").
+- **Screen Saver page** moved from Settings to the main sidebar so people find it.
+
 ## Consequences
 
 - Wallpapers come back after a restart without opening the window; reopening the window no longer restores twice.
-- Restarts, force quits and the login screen show a soft version of the wallpaper.
-- `Application Support/Aether/DesktopStandIn/` holds at most one small JPEG per display.
+- Restarts, force quits, the lock and login screens and macOS's screen saver show the wallpaper (sharp since 0.64.2).
+- `Application Support/Aether/DesktopStandIn/` holds at most one JPEG per display (up to 4K since 0.64.2).
 - App Privacy answers are unchanged: the blurred copy stays on the Mac.

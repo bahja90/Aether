@@ -1,3 +1,11 @@
+# 0.64.2 (66) — Screen Saver in the sidebar, a clear lock screen
+
+From the owner's notes on 5 December 2026. Not compiled on macOS yet (UNVERIFIED).
+
+- **Screen Saver page in the sidebar:** `SidebarSection.screenSaver` (stored as `screensaver`) shows `ScreenSaverPage`, under Playlists. Removed from Settings so it lives in one place. The page also explains that the lock screen and macOS's screen saver use the macOS desktop picture.
+- **Clear instead of blurred:** `DesktopStandIn` now writes a sharp copy at the display's pixel size (at most 3840 on the long side; video: a frame at that size) as the macOS desktop picture. The Aether Engine watermark is drawn in unless it was removed with Support This Art (`-w` in the file name); after a purchase or restore, `refreshSystemDesktopPictures` replaces the copies. ADR 0013 updated.
+- Translations in all seven languages; tests updated in `Release064Tests` and `Release062Tests`.
+
 # 0.64.1 (65) — Polish, stage 2: filters, seasonal picks, Popular by keeps
 
 Built 5 December 2026 on `feature/0.64`. Not compiled on macOS yet (UNVERIFIED).

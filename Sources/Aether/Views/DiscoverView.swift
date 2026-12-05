@@ -51,7 +51,7 @@ struct DiscoverView: View {
                 sectionMatches = wallpaper.sourceURL != nil
             case .studio:
                 sectionMatches = false
-            case .automation, .history:
+            case .automation, .screenSaver, .history:
                 sectionMatches = false
             }
             let kindMatches: Bool
@@ -778,13 +778,13 @@ struct SectionChips: View {
         case .library:
             return [(String(localized: "Imports & Downloads"), .library), (String(localized: "History"), .history),
                     (String(localized: "Studio"), .studio)]
-        case .community, .automation:
+        case .community, .automation, .screenSaver:
             return []
         }
     }
 
     /// Sorting makes sense wherever there is a grid of wallpapers; History keeps its own order.
-    private var showsSort: Bool { section.navGroup != .automation && section != .history && section != .studio }
+    private var showsSort: Bool { section.navGroup != .automation && section != .screenSaver && section != .history && section != .studio }
     private var current: LibrarySort { LibrarySort(rawValue: sort) ?? .newest }
 
     var body: some View {

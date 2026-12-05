@@ -147,6 +147,8 @@ struct ContentView: View {
                     Group {
                         if section == .automation {
                             AutomationView()
+                        } else if section == .screenSaver {
+                            ScreenSaverPage()
                         } else if section == .studio || section == .history {
                             VStack(alignment: .leading, spacing: 0) {
                                 SectionChips(section: section, sort: .constant(LibrarySort.newest.rawValue))
@@ -228,9 +230,10 @@ enum SidebarSection: Hashable, Identifiable {
     case library
     case studio
     case automation
+    case screenSaver
     case history
 
-    enum NavGroup { case discover, community, library, automation }
+    enum NavGroup { case discover, community, library, automation, screenSaver }
 
     static let lastKey = "Aether.LastSection"
 
@@ -246,6 +249,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "library"
         case .studio: "studio"
         case .automation: "automation"
+        case .screenSaver: "screensaver"
         case .history: "history"
         case .category(let category): "category:" + category.rawValue
         case .author: nil
@@ -263,6 +267,7 @@ enum SidebarSection: Hashable, Identifiable {
         case "library": self = .library
         case "studio": self = .studio
         case "automation": self = .automation
+        case "screensaver": self = .screenSaver
         case "history": self = .history
         default:
             guard storageKey.hasPrefix("category:"),
@@ -278,6 +283,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .community, .author: .community
         case .library, .history, .studio: .library
         case .automation: .automation
+        case .screenSaver: .screenSaver
         }
     }
 
@@ -307,6 +313,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "Your own images and videos, plus downloaded wallpapers"
         case .studio: "Turn your images and videos into scenes: effects, a clock design, loops, then export or submit"
         case .automation: "Rotate wallpapers with playlists and schedules"
+        case .screenSaver: "A screen saver for each display, and when it starts."
         case .history: "Wallpapers you have applied recently"
         }
     }
@@ -323,6 +330,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "Library"
         case .studio: "Studio"
         case .automation: "Playlists"
+        case .screenSaver: "Screen Saver"
         case .history: "History"
         }
     }
@@ -339,6 +347,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "square.stack"
         case .studio: "slider.horizontal.3"
         case .automation: "calendar.badge.clock"
+        case .screenSaver: "moon.stars"
         case .history: "clock.arrow.circlepath"
         }
     }
@@ -368,6 +377,7 @@ private struct Sidebar: View {
             SidebarNavButton(title: "Community", icon: "person.2", isOn: selection.navGroup == .community) { selection = .community }
             SidebarNavButton(title: "Library", icon: "square.stack", isOn: selection.navGroup == .library) { selection = .library }
             SidebarNavButton(title: "Playlists", icon: "play.rectangle.on.rectangle", isOn: selection.navGroup == .automation) { selection = .automation }
+            SidebarNavButton(title: "Screen Saver", icon: "moon.stars", isOn: selection.navGroup == .screenSaver) { selection = .screenSaver }
 
             Text("Your displays")
                 .font(.caption).foregroundStyle(.secondary)
