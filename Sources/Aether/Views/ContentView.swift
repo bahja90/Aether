@@ -12,7 +12,9 @@ struct ContentView: View {
     @EnvironmentObject private var launchAtLogin: LaunchAtLoginManager
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
-    @State private var section: SidebarSection = SidebarSection(storageKey: UserDefaults.standard.string(forKey: SidebarSection.lastKey) ?? "") ?? .discover
+    /// Aether always opens on Discover, on a fresh install and every launch after (owner's
+    /// decision, 0.64.9); the page last open is no longer restored.
+    @State private var section: SidebarSection = .launchSection
     @State private var isDropTargeted = false
     @State private var importAfterOnboarding = false
     @Environment(\.openWindow) private var openWindow
@@ -138,9 +140,6 @@ struct ContentView: View {
                     .onChange(of: library.navigationRequest) { _, request in
                         if let request { section = request; library.navigationRequest = nil }
                     }
-                    .onChange(of: section) { _, value in
-                        if let key = value.storageKey { UserDefaults.standard.set(key, forKey: SidebarSection.lastKey) }
-                    }
             } detail: {
                 GeometryReader { geometry in
                 HStack(spacing: 0) {
@@ -239,6 +238,9 @@ enum SidebarSection: Hashable, Identifiable {
 
     enum NavGroup { case discover, community, library, automation, screenSaver }
 
+    /// Where every launch starts.
+    static let launchSection: SidebarSection = .discover
+    /// The page last open, saved before 0.64.9. No longer written or read.
     static let lastKey = "Aether.LastSection"
 
     /// Stable key for remembering the last section between launches (authors are not remembered).

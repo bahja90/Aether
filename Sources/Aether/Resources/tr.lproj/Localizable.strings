@@ -1241,3 +1241,7 @@
 "%lld from community artists" = "Topluluk sanatçılarından %lld";
 "A bigger update. Here are the highlights." = "Daha büyük bir güncelleme. İşte öne çıkanlar.";
 "Your previous wallpaper returns in %lld s" = "Önceki duvar kâğıdın %lld sn sonra geri gelir";
+"Space used" = "Kullanılan alan";
+"Freeing Up Space…" = "Alan boşaltılıyor…";
+"Freed %@" = "%@ boşaltıldı";
+"Nothing to free" = "Boşaltılacak bir şey yok";

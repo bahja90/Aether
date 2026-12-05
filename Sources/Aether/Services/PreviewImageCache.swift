@@ -61,7 +61,12 @@ enum PreviewImageCache {
         if let cached = cachedImage(at: url, maxPixel: tier) { return cached }
         let decoded = await Task.detached(priority: .userInitiated) { () -> CGImage? in
             guard FileManager.default.isReadableFile(atPath: url.path) else { return nil }
-            return downsample(url: url, maxPixel: tier)
+            // A small copy on disk is much quicker than the full-size original (0.64.9).
+            let copy = PreviewDiskCache.file(for: url, tier: tier)
+            if let copy, let stored = PreviewDiskCache.read(copy, maxPixel: tier) { return stored }
+            let image = downsample(url: url, maxPixel: tier)
+            if let copy, let image { PreviewDiskCache.write(image, to: copy) }
+            return image
         }.value
         guard let decoded, !Task.isCancelled else { return nil }
         let image = makeImage(decoded)
@@ -135,6 +140,13 @@ enum PreviewImageCache {
     static func videoPoster(at url: URL) async -> NSImage? {
         let posterKey = key(url, 0)
         if let image = images.object(forKey: posterKey) { return image }
+        // A stored poster avoids opening the video at all (0.64.9).
+        let copy = PreviewDiskCache.file(for: url, tier: 960, kind: "poster")
+        if let copy, let stored = await Task.detached(priority: .userInitiated, operation: { PreviewDiskCache.read(copy, maxPixel: 960) }).value {
+            let image = makeImage(stored)
+            images.setObject(image, forKey: posterKey, cost: stored.width * stored.height * 4)
+            return image
+        }
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 960, height: 960)
@@ -143,6 +155,10 @@ enum PreviewImageCache {
             try Task.checkCancellation()
             let image = makeImage(result.image)
             images.setObject(image, forKey: posterKey, cost: result.image.width * result.image.height * 4)
+            if let copy {
+                let poster = result.image
+                Task.detached(priority: .utility) { PreviewDiskCache.write(poster, to: copy) }
+            }
             return image
         } catch { return nil }
     }

@@ -32,6 +32,10 @@ final class AppServices {
     func start() {
         guard !hasStarted else { return }
         hasStarted = true
+        // Old small copies of imports go in the background; it never delays the wallpapers.
+        Task.detached(priority: .background) { PreviewDiskCache.prune() }
+        // Pages always start on Discover now; drop the page saved by older versions.
+        UserDefaults.standard.removeObject(forKey: "Aether.LastSection")
 
         // 1. The wallpapers first, so the desktop is back as soon as possible.
         engine.screenSaverLibrary = library

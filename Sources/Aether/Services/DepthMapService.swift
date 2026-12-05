@@ -58,6 +58,9 @@ actor DepthMapService {
     }
 
     /// Removes every cached map (Settings → Storage can call this; maps are always re-creatable).
+    /// The folder that holds the cached maps (Settings → Storage counts it).
+    var cacheDirectory: URL { directory }
+
     func clearCache() {
         try? FileManager.default.removeItem(at: directory)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

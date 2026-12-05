@@ -1241,3 +1241,7 @@
 "%lld from community artists" = "%lld d’artistes de la communauté";
 "A bigger update. Here are the highlights." = "Une mise à jour plus importante. Voici l’essentiel.";
 "Your previous wallpaper returns in %lld s" = "Votre fond d’écran précédent revient dans %lld s";
+"Space used" = "Espace utilisé";
+"Freeing Up Space…" = "Libération de l’espace…";
+"Freed %@" = "%@ libérés";
+"Nothing to free" = "Rien à libérer";

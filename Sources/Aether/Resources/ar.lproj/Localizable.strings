@@ -1338,3 +1338,7 @@
 "Add favorites from a wallpaper’s details or its right-click menu." = "أضف المفضلة من تفاصيل الخلفية أو من قائمة النقر بزر الفأرة الأيمن.";
 "Choose an Imported Wallpaper" = "اختر خلفية مستوردة";
 "Downloading %lld%%" = "جارٍ التنزيل %lld%%";
+"Space used" = "المساحة المستخدمة";
+"Freeing Up Space…" = "جارٍ تحرير المساحة…";
+"Freed %@" = "تم تحرير %@";
+"Nothing to free" = "لا شيء لتحريره";

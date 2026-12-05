@@ -1,3 +1,13 @@
+# 0.64.9 (73) — Opens on Discover, Free Up Space shows what it did, quicker Library and scrolling
+
+From the owner's test of 0.64.8 on 5 December 2026: the app opened on Playlists after installing a new build; Settings → Storage → Free Up Space gave no sign that anything happened; Library took about a second to appear; scrolling was still a little choppy. The owner confirmed the details panel scrolls with his trackpad. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **Always opens on Discover:** every launch, fresh install or not. The page last open is no longer saved or restored (the old saved value is removed at launch).
+- **Free Up Space:** the Temporary Files card shows the space they use, the button shows "Freeing Up Space…" with a spinner, and then "Freed 84 MB" (or "Nothing to free") with a check mark. It now also empties the library card pictures (Caches/RemoteThumbnails) and the new small copies (below), not only the depth maps and the memory caches (`TemporaryFiles`).
+- **Quicker Library:** pictures of the user's own wallpapers and video posters are kept as small copies in Caches/Aether/Previews at the size shown (`PreviewDiskCache`, at most 600, oldest removed at launch). Opening Library reads these small files instead of decoding every 5K original again; a copy is remade when the original changes. Cache folder only; no user data.
+- **Smoother scrolling:** a gallery card now redraws only when what it shows changes (`WallpaperCardContent`, compared with `Equatable`). Before, any change in the library redrew every card at once: the start of each scroll (which stops the hover preview), hovering a card, and each download step. The start of a scroll and hovering also no longer send a change when nothing changed.
+- Translations in all seven languages; new `Release0649Tests`.
+
 # 0.64.8 (72) — Fixes from a full walkthrough of the app
 
 Claude went through every page of 0.64.7 (71) on the owner's MacBook Air with computer use on 5 December 2026 (Discover with its filters, sort, search and details panel; Community; Library with Imports & Downloads, History and Studio; Playlists; Screen Saver; every Settings section; Help → What's New and Report a Problem). Confirmed working: cards no longer reload when scrolled back to (the 0.64.7 fix), the New Playlist sheet, Settings sections, What's New, the Report a Problem form. Not compiled on macOS yet (UNVERIFIED); `swift test` not run (the cloud workspace has no Swift).

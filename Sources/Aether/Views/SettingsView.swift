@@ -315,14 +315,7 @@ struct SettingsView: View {
             Toggle("Remove Aether wallpapers not used for 30 days", isOn: $preferences.autoCleanDownloads)
                 .help("Runs when Aether opens. Never removes your own imports, favorites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again.")
         }
-        SettingsCard("Temporary Files") {
-            Button("Free Up Space") {
-                PreviewImageCache.clear()
-                Task { await DepthMapService.shared.clearCache() }
-            }
-            .buttonStyle(RibbonButtonStyle(compact: true))
-            SettingsNote("Removes small previews and 3D depth data that Aether makes again when needed. Your wallpapers are not affected.")
-        }
+        SettingsCard("Temporary Files") { TemporaryFilesControls() }
     }
 
     // MARK: About
@@ -524,5 +517,56 @@ private struct EnergyOverview: View {
             return engine.livingScene.needsVideoOverlay ? String(localized: "Video with effects") : String(localized: "Video")
         }
         return item.usesScene || engine.livingScene.needsRenderer ? String(localized: "Still with effects") : String(localized: "Still image")
+    }
+}
+
+/// Settings → Storage → Temporary Files: how much space they take, a button that shows its
+/// progress, and what it freed (0.64.9; before, the button gave no sign that it had worked).
+private struct TemporaryFilesControls: View {
+    @State private var size: Int64?
+    @State private var freeing = false
+    @State private var freed: Int64?
+
+    var body: some View {
+        LabeledContent("Space used") {
+            if let size { Text(TemporaryFiles.formatted(size)) } else { ProgressView().controlSize(.small) }
+        }
+        HStack(spacing: 12) {
+            Button {
+                Task { await freeUp() }
+            } label: {
+                if freeing {
+                    HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Freeing Up Space…") }
+                } else {
+                    Text("Free Up Space")
+                }
+            }
+            .buttonStyle(RibbonButtonStyle(compact: true))
+            .disabled(freeing || size == 0)
+            if let freed {
+                Label {
+                    if freed > 0 { Text("Freed \(TemporaryFiles.formatted(freed))") } else { Text("Nothing to free") }
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(AetherTheme.live)
+                }
+                .font(.callout)
+                .transition(.opacity)
+                .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        SettingsNote("Removes small previews and 3D depth data that Aether makes again when needed. Your wallpapers are not affected.")
+            .task { size = await TemporaryFiles.currentSize() }
+    }
+
+    private func freeUp() async {
+        freeing = true
+        freed = nil
+        let start = Date()
+        let bytes = await TemporaryFiles.freeUp()
+        // Keep the progress visible for a moment so the click is seen to do something.
+        let elapsed = Date().timeIntervalSince(start)
+        if elapsed < 0.6 { try? await Task.sleep(for: .seconds(0.6 - elapsed)) }
+        size = await TemporaryFiles.currentSize()
+        withAnimation { freed = bytes; freeing = false }
     }
 }

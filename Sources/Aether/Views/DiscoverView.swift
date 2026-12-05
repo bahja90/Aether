@@ -86,7 +86,8 @@ struct DiscoverView: View {
             .task { await community.refresh() }
             .onAppear {
                 ScrollActivity.startMonitoring()
-                ScrollActivity.onStart = { [library] in library.previewedWallpaper = nil }
+                // Only publish when something changes: every publish redraws the gallery.
+                ScrollActivity.onStart = { [library] in if library.previewedWallpaper != nil { library.previewedWallpaper = nil } }
             }
             .navigationTitle(section.localizedTitle)
             .background(Button("") { searchFocused = true }.keyboardShortcut("f").hidden().accessibilityHidden(true))
@@ -192,7 +193,7 @@ struct DiscoverView: View {
             .focused($focusedID, equals: wallpaper.id)
             .onHover { hovering in
                 // No video previews start while the gallery is scrolling.
-                if hovering, !ScrollActivity.isScrolling { library.previewedWallpaper = wallpaper }
+                if hovering, !ScrollActivity.isScrolling, library.previewedWallpaper?.id != wallpaper.id { library.previewedWallpaper = wallpaper }
             }
             .accessibilityHint("Opens the wallpaper’s details")
             .contextMenu { cardMenu(for: wallpaper) }
@@ -634,43 +635,88 @@ private struct FeaturedCard: View {
     }
 }
 
+/// What a card's buttons do. Kept out of the card's inputs, so they don't count as changes.
+struct WallpaperCardActions {
+    let select: () -> Void
+    let quickLook: () -> Void
+    let toggleFavorite: () -> Void
+    let toggleSelection: () -> Void
+}
+
+/// A gallery card. It reads the library, engine and displays and hands plain values to
+/// `WallpaperCardContent`, which SwiftUI skips redrawing when those values are unchanged
+/// (0.64.9). Before, every change in the library (hovering a card, the start of each scroll, a
+/// download step) redrew all cards at once, which showed as small hitches while scrolling.
 struct WallpaperCard: View {
+    let wallpaper: Wallpaper
+    @EnvironmentObject private var library: WallpaperLibrary
+    @EnvironmentObject private var engine: WallpaperEngine
+    @EnvironmentObject private var displays: DisplayManager
+
+    var body: some View {
+        let id = wallpaper.id
+        WallpaperCardContent(
+            wallpaper: wallpaper,
+            isSelected: library.selection?.id == id,
+            isPreviewed: library.previewedWallpaper?.id == id,
+            isAssigned: engine.assignments.values.contains { $0.wallpaperID == id },
+            shownOn: displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == id }.map(\.name),
+            isNew: library.isNew(wallpaper),
+            pickState: library.multiSelection.map { $0.contains(id) },
+            actions: WallpaperCardActions(
+                select: { [library, wallpaper] in actions.select() },
+                quickLook: { [library, wallpaper] in actions.quickLook() },
+                toggleFavorite: { [library, wallpaper] in actions.toggleFavorite() },
+                toggleSelection: { [library] in
+                    library.toggleSelection(id, extendingRange: NSEvent.modifierFlags.contains(.shift))
+                }
+            )
+        )
+        .equatable()
+    }
+}
+
+struct WallpaperCardContent: View, Equatable {
     /// One spoken sentence instead of many separate fragments for VoiceOver.
     private var accessibilitySummary: String {
         var parts = [wallpaper.title, wallpaper.kind == .animated ? String(localized: "Animated") : String(localized: "Static"),
                      wallpaper.category.localizedBrowsingTitle, wallpaper.resolution]
         if isAssigned { parts.append(String(localized: "Showing on a display")) }
         if wallpaper.isFavorite { parts.append(String(localized: "Favorite")) }
-        if library.isNew(wallpaper) { parts.append(String(localized: "New")) }
+        if isNew { parts.append(String(localized: "New")) }
         return parts.joined(separator: ", ")
     }
 
     let wallpaper: Wallpaper
-    @EnvironmentObject private var library: WallpaperLibrary
-    @EnvironmentObject private var engine: WallpaperEngine
+    let isSelected: Bool
+    /// The pointer rests on this card, so its video preview may play.
+    let isPreviewed: Bool
+    let isAssigned: Bool
+    /// Names of the displays showing this wallpaper ("Built-in", "Studio Display").
+    let shownOn: [String]
+    let isNew: Bool
+    /// nil when not selecting several; otherwise whether this card is picked.
+    let pickState: Bool?
+    let actions: WallpaperCardActions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
 
-    @EnvironmentObject private var displays: DisplayManager
-    private var isSelected: Bool { library.selection?.id == wallpaper.id }
-    private var isAssigned: Bool { engine.assignments.values.contains { $0.wallpaperID == wallpaper.id } }
-    /// Names of the displays showing this wallpaper ("Built-in", "Studio Display").
-    private var shownOn: [String] {
-        displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == wallpaper.id }.map(\.name)
+    static func == (a: Self, b: Self) -> Bool {
+        a.wallpaper == b.wallpaper && a.isSelected == b.isSelected && a.isPreviewed == b.isPreviewed
+            && a.isAssigned == b.isAssigned && a.shownOn == b.shownOn && a.isNew == b.isNew && a.pickState == b.pickState
     }
+
     private var glow: Color { wallpaper.colors.last ?? AetherTheme.violet }
 
     /// Adds or removes this card from the selection; with Shift, selects the whole range since the last click.
-    private func toggleSelection() {
-        library.toggleSelection(wallpaper.id, extendingRange: NSEvent.modifierFlags.contains(.shift))
-    }
+    private func toggleSelection() { actions.toggleSelection() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             ZStack(alignment: .topTrailing) {
                 WallpaperMediaView(
                     wallpaper: wallpaper,
-                    isPlaybackEnabled: library.previewedWallpaper?.id == wallpaper.id
+                    isPlaybackEnabled: isPreviewed
                 )
                     .aspectRatio(16 / 10, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: AetherTheme.Radius.card, style: .continuous))
@@ -701,7 +747,7 @@ struct WallpaperCard: View {
                     }
                     .overlay(alignment: .bottomTrailing) {
                         if hovering || wallpaper.isFavorite {
-                            Button { library.toggleFavorite(wallpaper) } label: {
+                            Button { actions.toggleFavorite() } label: {
                                 Image(systemName: wallpaper.isFavorite ? "heart.fill" : "heart")
                                     .foregroundStyle(wallpaper.isFavorite ? AetherTheme.orchid : .white)
                             }
@@ -713,20 +759,20 @@ struct WallpaperCard: View {
                             .transition(.opacity.combined(with: .scale(scale: 0.8)))
                         }
                     }
-                if let picked = library.multiSelection {
+                if let picked = pickState {
                     // While selecting, the corner holds the selection circle instead of the kind badge,
                     // so they never overlap. The circle is a real button with a generous target.
                     Button { toggleSelection() } label: {
-                        Image(systemName: picked.contains(wallpaper.id) ? "checkmark.circle.fill" : "circle")
+                        Image(systemName: picked ? "checkmark.circle.fill" : "circle")
                             .font(.title2)
-                            .foregroundStyle(picked.contains(wallpaper.id) ? AetherTheme.orchid : .white)
+                            .foregroundStyle(picked ? AetherTheme.orchid : .white)
                             .shadow(radius: 3)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .padding(2)
-                    .accessibilityLabel(Text(LocalizedStringKey(picked.contains(wallpaper.id) ? "Deselect" : "Select")))
+                    .accessibilityLabel(Text(LocalizedStringKey(picked ? "Deselect" : "Select")))
                 } else {
                     AetherBadge(text: wallpaper.kind == .animated ? "Animated" : "Static",
                                 systemImage: wallpaper.kind == .animated ? "play.fill" : "photo.fill")
@@ -742,7 +788,7 @@ struct WallpaperCard: View {
             HStack {
                 Text(wallpaper.title).font(.headline)
                     .lineLimit(1).truncationMode(.middle).help(wallpaper.title)
-                if library.isNew(wallpaper) {
+                if isNew {
                     Text("New").font(.caption.bold()).foregroundStyle(AetherTheme.orchid)
                         .accessibilityLabel("Not viewed yet")
                 }
@@ -774,10 +820,10 @@ struct WallpaperCard: View {
             hovering = isInside
         }
         .onTapGesture {
-            if library.multiSelection != nil {
+            if pickState != nil {
                 toggleSelection()
             } else {
-                library.select(wallpaper)
+                actions.select()
             }
         }
         // Drag onto a display in the sidebar to show it there.
@@ -785,13 +831,13 @@ struct WallpaperCard: View {
         .focusable()
         // Keyboard focus still works; the blue system ring is hidden (owner request).
         .focusEffectDisabled()
-        .onKeyPress(.return) { library.select(wallpaper); return .handled }
-        .onKeyPress(.space) { library.quickLook = wallpaper; return .handled }
+        .onKeyPress(.return) { actions.select(); return .handled }
+        .onKeyPress(.space) { actions.quickLook(); return .handled }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilitySummary))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction(named: "Show Details") { library.select(wallpaper) }
-        .accessibilityAction(named: wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { library.toggleFavorite(wallpaper) }
+        .accessibilityAction(named: "Show Details") { actions.select() }
+        .accessibilityAction(named: wallpaper.isFavorite ? "Remove Favorite" : "Add Favorite") { actions.toggleFavorite() }
     }
 }
 

@@ -1338,3 +1338,7 @@
 "Add favorites from a wallpaper’s details or its right-click menu." = "Füge Favoriten über die Details eines Hintergrunds oder sein Kontextmenü hinzu.";
 "Choose an Imported Wallpaper" = "Importierten Hintergrund wählen";
 "Downloading %lld%%" = "Wird geladen: %lld %%";
+"Space used" = "Belegter Speicher";
+"Freeing Up Space…" = "Speicher wird freigegeben …";
+"Freed %@" = "%@ freigegeben";
+"Nothing to free" = "Nichts freizugeben";

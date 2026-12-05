@@ -69,7 +69,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 ## 0.64 additions
 
 - `App/AppServices.swift` owns the long-lived objects and starts them once at launch (ADR 0013); `AetherApp` reads them from `AppServices.shared` and injects them as before. Don't start services from a window's `.task` again: macOS may reopen no window after a restart.
-- Sidebar: Screen Saver page (`SidebarSection.screenSaver`, `ScreenSaverPage`) under Playlists since 0.64.2 (it was a Settings section in 0.64). Settings: "Temporary Files" with one Free Up Space button; no Diagnostics card (Report a Problem attaches anonymised diagnostics) and no Updates row.
+- Sidebar: Screen Saver page (`SidebarSection.screenSaver`, `ScreenSaverPage`) under Playlists since 0.64.2 (it was a Settings section in 0.64). Settings: "Temporary Files" shows the space used and one Free Up Space button that shows its progress and what it freed (`TemporaryFiles`, 0.64.9: depth maps, library card pictures and small copies of imports); no Diagnostics card (Report a Problem attaches anonymized diagnostics) and no Updates row.
+- Launch: the main window always opens on Discover (`SidebarSection.launchSection`, 0.64.9); the page last open is not restored.
+- Gallery cards: `WallpaperCard` reads the library, engine and displays and passes plain values to `WallpaperCardContent`, which is `Equatable` so SwiftUI redraws a card only when what it shows changes (0.64.9).
 - Discover's heading shows `WallpaperLibrary.catalogProblem` only when new wallpapers can't be checked; there is no Download All button.
 - Widget: the picture is content, not only `containerBackground`, so it survives macOS dimming widgets.
 

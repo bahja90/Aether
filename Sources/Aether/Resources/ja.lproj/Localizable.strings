@@ -1241,3 +1241,7 @@
 "%lld from community artists" = "コミュニティのアーティストから %lld 件";
 "A bigger update. Here are the highlights." = "大きなアップデートです。主な新機能はこちらです。";
 "Your previous wallpaper returns in %lld s" = "%lld 秒後に前の壁紙に戻ります";
+"Space used" = "使用中の容量";
+"Freeing Up Space…" = "容量を解放中…";
+"Freed %@" = "%@ を解放しました";
+"Nothing to free" = "解放できるものはありません";

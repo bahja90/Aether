@@ -4,6 +4,8 @@
 
 Updated 5 December 2026:
 
+- **0.64.9 (73)** is on branch `feature/0.64`: always opens on Discover, Free Up Space shows its progress and result, small copies of imports for a quicker Library, cards that redraw only when they change. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+- **0.64.8 (72) owner's test, 5 December 2026:** built and ran. Opened on Playlists after installing (fixed in 0.64.9); Free Up Space showed no response (fixed); Library took about a second (improved); scrolling still a little choppy (improved, to be re-checked); the details panel scrolls with the trackpad (confirmed).
 - **0.64.8 (72)** is on branch `feature/0.64`: fixes from Claude's full walkthrough of 0.64.7 (whole-word moods and seasons, filter count and sort check mark, Community empty page, faster small cards, details panel and Library page fixes, American spelling, translated labels, violet links, window commands). Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
 - **0.64.7 (71), walkthrough by Claude on the owner's Mac (computer use), 5 December 2026:** every page and Settings section opened; cards no longer reload when scrolled back to (fix confirmed). Found: Winter Picks matched "Vice", Calm matched 30 of 49 wallpapers, no sign that a filter is on, no check mark in Sort, untranslated and mixed-spelling labels, blue links, History and Studio titled "Aether Engine", slow downloaded cards. All fixed in 0.64.8. Not tested: Apply/Try on the desktop (to keep the owner's wallpaper), the menu-bar menu, the widget.
 - **0.64.7 (71)** is on branch `feature/0.64`: card pictures kept on disk and decoded at card size, no placeholder flash, freed memory returned after the window closes. Not compiled on macOS yet (UNVERIFIED).

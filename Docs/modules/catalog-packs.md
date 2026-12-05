@@ -34,3 +34,5 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 ## Card pictures (0.64.7)
 
 Library card pictures (`thumbnailURL`) are downloaded once and kept in `Caches/RemoteThumbnails` (SHA-256 of the address as file name, newest 400 kept, 2 MB limit per picture). macOS may clear the folder; Aether then downloads them again. In memory they are decoded at the card's size (`PreviewImageCache.pixelTiers`, 640 px for a card on a Retina screen) in a 48 MB cache keyed by address and size.
+
+Pictures of the user's own wallpapers and video posters are kept as small JPEG copies in `Caches/Aether/Previews` at the size shown (`PreviewDiskCache`, 0.64.9): the file name is a SHA-256 of the path, file size, modification date and size, so an edited file gets a new copy; at most 600 are kept (oldest removed at launch); pictures with transparency are not copied. Settings → Storage → Free Up Space empties this folder, `Caches/RemoteThumbnails` and the depth maps.
