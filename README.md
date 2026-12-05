@@ -8,9 +8,9 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.11 (75)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough, plus download counts for artists and a link to their new artist page. 0.64.11 fixes the 3 "Cannot find 'actions' in scope" build errors in DiscoverView that stopped 0.64.10 from building. The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.10 failed to build on the owner's Mac (fixed in 0.64.11); 0.64.11 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.12 (76)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough, plus download counts for artists and a link to their new artist page. 0.64.12 makes entering a name feel finished: Return or a click elsewhere ends editing and shows "Name saved". The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.10 failed to build on the owner's Mac (fixed in 0.64.11); 0.64.12 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
-- **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
+- **Download for Xcode:** [0.64.12 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/feature/0.64.zip) (branch `feature/0.64`), or [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip). `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
 - **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Entering a name (0.64.12):** after you type your name for the clock greeting (or your artist name in Studio), pressing Return or clicking anywhere else ends editing, so the cursor stops blinking, and a check mark says "Name saved". Escape puts back the previous name. This works for every text field in the app: a click outside one ends its editing.
 - **Build fix (0.64.11):** the gallery cards' buttons called themselves instead of the library, so 0.64.10 did not build in Xcode.
 - **For artists (0.64.10):** every finished download is counted anonymously (only the wallpaper's ID), and Help → Your Art (for Artists)… opens a page where artists see each submission's status and how many people download, keep and rate their work.
 - **Opens on Discover, quicker Library (0.64.9):** Aether always opens on Discover; Free Up Space shows how much space temporary files use and what it freed; Library opens from small saved copies of your pictures; gallery cards redraw only when they change, so scrolling is smoother.
@@ -89,7 +90,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
 - Studio: file check, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
-- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualizer), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
+- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualizer), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, a greeting with your name (confirmed with a check mark when entered), an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
 - Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.

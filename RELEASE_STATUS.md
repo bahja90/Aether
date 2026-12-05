@@ -4,6 +4,7 @@
 
 Updated 5 December 2026:
 
+- **0.64.12 (76)** is on branch `feature/0.64`: entering a name (clock greeting, Studio artist name) now ends with Return or a click elsewhere, stops the blinking cursor and shows "Name saved"; a click outside any text field ends its editing (from the owner's test, 5 December 2026). Not compiled on macOS yet (UNVERIFIED).
 - **0.64.11 (75)** is on branch `feature/0.64`: fixes the 3 "Cannot find 'actions' in scope" errors in DiscoverView that stopped 0.64.10 building on the owner's Mac (5 December 2026). Not compiled on macOS yet (UNVERIFIED).
 - **0.64.10 (74)** is on branch `feature/0.64`: anonymous download counts for artists (wallpaper ID only) and Help → Your Art (for Artists)…. The artist page, migration `0006-artist-access.sql` and the privacy policy text are on Aether-Website `feature/0.64` (40 tests pass), not deployed. Before submitting 0.64: the App Store Connect privacy answers must list Product Interaction (already in `PrivacyInfo.xcprivacy`), and `RESEND_API_KEY` must be set for artist sign-in (UNVERIFIED). Not compiled on macOS yet (UNVERIFIED).
 - **0.64.9 (73)** is on branch `feature/0.64`: always opens on Discover, Free Up Space shows its progress and result, small copies of imports for a quicker Library, cards that redraw only when they change. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.

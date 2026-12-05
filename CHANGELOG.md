@@ -1,3 +1,12 @@
+# 0.64.12 (76) — Entering a name ends with a confirmation
+
+From the owner's test on 5 December 2026: after typing their name for the clock greeting, pressing Return or clicking outside the field gave no sign that the name was taken, and the cursor kept blinking as if the field was still waiting. The greeting on the wallpaper did show the name. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **Return or a click elsewhere finishes the name:** the greeting name (a wallpaper's Effects tab and Studio's clock designer) and Studio's artist name use a new `CommitTextField`. Return or a click elsewhere ends editing (the cursor stops blinking), trims the name to what is shown (30 characters for the greeting, `ClockSettings.greetingNameLimit`) and shows a check mark with "Name saved" (or "Name removed" when emptied, "Artist name saved" in Studio) for 2.5 seconds, also read out by VoiceOver. Escape puts back the last saved name. The greeting still changes on the wallpaper as you type.
+- **Artist name kept on a click elsewhere:** Studio saved the artist name only on Return; clicking elsewhere now saves it too.
+- **Clicking outside any text field ends its editing:** a click anywhere outside the field being edited (empty space, another control) ends the editing in that window, as in other Mac apps (`EndEditingOnOutsideClick`, installed at launch). Before, the cursor stayed in the field.
+- Translations in all seven languages; new `Release06412Tests`.
+
 # 0.64.11 (75) — Build fix for 0.64.10
 
 From the owner's Xcode build of 0.64.10 on 5 December 2026: 3 errors in DiscoverView, "Cannot find 'actions' in scope". In 0.64.9 the gallery card's select, Quick Look and favorite closures were written as `actions.select()` and so on inside the code that builds `actions`, so they referred to nothing. They now call the library directly (`library.select(wallpaper)`, `library.quickLook = wallpaper`, `library.toggleFavorite(wallpaper)`), as the card did before 0.64.9. Not compiled on macOS yet (UNVERIFIED).

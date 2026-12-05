@@ -1346,3 +1346,9 @@
 "See Your Art" = "عرض أعمالك";
 "Your submissions and how many people download, keep and rate them" = "مشاركاتك وعدد من ينزّلها ويحتفظ بها ويقيّمها";
 "When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac." = "عند اكتمال تنزيل خلفية من Aether، يخبر Aether خادمه بالخلفية التي نُزّلت، ليعرف الفنانون عدد مرات استخدام أعمالهم. تُرسَل الخلفية فقط، ولا يُرسَل أي معرّف لك أو لجهاز Mac.";
+
+/* 0.64.12: confirmation after entering a name */
+"Name saved" = "تم حفظ الاسم";
+"Name removed" = "تمت إزالة الاسم";
+"Artist name saved" = "تم حفظ اسم الفنان";
+"Artist name removed" = "تمت إزالة اسم الفنان";

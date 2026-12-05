@@ -310,10 +310,12 @@ private struct WallpaperStudioEditor: View {
                 Text("A scene is your picture or video plus its effects and clock, in one .aetherscene file. It holds settings only, never code, so anyone with Aether can open it safely.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                TextField("Artist name", text: $authorName)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 300)
-                    .onSubmit { library.setAuthor(authorName, for: current) }
+                CommitTextField("Artist name", text: $authorName,
+                                savedMessage: String(localized: "Artist name saved"),
+                                clearedMessage: String(localized: "Artist name removed")) { name in
+                    library.setAuthor(name, for: current)
+                }
+                .frame(maxWidth: 440, alignment: .leading)
                 submissionChecks
                 Toggle("Include a 6-second preview clip", isOn: $includesClip)
                     .toggleStyle(AuroraToggleStyle())

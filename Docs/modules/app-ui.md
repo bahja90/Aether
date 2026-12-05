@@ -75,3 +75,8 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - Discover's heading shows `WallpaperLibrary.catalogProblem` only when new wallpapers can't be checked; there is no Download All button.
 - Widget: the picture is content, not only `containerBackground`, so it survives macOS dimming widgets.
 
+
+## 0.64.12 additions
+
+- `Views/CommitTextField.swift`: `CommitTextField` for one-line names that are saved when editing ends (Return or a click elsewhere): it drops focus, trims to a limit, calls `onCommit` only when the value changed and shows a check-mark confirmation (also announced to VoiceOver). Escape restores the last confirmed value. The binding still follows each keystroke, so live previews keep working. Use it for name fields instead of a bare `TextField` with `onSubmit`.
+- `EndEditingOnOutsideClick` (same file, installed in `AppLifecycleDelegate.applicationDidFinishLaunching`): a local mouse-down monitor that ends editing when a click lands outside the field being edited in that window. It never swallows the click.

@@ -37,9 +37,11 @@ struct ClockDesignControls: View {
         Toggle("Show weekday and date", isOn: $clock.showsDate)
         Toggle("Show a greeting (“Good morning”)", isOn: $clock.showsGreeting)
         if clock.showsGreeting {
-            TextField("Your name (optional)", text: $clock.greetingName)
-                .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 240)
+            CommitTextField("Your name (optional)", text: $clock.greetingName,
+                            savedMessage: String(localized: "Name saved"),
+                            clearedMessage: String(localized: "Name removed"),
+                            limit: ClockSettings.greetingNameLimit)
+                .frame(maxWidth: 360, alignment: .leading)
         }
         Toggle("Show my next calendar event", isOn: Binding(
             get: { clock.showsNextEvent },

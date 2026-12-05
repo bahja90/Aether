@@ -1249,3 +1249,9 @@
 "See Your Art" = "自分の作品を見る";
 "Your submissions and how many people download, keep and rate them" = "投稿した作品と、ダウンロード・使用継続・評価した人数";
 "When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac." = "Aether の壁紙のダウンロードが終わると、アーティストが作品の利用回数を確認できるよう、Aether はどの壁紙かをサーバに伝えます。送信されるのは壁紙だけで、あなたや Mac を識別する情報は送信されません。";
+
+/* 0.64.12: confirmation after entering a name */
+"Name saved" = "名前を保存しました";
+"Name removed" = "名前を削除しました";
+"Artist name saved" = "アーティスト名を保存しました";
+"Artist name removed" = "アーティスト名を削除しました";

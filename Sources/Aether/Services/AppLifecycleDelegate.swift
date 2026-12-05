@@ -13,6 +13,8 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         CrashRecoveryService.shared.startSession()
+        // A click outside a text field being edited ends the editing (and saves it), as in other Mac apps.
+        EndEditingOnOutsideClick.install()
         // Bring the wallpapers back even when macOS reopens no window (for example after a restart).
         AppServices.shared.start()
         if let path = ProcessInfo.processInfo.environment["AETHER_SMOKE_HEARTBEAT"] {

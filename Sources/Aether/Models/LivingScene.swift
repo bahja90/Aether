@@ -164,8 +164,10 @@ struct ClockSettings: Codable, Hashable, Sendable {
 
     var safeSize: Float { size.isFinite ? min(max(size, 0.5), 2) : 1 }
     var resolvedColor: ClockColor { color ?? (style == .bold ? .aurora : .white) }
+    /// The longest greeting name shown on the clock.
+    static let greetingNameLimit = 30
     var safeGreetingName: String {
-        String(greetingName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(30))
+        String(greetingName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.greetingNameLimit))
     }
 
     init() {}

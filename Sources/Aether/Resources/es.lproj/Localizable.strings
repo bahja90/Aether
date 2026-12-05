@@ -1249,3 +1249,9 @@
 "See Your Art" = "Ver tu arte";
 "Your submissions and how many people download, keep and rate them" = "Tus envíos y cuántas personas los descargan, conservan y valoran";
 "When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac." = "Cuando un fondo de Aether termina de descargarse, Aether indica a su servidor cuál fue, para que los artistas vean cuánto se usa su obra. Solo se envía el fondo, nunca un identificador tuyo ni de tu Mac.";
+
+/* 0.64.12: confirmation after entering a name */
+"Name saved" = "Nombre guardado";
+"Name removed" = "Nombre eliminado";
+"Artist name saved" = "Nombre artístico guardado";
+"Artist name removed" = "Nombre artístico eliminado";
