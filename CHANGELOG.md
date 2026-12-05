@@ -1,3 +1,7 @@
+# 0.64.11 (75) — Build fix for 0.64.10
+
+From the owner's Xcode build of 0.64.10 on 5 December 2026: 3 errors in DiscoverView, "Cannot find 'actions' in scope". In 0.64.9 the gallery card's select, Quick Look and favorite closures were written as `actions.select()` and so on inside the code that builds `actions`, so they referred to nothing. They now call the library directly (`library.select(wallpaper)`, `library.quickLook = wallpaper`, `library.toggleFavorite(wallpaper)`), as the card did before 0.64.9. Not compiled on macOS yet (UNVERIFIED).
+
 # 0.64.10 (74) — Download counts for artists, and their artist page
 
 At the owner's request (5 December 2026): artists can follow their own work. The owner approved the plan (`Docs/plans/artist-dashboard.md`) and chose sign-in by emailed link and counting every download. The page itself is on Aether-Website `feature/0.64` (`artist.html`, migration `0006-artist-access.sql`, ADR 0003), not deployed. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.

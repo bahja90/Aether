@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.10 (74)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough, plus download counts for artists and a link to their new artist page. The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.9 and 0.64.10 are not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.11 (75)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough, plus download counts for artists and a link to their new artist page. 0.64.11 fixes the 3 "Cannot find 'actions' in scope" build errors in DiscoverView that stopped 0.64.10 from building. The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.10 failed to build on the owner's Mac (fixed in 0.64.11); 0.64.11 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Build fix (0.64.11):** the gallery cards' buttons called themselves instead of the library, so 0.64.10 did not build in Xcode.
 - **For artists (0.64.10):** every finished download is counted anonymously (only the wallpaper's ID), and Help → Your Art (for Artists)… opens a page where artists see each submission's status and how many people download, keep and rate their work.
 - **Opens on Discover, quicker Library (0.64.9):** Aether always opens on Discover; Free Up Space shows how much space temporary files use and what it freed; Library opens from small saved copies of your pictures; gallery cards redraw only when they change, so scrolling is smoother.
 - **Walkthrough fixes (0.64.8):** Winter Picks and the moods match whole words (no more Vice City in winter, no fights under Calm), the Filters menu shows how many filters are on, Sort shows the current order, the Community page explains that artists' work appears after review, small cards of downloaded pictures load at once, History and Studio have proper titles, and the app's text uses one spelling and is translated everywhere.

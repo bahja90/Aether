@@ -668,9 +668,9 @@ struct WallpaperCard: View {
             isNew: library.isNew(wallpaper),
             pickState: library.multiSelection.map { $0.contains(id) },
             actions: WallpaperCardActions(
-                select: { [library, wallpaper] in actions.select() },
-                quickLook: { [library, wallpaper] in actions.quickLook() },
-                toggleFavorite: { [library, wallpaper] in actions.toggleFavorite() },
+                select: { [library, wallpaper] in library.select(wallpaper) },
+                quickLook: { [library, wallpaper] in library.quickLook = wallpaper },
+                toggleFavorite: { [library, wallpaper] in library.toggleFavorite(wallpaper) },
                 toggleSelection: { [library] in
                     library.toggleSelection(id, extendingRange: NSEvent.modifierFlags.contains(.shift))
                 }
