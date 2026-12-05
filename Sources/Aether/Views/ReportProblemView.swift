@@ -18,6 +18,7 @@ struct ReportProblemView: View {
             Text("Report a Problem").font(.title2.bold())
             Text("Tell us what happened and what you expected. Aether opens an email to contact@aetherart.app for you to check and send.")
                 .font(.callout).foregroundStyle(.secondary)
+                .tint(AetherTheme.link)
                 .fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $details)
                 .font(.body)
@@ -32,7 +33,7 @@ struct ReportProblemView: View {
                             .allowsHitTesting(false)
                     }
                 }
-            Toggle("Attach anonymised diagnostics", isOn: $includeDiagnostics)
+            Toggle("Attach anonymized diagnostics", isOn: $includeDiagnostics)
             Text("Diagnostics list your Aether and macOS versions, display sizes, settings and recent events. They never include wallpaper titles, display names, file paths or your pictures.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -61,6 +62,7 @@ struct ReportProblemView: View {
         }
         .padding(22)
         .frame(width: 520)
+        .tint(AetherTheme.violet)
         .task { preview = await ProblemReporter.diagnostics(engine: engine, displays: displays, library: library) }
     }
 

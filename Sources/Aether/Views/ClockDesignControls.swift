@@ -13,7 +13,7 @@ struct ClockDesignControls: View {
         Picker("Style", selection: $clock.style) {
             ForEach(ClockStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
         }
-        Picker("Colour", selection: Binding(get: { clock.resolvedColor }, set: { clock.color = $0 })) {
+        Picker("Color", selection: Binding(get: { clock.resolvedColor }, set: { clock.color = $0 })) {
             ForEach(ClockColor.allCases) { color in
                 Label {
                     Text(LocalizedStringKey(color.rawValue))
@@ -49,7 +49,7 @@ struct ClockDesignControls: View {
             }))
         if clock.showsNextEvent {
             if calendarLine.access == .denied {
-                Text("Aether can't read your calendar. Allow it in System Settings → Privacy & Security → Calendars.")
+                Text("Aether can’t read your calendar. Allow it in System Settings → Privacy & Security → Calendars.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Open Privacy Settings") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars") {
@@ -58,7 +58,7 @@ struct ClockDesignControls: View {
                 }
                 .buttonStyle(SoftButtonStyle())
             } else {
-                Text("Only the next event's time and title are read, on this Mac. Nothing is sent anywhere.")
+                Text("Only the next event’s time and title are read, on this Mac. Nothing is sent anywhere.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

@@ -12,6 +12,14 @@ enum SceneLayerKind: String, Codable, CaseIterable, Identifiable, Sendable {
         [.fog, .embers, .snow, .rain, .dust, .fireflies, .rays, .ripple, .haze, .sway, .lightning, .pulse, .bloom, .vignette, .visualiser]
     }
     var id: Self { self }
+    /// The name shown in the app. The raw value stays as saved in existing settings.
+    var title: String {
+        switch self {
+        case .pulse: "Color Pulse"
+        case .visualiser: "Sound Visualizer"
+        default: rawValue
+        }
+    }
     var shaderIndex: Float {
         switch self {
         case .fog: 1; case .embers: 2; case .glow: 3; case .snow: 4; case .rain: 5
@@ -43,7 +51,7 @@ enum SceneLayerKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .haze: String(localized: "The whole picture shimmers like hot air")
         case .sway: String(localized: "The top of the picture sways as if in wind")
         case .lightning: String(localized: "Occasional distant flashes")
-        case .pulse: String(localized: "Brightness and colour breathe slowly")
+        case .pulse: String(localized: "Brightness and color breathe slowly")
         case .bloom: String(localized: "Bright areas glow softly")
         case .vignette: String(localized: "Darker edges draw the eye to the centre")
         case .visualiser: String(localized: "Bars along the bottom that move with music (uses the microphone)")

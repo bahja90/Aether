@@ -20,9 +20,13 @@ struct WallpaperStudioView: View {
     var body: some View {
         GeometryReader { geometry in
             if imported.isEmpty {
-                ContentUnavailableView("Your Studio", systemImage: "slider.horizontal.3",
-                    description: Text("Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene."))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 12) {
+                    ContentUnavailableView("Your Studio", systemImage: "slider.horizontal.3",
+                        description: Text("Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene."))
+                    Button("Import Wallpaper…") { library.presentImporter = true }
+                        .buttonStyle(RibbonButtonStyle(compact: true))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if geometry.size.width < AppLayout.studioSidebarBreakpoint {
                 VStack(spacing: 0) {
                     HStack {
@@ -154,7 +158,7 @@ private struct WallpaperStudioEditor: View {
                             .lineLimit(2)
                             .truncationMode(.middle)
                             .help(current.title)
-                        Text(current.kind.rawValue).foregroundStyle(.secondary)
+                        Text(LocalizedStringKey(current.kind.rawValue)).foregroundStyle(.secondary)
                     validationBadge
                 }
 
@@ -233,7 +237,7 @@ private struct WallpaperStudioEditor: View {
 
     @ViewBuilder private var exportButton: some View {
         if current.kind == .animated && !current.requiresWatermark {
-            Button(isExporting ? "Exporting…" : "Export Poster Frame…") {
+            Button(LocalizedStringKey(isExporting ? "Exporting…" : "Export Poster Frame…")) {
                 Task { await exportPosterFrame() }
             }
             .disabled(isExporting || isInspecting || inspectionError != nil)
@@ -315,7 +319,7 @@ private struct WallpaperStudioEditor: View {
                     .toggleStyle(AuroraToggleStyle())
                     .help("Records the picture with its effects (or the start of the video) so people can see the Scene move before they open it")
                 HStack {
-                    Button(isExportingScene ? "Exporting…" : "Export Scene…") { Task { await exportScene() } }
+                    Button(LocalizedStringKey(isExportingScene ? "Exporting…" : "Export Scene…")) { Task { await exportScene() } }
                         .disabled(isExportingScene || isInspecting || inspectionError != nil)
                     if let exportStep {
                         ProgressView().controlSize(.small)
@@ -481,7 +485,7 @@ private struct WallpaperStudioEditor: View {
                         }
                         .buttonStyle(.borderedProminent)
                     }
-                    Button(previewLoop == nil ? "Preview Loop and Inspect Seam" : "Stop Draft Preview") {
+                    Button(LocalizedStringKey(previewLoop == nil ? "Preview Loop and Inspect Seam" : "Stop Draft Preview")) {
                         previewLoop = previewLoop == nil ? loopStart...loopEnd : nil
                     }
                     Text("Preview does not save the loop or change the desktop. A smooth loop depends on matching start/end imagery; this does not generate missing frames.")

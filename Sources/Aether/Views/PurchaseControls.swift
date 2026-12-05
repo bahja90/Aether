@@ -15,7 +15,8 @@ struct PurchaseControls: View {
                 Button {
                     Task { await store.purchase() }
                 } label: {
-                    Text(store.product.map { "Support This Art — \($0.displayPrice)" } ?? "Support This Art")
+                    // Same label as the sidebar button.
+                    if let product = store.product { Text("Support This Art · \(product.displayPrice)") } else { Text("Support This Art") }
                 }
                 .buttonStyle(RibbonButtonStyle(compact: true))
                 .disabled(store.product == nil || store.isBusy)

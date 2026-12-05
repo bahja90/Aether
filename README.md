@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.7 (71)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests of 0.64.3 and 0.64.4 (lower memory, the chosen screen saver on the lock screen with its watermark whole, a clock that keeps time while the wallpaper is paused, a guided performance check). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.4 (68) compiled and ran on the owner's Mac (debug build, 5 December 2026); 0.64.5 (69) failed to build; 0.64.6 (70) built and ran (Release) on the owner's Mac; 0.64.7 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.8 (72)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests of 0.64.3 and 0.64.4 and from Claude's full walkthrough of 0.64.7 on the owner's Mac (filters, spelling, translations, Library pages, details panel). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.6 (70) built and ran (Release) on the owner's Mac; 0.64.7 ran on the owner's Mac during the walkthrough; 0.64.8 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Walkthrough fixes (0.64.8):** Winter Picks and the moods match whole words (no more Vice City in winter, no fights under Calm), the Filters menu shows how many filters are on, Sort shows the current order, the Community page explains that artists' work appears after review, small cards of downloaded pictures load at once, History and Studio have proper titles, and the app's text uses one spelling and is translated everywhere.
 - **Smooth gallery (0.64.7):** library card pictures are kept on disk after the first download and decoded at the card's size, so scrolling back shows them at once instead of downloading them again.
 - **Clock keeps time while paused (0.64.5):** when the wallpaper pauses (on battery, covered, or by hand) the desktop clock still changes every minute.
 - **Lighter and smoother (0.64.4):** still wallpapers are loaded at the size the display needs instead of the file's full size, the depth model leaves memory once a wallpaper's depth map is made, the effects shader is prepared once instead of on every change (which briefly froze the window), effect views keep two frame buffers instead of three, picture caches are smaller and the Featured video plays only while the pointer is over it.

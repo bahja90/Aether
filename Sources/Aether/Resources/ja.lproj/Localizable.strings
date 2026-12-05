@@ -6,7 +6,7 @@
 "%@: %@ at %@" = "%@：%@（%@）";
 "%lld download · Saved for offline playback" = "%lldのダウンロード · オフライン再生用に保存";
 "%lld extra copies are selected. Check them, then choose Move to Trash." = "%lld件の余分なコピーを選択しました。確認してから「ゴミ箱に入れる」を選んでください。";
-"%lld favourites, %lld playlists and %lld settings will replace the current ones on this Mac." = "%lld件のお気に入り、%lld件のプレイリスト、%lld件の設定でこのMacの現在の内容を置き換えます。";
+"%lld favorites, %lld playlists and %lld settings will replace the current ones on this Mac." = "%lld件のお気に入り、%lld件のプレイリスト、%lld件の設定でこのMacの現在の内容を置き換えます。";
 "%lld minutes" = "%lld分";
 "%lld selected" = "%lld件選択";
 "%lld selected · %@" = "%lld件選択 · %@";
@@ -24,8 +24,8 @@
 "3D depth is off for all wallpapers in Settings → Effects." = "設定 → エフェクトで、すべての壁紙の3Dの奥行きがオフになっています。";
 "4K or larger (3840 × 2160)" = "4K以上（3840 × 2160）";
 "A Now Showing widget with Next and Pause, optional iCloud sync, backup and restore, and Help → Report a Problem." = "「表示中」ウィジェット（次へ・一時停止）、iCloud同期（任意）、バックアップと復元、ヘルプ → 問題を報告。";
-"A backup holds your favourites, effects, clock, playlists, schedules and preferences, not the wallpaper files." = "バックアップにはお気に入り、エフェクト、時計、プレイリスト、スケジュール、環境設定が含まれ、壁紙ファイルは含まれません。";
-"A backup holds your favourites, effects, clocks, playlists, schedules and preferences, not the wallpaper files." = "バックアップにはお気に入り、エフェクト、時計、プレイリスト、スケジュール、設定が含まれます。壁紙ファイルは含まれません。";
+"A backup holds your favorites, effects, clock, playlists, schedules and preferences, not the wallpaper files." = "バックアップにはお気に入り、エフェクト、時計、プレイリスト、スケジュール、環境設定が含まれ、壁紙ファイルは含まれません。";
+"A backup holds your favorites, effects, clocks, playlists, schedules and preferences, not the wallpaper files." = "バックアップにはお気に入り、エフェクト、時計、プレイリスト、スケジュール、設定が含まれます。壁紙ファイルは含まれません。";
 "A clock look just for this wallpaper" = "この壁紙だけの時計の外観";
 "A new Settings window" = "新しい設定ウインドウ";
 "A saved wallpaper is no longer in your library. Choose another wallpaper." = "保存された壁紙がライブラリにありません。別の壁紙を選んでください。";
@@ -82,7 +82,7 @@
 "Animation resumed" = "アニメーションを再開しました";
 "Anime & Animation" = "アニメ・アニメーション";
 "Another app already uses this combination. Choose a different one." = "別のアプリがこの組み合わせを使っています。別のものを選んでください。";
-"Any Colour" = "すべての色";
+"Any Color" = "すべての色";
 "Apache License 2.0" = "Apache License 2.0";
 "Appearance" = "外観";
 "Applied" = "適用済み";
@@ -104,7 +104,7 @@
 "Artist’s website: %@" = "アーティストのWebサイト：%@";
 "Asset Inspection" = "ファイルの検査";
 "Assignments" = "割り当て";
-"Attach anonymised diagnostics" = "匿名化した診断情報を添付";
+"Attach anonymized diagnostics" = "匿名化した診断情報を添付";
 "Audio input could not start: %@" = "オーディオ入力を開始できませんでした：%@";
 "Audio-Reactive Layers · Experimental" = "音に反応するレイヤー · 試験的";
 "Aurora" = "オーロラ";
@@ -127,7 +127,7 @@
 "Bottom Left" = "左下";
 "Bottom Right" = "右下";
 "Bright areas glow softly" = "明るい部分がやさしく輝きます";
-"Brightness and colour breathe slowly" = "明るさと色がゆっくり呼吸します";
+"Brightness and color breathe slowly" = "明るさと色がゆっくり呼吸します";
 "Built-in" = "内蔵";
 "By %@" = "作者：%@";
 "Caches" = "キャッシュ";
@@ -135,7 +135,7 @@
 "Cancel All" = "すべてキャンセル";
 "Cancel Download" = "ダウンロードをキャンセル";
 "Catalog downloads" = "カタログのダウンロード";
-"Catalog downloads not shown, not favourites and not used for 30 days. They can be downloaded again." = "表示中でもお気に入りでもなく30日間使っていないカタログのダウンロード。再ダウンロードできます。";
+"Catalog downloads not shown, not favorites and not used for 30 days. They can be downloaded again." = "表示中でもお気に入りでもなく30日間使っていないカタログのダウンロード。再ダウンロードできます。";
 "Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription." = "カタログの壁紙はAether Engineの透かし付きで無料です。「このアートを応援」の1回限りの購入で透かしが消えます。サブスクリプションはありません。";
 "Catalog wallpapers saved on this Mac for offline use" = "オフライン用にこのMacに保存したカタログの壁紙";
 "Category" = "カテゴリ";
@@ -179,10 +179,10 @@
 "Close wallpaper details" = "壁紙の詳細を閉じる";
 "Close wallpaper details (Esc)" = "壁紙の詳細を閉じる（Esc）";
 "Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit." = "ウインドウを閉じても壁紙は動き続けます。終了するにはアプリメニューから終了します。";
-"Colour" = "色";
-"Colour Pulse" = "色の鼓動";
-"Colour filter" = "色フィルタ";
-"Colours and gradients, a greeting, presets, a position for each display, and a clock just for one wallpaper." = "色とグラデーション、あいさつ、プリセット、ディスプレイごとの位置、壁紙ごとの時計。";
+"Color" = "色";
+"Color Pulse" = "色の鼓動";
+"Color filter" = "色フィルタ";
+"Colors and gradients, a greeting, presets, a position for each display, and a clock just for one wallpaper." = "色とグラデーション、あいさつ、プリセット、ディスプレイごとの位置、壁紙ごとの時計。";
 "Community" = "コミュニティ";
 "Community & Privacy" = "コミュニティとプライバシー";
 "Community and Privacy" = "コミュニティとプライバシー";
@@ -234,7 +234,7 @@
 "Display arrangement" = "ディスプレイの配置";
 "Display disconnected" = "ディスプレイが切断されました";
 "Displays" = "ディスプレイ";
-"Do not include passwords or personal information. Reports are visible only to Aether's administrator." = "パスワードや個人情報は含めないでください。報告はAetherの管理者だけが見られます。";
+"Do not include passwords or personal information. Reports are visible only to Aether’s administrator." = "パスワードや個人情報は含めないでください。報告はAetherの管理者だけが見られます。";
 "Done" = "完了";
 "Download %@" = "%@をダウンロード";
 "Download & Apply" = "ダウンロードして適用";
@@ -289,13 +289,11 @@
 "Favorite" = "お気に入り";
 "Favorites" = "お気に入り";
 "Favorites · every %@" = "お気に入り · %@ごと";
-"Favourite" = "お気に入り";
-"Favourites" = "お気に入り";
 "Featured" = "注目";
 "Featured wallpaper %lld" = "注目の壁紙 %lld";
 "Featured: %@" = "注目：%@";
 "File size" = "ファイルサイズ";
-"Filter by colour" = "色で絞り込む";
+"Filter by color" = "色で絞り込む";
 "Filters" = "フィルタ";
 "Finds imports that are exactly the same file and selects the extra copies (the oldest copy stays)." = "まったく同じファイルの読み込みを見つけ、余分なコピーを選択します（最も古いものは残ります）。";
 "Fine rain streaks" = "細い雨の筋";
@@ -354,7 +352,7 @@
 "Keep" = "残す";
 "Keep This Wallpaper" = "この壁紙のままにする";
 "Keep the current wallpaper" = "現在の壁紙のまま";
-"Keep your favourites, playlists and effects safe." = "お気に入り、プレイリスト、エフェクトを安全に保管します。";
+"Keep your favorites, playlists and effects safe." = "お気に入り、プレイリスト、エフェクトを安全に保管します。";
 "Keeps running in the background" = "バックグラウンドで動作を続けます";
 "Keeps the lock screen, Mission Control and the desktop after quitting in step. Catalog wallpapers are never copied out of Aether." = "ロック画面、Mission Control、終了後のデスクトップを揃えます。カタログの壁紙がAetherの外にコピーされることはありません。";
 "Keeps the lock screen, Mission Control and the desktop after quitting in sync. Catalog wallpapers are never copied out of Aether." = "ロック画面、Mission Control、終了後のデスクトップをそろえます。カタログの壁紙がAetherの外にコピーされることはありません。";
@@ -392,7 +390,7 @@
 "Made for your Mac" = "あなたのMacのために";
 "Main display" = "メインディスプレイ";
 "Make a playlist first, then start it automatically at a chosen time." = "まずプレイリストを作り、選んだ時刻に自動で開始します。";
-"Make a playlist from downloaded wallpapers or your favourites, and it rotates them for you." = "ダウンロードした壁紙やお気に入りでプレイリストを作ると、自動で切り替えてくれます。";
+"Make a playlist from downloaded wallpapers or your favorites, and it rotates them for you." = "ダウンロードした壁紙やお気に入りでプレイリストを作ると、自動で切り替えてくれます。";
 "Make scenes from your own images and videos." = "自分の画像やビデオからシーンを作ります。";
 "Manage Storage" = "ストレージを管理";
 "Manage Storage…" = "ストレージを管理…";
@@ -492,7 +490,7 @@
 "Open Aether to choose a wallpaper" = "Aetherを開いて壁紙を選んでください";
 "Open Pack Manifest…" = "パック情報を開く…";
 "Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "信頼できるパブリッシャーのJSONを開き、ダウンロード前にアーティスト、ライセンス、ファイル一覧を確認してください。メタデータとチェックサムはパブリッシャー提供で、所有権や本人確認の証明ではありません。";
-"Opens the wallpaper's details" = "壁紙の詳細を開きます";
+"Opens the wallpaper’s details" = "壁紙の詳細を開きます";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "マイクの音量（任意）で反応するレイヤーを動かします。音声は録音・保存・アップロードされません。システムオーディオの取り込みではありません。一時停止で入力はオフになるので、必要に応じて再度オンにしてください。";
 "Orange" = "オレンジ";
 "Over videos, only effects that add something (snow, rain, sparks, light) are drawn. Effects that move the picture itself need a still image." = "ビデオの上には、何かを加えるエフェクト（雪、雨、火花、光）だけが描かれます。画像そのものを動かすエフェクトには静止画が必要です。";
@@ -546,7 +544,7 @@
 "Preparing…" = "準備中…";
 "Presentation" = "表示方法";
 "Presentation: %@" = "表示方法：%@";
-"Press Space to see a wallpaper full size, use the arrow keys, drag a card onto a display, search by colour and select several at once." = "スペースで壁紙を大きく表示、矢印キーで移動、カードをディスプレイにドラッグ、色で検索、複数をまとめて選択。";
+"Press Space to see a wallpaper full size, use the arrow keys, drag a card onto a display, search by color and select several at once." = "スペースで壁紙を大きく表示、矢印キーで移動、カードをディスプレイにドラッグ、色で検索、複数をまとめて選択。";
 "Press keys…" = "キーを押してください…";
 "Preview Loop and Inspect Seam" = "ループをプレビューしてつなぎ目を確認";
 "Preview does not save the loop or change the desktop. A smooth loop depends on matching start/end imagery; this does not generate missing frames." = "プレビューではループを保存せず、デスクトップも変えません。滑らかなループには始点と終点の映像が合っている必要があります。足りないフレームは生成しません。";
@@ -633,7 +631,7 @@
 "Rounded" = "丸ゴシック";
 "Running on %lld displays" = "%lld台のディスプレイで表示中";
 "Running on 1 display" = "1台のディスプレイで表示中";
-"Runs when Aether opens. Never removes your own imports, favourites, wallpapers on screen or in a playlist. Removed catalog wallpapers can be downloaded again." = "Aether起動時に実行。自分で読み込んだもの、お気に入り、表示中やプレイリスト内の壁紙は削除しません。削除したカタログの壁紙は再ダウンロードできます。";
+"Runs when Aether opens. Never removes your own imports, favorites, wallpapers on screen or in a playlist. Removed catalog wallpapers can be downloaded again." = "Aether起動時に実行。自分で読み込んだもの、お気に入り、表示中やプレイリスト内の壁紙は削除しません。削除したカタログの壁紙は再ダウンロードできます。";
 "Same as above" = "上と同じ";
 "Save" = "保存";
 "Save Clock Look" = "時計の外観を保存";
@@ -658,7 +656,7 @@
 "Screen saver mode" = "スクリーンセーバーモード";
 "Screen saver mode and smooth changes" = "スクリーンセーバーモードと滑らかな切り替え";
 "Screen saver mode: move the pointer or press a key to return." = "スクリーンセーバーモード：ポインタを動かすかキーを押すと戻ります。";
-"Search titles, tags, artists, colours, collections and categories (⌘F)" = "タイトル、タグ、アーティスト、色、コレクション、カテゴリを検索（⌘F）";
+"Search titles, tags, artists, colors, collections and categories (⌘F)" = "タイトル、タグ、アーティスト、色、コレクション、カテゴリを検索（⌘F）";
 "Search wallpapers" = "壁紙を検索";
 "Section" = "セクション";
 "See All" = "すべて表示";
@@ -671,7 +669,7 @@
 "Select Duplicates" = "重複を選択";
 "Select Several…" = "複数選択…";
 "Select Unused Downloads" = "未使用のダウンロードを選択";
-"Select several wallpapers to favourite, add to a playlist or remove them together" = "複数の壁紙を選んで、まとめてお気に入り、プレイリストに追加、削除できます";
+"Select several wallpapers to favorite, add to a playlist or remove them together" = "複数の壁紙を選んで、まとめてお気に入り、プレイリストに追加、削除できます";
 "Send Report" = "報告を送信";
 "Sending…" = "送信中…";
 "Set Aether Wallpaper" = "Aetherの壁紙を設定";
@@ -743,7 +741,7 @@
 "Step %lld of %lld" = "ステップ %lld/%lld";
 "Still image" = "静止画";
 "Still with effects" = "エフェクト付き静止画";
-"Stills with effects draw only when something moves. Videos use the Mac's media engine. Paused displays use almost nothing." = "エフェクト付きの静止画は何かが動くときだけ描画します。ビデオはMacのメディアエンジンを使います。一時停止中のディスプレイはほとんど電力を使いません。";
+"Stills with effects draw only when something moves. Videos use the Mac’s media engine. Paused displays use almost nothing." = "エフェクト付きの静止画は何かが動くときだけ描画します。ビデオはMacのメディアエンジンを使います。一時停止中のディスプレイはほとんど電力を使いません。";
 "Stop" = "停止";
 "Stop All Wallpapers" = "すべての壁紙を停止";
 "Stop Draft Preview" = "下書きプレビューを停止";
@@ -766,7 +764,7 @@
 "Support this art" = "このアートを応援";
 "Switch instantly" = "すぐに切り替える";
 "Switches to the next wallpaper in the active playlist, your favorites, or your downloaded wallpapers." = "再生中のプレイリスト、お気に入り、ダウンロード済みの壁紙から次の壁紙に切り替えます。";
-"Sync favourites, playlists and effects with iCloud" = "お気に入り、プレイリスト、エフェクトをiCloudで同期";
+"Sync favorites, playlists and effects with iCloud" = "お気に入り、プレイリスト、エフェクトをiCloudで同期";
 "System follows macOS Appearance automatically, including scheduled Light/Dark changes. Light and Dark override macOS for Aether Engine’s windows." = "「システム」はmacOSの外観（ライト/ダークの自動切り替えを含む）に従います。「ライト」と「ダーク」はAether Engineのウインドウだけに適用されます。";
 "System follows macOS, including scheduled light and dark changes." = "「システム」はmacOSに従います（ライト/ダークの自動切り替えを含む）。";
 "Tags" = "タグ";
@@ -780,7 +778,7 @@
 "Thank You for Your Support" = "ご支援ありがとうございます";
 "Thank you for your support" = "ご支援ありがとうございます";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "その壁紙はまだダウンロードされていません。先にAether Engineでダウンロードしてください。";
-"The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac." = "3Dの奥行きにはDepth Anything V2 Small（Lihe Yang他）のApple によるCore ML変換版をApache License 2.0で使用しています。処理はこのMac上だけで行われます。";
+"The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple’s Core ML conversion, under the Apache License 2.0. It runs only on this Mac." = "3Dの奥行きにはDepth Anything V2 Small（Lihe Yang他）のApple によるCore ML変換版をApache License 2.0で使用しています。処理はこのMac上だけで行われます。";
 "The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it. A wallpaper can have its own clock: open it and choose Effects." = "時計はMacの言語と12/24時間表示に従い、メニューバー、ノッチ、Dockを避けて配置されます。奥行きがオンだと手前の人物や物が重なることがあります。壁紙ごとの時計は、壁紙を開いて「エフェクト」で設定できます。";
 "The cursor trail, light and clock are turned off for videos in Settings → Effects." = "設定 → エフェクトで、ビデオのカーソル軌跡、光、時計はオフになっています。";
 "The cursor trail, the light that follows the pointer, the clock and effects such as snow now work over video wallpapers too." = "カーソルの軌跡、ポインタを追う光、時計、雪などのエフェクトがビデオ壁紙でも使えるようになりました。";
@@ -822,7 +820,7 @@
 "This file is not an Aether backup." = "このファイルはAetherのバックアップではありません。";
 "This file is not an Aether scene." = "このファイルはAetherのシーンではありません。";
 "This pack manifest is invalid, too large or uses unsupported URLs/files." = "このパック情報は無効か、大きすぎるか、未対応のURL/ファイルを使っています。";
-"This playlist follows your favourites: heart a wallpaper to add it, remove the heart to take it out." = "このプレイリストはお気に入りと連動します。ハートを付けると追加、外すと削除されます。";
+"This playlist follows your favorites: heart a wallpaper to add it, remove the heart to take it out." = "このプレイリストはお気に入りと連動します。ハートを付けると追加、外すと削除されます。";
 "This playlist no longer exists." = "このプレイリストはもう存在しません。";
 "This scene contains a file Aether does not accept: %@." = "このシーンにはAetherが受け付けないファイルが含まれています：%@。";
 "This scene file is damaged (%@)." = "このシーンファイルは破損しています（%@）。";
@@ -840,7 +838,7 @@
 "Top Rated" = "高評価";
 "Top Right" = "右上";
 "Top to bottom" = "上から下";
-"Trail colours" = "軌跡の色";
+"Trail colors" = "軌跡の色";
 "Transition" = "トランジション";
 "Transitions" = "トランジション";
 "Trial ended; previous wallpaper restored" = "お試しが終了し、前の壁紙に戻りました";
@@ -867,11 +865,10 @@
 "Use the Artist’s Clock Again" = "アーティストの時計に戻す";
 "Use this wallpaper on every connected display (⇧⌘↩)" = "この壁紙を接続中のすべてのディスプレイで使う（⇧⌘↩）";
 "Use wallpaper colors in the interface" = "壁紙の色をインターフェイスに使う";
-"Use wallpaper colours in the interface" = "壁紙の色をインターフェイスに使う";
 "Used for playlists, schedules and every change you make. Skipped when Reduce Motion is on." = "プレイリスト、スケジュール、すべての切り替えで使われます。「視差効果を減らす」がオンのときは省略されます。";
 "Used for playlists, schedules and every change you make. Transitions are skipped when Reduce Motion is on." = "プレイリスト、スケジュール、すべての変更に使われます。「視差効果を減らす」がオンのときは省略されます。";
 "Uses the artist’s clock design" = "アーティストの時計デザインを使用";
-"Uses the video's original frames. Slower playback can look less fluid with low-frame-rate sources." = "ビデオの元のフレームを使います。フレームレートの低い素材では、遅い再生が滑らかに見えないことがあります。";
+"Uses the video’s original frames. Slower playback can look less fluid with low-frame-rate sources." = "ビデオの元のフレームを使います。フレームレートの低い素材では、遅い再生が滑らかに見えないことがあります。";
 "Uses this Mac’s local clock, including timezone changes. Evaluated within 30 seconds while Aether is running; a sleeping Mac catches up after waking." = "このMacの時計（タイムゾーンの変更を含む）を使います。Aether実行中は30秒以内に反映され、スリープ中のMacは復帰後に追いつきます。";
 "Uses your clock from Settings → Effects" = "設定 → エフェクトの時計を使用";
 "Uses your iCloud account; there is no Aether account. Wallpaper files and per-display settings stay on each Mac." = "iCloudアカウントを使います。Aetherのアカウントはありません。壁紙ファイルとディスプレイごとの設定は各Macに残ります。";
@@ -911,7 +908,7 @@
 "Warm White" = "ウォームホワイト";
 "Water Ripple" = "水の波紋";
 "Water in the lower third ripples gently" = "下3分の1の水がやさしく波打ちます";
-"Water ripple, heat shimmer, gentle sway, lightning, colour pulse, soft bloom and vignette join snow, rain, fireflies and more." = "水の波紋、陽炎、やさしい揺れ、稲妻、色の鼓動、ソフトブルーム、ビネットが、雪、雨、ホタルなどに加わりました。";
+"Water ripple, heat shimmer, gentle sway, lightning, color pulse, soft bloom and vignette join snow, rain, fireflies and more." = "水の波紋、陽炎、やさしい揺れ、稲妻、色の鼓動、ソフトブルーム、ビネットが、雪、雨、ホタルなどに加わりました。";
 "Welcome to Aether" = "Aetherへようこそ";
 "Welcome to Aether Engine" = "Aether Engineへようこそ";
 "What each display shows, and what new displays get." = "各ディスプレイの表示内容と、新しいディスプレイの扱い。";
@@ -928,7 +925,7 @@
 "Your desktop, reimagined." = "デスクトップを、新しく。";
 "Your displays" = "あなたのディスプレイ";
 "Your library, display assignments, login registration and playback quality settings are preserved." = "ライブラリ、ディスプレイの割り当て、ログイン項目、再生品質の設定は保持されます。";
-"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded." = "ライブラリ、設定、診断情報はこのMacに保存され、iCloud同期をオンにした場合だけ、お気に入り、プレイリスト、エフェクト設定があなた自身のiCloudアカウントに保存されます。アプリのアカウントは不要です。評価と報告は選んだときだけ送信されます。利用状況の共有（利用日と完了したダウンロード）は任意で、デフォルトはオフです。購入と復元にはAppleのApp Storeを使います。カタログ、アップデート、パックのダウンロードはそれぞれのサーバに接続します。任意のマイク入力は音量としてのみMac上で処理され、録音やアップロードはされません。";
+"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded." = "ライブラリ、設定、診断情報はこのMacに保存され、iCloud同期をオンにした場合だけ、お気に入り、プレイリスト、エフェクト設定があなた自身のiCloudアカウントに保存されます。アプリのアカウントは不要です。評価と報告は選んだときだけ送信されます。利用状況の共有（利用日と完了したダウンロード）は任意で、デフォルトはオフです。購入と復元にはAppleのApp Storeを使います。カタログ、アップデート、パックのダウンロードはそれぞれのサーバに接続します。任意のマイク入力は音量としてのみMac上で処理され、録音やアップロードはされません。";
 "Your name (optional)" = "お名前（任意）";
 "Your own images and videos, plus downloaded wallpapers" = "自分の画像やビデオと、ダウンロードした壁紙";
 "Your own imports are always watermark-free. Restore Purchases is in Settings." = "自分で読み込んだものに透かしは付きません。「購入を復元」は設定にあります。";
@@ -947,7 +944,7 @@
 "“%@” is already in your library, so it wasn’t imported again." = "「%@」はすでにライブラリにあるため、再度読み込みませんでした。";
 "“%@” isn’t a supported wallpaper file. Choose an image (PNG, JPEG, HEIC, WebP) or a video (MP4, MOV). Your current wallpaper is unchanged." = "「%@」は対応していない壁紙ファイルです。画像（PNG、JPEG、HEIC、WebP）またはビデオ（MP4、MOV）を選んでください。現在の壁紙は変わりません。";
 "⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favorite\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  壁紙を読み込む\nスペース  選択中の壁紙をクイックルック\n←→↑↓  壁紙間を移動\n⌘Y  開いている壁紙をクイックルック\n⌘F  ギャラリーを検索\n⌘R  カタログを更新\n⌘L  お気に入りに追加/削除\n⌘↩  選択したディスプレイに適用\n⇧⌘↩  すべてのディスプレイに適用\n⌘,  設定を開く\n⌥⌘P  アニメーションを一時停止/再開\n⌥⌘.  すべての壁紙を停止";
-"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  壁紙を読み込む\nスペース  選択中の壁紙をクイックルック\n←→↑↓  壁紙間を移動\n⌘Y  開いている壁紙をクイックルック\n⌘F  ギャラリーを検索\n⌘R  カタログを更新\n⌘L  お気に入りに追加/削除\n⌘A  選択中に表示中の壁紙をすべて選択\n⌘↩  選択したディスプレイに適用\n⇧⌘↩  すべてのディスプレイに適用\n⌘,  設定を開く\n⌥⌘P  アニメーションを一時停止/再開\n⌥⌘.  すべての壁紙を停止";
+"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favorite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  壁紙を読み込む\nスペース  選択中の壁紙をクイックルック\n←→↑↓  壁紙間を移動\n⌘Y  開いている壁紙をクイックルック\n⌘F  ギャラリーを検索\n⌘R  カタログを更新\n⌘L  お気に入りに追加/削除\n⌘A  選択中に表示中の壁紙をすべて選択\n⌘↩  選択したディスプレイに適用\n⇧⌘↩  すべてのディスプレイに適用\n⌘,  設定を開く\n⌥⌘P  アニメーションを一時停止/再開\n⌥⌘.  すべての壁紙を停止";
 
 /* 0.63 */
 "Import from Wallpaper Engine…" = "Wallpaper Engineから読み込む…";
@@ -975,7 +972,7 @@
 "Show the same wallpaper as another display and follow its changes" = "別のディスプレイと同じ壁紙を表示し、その変更に合わせます";
 "HDR Video" = "HDRビデオ";
 "HDR videos play with their full brightness range on displays that support it." = "HDR動画は、対応するディスプレイで本来の明るさの幅で再生されます。";
-"This Mac or its displays can't play HDR video; HDR wallpapers play in standard range." = "このMacまたはそのディスプレイはHDR動画を再生できません。HDR壁紙は標準の明るさで再生されます。";
+"This Mac or its displays can’t play HDR video; HDR wallpapers play in standard range." = "このMacまたはそのディスプレイはHDR動画を再生できません。HDR壁紙は標準の明るさで再生されます。";
 "Spread one picture or video across all displays, following their arrangement" = "1枚の画像や動画を、配置に合わせてすべてのディスプレイに広げます";
 "Automation is now Playlists" = "「オートメーション」は「プレイリスト」になりました";
 "Same page, a clearer name. And when you pick a wallpaper yourself, the playlist pauses on that display until you resume it." = "同じページで、わかりやすい名前に。自分で壁紙を選ぶと、再開するまでそのディスプレイのプレイリストは一時停止します。";
@@ -1020,15 +1017,15 @@
 "Show" = "表示";
 "Pictures" = "画像";
 "Videos" = "動画";
-"Follow my favourites" = "お気に入りに合わせる";
+"Follow my favorites" = "お気に入りに合わせる";
 "Choose wallpapers" = "壁紙を選ぶ";
 "A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "わかりやすい名前と新しいデザイン：壁紙を画像で選び、いつでも追加・削除・並べ替えができます。自分で壁紙を選ぶと、再開するまでそのディスプレイのプレイリストは一時停止します。";
 "Hearts decide what plays: adding a wallpaper here gives it a heart, and × takes the heart away. To pick wallpapers and their order yourself, choose “Choose wallpapers”." = "再生される壁紙はハートで決まります。ここで追加した壁紙にはハートが付き、×でハートが外れます。壁紙と順番を自分で選ぶには「壁紙を選ぶ」を選んでください。";
-"This playlist follows your favourites, so the wallpapers you add get a heart." = "このプレイリストはお気に入りに合わせるため、追加した壁紙にはハートが付きます。";
+"This playlist follows your favorites, so the wallpapers you add get a heart." = "このプレイリストはお気に入りに合わせるため、追加した壁紙にはハートが付きます。";
 "Take the heart away" = "ハートを外す";
 
 /* 0.63.3 */
-"Sound Visualiser" = "サウンドビジュアライザー";
+"Sound Visualizer" = "サウンドビジュアライザー";
 "Bars along the bottom that move with music (uses the microphone)" = "下部のバーが音楽に合わせて動きます（マイクを使用）";
 "This Mac can't record a preview clip." = "このMacではプレビュークリップを録画できません。";
 "The preview clip could not be recorded." = "プレビュークリップを録画できませんでした。";
@@ -1038,9 +1035,9 @@
 "Tomorrow %@ · %@" = "明日 %@・%@";
 "%@ · %@" = "%@・%@";
 "Show my next calendar event" = "次のカレンダーの予定を表示";
-"Aether can't read your calendar. Allow it in System Settings → Privacy & Security → Calendars." = "Aetherはカレンダーを読み取れません。システム設定 → プライバシーとセキュリティ → カレンダーで許可してください。";
+"Aether can’t read your calendar. Allow it in System Settings → Privacy & Security → Calendars." = "Aetherはカレンダーを読み取れません。システム設定 → プライバシーとセキュリティ → カレンダーで許可してください。";
 "Open Privacy Settings" = "プライバシー設定を開く";
-"Only the next event's time and title are read, on this Mac. Nothing is sent anywhere." = "読み取るのは次の予定の時刻とタイトルだけで、このMac内で処理します。何も送信されません。";
+"Only the next event’s time and title are read, on this Mac. Nothing is sent anywhere." = "読み取るのは次の予定の時刻とタイトルだけで、このMac内で処理します。何も送信されません。";
 "Paint Where It Shows" = "表示する場所を塗る";
 "Paint Where It Shows…" = "表示する場所を塗る…";
 "Drag over the picture. The effect shows in the bright areas and stays off where the picture is dimmed." = "画像の上をドラッグします。明るい部分に効果が表示され、暗くした部分には表示されません。";
@@ -1065,7 +1062,7 @@
 "Scene exported without a preview clip: the clip could not be recorded. Anyone with Aether can open the Scene with Import Wallpaper." = "プレビュークリップなしでシーンを書き出しました（クリップを録画できませんでした）。Aetherがあれば誰でも「壁紙を読み込む」で開けます。";
 "Studio for artists" = "アーティストのためのスタジオ";
 "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip." = "効果を表示する場所を塗り、名前付きスライダーを提供し、短いプレビュークリップ付きでシーンを共有できます。";
-"Sound visualiser and your next event" = "サウンドビジュアライザーと次の予定";
+"Sound visualizer and your next event" = "サウンドビジュアライザーと次の予定";
 "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on." = "マイクで拾った音楽に合わせて動くバーと、オンにすれば時計の下に次のカレンダーの予定を表示します。";
 
 /* 0.63.5 */
@@ -1127,7 +1124,7 @@
 "One-time purchase. Removes the watermark from all current and future Aether wallpapers. No subscription." = "買い切りの購入です。現在と今後のすべてのAether壁紙から透かしを削除します。サブスクリプションはありません。";
 "When to Start" = "開始するタイミング";
 "Start the screen saver when the Mac is idle" = "Macが使われていないときにスクリーンセーバーを開始";
-"It plays until you move the pointer or press a key. It doesn't start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything." = "ポインタを動かすかキーを押すまで表示されます。フルスクリーンのビデオ再生中や、アプリがディスプレイをスリープさせない間は開始しません。今すぐ見るには、「壁紙」→「壁紙を最前面に表示」を選んでください。";
+"It plays until you move the pointer or press a key. It doesn’t start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything." = "ポインタを動かすかキーを押すまで表示されます。フルスクリーンのビデオ再生中や、アプリがディスプレイをスリープさせない間は開始しません。今すぐ見るには、「壁紙」→「壁紙を最前面に表示」を選んでください。";
 "On Each Display" = "各ディスプレイ";
 "No displays found." = "ディスプレイが見つかりません。";
 "Videos play silently. If a chosen wallpaper isn’t downloaded yet, Aether downloads it, and the display shows its desktop wallpaper until then." = "ビデオは無音で再生されます。選んだ壁紙がまだダウンロードされていない場合はAetherがダウンロードし、それまではデスクトップの壁紙を表示します。";
@@ -1135,23 +1132,23 @@
 "Choose…" = "選択…";
 "Change…" = "変更…";
 "Use Desktop" = "デスクトップを使用";
-"Show this display's desktop wallpaper as its screen saver" = "このディスプレイのデスクトップの壁紙をスクリーンセーバーとして表示";
+"Show this display’s desktop wallpaper as its screen saver" = "このディスプレイのデスクトップの壁紙をスクリーンセーバーとして表示";
 "Screen Saver for %@" = "%@のスクリーンセーバー";
 "Choose one wallpaper. It shows only while the screen saver runs; your desktop stays the same." = "壁紙を1つ選んでください。スクリーンセーバーの実行中だけ表示され、デスクトップは変わりません。";
 "Use as Screen Saver" = "スクリーンセーバーとして使用";
 "Match the macOS desktop picture to Aether" = "macOSのデスクトップピクチャをAetherに合わせる";
 "When Aether isn’t drawing your desktop – while your Mac restarts, after quitting and on the login screen – macOS shows its own desktop picture. Aether sets it to your own still images, and to a soft, blurred copy of other wallpapers." = "Aetherがデスクトップを描いていないとき（Macの再起動中、終了後、ログイン画面）には、macOSが独自のデスクトップピクチャを表示します。Aetherはそれを、自分の静止画像ならそのまま、ほかの壁紙ならぼかした柔らかなコピーに設定します。";
 "Remove Aether wallpapers not used for 30 days" = "30日間使っていないAether壁紙を削除";
-"Runs when Aether opens. Never removes your own imports, favourites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again." = "Aetherを開いたときに実行されます。自分で読み込んだもの、お気に入り、表示中またはプレイリスト内の壁紙は削除しません。削除したAether壁紙はもう一度ダウンロードできます。";
+"Runs when Aether opens. Never removes your own imports, favorites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again." = "Aetherを開いたときに実行されます。自分で読み込んだもの、お気に入り、表示中またはプレイリスト内の壁紙は削除しません。削除したAether壁紙はもう一度ダウンロードできます。";
 "Temporary Files" = "一時ファイル";
 "Free Up Space" = "容量を空ける";
 "Removes small previews and 3D depth data that Aether makes again when needed. Your wallpapers are not affected." = "Aetherが必要に応じて作り直す小さなプレビューと3D奥行きデータを削除します。壁紙には影響しません。";
-"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple's App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac." = "ライブラリ、環境設定、診断情報はこのMacに保存されます。iCloud同期をオンにした場合のみ、お気に入り、プレイリスト、エフェクト設定がご自身のiCloudアカウントに保存されます。アプリのアカウントは不要です。評価と報告は、送信を選んだときだけ送られます。任意の利用状況の共有（利用日数と完了した壁紙のダウンロード）は初期設定でオフです。購入と復元にはAppleのApp Storeを使います。壁紙をダウンロードするとAetherのサーバに接続します。任意のマイク入力はこのMacで音量と8つの音域レベルとして処理され、録音やアップロードはされません。任意のカレンダーアクセスは、このMacで次の予定の時刻と件名だけを読み取ります。";
+"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple’s App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac." = "ライブラリ、環境設定、診断情報はこのMacに保存されます。iCloud同期をオンにした場合のみ、お気に入り、プレイリスト、エフェクト設定がご自身のiCloudアカウントに保存されます。アプリのアカウントは不要です。評価と報告は、送信を選んだときだけ送られます。任意の利用状況の共有（利用日数と完了した壁紙のダウンロード）は初期設定でオフです。購入と復元にはAppleのApp Storeを使います。壁紙をダウンロードするとAetherのサーバに接続します。任意のマイク入力はこのMacで音量と8つの音域レベルとして処理され、録音やアップロードはされません。任意のカレンダーアクセスは、このMacで次の予定の時刻と件名だけを読み取ります。";
 "Screen Saver" = "スクリーンセーバー";
 "Quality, transitions and saving energy." = "画質、トランジション、省エネルギー。";
 "A screen saver for each display, and when it starts." = "ディスプレイごとのスクリーンセーバーと、開始するタイミング。";
 "Aether wallpapers" = "Aether壁紙";
-"Aether wallpapers that aren’t showing, aren’t favourites and haven’t been used for 30 days. They can be downloaded again." = "表示されておらず、お気に入りでもなく、30日間使っていないAether壁紙です。もう一度ダウンロードできます。";
+"Aether wallpapers that aren’t showing, aren’t favorites and haven’t been used for 30 days. They can be downloaded again." = "表示されておらず、お気に入りでもなく、30日間使っていないAether壁紙です。もう一度ダウンロードできます。";
 "Wallpapers in this selection that are showing will stop. Your own imports move to the Trash; the original files are kept. Downloaded Aether wallpapers are removed and can be downloaded again." = "この選択内で表示中の壁紙は停止します。自分で読み込んだものはゴミ箱に移動し、元のファイルは残ります。ダウンロードしたAether壁紙は削除され、もう一度ダウンロードできます。";
 "Off by default. When enabled, Aether receives a random installation identifier, active days and completed wallpaper downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits." = "初期設定ではオフです。オンにすると、AetherはランダムなインストールID、利用日数、完了した壁紙のダウンロードを受け取ります。ローカルのファイル名、壁紙の画像、音声は送信されません。ダウンロード数と再訪問の把握に役立ちます。";
 "Preview picture, %lld × %lld. It may look soft on large, sharp displays." = "プレビュー画像（%lld × %lld）。大きく高精細なディスプレイではぼやけて見えることがあります。";
@@ -1168,7 +1165,7 @@
 "Minimise or hide your windows and the pointer trail and depth effect start straight away. The desktop widget keeps its picture when macOS dims widgets." = "ウインドウをしまったり隠したりすると、ポインタの軌跡と奥行きエフェクトがすぐに始まります。macOSがウィジェットを暗くしても、デスクトップのウィジェットは画像を表示したままです。";
 "Clearer words" = "わかりやすい言葉";
 "Plainer messages and settings throughout, with fewer technical terms." = "メッセージと設定全体を、専門用語を減らしたわかりやすい表現にしました。";
-"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  壁紙を読み込む\nスペース  選択中の壁紙をクイックルック\n←→↑↓  壁紙間を移動\n⌘Y  開いている壁紙をクイックルック\n⌘F  ギャラリーを検索\n⌘R  新しい壁紙を確認\n⌘L  お気に入りに追加/削除\n⌘A  選択中に表示中の壁紙をすべて選択\n⌘↩  選択したディスプレイに適用\n⇧⌘↩  すべてのディスプレイに適用\n⌘,  設定を開く\n⌥⌘P  アニメーションを一時停止/再開\n⌥⌘.  すべての壁紙を停止";
+"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favorite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  壁紙を読み込む\nスペース  選択中の壁紙をクイックルック\n←→↑↓  壁紙間を移動\n⌘Y  開いている壁紙をクイックルック\n⌘F  ギャラリーを検索\n⌘R  新しい壁紙を確認\n⌘L  お気に入りに追加/削除\n⌘A  選択中に表示中の壁紙をすべて選択\n⌘↩  選択したディスプレイに適用\n⇧⌘↩  すべてのディスプレイに適用\n⌘,  設定を開く\n⌥⌘P  アニメーションを一時停止/再開\n⌥⌘.  すべての壁紙を停止";
 "Calm" = "穏やか";
 "Moody" = "しっとり";
 "Bright" = "明るい";
@@ -1193,7 +1190,7 @@
 "Filter by mood, size and artist" = "雰囲気、サイズ、アーティストで絞り込む";
 "New This Week" = "今週の新着";
 "Added in the last seven days" = "過去7日間に追加された壁紙";
-"Colour: %@" = "色：%@";
+"Color: %@" = "色：%@";
 "Resume paused playlists" = "一時停止中のプレイリストを再開";
 "Find the right wallpaper" = "ぴったりの壁紙を見つける";
 "Filter Discover by mood, size and artist, and browse picks for the season and what’s new this week." = "「見つける」を雰囲気、サイズ、アーティストで絞り込めます。季節のおすすめや今週の新着も見られます。";
@@ -1225,3 +1222,22 @@
 "When asked, close the Aether window and leave your Mac alone for another minute." = "指示が出たら Aether のウインドウを閉じ、さらに 1 分間 Mac を操作しないでください。";
 "Scroll through Discover now." = "今「見つける」をスクロールしてください。";
 "Now close the Aether window. The check continues on its own." = "Aether のウインドウを閉じてください。測定は自動的に続きます。";
+"Open Aether Window" = "Aether ウインドウを開く";
+"Aether" = "Aether";
+"Aether Engine" = "Aether Engine";
+"iCloud" = "iCloud";
+"Show Welcome Again" = "ようこそ画面をもう一度表示";
+"Sort" = "並べ替え";
+"Your display" = "お使いのディスプレイ";
+"Filters (%lld)" = "フィルタ（%lld）";
+"No Community Wallpapers Yet" = "コミュニティの壁紙はまだありません";
+"Wallpapers from artists appear here once they have been reviewed. Share your own with Submit Your Art." = "アーティストの壁紙は審査後にここに表示されます。自分の作品は「作品を投稿」から共有できます。";
+"Try another search or category, or change the color and Filters menus above." = "別の検索やカテゴリを試すか、上の色とフィルタのメニューを変更してください。";
+"Import an image or video, or drop files into this window." = "画像やビデオを読み込むか、このウインドウにファイルをドロップしてください。";
+"Add favorites from a wallpaper’s details or its right-click menu." = "壁紙の詳細または右クリックメニューからお気に入りに追加できます。";
+"Choose an Imported Wallpaper" = "読み込んだ壁紙を選択";
+"Downloading %lld%%" = "ダウンロード中 %lld%%";
+"%@ and %lld more" = "%@ ほか %lld 件";
+"%lld from community artists" = "コミュニティのアーティストから %lld 件";
+"A bigger update. Here are the highlights." = "大きなアップデートです。主な新機能はこちらです。";
+"Your previous wallpaper returns in %lld s" = "%lld 秒後に前の壁紙に戻ります";

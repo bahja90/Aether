@@ -98,7 +98,7 @@ struct DownloadsPanel: View {
                 Text("Downloads").font(.headline)
                 Spacer()
                 if library.hasDownloadActivity {
-                    Button(library.isDownloadQueuePaused ? "Resume" : "Pause") {
+                    Button(LocalizedStringKey(library.isDownloadQueuePaused ? "Resume" : "Pause")) {
                         library.isDownloadQueuePaused ? library.resumeDownloads() : library.pauseDownloads()
                     }
                     Button("Cancel All", role: .destructive) { library.cancelAllDownloads() }
@@ -194,6 +194,7 @@ struct ShortcutRecorder: View {
             if manager.shortcuts[action] != nil, !recording {
                 Button { manager.set(nil, for: action) } label: { Image(systemName: "xmark.circle.fill") }
                     .buttonStyle(.borderless).help("Remove shortcut")
+                    .accessibilityLabel(Text("Remove shortcut"))
             }
         }
         .overlay(alignment: .bottomLeading) {

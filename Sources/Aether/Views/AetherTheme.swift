@@ -105,6 +105,8 @@ extension AetherTheme {
     static let ember = Color(red: 1.0, green: 0.62, blue: 0.48)
     static let night = Color(red: 0.055, green: 0.047, blue: 0.141)
     static let live = Color(red: 0.43, green: 0.91, blue: 0.66)
+    /// Links: a light violet that reads on the dark glass, never the system blue.
+    static let link = Color(red: 0.74, green: 0.62, blue: 1.0)
 
     static let ribbon = LinearGradient(colors: [sky, periwinkle, violet, orchid, ember],
                                        startPoint: .leading, endPoint: .trailing)
@@ -258,5 +260,14 @@ struct AetherBadge: View {
         .overlay(Capsule().strokeBorder(.white.opacity(0.14)))
         .environment(\.colorScheme, .dark)
         .foregroundStyle(.white)
+    }
+}
+
+extension View {
+    /// Shows a Link or a link-like Button in Aether's violet instead of the system blue.
+    func aetherLink() -> some View {
+        buttonStyle(.plain)
+            .foregroundStyle(AetherTheme.link)
+            .onHover { inside in if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() } }
     }
 }

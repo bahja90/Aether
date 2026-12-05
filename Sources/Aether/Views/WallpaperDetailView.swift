@@ -109,7 +109,7 @@ struct WallpaperDetailView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The protected download is deleted. You can download it again from the library.")
+            Text(LocalizedStringKey(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The protected download is deleted. You can download it again from the library."))
         }
     }
 
@@ -186,7 +186,7 @@ struct WallpaperDetailView: View {
             }
             .buttonStyle(GlassIconButtonStyle())
             .help(current.isFavorite ? "Remove Favorite" : "Add Favorite")
-            .accessibilityLabel(current.isFavorite ? "Remove Favorite" : "Add Favorite")
+            .accessibilityLabel(Text(LocalizedStringKey(current.isFavorite ? "Remove Favorite" : "Add Favorite")))
         }
     }
 
@@ -213,7 +213,7 @@ struct WallpaperDetailView: View {
                 }
             }
             if let display = selectedDisplay {
-                LabeledContent("Resolution", value: display.resolutionLabel)
+                LabeledContent("Your display", value: display.resolutionLabel)
                 if let variant = current.bestVariant(for: display) {
                     LabeledContent("Best version", value: variant.label)
                 }
@@ -296,7 +296,7 @@ struct WallpaperDetailView: View {
                 Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
                     .toggleStyle(AuroraToggleStyle())
                 if engine.livingScene.trailEnabled {
-                    Picker("Trail colours", selection: living(\.trailStyle)) {
+                    Picker("Trail colors", selection: living(\.trailStyle)) {
                         ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
                     }
                 }
@@ -370,10 +370,11 @@ struct WallpaperDetailView: View {
                             library.navigationRequest = .author(current.displayAuthor)
                             library.selection = nil
                         } label: { Text(current.displayAuthor).underline() }
-                        .buttonStyle(.link)
+                        .aetherLink()
                         .help("See all wallpapers by \(current.displayAuthor)")
                         if let site = current.authorURL {
                             Link(destination: site) { Image(systemName: "safari") }
+                                .aetherLink()
                                 .help("Artist’s website: \(site.host ?? site.absoluteString)")
                         }
                     }
@@ -402,7 +403,6 @@ struct WallpaperDetailView: View {
                 Text("Preview picture, \(variant.pixelWidth) × \(variant.pixelHeight). It may look soft on large, sharp displays.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Text(engine.status).font(.caption).foregroundStyle(.secondary)
         }
     }
 

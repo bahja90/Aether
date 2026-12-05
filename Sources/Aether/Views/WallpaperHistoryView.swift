@@ -8,19 +8,24 @@ struct WallpaperHistoryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Wallpaper History").font(.largeTitle.bold())
-                Spacer()
-                Button("Clear…") { confirmingClear = true }.disabled(engine.history.isEmpty)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Restore a previous wallpaper, including its display, speed and crop. Up to 50 changes stay on this Mac.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 12)
+                Button("Clear…") { confirmingClear = true }
+                    .buttonStyle(SoftButtonStyle())
+                    .disabled(engine.history.isEmpty)
             }
-            Text("Restore a previous wallpaper, including its display, speed and crop. Up to 50 changes stay on this Mac.")
-                .foregroundStyle(.secondary)
             if engine.history.isEmpty {
                 ContentUnavailableView("No Previous Wallpapers", systemImage: "clock.arrow.circlepath",
                     description: Text("History begins when you replace a wallpaper on a display."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(engine.history) { entry in
+                // Glass rows like the rest of the app, instead of a plain grey list.
+                ScrollView {
+                LazyVStack(spacing: 8) {
+                ForEach(engine.history) { entry in
                     let wallpaper = library.wallpaper(id: entry.assignment.wallpaperID)
                     let display = displays.displays.first { $0.id == entry.assignment.displayID }
                     HStack(spacing: 14) {
@@ -36,11 +41,14 @@ struct WallpaperHistoryView: View {
                         }
                         Spacer()
                         Button("Restore") { engine.restore(entry, library: library, displayManager: displays) }
+                            .buttonStyle(SoftButtonStyle())
                             .disabled(wallpaper?.playableURL == nil || display == nil)
                     }
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .glassPanel(radius: 14)
                 }
-                .listStyle(.inset)
+                }
+                }
             }
         }
         .padding(24)

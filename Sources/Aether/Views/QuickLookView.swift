@@ -58,7 +58,7 @@ struct QuickLookView: View {
                             .foregroundStyle(current.isFavorite ? AetherTheme.orchid : .white)
                     }
                     .buttonStyle(GlassIconButtonStyle())
-                    .accessibilityLabel(current.isFavorite ? "Remove Favorite" : "Add Favorite")
+                    .accessibilityLabel(Text(LocalizedStringKey(current.isFavorite ? "Remove Favorite" : "Add Favorite")))
                     Button { apply() } label: {
                         Text(downloading ? String(localized: "Downloading…")
                              : (current.playableURL == nil ? String(localized: "Download & Apply") : String(localized: "Apply")))

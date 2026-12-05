@@ -6,7 +6,7 @@
 "%@: %@ at %@" = "%@ : %@ à %@";
 "%lld download · Saved for offline playback" = "Téléchargement de %lld · Enregistré pour la lecture hors ligne";
 "%lld extra copies are selected. Check them, then choose Move to Trash." = "%lld copies en trop sont sélectionnées. Vérifiez-les, puis choisissez « Mettre à la corbeille ».";
-"%lld favourites, %lld playlists and %lld settings will replace the current ones on this Mac." = "%lld favoris, %lld playlists et %lld réglages remplaceront ceux de ce Mac.";
+"%lld favorites, %lld playlists and %lld settings will replace the current ones on this Mac." = "%lld favoris, %lld playlists et %lld réglages remplaceront ceux de ce Mac.";
 "%lld minutes" = "%lld minutes";
 "%lld selected" = "%lld sélectionné(s)";
 "%lld selected · %@" = "%lld sélectionné(s) · %@";
@@ -24,8 +24,8 @@
 "3D depth is off for all wallpapers in Settings → Effects." = "La profondeur 3D est désactivée pour tous les fonds d’écran dans Réglages → Effets.";
 "4K or larger (3840 × 2160)" = "4K ou plus (3840 × 2160)";
 "A Now Showing widget with Next and Pause, optional iCloud sync, backup and restore, and Help → Report a Problem." = "Un widget « À l’écran » avec Suivant et Pause, une synchronisation iCloud facultative, sauvegarde et restauration, et Aide → Signaler un problème.";
-"A backup holds your favourites, effects, clock, playlists, schedules and preferences, not the wallpaper files." = "Une sauvegarde contient vos favoris, effets, horloge, playlists, programmes et préférences, pas les fichiers des fonds d’écran.";
-"A backup holds your favourites, effects, clocks, playlists, schedules and preferences, not the wallpaper files." = "Une sauvegarde contient vos favoris, effets, horloges, playlists, planifications et préférences, pas les fichiers des fonds d’écran.";
+"A backup holds your favorites, effects, clock, playlists, schedules and preferences, not the wallpaper files." = "Une sauvegarde contient vos favoris, effets, horloge, playlists, programmes et préférences, pas les fichiers des fonds d’écran.";
+"A backup holds your favorites, effects, clocks, playlists, schedules and preferences, not the wallpaper files." = "Une sauvegarde contient vos favoris, effets, horloges, playlists, planifications et préférences, pas les fichiers des fonds d’écran.";
 "A clock look just for this wallpaper" = "Un style d’horloge rien que pour ce fond d’écran";
 "A new Settings window" = "Une nouvelle fenêtre Réglages";
 "A saved wallpaper is no longer in your library. Choose another wallpaper." = "Un fond d’écran enregistré n’est plus dans votre bibliothèque. Choisissez-en un autre.";
@@ -82,7 +82,7 @@
 "Animation resumed" = "Animation reprise";
 "Anime & Animation" = "Anime et animation";
 "Another app already uses this combination. Choose a different one." = "Une autre app utilise déjà cette combinaison. Choisissez-en une autre.";
-"Any Colour" = "Toutes les couleurs";
+"Any Color" = "Toutes les couleurs";
 "Apache License 2.0" = "Licence Apache 2.0";
 "Appearance" = "Apparence";
 "Applied" = "Appliqué";
@@ -104,7 +104,7 @@
 "Artist’s website: %@" = "Site de l’artiste : %@";
 "Asset Inspection" = "Analyse du fichier";
 "Assignments" = "Attributions";
-"Attach anonymised diagnostics" = "Joindre des diagnostics anonymisés";
+"Attach anonymized diagnostics" = "Joindre des diagnostics anonymisés";
 "Audio input could not start: %@" = "L’entrée audio n’a pas pu démarrer : %@";
 "Audio-Reactive Layers · Experimental" = "Calques réactifs au son · Expérimental";
 "Aurora" = "Aurore";
@@ -127,7 +127,7 @@
 "Bottom Left" = "En bas à gauche";
 "Bottom Right" = "En bas à droite";
 "Bright areas glow softly" = "Les zones claires brillent doucement";
-"Brightness and colour breathe slowly" = "La luminosité et la couleur respirent lentement";
+"Brightness and color breathe slowly" = "La luminosité et la couleur respirent lentement";
 "Built-in" = "Intégrés";
 "By %@" = "Par %@";
 "Caches" = "Caches";
@@ -135,7 +135,7 @@
 "Cancel All" = "Tout annuler";
 "Cancel Download" = "Annuler le téléchargement";
 "Catalog downloads" = "Téléchargements du catalogue";
-"Catalog downloads not shown, not favourites and not used for 30 days. They can be downloaded again." = "Téléchargements du catalogue non affichés, non favoris et inutilisés depuis 30 jours. Ils peuvent être téléchargés à nouveau.";
+"Catalog downloads not shown, not favorites and not used for 30 days. They can be downloaded again." = "Téléchargements du catalogue non affichés, non favoris et inutilisés depuis 30 jours. Ils peuvent être téléchargés à nouveau.";
 "Catalog wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription." = "Les fonds d’écran du catalogue sont gratuits avec un filigrane Aether Engine. « Soutenir cet art » le retire avec un achat unique. Sans abonnement.";
 "Catalog wallpapers saved on this Mac for offline use" = "Fonds du catalogue enregistrés sur ce Mac pour une utilisation hors ligne";
 "Category" = "Catégorie";
@@ -179,10 +179,10 @@
 "Close wallpaper details" = "Fermer les détails du fond d’écran";
 "Close wallpaper details (Esc)" = "Fermer les détails (Échap)";
 "Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit." = "Fermer la fenêtre laisse les fonds d’écran actifs. Quittez Aether Engine depuis son menu pour sortir.";
-"Colour" = "Couleur";
-"Colour Pulse" = "Pulsation de couleur";
-"Colour filter" = "Filtre de couleur";
-"Colours and gradients, a greeting, presets, a position for each display, and a clock just for one wallpaper." = "Couleurs et dégradés, salutation, styles prêts à l’emploi, une position par écran et une horloge pour un seul fond d’écran.";
+"Color" = "Couleur";
+"Color Pulse" = "Pulsation de couleur";
+"Color filter" = "Filtre de couleur";
+"Colors and gradients, a greeting, presets, a position for each display, and a clock just for one wallpaper." = "Couleurs et dégradés, salutation, styles prêts à l’emploi, une position par écran et une horloge pour un seul fond d’écran.";
 "Community" = "Communauté";
 "Community & Privacy" = "Communauté et confidentialité";
 "Community and Privacy" = "Communauté et confidentialité";
@@ -234,7 +234,7 @@
 "Display arrangement" = "Disposition des écrans";
 "Display disconnected" = "Écran déconnecté";
 "Displays" = "Écrans";
-"Do not include passwords or personal information. Reports are visible only to Aether's administrator." = "N’incluez ni mot de passe ni information personnelle. Les signalements ne sont visibles que par l’administrateur d’Aether.";
+"Do not include passwords or personal information. Reports are visible only to Aether’s administrator." = "N’incluez ni mot de passe ni information personnelle. Les signalements ne sont visibles que par l’administrateur d’Aether.";
 "Done" = "Terminé";
 "Download %@" = "Télécharger %@";
 "Download & Apply" = "Télécharger et appliquer";
@@ -289,13 +289,11 @@
 "Favorite" = "Favori";
 "Favorites" = "Favoris";
 "Favorites · every %@" = "Favoris · toutes les %@";
-"Favourite" = "Favori";
-"Favourites" = "Favoris";
 "Featured" = "À la une";
 "Featured wallpaper %lld" = "Fond d’écran à la une %lld";
 "Featured: %@" = "À la une : %@";
 "File size" = "Taille du fichier";
-"Filter by colour" = "Filtrer par couleur";
+"Filter by color" = "Filtrer par couleur";
 "Filters" = "Filtres";
 "Finds imports that are exactly the same file and selects the extra copies (the oldest copy stays)." = "Trouve les importations qui sont exactement le même fichier et sélectionne les copies en trop (la plus ancienne reste).";
 "Fine rain streaks" = "Fines traînées de pluie";
@@ -354,7 +352,7 @@
 "Keep" = "Garder";
 "Keep This Wallpaper" = "Garder ce fond d’écran";
 "Keep the current wallpaper" = "Garder le fond d’écran actuel";
-"Keep your favourites, playlists and effects safe." = "Mettez vos favoris, playlists et effets à l’abri.";
+"Keep your favorites, playlists and effects safe." = "Mettez vos favoris, playlists et effets à l’abri.";
 "Keeps running in the background" = "Continue en arrière-plan";
 "Keeps the lock screen, Mission Control and the desktop after quitting in step. Catalog wallpapers are never copied out of Aether." = "Garde l’écran verrouillé, Mission Control et le bureau après fermeture en accord. Les fonds du catalogue ne sont jamais copiés hors d’Aether.";
 "Keeps the lock screen, Mission Control and the desktop after quitting in sync. Catalog wallpapers are never copied out of Aether." = "Synchronise l’écran verrouillé, Mission Control et le bureau après fermeture. Les fonds du catalogue ne sortent jamais d’Aether.";
@@ -392,7 +390,7 @@
 "Made for your Mac" = "Conçu pour votre Mac";
 "Main display" = "Écran principal";
 "Make a playlist first, then start it automatically at a chosen time." = "Créez d’abord une playlist, puis lancez-la automatiquement à l’heure choisie.";
-"Make a playlist from downloaded wallpapers or your favourites, and it rotates them for you." = "Créez une playlist avec des fonds d’écran téléchargés ou vos favoris, elle les fera tourner pour vous.";
+"Make a playlist from downloaded wallpapers or your favorites, and it rotates them for you." = "Créez une playlist avec des fonds d’écran téléchargés ou vos favoris, elle les fera tourner pour vous.";
 "Make scenes from your own images and videos." = "Créez des scènes à partir de vos images et vidéos.";
 "Manage Storage" = "Gérer le stockage";
 "Manage Storage…" = "Gérer le stockage…";
@@ -492,7 +490,7 @@
 "Open Aether to choose a wallpaper" = "Ouvrez Aether pour choisir un fond d’écran";
 "Open Pack Manifest…" = "Ouvrir le manifeste du pack…";
 "Open a JSON manifest from a publisher you trust. Review its artist, license and file list before downloading. Metadata and checksums are publisher-provided—not proof of ownership or a verified identity." = "Ouvrez le manifeste JSON d’un éditeur de confiance. Vérifiez artiste, licence et fichiers avant de télécharger. Les métadonnées et sommes de contrôle viennent de l’éditeur : ce n’est pas une preuve de propriété ni d’identité.";
-"Opens the wallpaper's details" = "Ouvre les détails du fond d’écran";
+"Opens the wallpaper’s details" = "Ouvre les détails du fond d’écran";
 "Optional microphone loudness drives reactive scene layers. Audio is never recorded, saved or uploaded. This is not system-audio capture. Input switches off on automatic/manual playback suspension; enable it again when ready." = "Le volume du micro (facultatif) anime les calques réactifs. Le son n’est jamais enregistré, conservé ni envoyé. Ce n’est pas une capture de l’audio système. L’entrée se coupe lors des pauses ; réactivez-la au besoin.";
 "Orange" = "Orange";
 "Over videos, only effects that add something (snow, rain, sparks, light) are drawn. Effects that move the picture itself need a still image." = "Sur les vidéos, seuls les effets qui ajoutent quelque chose (neige, pluie, étincelles, lumière) sont dessinés. Ceux qui déplacent l’image demandent une image fixe.";
@@ -546,7 +544,7 @@
 "Preparing…" = "Préparation…";
 "Presentation" = "Présentation";
 "Presentation: %@" = "Présentation : %@";
-"Press Space to see a wallpaper full size, use the arrow keys, drag a card onto a display, search by colour and select several at once." = "Appuyez sur Espace pour voir un fond en grand, utilisez les flèches, glissez une carte sur un écran, cherchez par couleur et sélectionnez-en plusieurs.";
+"Press Space to see a wallpaper full size, use the arrow keys, drag a card onto a display, search by color and select several at once." = "Appuyez sur Espace pour voir un fond en grand, utilisez les flèches, glissez une carte sur un écran, cherchez par couleur et sélectionnez-en plusieurs.";
 "Press keys…" = "Appuyez sur des touches…";
 "Preview Loop and Inspect Seam" = "Prévisualiser la boucle et le raccord";
 "Preview does not save the loop or change the desktop. A smooth loop depends on matching start/end imagery; this does not generate missing frames." = "L’aperçu n’enregistre pas la boucle et ne change pas le bureau. Une boucle fluide dépend d’images de début et de fin semblables ; aucune image manquante n’est générée.";
@@ -633,7 +631,7 @@
 "Rounded" = "Arrondi";
 "Running on %lld displays" = "Actif sur %lld écrans";
 "Running on 1 display" = "Actif sur 1 écran";
-"Runs when Aether opens. Never removes your own imports, favourites, wallpapers on screen or in a playlist. Removed catalog wallpapers can be downloaded again." = "S’exécute à l’ouverture d’Aether. Ne supprime jamais vos importations, favoris, fonds affichés ou en playlist. Les fonds du catalogue supprimés peuvent être retéléchargés.";
+"Runs when Aether opens. Never removes your own imports, favorites, wallpapers on screen or in a playlist. Removed catalog wallpapers can be downloaded again." = "S’exécute à l’ouverture d’Aether. Ne supprime jamais vos importations, favoris, fonds affichés ou en playlist. Les fonds du catalogue supprimés peuvent être retéléchargés.";
 "Same as above" = "Comme ci-dessus";
 "Save" = "Enregistrer";
 "Save Clock Look" = "Enregistrer le style d’horloge";
@@ -658,7 +656,7 @@
 "Screen saver mode" = "Mode économiseur d’écran";
 "Screen saver mode and smooth changes" = "Mode économiseur d’écran et changements fluides";
 "Screen saver mode: move the pointer or press a key to return." = "Mode économiseur d’écran : bougez le pointeur ou appuyez sur une touche pour revenir.";
-"Search titles, tags, artists, colours, collections and categories (⌘F)" = "Rechercher titres, tags, artistes, couleurs, collections et catégories (⌘F)";
+"Search titles, tags, artists, colors, collections and categories (⌘F)" = "Rechercher titres, tags, artistes, couleurs, collections et catégories (⌘F)";
 "Search wallpapers" = "Rechercher des fonds d’écran";
 "Section" = "Section";
 "See All" = "Tout voir";
@@ -671,7 +669,7 @@
 "Select Duplicates" = "Sélectionner les doublons";
 "Select Several…" = "Sélectionner plusieurs…";
 "Select Unused Downloads" = "Sélectionner les téléchargements inutilisés";
-"Select several wallpapers to favourite, add to a playlist or remove them together" = "Sélectionnez plusieurs fonds d’écran pour les mettre en favori, les ajouter à une playlist ou les supprimer ensemble";
+"Select several wallpapers to favorite, add to a playlist or remove them together" = "Sélectionnez plusieurs fonds d’écran pour les mettre en favori, les ajouter à une playlist ou les supprimer ensemble";
 "Send Report" = "Envoyer le signalement";
 "Sending…" = "Envoi…";
 "Set Aether Wallpaper" = "Définir le fond d’écran Aether";
@@ -743,7 +741,7 @@
 "Step %lld of %lld" = "Étape %lld sur %lld";
 "Still image" = "Image fixe";
 "Still with effects" = "Image fixe avec effets";
-"Stills with effects draw only when something moves. Videos use the Mac's media engine. Paused displays use almost nothing." = "Les images fixes avec effets ne se redessinent que si quelque chose bouge. Les vidéos utilisent le moteur multimédia du Mac. Les écrans en pause ne consomment presque rien.";
+"Stills with effects draw only when something moves. Videos use the Mac’s media engine. Paused displays use almost nothing." = "Les images fixes avec effets ne se redessinent que si quelque chose bouge. Les vidéos utilisent le moteur multimédia du Mac. Les écrans en pause ne consomment presque rien.";
 "Stop" = "Arrêter";
 "Stop All Wallpapers" = "Arrêter tous les fonds d’écran";
 "Stop Draft Preview" = "Arrêter l’aperçu";
@@ -766,7 +764,7 @@
 "Support this art" = "Soutenir cet art";
 "Switch instantly" = "Changer instantanément";
 "Switches to the next wallpaper in the active playlist, your favorites, or your downloaded wallpapers." = "Passe au fond d’écran suivant de la playlist active, de vos favoris ou de vos téléchargements.";
-"Sync favourites, playlists and effects with iCloud" = "Synchroniser favoris, playlists et effets avec iCloud";
+"Sync favorites, playlists and effects with iCloud" = "Synchroniser favoris, playlists et effets avec iCloud";
 "System follows macOS Appearance automatically, including scheduled Light/Dark changes. Light and Dark override macOS for Aether Engine’s windows." = "Système suit l’apparence de macOS, y compris les changements programmés Clair/Sombre. Clair et Sombre l’ignorent pour les fenêtres d’Aether Engine.";
 "System follows macOS, including scheduled light and dark changes." = "« Système » suit macOS, y compris les changements programmés entre clair et sombre.";
 "Tags" = "Tags";
@@ -780,7 +778,7 @@
 "Thank You for Your Support" = "Merci pour votre soutien";
 "Thank you for your support" = "Merci pour votre soutien";
 "That wallpaper is not downloaded yet. Download it in Aether Engine first." = "Ce fond d’écran n’est pas encore téléchargé. Téléchargez-le d’abord dans Aether Engine.";
-"The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac." = "L’effet de profondeur 3D utilise Depth Anything V2 Small (Lihe Yang et al.), converti en Core ML par Apple, sous licence Apache 2.0. Il s’exécute uniquement sur ce Mac.";
+"The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple’s Core ML conversion, under the Apache License 2.0. It runs only on this Mac." = "L’effet de profondeur 3D utilise Depth Anything V2 Small (Lihe Yang et al.), converti en Core ML par Apple, sous licence Apache 2.0. Il s’exécute uniquement sur ce Mac.";
 "The clock follows your Mac's language and 12- or 24-hour setting, and stays clear of the menu bar, notch and Dock. With depth on, a character or object in front can overlap it. A wallpaper can have its own clock: open it and choose Effects." = "L’horloge suit la langue et le format 12/24 h de votre Mac, et évite la barre des menus, l’encoche et le Dock. Avec la profondeur, un personnage ou objet au premier plan peut la recouvrir. Un fond d’écran peut avoir sa propre horloge : ouvrez-le et choisissez Effets.";
 "The cursor trail, light and clock are turned off for videos in Settings → Effects." = "La traînée, la lumière et l’horloge sont désactivées pour les vidéos dans Réglages → Effets.";
 "The cursor trail, the light that follows the pointer, the clock and effects such as snow now work over video wallpapers too." = "La traînée, la lumière qui suit le pointeur, l’horloge et des effets comme la neige fonctionnent désormais aussi sur les fonds vidéo.";
@@ -822,7 +820,7 @@
 "This file is not an Aether backup." = "Ce fichier n’est pas une sauvegarde Aether.";
 "This file is not an Aether scene." = "Ce fichier n’est pas une scène Aether.";
 "This pack manifest is invalid, too large or uses unsupported URLs/files." = "Ce manifeste de pack est invalide, trop volumineux ou utilise des URL/fichiers non pris en charge.";
-"This playlist follows your favourites: heart a wallpaper to add it, remove the heart to take it out." = "Cette playlist suit vos favoris : ajoutez un cœur pour inclure un fond d’écran, retirez-le pour l’enlever.";
+"This playlist follows your favorites: heart a wallpaper to add it, remove the heart to take it out." = "Cette playlist suit vos favoris : ajoutez un cœur pour inclure un fond d’écran, retirez-le pour l’enlever.";
 "This playlist no longer exists." = "Cette playlist n’existe plus.";
 "This scene contains a file Aether does not accept: %@." = "Cette scène contient un fichier refusé par Aether : %@.";
 "This scene file is damaged (%@)." = "Ce fichier de scène est endommagé (%@).";
@@ -840,7 +838,7 @@
 "Top Rated" = "Mieux notés";
 "Top Right" = "En haut à droite";
 "Top to bottom" = "De haut en bas";
-"Trail colours" = "Couleurs de la traînée";
+"Trail colors" = "Couleurs de la traînée";
 "Transition" = "Transition";
 "Transitions" = "Transitions";
 "Trial ended; previous wallpaper restored" = "Essai terminé ; fond d’écran précédent restauré";
@@ -867,11 +865,10 @@
 "Use the Artist’s Clock Again" = "Revenir à l’horloge de l’artiste";
 "Use this wallpaper on every connected display (⇧⌘↩)" = "Utiliser ce fond d’écran sur tous les écrans connectés (⇧⌘↩)";
 "Use wallpaper colors in the interface" = "Utiliser les couleurs du fond d’écran dans l’interface";
-"Use wallpaper colours in the interface" = "Utiliser les couleurs du fond d’écran dans l’interface";
 "Used for playlists, schedules and every change you make. Skipped when Reduce Motion is on." = "Utilisée pour les playlists, les programmes et chaque changement. Ignorée si « Réduire les animations » est activé.";
 "Used for playlists, schedules and every change you make. Transitions are skipped when Reduce Motion is on." = "Utilisé pour les playlists, les planifications et chaque changement. Les transitions sont ignorées si « Réduire les animations » est activé.";
 "Uses the artist’s clock design" = "Utilise l’horloge conçue par l’artiste";
-"Uses the video's original frames. Slower playback can look less fluid with low-frame-rate sources." = "Utilise les images d’origine de la vidéo. Une lecture plus lente peut paraître moins fluide avec des sources à faible fréquence.";
+"Uses the video’s original frames. Slower playback can look less fluid with low-frame-rate sources." = "Utilise les images d’origine de la vidéo. Une lecture plus lente peut paraître moins fluide avec des sources à faible fréquence.";
 "Uses this Mac’s local clock, including timezone changes. Evaluated within 30 seconds while Aether is running; a sleeping Mac catches up after waking." = "Utilise l’horloge locale du Mac, y compris les changements de fuseau. Vérifié toutes les 30 secondes quand Aether tourne ; un Mac en veille rattrape au réveil.";
 "Uses your clock from Settings → Effects" = "Utilise votre horloge de Réglages → Effets";
 "Uses your iCloud account; there is no Aether account. Wallpaper files and per-display settings stay on each Mac." = "Utilise votre compte iCloud ; il n’y a pas de compte Aether. Les fichiers et réglages par écran restent sur chaque Mac.";
@@ -911,7 +908,7 @@
 "Warm White" = "Blanc chaud";
 "Water Ripple" = "Ondulation de l’eau";
 "Water in the lower third ripples gently" = "L’eau du tiers inférieur ondule doucement";
-"Water ripple, heat shimmer, gentle sway, lightning, colour pulse, soft bloom and vignette join snow, rain, fireflies and more." = "Ondulation de l’eau, miroitement de chaleur, balancement doux, éclairs, pulsation de couleur, halo doux et vignettage rejoignent neige, pluie, lucioles et plus.";
+"Water ripple, heat shimmer, gentle sway, lightning, color pulse, soft bloom and vignette join snow, rain, fireflies and more." = "Ondulation de l’eau, miroitement de chaleur, balancement doux, éclairs, pulsation de couleur, halo doux et vignettage rejoignent neige, pluie, lucioles et plus.";
 "Welcome to Aether" = "Bienvenue dans Aether";
 "Welcome to Aether Engine" = "Bienvenue dans Aether Engine";
 "What each display shows, and what new displays get." = "Ce qu’affiche chaque écran et ce que reçoivent les nouveaux.";
@@ -928,7 +925,7 @@
 "Your desktop, reimagined." = "Votre bureau, réinventé.";
 "Your displays" = "Vos écrans";
 "Your library, display assignments, login registration and playback quality settings are preserved." = "Votre bibliothèque, vos attributions d’écran, l’ouverture à la connexion et la qualité de lecture sont conservées.";
-"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded." = "Votre bibliothèque, vos préférences et vos diagnostics restent sur ce Mac, sauf si vous activez la synchronisation iCloud, qui conserve favoris, playlists et réglages d’effets dans votre propre compte iCloud. Aucun compte d’app n’est requis. Les notes et signalements ne sont envoyés que si vous le choisissez. Le partage facultatif d’utilisation (jours actifs et téléchargements terminés) est désactivé par défaut. Les achats et restaurations passent par l’App Store d’Apple. Les téléchargements du catalogue, des mises à jour et des packs contactent leurs serveurs. L’entrée micro facultative est traitée localement comme un simple volume, jamais enregistrée ni envoyée.";
+"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded." = "Votre bibliothèque, vos préférences et vos diagnostics restent sur ce Mac, sauf si vous activez la synchronisation iCloud, qui conserve favoris, playlists et réglages d’effets dans votre propre compte iCloud. Aucun compte d’app n’est requis. Les notes et signalements ne sont envoyés que si vous le choisissez. Le partage facultatif d’utilisation (jours actifs et téléchargements terminés) est désactivé par défaut. Les achats et restaurations passent par l’App Store d’Apple. Les téléchargements du catalogue, des mises à jour et des packs contactent leurs serveurs. L’entrée micro facultative est traitée localement comme un simple volume, jamais enregistrée ni envoyée.";
 "Your name (optional)" = "Votre prénom (facultatif)";
 "Your own images and videos, plus downloaded wallpapers" = "Vos images et vidéos, ainsi que les fonds d’écran téléchargés";
 "Your own imports are always watermark-free. Restore Purchases is in Settings." = "Vos importations sont toujours sans filigrane. « Restaurer les achats » se trouve dans Réglages.";
@@ -947,7 +944,7 @@
 "“%@” is already in your library, so it wasn’t imported again." = "« %@ » est déjà dans votre bibliothèque ; il n’a pas été importé à nouveau.";
 "“%@” isn’t a supported wallpaper file. Choose an image (PNG, JPEG, HEIC, WebP) or a video (MP4, MOV). Your current wallpaper is unchanged." = "« %@ » n’est pas un fichier pris en charge. Choisissez une image (PNG, JPEG, HEIC, WebP) ou une vidéo (MP4, MOV). Votre fond d’écran actuel est inchangé.";
 "⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favorite\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  Importer des fonds d’écran\nEspace  Coup d’œil sur le fond sélectionné\n←→↑↓  Passer d’un fond à l’autre\n⌘Y  Coup d’œil sur le fond ouvert\n⌘F  Rechercher dans la galerie\n⌘R  Actualiser le catalogue\n⌘L  Ajouter/retirer des favoris\n⌘↩  Appliquer à l’écran choisi\n⇧⌘↩  Appliquer à tous les écrans\n⌘,  Ouvrir les réglages\n⌥⌘P  Pause/reprise de l’animation\n⌥⌘.  Arrêter tous les fonds d’écran";
-"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  Importer des fonds d’écran\nEspace  Coup d’œil sur le fond sélectionné\n←→↑↓  Passer d’un fond à l’autre\n⌘Y  Coup d’œil sur le fond ouvert\n⌘F  Rechercher dans la galerie\n⌘R  Actualiser le catalogue\n⌘L  Ajouter/retirer des favoris\n⌘A  Tout sélectionner pendant une sélection\n⌘↩  Appliquer à l’écran choisi\n⇧⌘↩  Appliquer à tous les écrans\n⌘,  Ouvrir les réglages\n⌥⌘P  Pause/reprise de l’animation\n⌥⌘.  Arrêter tous les fonds d’écran";
+"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favorite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  Importer des fonds d’écran\nEspace  Coup d’œil sur le fond sélectionné\n←→↑↓  Passer d’un fond à l’autre\n⌘Y  Coup d’œil sur le fond ouvert\n⌘F  Rechercher dans la galerie\n⌘R  Actualiser le catalogue\n⌘L  Ajouter/retirer des favoris\n⌘A  Tout sélectionner pendant une sélection\n⌘↩  Appliquer à l’écran choisi\n⇧⌘↩  Appliquer à tous les écrans\n⌘,  Ouvrir les réglages\n⌥⌘P  Pause/reprise de l’animation\n⌥⌘.  Arrêter tous les fonds d’écran";
 
 /* 0.63 */
 "Import from Wallpaper Engine…" = "Importer depuis Wallpaper Engine…";
@@ -975,7 +972,7 @@
 "Show the same wallpaper as another display and follow its changes" = "Afficher le même fond d’écran qu’un autre écran et suivre ses changements";
 "HDR Video" = "Vidéo HDR";
 "HDR videos play with their full brightness range on displays that support it." = "Les vidéos HDR s’affichent avec toute leur plage de luminosité sur les écrans compatibles.";
-"This Mac or its displays can't play HDR video; HDR wallpapers play in standard range." = "Ce Mac ou ses écrans ne peuvent pas lire la vidéo HDR ; les fonds d’écran HDR s’affichent en plage standard.";
+"This Mac or its displays can’t play HDR video; HDR wallpapers play in standard range." = "Ce Mac ou ses écrans ne peuvent pas lire la vidéo HDR ; les fonds d’écran HDR s’affichent en plage standard.";
 "Spread one picture or video across all displays, following their arrangement" = "Étendre une image ou une vidéo sur tous les écrans, selon leur disposition";
 "Automation is now Playlists" = "Automatisation devient Playlists";
 "Same page, a clearer name. And when you pick a wallpaper yourself, the playlist pauses on that display until you resume it." = "Même page, nom plus clair. Et quand vous choisissez vous-même un fond d’écran, la playlist se met en pause sur cet écran jusqu’à ce que vous la repreniez.";
@@ -1020,15 +1017,15 @@
 "Show" = "Afficher";
 "Pictures" = "Images";
 "Videos" = "Vidéos";
-"Follow my favourites" = "Suivre mes favoris";
+"Follow my favorites" = "Suivre mes favoris";
 "Choose wallpapers" = "Choisir des fonds d’écran";
 "A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it." = "Un nom plus clair et un nouveau look : choisissez les fonds d’écran d’après leurs images, puis ajoutez, retirez ou réordonnez-les à tout moment. Quand vous choisissez vous-même un fond d’écran, la playlist se met en pause sur cet écran jusqu’à ce que vous la repreniez.";
 "Hearts decide what plays: adding a wallpaper here gives it a heart, and × takes the heart away. To pick wallpapers and their order yourself, choose “Choose wallpapers”." = "Les cœurs décident de ce qui est lu : un fond d’écran ajouté ici reçoit un cœur, et × le lui retire. Pour choisir vous-même les fonds d’écran et leur ordre, choisissez « Choisir des fonds d’écran ».";
-"This playlist follows your favourites, so the wallpapers you add get a heart." = "Cette playlist suit vos favoris : les fonds d’écran que vous ajoutez reçoivent un cœur.";
+"This playlist follows your favorites, so the wallpapers you add get a heart." = "Cette playlist suit vos favoris : les fonds d’écran que vous ajoutez reçoivent un cœur.";
 "Take the heart away" = "Retirer le cœur";
 
 /* 0.63.3 */
-"Sound Visualiser" = "Visualiseur sonore";
+"Sound Visualizer" = "Visualiseur sonore";
 "Bars along the bottom that move with music (uses the microphone)" = "Des barres en bas qui bougent avec la musique (utilise le micro)";
 "This Mac can't record a preview clip." = "Ce Mac ne peut pas enregistrer de clip d’aperçu.";
 "The preview clip could not be recorded." = "Le clip d’aperçu n’a pas pu être enregistré.";
@@ -1038,9 +1035,9 @@
 "Tomorrow %@ · %@" = "Demain %@ · %@";
 "%@ · %@" = "%@ · %@";
 "Show my next calendar event" = "Afficher mon prochain événement";
-"Aether can't read your calendar. Allow it in System Settings → Privacy & Security → Calendars." = "Aether ne peut pas lire votre calendrier. Autorisez-le dans Réglages Système → Confidentialité et sécurité → Calendriers.";
+"Aether can’t read your calendar. Allow it in System Settings → Privacy & Security → Calendars." = "Aether ne peut pas lire votre calendrier. Autorisez-le dans Réglages Système → Confidentialité et sécurité → Calendriers.";
 "Open Privacy Settings" = "Ouvrir les réglages de confidentialité";
-"Only the next event's time and title are read, on this Mac. Nothing is sent anywhere." = "Seuls l’heure et le titre du prochain événement sont lus, sur ce Mac. Rien n’est envoyé.";
+"Only the next event’s time and title are read, on this Mac. Nothing is sent anywhere." = "Seuls l’heure et le titre du prochain événement sont lus, sur ce Mac. Rien n’est envoyé.";
 "Paint Where It Shows" = "Peindre où il apparaît";
 "Paint Where It Shows…" = "Peindre où il apparaît…";
 "Drag over the picture. The effect shows in the bright areas and stays off where the picture is dimmed." = "Faites glisser sur l’image. L’effet apparaît dans les zones claires et reste éteint là où l’image est assombrie.";
@@ -1065,7 +1062,7 @@
 "Scene exported without a preview clip: the clip could not be recorded. Anyone with Aether can open the Scene with Import Wallpaper." = "Scène exportée sans clip d’aperçu : le clip n’a pas pu être enregistré. Toute personne ayant Aether peut ouvrir la scène avec Importer un fond d’écran.";
 "Studio for artists" = "Le Studio pour les artistes";
 "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip." = "Peignez où chaque effet apparaît, proposez vos propres curseurs nommés et partagez des scènes avec un court clip d’aperçu.";
-"Sound visualiser and your next event" = "Visualiseur sonore et votre prochain événement";
+"Sound visualizer and your next event" = "Visualiseur sonore et votre prochain événement";
 "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on." = "Des barres qui bougent avec la musique captée par le micro, et votre prochain événement sous l’horloge si vous l’activez.";
 
 /* 0.63.5 */
@@ -1127,7 +1124,7 @@
 "One-time purchase. Removes the watermark from all current and future Aether wallpapers. No subscription." = "Achat unique. Retire le filigrane de tous les fonds d’écran Aether actuels et à venir. Sans abonnement.";
 "When to Start" = "Quand démarrer";
 "Start the screen saver when the Mac is idle" = "Lancer l’économiseur d’écran quand le Mac est inactif";
-"It plays until you move the pointer or press a key. It doesn't start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything." = "Il s’affiche jusqu’à ce que vous bougiez le pointeur ou appuyiez sur une touche. Il ne démarre pas pendant une vidéo en plein écran ni quand une app garde l’écran allumé. Pour le voir maintenant, choisissez Fond d’écran → Afficher le fond d’écran par-dessus tout.";
+"It plays until you move the pointer or press a key. It doesn’t start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything." = "Il s’affiche jusqu’à ce que vous bougiez le pointeur ou appuyiez sur une touche. Il ne démarre pas pendant une vidéo en plein écran ni quand une app garde l’écran allumé. Pour le voir maintenant, choisissez Fond d’écran → Afficher le fond d’écran par-dessus tout.";
 "On Each Display" = "Sur chaque écran";
 "No displays found." = "Aucun écran trouvé.";
 "Videos play silently. If a chosen wallpaper isn’t downloaded yet, Aether downloads it, and the display shows its desktop wallpaper until then." = "Les vidéos sont lues sans son. Si un fond d’écran choisi n’est pas encore téléchargé, Aether le télécharge ; en attendant, l’écran affiche son fond d’écran de bureau.";
@@ -1135,23 +1132,23 @@
 "Choose…" = "Choisir…";
 "Change…" = "Modifier…";
 "Use Desktop" = "Utiliser le bureau";
-"Show this display's desktop wallpaper as its screen saver" = "Afficher le fond d’écran de bureau de cet écran comme économiseur d’écran";
+"Show this display’s desktop wallpaper as its screen saver" = "Afficher le fond d’écran de bureau de cet écran comme économiseur d’écran";
 "Screen Saver for %@" = "Économiseur d’écran pour %@";
 "Choose one wallpaper. It shows only while the screen saver runs; your desktop stays the same." = "Choisissez un fond d’écran. Il ne s’affiche que pendant l’économiseur d’écran ; votre bureau ne change pas.";
 "Use as Screen Saver" = "Utiliser comme économiseur d’écran";
 "Match the macOS desktop picture to Aether" = "Accorder l’image de bureau de macOS à Aether";
 "When Aether isn’t drawing your desktop – while your Mac restarts, after quitting and on the login screen – macOS shows its own desktop picture. Aether sets it to your own still images, and to a soft, blurred copy of other wallpapers." = "Quand Aether ne dessine pas votre bureau – pendant le redémarrage du Mac, après avoir quitté et sur l’écran de connexion –, macOS affiche sa propre image de bureau. Aether la remplace par vos propres images fixes, et par une copie douce et floue des autres fonds d’écran.";
 "Remove Aether wallpapers not used for 30 days" = "Supprimer les fonds d’écran Aether inutilisés depuis 30 jours";
-"Runs when Aether opens. Never removes your own imports, favourites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again." = "S’exécute à l’ouverture d’Aether. Ne supprime jamais vos propres imports, vos favoris ni les fonds d’écran affichés ou dans une playlist. Les fonds d’écran Aether supprimés peuvent être téléchargés à nouveau.";
+"Runs when Aether opens. Never removes your own imports, favorites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again." = "S’exécute à l’ouverture d’Aether. Ne supprime jamais vos propres imports, vos favoris ni les fonds d’écran affichés ou dans une playlist. Les fonds d’écran Aether supprimés peuvent être téléchargés à nouveau.";
 "Temporary Files" = "Fichiers temporaires";
 "Free Up Space" = "Libérer de l’espace";
 "Removes small previews and 3D depth data that Aether makes again when needed. Your wallpapers are not affected." = "Supprime les petits aperçus et les données de profondeur 3D qu’Aether recrée au besoin. Vos fonds d’écran ne sont pas touchés.";
-"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple's App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac." = "Votre bibliothèque, vos préférences et vos diagnostics restent sur ce Mac, sauf si vous activez la synchronisation iCloud, qui enregistre favoris, playlists et réglages d’effets dans votre propre compte iCloud. Aucun compte d’app n’est nécessaire. Les notes et signalements ne sont envoyés que si vous le choisissez. Le partage d’utilisation facultatif (jours actifs et téléchargements de fonds d’écran terminés) est désactivé par défaut. Les achats et restaurations passent par l’App Store d’Apple. Le téléchargement de fonds d’écran contacte les serveurs d’Aether. Le micro facultatif est traité sur ce Mac comme un niveau sonore et huit niveaux de son, jamais enregistré ni envoyé. L’accès facultatif au calendrier ne lit que l’heure et le titre de votre prochain évènement, sur ce Mac.";
+"Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple’s App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac." = "Votre bibliothèque, vos préférences et vos diagnostics restent sur ce Mac, sauf si vous activez la synchronisation iCloud, qui enregistre favoris, playlists et réglages d’effets dans votre propre compte iCloud. Aucun compte d’app n’est nécessaire. Les notes et signalements ne sont envoyés que si vous le choisissez. Le partage d’utilisation facultatif (jours actifs et téléchargements de fonds d’écran terminés) est désactivé par défaut. Les achats et restaurations passent par l’App Store d’Apple. Le téléchargement de fonds d’écran contacte les serveurs d’Aether. Le micro facultatif est traité sur ce Mac comme un niveau sonore et huit niveaux de son, jamais enregistré ni envoyé. L’accès facultatif au calendrier ne lit que l’heure et le titre de votre prochain évènement, sur ce Mac.";
 "Screen Saver" = "Économiseur d’écran";
 "Quality, transitions and saving energy." = "Qualité, transitions et économies d’énergie.";
 "A screen saver for each display, and when it starts." = "Un économiseur d’écran pour chaque écran, et quand il démarre.";
 "Aether wallpapers" = "Fonds d’écran Aether";
-"Aether wallpapers that aren’t showing, aren’t favourites and haven’t been used for 30 days. They can be downloaded again." = "Fonds d’écran Aether non affichés, hors favoris et inutilisés depuis 30 jours. Ils peuvent être téléchargés à nouveau.";
+"Aether wallpapers that aren’t showing, aren’t favorites and haven’t been used for 30 days. They can be downloaded again." = "Fonds d’écran Aether non affichés, hors favoris et inutilisés depuis 30 jours. Ils peuvent être téléchargés à nouveau.";
 "Wallpapers in this selection that are showing will stop. Your own imports move to the Trash; the original files are kept. Downloaded Aether wallpapers are removed and can be downloaded again." = "Les fonds d’écran affichés dans cette sélection s’arrêteront. Vos propres imports vont dans la corbeille ; les fichiers d’origine sont conservés. Les fonds d’écran Aether téléchargés sont supprimés et peuvent être téléchargés à nouveau.";
 "Off by default. When enabled, Aether receives a random installation identifier, active days and completed wallpaper downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits." = "Désactivé par défaut. S’il est activé, Aether reçoit un identifiant d’installation aléatoire, les jours actifs et les téléchargements de fonds d’écran terminés. Aucun nom de fichier local, aucune image ni aucun son n’est envoyé. Cela aide à mesurer les téléchargements et les retours.";
 "Preview picture, %lld × %lld. It may look soft on large, sharp displays." = "Image d’aperçu, %lld × %lld. Elle peut sembler floue sur les grands écrans très nets.";
@@ -1168,7 +1165,7 @@
 "Minimise or hide your windows and the pointer trail and depth effect start straight away. The desktop widget keeps its picture when macOS dims widgets." = "Réduisez ou masquez vos fenêtres, et la traînée du pointeur et l’effet de profondeur démarrent aussitôt. Le widget de bureau garde son image quand macOS atténue les widgets.";
 "Clearer words" = "Des mots plus clairs";
 "Plainer messages and settings throughout, with fewer technical terms." = "Des messages et réglages plus simples partout, avec moins de termes techniques.";
-"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  Importer des fonds d’écran\nEspace  Coup d’œil sur le fond sélectionné\n←→↑↓  Passer d’un fond à l’autre\n⌘Y  Coup d’œil sur le fond ouvert\n⌘F  Rechercher dans la galerie\n⌘R  Rechercher de nouveaux fonds d’écran\n⌘L  Ajouter/retirer des favoris\n⌘A  Tout sélectionner pendant une sélection\n⌘↩  Appliquer à l’écran choisi\n⇧⌘↩  Appliquer à tous les écrans\n⌘,  Ouvrir les réglages\n⌥⌘P  Pause/reprise de l’animation\n⌥⌘.  Arrêter tous les fonds d’écran";
+"⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favorite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers" = "⌘O  Importer des fonds d’écran\nEspace  Coup d’œil sur le fond sélectionné\n←→↑↓  Passer d’un fond à l’autre\n⌘Y  Coup d’œil sur le fond ouvert\n⌘F  Rechercher dans la galerie\n⌘R  Rechercher de nouveaux fonds d’écran\n⌘L  Ajouter/retirer des favoris\n⌘A  Tout sélectionner pendant une sélection\n⌘↩  Appliquer à l’écran choisi\n⇧⌘↩  Appliquer à tous les écrans\n⌘,  Ouvrir les réglages\n⌥⌘P  Pause/reprise de l’animation\n⌥⌘.  Arrêter tous les fonds d’écran";
 "Calm" = "Calme";
 "Moody" = "Sombre";
 "Bright" = "Lumineux";
@@ -1193,7 +1190,7 @@
 "Filter by mood, size and artist" = "Filtrer par ambiance, taille et artiste";
 "New This Week" = "Nouveautés de la semaine";
 "Added in the last seven days" = "Ajoutés ces sept derniers jours";
-"Colour: %@" = "Couleur : %@";
+"Color: %@" = "Couleur : %@";
 "Resume paused playlists" = "Reprendre les playlists en pause";
 "Find the right wallpaper" = "Trouvez le bon fond d’écran";
 "Filter Discover by mood, size and artist, and browse picks for the season and what’s new this week." = "Filtrez Découvrir par ambiance, taille et artiste, et parcourez la sélection de saison et les nouveautés de la semaine.";
@@ -1225,3 +1222,22 @@
 "When asked, close the Aether window and leave your Mac alone for another minute." = "Quand on vous le demande, fermez la fenêtre d’Aether et laissez votre Mac tranquille une minute de plus.";
 "Scroll through Discover now." = "Faites défiler Découvrir maintenant.";
 "Now close the Aether window. The check continues on its own." = "Fermez maintenant la fenêtre d’Aether. La mesure continue d’elle-même.";
+"Open Aether Window" = "Ouvrir la fenêtre Aether";
+"Aether" = "Aether";
+"Aether Engine" = "Aether Engine";
+"iCloud" = "iCloud";
+"Show Welcome Again" = "Afficher de nouveau l’accueil";
+"Sort" = "Trier";
+"Your display" = "Votre écran";
+"Filters (%lld)" = "Filtres (%lld)";
+"No Community Wallpapers Yet" = "Pas encore de fonds d’écran de la communauté";
+"Wallpapers from artists appear here once they have been reviewed. Share your own with Submit Your Art." = "Les fonds d’écran des artistes apparaissent ici une fois vérifiés. Partagez les vôtres avec « Proposer vos œuvres ».";
+"Try another search or category, or change the color and Filters menus above." = "Essayez une autre recherche ou catégorie, ou modifiez la couleur et le menu Filtres ci-dessus.";
+"Import an image or video, or drop files into this window." = "Importez une image ou une vidéo, ou déposez des fichiers dans cette fenêtre.";
+"Add favorites from a wallpaper’s details or its right-click menu." = "Ajoutez des favoris depuis les détails d’un fond d’écran ou son menu contextuel.";
+"Choose an Imported Wallpaper" = "Choisir un fond d’écran importé";
+"Downloading %lld%%" = "Téléchargement : %lld %%";
+"%@ and %lld more" = "%@ et %lld de plus";
+"%lld from community artists" = "%lld d’artistes de la communauté";
+"A bigger update. Here are the highlights." = "Une mise à jour plus importante. Voici l’essentiel.";
+"Your previous wallpaper returns in %lld s" = "Votre fond d’écran précédent revient dans %lld s";

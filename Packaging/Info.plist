@@ -39,10 +39,11 @@
     <string>Aether Engine uses microphone loudness only when you enable audio-reactive scene effects. Audio is not recorded, stored or uploaded.</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Aether. Wallpapers © their artists.</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.64.7</string>
+    <string>0.64.8</string>
     <key>CFBundleVersion</key>
-    <string>71</string>
+    <string>72</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSArchitecturePriority</key>

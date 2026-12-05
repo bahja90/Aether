@@ -30,6 +30,7 @@ struct WhatsNewView: View {
             }
             HStack {
                 Link("Full release notes", destination: AetherLinks.releaseNotes(for: WhatsNew.currentVersion))
+                    .aetherLink()
                 Spacer()
                 Button("Continue", action: dismiss).buttonStyle(RibbonButtonStyle(compact: true)).keyboardShortcut(.defaultAction)
             }
@@ -37,6 +38,7 @@ struct WhatsNewView: View {
         .padding(28)
         .frame(width: 560, height: 560)
         .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
+        .tint(AetherTheme.violet)
     }
 }
 
@@ -44,7 +46,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64.7"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64.8"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"

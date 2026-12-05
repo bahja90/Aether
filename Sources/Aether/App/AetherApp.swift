@@ -72,6 +72,14 @@ private struct WallpaperCommands: Commands {
     let automation: AutomationManager
 
     var body: some Commands {
+        // One main window: File and Window bring it back instead of making a second copy.
+        CommandGroup(replacing: .newItem) {
+            Button("Open Aether Window") { MainWindowCoordinator.shared.show() }.keyboardShortcut("n")
+        }
+        CommandGroup(before: .windowList) {
+            Button("Aether") { MainWindowCoordinator.shared.show() }.keyboardShortcut("0")
+            Divider()
+        }
         CommandGroup(after: .newItem) {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
             Button("Import from Wallpaper Engine…") { Task { await WallpaperEngineImport.run(library: library) } }
@@ -118,7 +126,7 @@ private struct WallpaperCommands: Commands {
                 .keyboardShortcut("w", modifiers: [.command, .shift])
                 .disabled(library.selection == nil)
             Divider()
-            Button(engine.isManuallyPaused ? "Resume Animation" : "Pause Animation") {
+            Button(LocalizedStringKey(engine.isManuallyPaused ? "Resume Animation" : "Pause Animation")) {
                 engine.isManuallyPaused.toggle()
                 engine.updatePlaybackPolicy(system: system)
             }

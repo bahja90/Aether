@@ -34,7 +34,7 @@ struct ScreenSaverSettingsView: View {
             }
             .fixedSize()
             .disabled(!engine.idleScreen.isEnabled)
-            SettingsNote("It plays until you move the pointer or press a key. It doesn't start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything.")
+            SettingsNote("It plays until you move the pointer or press a key. It doesn’t start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything.")
         }
         SettingsCard("On Each Display") {
             if displays.displays.isEmpty {
@@ -86,7 +86,7 @@ struct ScreenSaverSettingsView: View {
             if chosen != nil {
                 Button("Use Desktop") { engine.idleScreen.setScreenSaver(nil, for: display.id) }
                     .buttonStyle(SoftButtonStyle())
-                    .help("Show this display's desktop wallpaper as its screen saver")
+                    .help("Show this display’s desktop wallpaper as its screen saver")
             }
         }
     }

@@ -30,12 +30,12 @@ enum WallpaperMood: String, CaseIterable, Identifiable, Sendable {
     /// Words in titles and tags that also point to a mood.
     private var words: [String] {
         switch self {
-        case .calm: ["calm", "quiet", "serene", "still", "mist", "fog", "zen", "soft", "silence", "peace"]
-        case .moody: ["night", "dark", "storm", "noir", "midnight", "shadow", "rain"]
-        case .bright: ["day", "sunny", "light", "morning", "bright"]
+        case .calm: ["calm", "quiet", "serene", "still", "mist", "misty", "fog", "foggy", "zen", "soft", "silence", "silent", "peace", "peaceful", "tranquil", "meadow", "lake", "garden"]
+        case .moody: ["night", "dark", "storm", "stormy", "noir", "midnight", "shadow", "rain", "rainy", "gloom", "gloomy"]
+        case .bright: ["day", "daylight", "sunny", "light", "morning", "bright"]
         case .vivid: ["neon", "vivid", "electric", "colorful", "colourful", "synthwave", "cyberpunk"]
         case .warm: ["sunset", "desert", "autumn", "fire", "golden", "warm", "dune"]
-        case .cool: ["ice", "snow", "ocean", "sea", "winter", "glacier", "arctic", "cool"]
+        case .cool: ["ice", "icy", "snow", "snowy", "ocean", "sea", "winter", "glacier", "arctic", "cool", "frozen"]
         }
     }
 
@@ -51,12 +51,15 @@ enum WallpaperMood: String, CaseIterable, Identifiable, Sendable {
             if brightness < 0.35 { result.insert(.moody) }
             if brightness > 0.7 { result.insert(.bright) }
             if saturation > 0.6, brightness > 0.35 { result.insert(.vivid) }
-            if saturation < 0.35, brightness >= 0.3 { result.insert(.calm) }
+            // Muted, not dark: calm by colour (a fight or a chase is taken out again below).
+            if saturation < 0.3, brightness >= 0.3 { result.insert(.calm) }
             if warmth >= 1 { result.insert(.warm) }
             if warmth <= -1 { result.insert(.cool) }
         }
-        let text = ([wallpaper.title] + wallpaper.displayTags).joined(separator: " ").lowercased()
-        for mood in allCases where mood.words.contains(where: { text.contains($0) }) { result.insert(mood) }
+        let words = DiscoveryWords.words(in: [wallpaper.title] + wallpaper.displayTags)
+        for mood in allCases where DiscoveryWords.matches(mood.words, in: words) { result.insert(mood) }
+        // A fight, a chase or a storm is never calm, whatever its colours.
+        if DiscoveryWords.matches(DiscoveryWords.action, in: words) { result.remove(.calm) }
         return result
     }
 }
@@ -115,10 +118,10 @@ enum CuratedCollections {
 
         var words: [String] {
             switch self {
-            case .winter: ["winter", "snow", "ice", "frost", "glacier", "arctic", "christmas", "aurora", "cold"]
+            case .winter: ["winter", "snow", "snowy", "snowfall", "ice", "icy", "frost", "frosty", "frozen", "glacier", "arctic", "christmas", "aurora", "cold"]
             case .spring: ["spring", "blossom", "cherry", "flower", "bloom", "garden", "meadow", "sakura"]
-            case .summer: ["summer", "beach", "sea", "ocean", "sun", "tropical", "island", "coast", "wave"]
-            case .autumn: ["autumn", "fall", "leaves", "harvest", "maple", "golden", "forest", "mist"]
+            case .summer: ["summer", "beach", "sea", "ocean", "sun", "sunny", "tropical", "island", "coast", "wave"]
+            case .autumn: ["autumn", "leaf", "leaves", "harvest", "maple", "golden", "forest", "mist", "misty"]
             }
         }
     }
@@ -145,15 +148,38 @@ enum CuratedCollections {
     }
 
     static func matches(_ wallpaper: Wallpaper, season: Season) -> Bool {
-        let text = ([wallpaper.title, wallpaper.collection] + wallpaper.displayTags + wallpaper.category.searchTerms)
-            .joined(separator: " ").lowercased()
-        return season.words.contains { text.contains($0) }
+        let words = DiscoveryWords.words(in: [wallpaper.title, wallpaper.collection] + wallpaper.displayTags + wallpaper.category.searchTerms)
+        return DiscoveryWords.matches(season.words, in: words)
     }
 
     /// Aether wallpapers first seen on this Mac in the last seven days, newest first.
     static func newThisWeek(_ recent: [Wallpaper], firstSeen: [String: Date], now: Date = Date()) -> [Wallpaper] {
         let start = now.addingTimeInterval(-7 * 24 * 3600)
         return recent.filter { (firstSeen[$0.id.uuidString] ?? .distantPast) >= start }
+    }
+}
+
+/// Whole-word matching for moods and seasons, so "Vice City" no longer counts as ice and
+/// "Holiday" no longer counts as day.
+enum DiscoveryWords {
+    /// Words that rule out Calm.
+    static let action: [String] = [
+        "battle", "fight", "fighter", "duel", "war", "warrior", "warlord", "sword", "blade", "clash",
+        "combat", "chase", "escape", "getaway", "storm", "fire", "inferno", "dragon", "champion",
+        "attack", "explosion", "rage", "race", "racing", "speed", "velocity", "gun", "assault", "siege"
+    ]
+
+    /// The lower-case words in some text, with accents removed.
+    static func words(in texts: [String]) -> Set<String> {
+        let joined = texts.joined(separator: " ")
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .lowercased()
+        return Set(joined.split { !$0.isLetter && !$0.isNumber }.map(String.init))
+    }
+
+    /// True when one of `list` appears as a whole word, or as its plural.
+    static func matches(_ list: [String], in words: Set<String>) -> Bool {
+        list.contains { words.contains($0) || words.contains($0 + "s") || words.contains($0 + "es") }
     }
 }
 

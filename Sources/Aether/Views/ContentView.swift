@@ -150,11 +150,15 @@ struct ContentView: View {
                         } else if section == .screenSaver {
                             ScreenSaverPage()
                         } else if section == .studio || section == .history {
+                            // Same top as the other Library pages: the page title, then the chips.
                             VStack(alignment: .leading, spacing: 0) {
+                                PageHeader(LocalizedStringKey(section.title), subtitle: section.subtitle)
+                                    .padding(.horizontal, 28).padding(.top, 20)
                                 SectionChips(section: section, sort: .constant(LibrarySort.newest.rawValue))
                                     .padding(.horizontal, 28).padding(.top, 14)
                                 if section == .studio { WallpaperStudioView() } else { WallpaperHistoryView() }
                             }
+                            .navigationTitle(section.localizedTitle)
 
                         } else {
                             DiscoverView(section: section)
@@ -554,7 +558,7 @@ private struct LiveStatusCard: View {
                 }
                 .buttonStyle(GlassIconButtonStyle(size: 28))
                 .help(engine.isManuallyPaused ? "Resume animation (⌥⌘P)" : "Pause animation (⌥⌘P). Right-click to pause for a while.")
-                .accessibilityLabel(engine.isManuallyPaused ? "Resume animation" : "Pause animation")
+                .accessibilityLabel(Text(LocalizedStringKey(engine.isManuallyPaused ? "Resume animation" : "Pause animation")))
                 .contextMenu {
                     ForEach(PauseDuration.allCases) { duration in
                         Button(duration.title) { engine.pause(for: duration, system: system) }
@@ -585,7 +589,11 @@ private struct SidebarSupportButton: View {
                     if store.product != nil { await store.purchase() }
                 }
             } label: {
-                Text(store.isBusy ? "Processing…" : (store.product.map { "Support This Art · \($0.displayPrice)" } ?? "Support This Art"))
+                Group {
+                    if store.isBusy { Text("Processing…") }
+                    else if let product = store.product { Text("Support This Art · \(product.displayPrice)") }
+                    else { Text("Support This Art") }
+                }
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(RibbonButtonStyle(compact: true))

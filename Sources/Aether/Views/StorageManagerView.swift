@@ -56,10 +56,10 @@ struct StorageManagerView: View {
                 if items.isEmpty { ContentUnavailableView("No Imported Wallpapers", systemImage: "internaldrive") }
             }
             HStack {
-                Button(selected.count == items.count ? "Deselect All" : "Select All") {
+                Button(LocalizedStringKey(selected.count == items.count ? "Deselect All" : "Select All")) {
                     selected = selected.count == items.count ? [] : Set(items.map(\.id))
                 }.disabled(items.isEmpty)
-                Button(findingDuplicates ? "Checking…" : "Select Duplicates") { findDuplicates() }
+                Button(LocalizedStringKey(findingDuplicates ? "Checking…" : "Select Duplicates")) { findDuplicates() }
                     .disabled(findingDuplicates || items.isEmpty)
                     .help("Finds imports that are exactly the same file and selects the extra copies (the oldest copy stays).")
                 Button("Select Unused Downloads") {
@@ -68,7 +68,7 @@ struct StorageManagerView: View {
                                                                 lastUsed: lastUsed, olderThanDays: 30)
                     selected = Set(unused.map(\.id))
                 }
-                .help("Aether wallpapers that aren’t showing, aren’t favourites and haven’t been used for 30 days. They can be downloaded again.")
+                .help("Aether wallpapers that aren’t showing, aren’t favorites and haven’t been used for 30 days. They can be downloaded again.")
                 Text("\(selectedItems.count) selected · \(size(selectedItems.reduce(0) { $0 + bytes($1) }))")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()

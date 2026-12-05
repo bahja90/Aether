@@ -18,7 +18,7 @@ struct AutomationView: View {
 
                 // Time of day and schedules share one 24-hour timeline, so it is clear what plays when.
                 AutomationSection(title: "Your Day", icon: "sun.and.horizon") {
-                    Button(automation.dayNight.isEnabled ? "Edit Time of Day…" : "Set Up Time of Day…") { showingDayNightEditor = true }
+                    Button(LocalizedStringKey(automation.dayNight.isEnabled ? "Edit Time of Day…" : "Set Up Time of Day…")) { showingDayNightEditor = true }
                         .buttonStyle(RibbonButtonStyle(compact: true))
                 } content: {
                     VStack(alignment: .leading, spacing: 14) {
@@ -45,7 +45,7 @@ struct AutomationView: View {
                 } content: {
                     if automation.playlists.isEmpty {
                         EmptyAutomationCard(icon: "rectangle.stack.badge.plus", title: "No playlists yet",
-                                            message: "Make a playlist from downloaded wallpapers or your favourites, and it rotates them for you.")
+                                            message: "Make a playlist from downloaded wallpapers or your favorites, and it rotates them for you.")
                     } else {
                         LazyVGrid(columns: playlistColumns, alignment: .leading, spacing: 16) {
                             ForEach(automation.playlists) { playlist in
@@ -348,7 +348,7 @@ struct PlaylistCard: View {
 
     private var summary: String {
         let every = RotationInterval.description(playlist.intervalMinutes)
-        let count = playlist.usesFavorites == true ? String(localized: "Favourites") : String(localized: "\(items.count) wallpapers")
+        let count = playlist.usesFavorites == true ? String(localized: "Favorites") : String(localized: "\(items.count) wallpapers")
         let order = playlist.shuffles ? String(localized: "shuffled") : String(localized: "in order")
         return String(localized: "\(count) · every \(every) · \(order)")
     }
@@ -398,7 +398,7 @@ private struct PlaylistDetailView: View {
                     get: { playlist.usesFavorites == true },
                     set: { follow in switchSource(of: playlist, toFavourites: follow) }
                 ), options: [false, true]) {
-                    $0 ? "Follow my favourites" : "Choose wallpapers"
+                    $0 ? "Follow my favorites" : "Choose wallpapers"
                 }
                 .fixedSize()
                 HStack(alignment: .firstTextBaseline) {
@@ -617,7 +617,7 @@ private struct AddToPlaylistView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Add Wallpapers").font(.title2.bold())
             if followsFavourites {
-                Text("This playlist follows your favourites, so the wallpapers you add get a heart.")
+                Text("This playlist follows your favorites, so the wallpapers you add get a heart.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             if candidates.isEmpty {
@@ -856,7 +856,7 @@ struct PlaylistEditorView: View {
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.1)))
             HStack(spacing: 18) {
                 AetherSegmented("Wallpapers", selection: $usesFavorites, options: [false, true]) {
-                    $0 ? "Follow my favourites" : "Choose wallpapers"
+                    $0 ? "Follow my favorites" : "Choose wallpapers"
                 }
                 .fixedSize()
                 Spacer(minLength: 8)

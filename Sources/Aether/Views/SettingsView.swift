@@ -126,7 +126,7 @@ struct SettingsView: View {
                 ? "Plays once on every display when Aether Engine starts at login, then your wallpapers return."
                 : "Turn on “Launch Aether Engine at login” to choose an intro video.")
             SettingsNote("Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit.")
-            Button("Show Onboarding Again") { completedOnboarding = false }
+            Button("Show Welcome Again") { completedOnboarding = false }
         }
         SettingsCard("Appearance") {
             Picker("Theme", selection: $preferences.appearance) {
@@ -134,7 +134,7 @@ struct SettingsView: View {
             }
             .fixedSize()
             SettingsNote("System follows macOS, including scheduled light and dark changes.")
-            Toggle("Use wallpaper colours in the interface", isOn: $preferences.useWallpaperColors)
+            Toggle("Use wallpaper colors in the interface", isOn: $preferences.useWallpaperColors)
             Button("Reset Appearance and Startup Preferences…") { confirmingReset = true }
         }
         SettingsCard("Notifications") {
@@ -253,7 +253,7 @@ struct SettingsView: View {
             if AVPlayer.eligibleForHDRPlayback {
                 Text("HDR videos play with their full brightness range on displays that support it.").font(.callout)
             } else {
-                Text("This Mac or its displays can't play HDR video; HDR wallpapers play in standard range.").font(.callout)
+                Text("This Mac or its displays can’t play HDR video; HDR wallpapers play in standard range.").font(.callout)
             }
         }
         SettingsCard("New Displays") {
@@ -278,7 +278,7 @@ struct SettingsView: View {
         }
         .disabled(!hotKeys.isEnabled)
         SettingsCard("In the App") {
-            Text("⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
+            Text("⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favorite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
                 .font(.callout).textSelection(.enabled)
         }
     }
@@ -287,7 +287,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var backupSettings: some View {
         SettingsCard("iCloud") {
-            Toggle("Sync favourites, playlists and effects with iCloud", isOn: $cloud.isEnabled)
+            Toggle("Sync favorites, playlists and effects with iCloud", isOn: $cloud.isEnabled)
             LabeledContent("Status", value: cloud.status)
             if let last = cloud.lastSync {
                 LabeledContent("Last synced", value: last.formatted(date: .abbreviated, time: .shortened))
@@ -300,7 +300,7 @@ struct SettingsView: View {
                     .buttonStyle(RibbonButtonStyle(compact: true))
                 Button("Restore from Backup…") { chooseBackup() }
             }
-            SettingsNote("A backup holds your favourites, effects, clock, playlists, schedules and preferences, not the wallpaper files.")
+            SettingsNote("A backup holds your favorites, effects, clock, playlists, schedules and preferences, not the wallpaper files.")
         }
     }
 
@@ -313,7 +313,7 @@ struct SettingsView: View {
             Button("Manage Storage…") { showingStorage = true }
                 .buttonStyle(RibbonButtonStyle(compact: true))
             Toggle("Remove Aether wallpapers not used for 30 days", isOn: $preferences.autoCleanDownloads)
-                .help("Runs when Aether opens. Never removes your own imports, favourites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again.")
+                .help("Runs when Aether opens. Never removes your own imports, favorites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again.")
         }
         SettingsCard("Temporary Files") {
             Button("Free Up Space") {
@@ -341,13 +341,14 @@ struct SettingsView: View {
             LabeledContent("Requires", value: String(localized: "macOS 14 on Apple Silicon"))
         }
         SettingsCard("Privacy") {
-            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple's App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac.")
+            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple’s App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac.")
                 .foregroundStyle(.secondary)
         }
         SettingsCard("Acknowledgements") {
-            Text("The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")
+            Text("The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple’s Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")
                 .font(.callout).foregroundStyle(.secondary)
             Link("Apache License 2.0", destination: URL(string: "https://www.apache.org/licenses/LICENSE-2.0")!)
+                .aetherLink()
         }
     }
 
@@ -381,7 +382,7 @@ struct SettingsView: View {
         do {
             let data = try Data(contentsOf: url)
             let summary = try BackupService.summary(of: data)
-            restoreSummary = String(localized: "\(summary.favorites) favourites, \(summary.playlists) playlists and \(summary.settings) settings will replace the current ones on this Mac.")
+            restoreSummary = String(localized: "\(summary.favorites) favorites, \(summary.playlists) playlists and \(summary.settings) settings will replace the current ones on this Mac.")
             pendingRestore = data
         } catch {
             restoredNeedsRestart = false
@@ -428,7 +429,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .playback: "Quality, transitions and saving energy."
         case .displays: "What each display shows, and what new displays get."
         case .shortcuts: "Keys that work from any app."
-        case .backup: "Keep your favourites, playlists and effects safe."
+        case .backup: "Keep your favorites, playlists and effects safe."
         case .storage: "Space used by wallpapers, caches and logs."
         case .about: "Version, privacy and acknowledgements."
         }
@@ -504,7 +505,7 @@ private struct EnergyOverview: View {
                     }
                 }
             }
-            Text("Stills with effects draw only when something moves. Videos use the Mac's media engine. Paused displays use almost nothing.")
+            Text("Stills with effects draw only when something moves. Videos use the Mac’s media engine. Paused displays use almost nothing.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

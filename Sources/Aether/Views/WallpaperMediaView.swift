@@ -28,14 +28,21 @@ struct WallpaperMediaView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            media
+            media(size: geometry.size)
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .clipped()
         }
         .allowsHitTesting(false)
     }
 
-    private var media: some View {
+    /// A small card for a downloaded Aether picture shows the catalog's small picture, which is
+    /// already cached, instead of decoding the full 5K file (about 3 s on battery).
+    private func usesSmallPicture(size: CGSize) -> Bool {
+        wallpaper.kind == .staticImage && wallpaper.remoteAsset != nil && wallpaper.cropPosition == nil
+            && max(size.width, size.height) > 0 && max(size.width, size.height) <= 480
+    }
+
+    private func media(size: CGSize) -> some View {
         Group {
             if let url = mediaURL {
                 if !stillThumbnail && (wallpaper.usesScene || livingDepth || (showsClock && wallpaper.kind == .staticImage)) {
@@ -59,6 +66,8 @@ struct WallpaperMediaView: View {
                         sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
                     )
                     }
+                } else if usesSmallPicture(size: size), let asset = wallpaper.remoteAsset {
+                    RemoteWallpaperThumbnail(url: asset.thumbnailURL, mode: scalingMode, colors: wallpaper.colors)
                 } else {
                     StillPreviewView(url: url, mode: scalingMode, crop: wallpaper.cropPosition ?? .center,
                                      colors: wallpaper.colors)

@@ -31,7 +31,7 @@ struct PlaybackStatusView: View {
                         .lineLimit(3)
                         .help(issue.message)
                     HStack {
-                        Button(retrying ? "Checking…" : "Retry") { retry(issue) }
+                        Button(LocalizedStringKey(retrying ? "Checking…" : "Retry")) { retry(issue) }
                             .disabled(retrying || library.wallpaper(id: issue.wallpaperID) == nil
                                 || !displays.displays.contains(where: { $0.id == issue.displayID }))
                         Menu("Choose Another") {
@@ -155,7 +155,7 @@ struct PlaybackStatusView: View {
                 Image(systemName: engine.isManuallyPaused ? "play.fill" : "pause.fill")
             }
             .help(engine.isManuallyPaused ? "Resume animation (⌥⌘P)" : "Pause animation (⌥⌘P). Right-click to pause for a while.")
-            .accessibilityLabel(engine.isManuallyPaused ? "Resume animation" : "Pause animation")
+            .accessibilityLabel(Text(LocalizedStringKey(engine.isManuallyPaused ? "Resume animation" : "Pause animation")))
             .contextMenu {
                 ForEach(PauseDuration.allCases) { duration in
                     Button(duration.title) { engine.pause(for: duration, system: system) }
