@@ -565,10 +565,13 @@ private struct AuthorBanner: View {
 private struct FeaturedCard: View {
     let wallpaper: Wallpaper
     @EnvironmentObject private var library: WallpaperLibrary
+    /// 0.64.4: like the other cards, the video plays only while the pointer is over it; playing
+    /// a 4K video all the time at the top of Discover kept a decoder and the processor busy.
+    @State private var hovering = false
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            WallpaperMediaView(wallpaper: wallpaper)
+            WallpaperMediaView(wallpaper: wallpaper, isPlaybackEnabled: hovering)
             LinearGradient(colors: [.black.opacity(0.78), .black.opacity(0.15), .clear],
                            startPoint: .bottom, endPoint: .top)
             VStack(alignment: .leading, spacing: AetherTheme.Spacing.s) {
@@ -592,6 +595,7 @@ private struct FeaturedCard: View {
         .overlay(alignment: .topLeading) {
             WallpaperDownloadButton(wallpaper: wallpaper).padding(AetherTheme.Spacing.m)
         }
+        .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Featured: \(wallpaper.title)"))
     }

@@ -47,7 +47,7 @@ struct ScreenSaverSettingsView: View {
             SettingsNote("Videos play silently. If a chosen wallpaper isn’t downloaded yet, Aether downloads it, and the display shows its desktop wallpaper until then.")
         }
         SettingsCard("Lock Screen and macOS Screen Saver") {
-            SettingsNote("When your Mac is locked, restarting or showing its own screen saver, macOS uses its desktop picture. Aether keeps it matched to your wallpaper; you can turn this off in Settings → Displays.")
+            SettingsNote("While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays.")
         }
         .sheet(item: $choosingFor) { display in
             ScreenSaverPicker(display: display) { choosingFor = nil }
@@ -136,7 +136,11 @@ private struct ScreenSaverPicker: View {
 
     private func save() {
         guard let id = selection.first else { return }
-        engine.idleScreen.setScreenSaver(id, for: display.id)
+        // Choosing a screen saver means wanting one: switch "start when idle" on with it (0.64.4).
+        var settings = engine.idleScreen
+        settings.setScreenSaver(id, for: display.id)
+        settings.isEnabled = true
+        engine.idleScreen = settings
         if let wallpaper = library.wallpaper(id: id), wallpaper.remoteAsset != nil, wallpaper.playableURL == nil {
             library.enqueueDownloads([wallpaper])
         }

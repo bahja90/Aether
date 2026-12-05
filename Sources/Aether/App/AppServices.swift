@@ -24,6 +24,7 @@ final class AppServices {
     private var statusItem: StatusItemController?
     private var subscriptions: Set<AnyCancellable> = []
     private var catalogRefresh: Task<Void, Never>?
+    private var lockObservers: [NSObjectProtocol] = []
 
     private init() {}
 
@@ -35,6 +36,7 @@ final class AppServices {
         // 1. The wallpapers first, so the desktop is back as soon as possible.
         engine.screenSaverLibrary = library
         engine.screenSaverDisplays = displays
+        observeLockAndScreenSaver()
         engine.setSceneFrameLimit(preferences.sceneFPS)
         system.bindPlaybackPolicy(to: engine)
         if engine.prepareSession(restoreSaved: preferences.restoreOnLaunch) {
@@ -104,6 +106,21 @@ final class AppServices {
     }
 
     /// Changes that used to be watched by the main window, so they now work while it is closed.
+    /// macOS announces its screen saver and the lock screen to every app (0.64.4); the lock screen
+    /// then shows each display's chosen screen saver. Receiving these needs no permission.
+    private func observeLockAndScreenSaver() {
+        let center = DistributedNotificationCenter.default()
+        let events: [(String, Bool?, Bool?)] = [
+            ("com.apple.screensaver.didstart", true, nil), ("com.apple.screensaver.didstop", false, nil),
+            ("com.apple.screenIsLocked", nil, true), ("com.apple.screenIsUnlocked", nil, false)
+        ]
+        for (name, running, locked) in events {
+            lockObservers.append(center.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.engine.systemScreenSaverChanged(running: running, locked: locked) }
+            })
+        }
+    }
+
     private func observeChanges() {
         displays.$displays
             .removeDuplicates()

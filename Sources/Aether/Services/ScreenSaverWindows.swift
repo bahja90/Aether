@@ -50,7 +50,9 @@ final class ScreenSaverWindows {
                 players[pick.displayID] = player
                 loopers[pick.displayID] = looper
                 player.play()
-            } else if let image = NSImage(contentsOf: pick.url) {
+            } else if let image = WallpaperEngine.desktopPicture(pick.url, pixelLimit: WallpaperEngine.pictureSize(at: pick.url).flatMap {
+                MetalSceneView.desktopPixelLimit(imageSize: $0, screenPixels: WallpaperEngine.pixelSize(of: pick.screen), mode: .fill)
+            }) {
                 let layer = CALayer()
                 layer.contents = image
                 layer.contentsGravity = .resizeAspectFill

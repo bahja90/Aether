@@ -32,3 +32,21 @@ Cause of 2: when Aether is not drawing the desktop (quitting, a force quit, rest
 - Restarts, force quits, the lock and login screens and macOS's screen saver show the wallpaper (sharp since 0.64.2).
 - `Application Support/Aether/DesktopStandIn/` holds at most one JPEG per display (up to 4K since 0.64.2).
 - App Privacy answers are unchanged: the blurred copy stays on the Mac.
+
+## Update, 0.64.4
+
+The owner chose a screen saver for his display but still saw his wallpaper on the lock screen; he
+calls the lock and login screens "the screen saver". Two changes:
+
+- Choosing a screen saver on the Screen Saver page switches "Start the screen saver when the Mac
+  is idle" on (it was off by default, so Aether's own screen saver never started).
+- While the Mac is locked or macOS's own screen saver runs, Aether sets the macOS desktop picture
+  of each display that has a screen saver of its own to that screen saver (a still copy, made like
+  the desktop copy and kept apart from it), and puts the wallpaper's copy back on unlock. It
+  listens to macOS's public distributed notifications `com.apple.screenIsLocked`,
+  `com.apple.screenIsUnlocked`, `com.apple.screensaver.didstart` and `com.apple.screensaver.didstop`;
+  no permission is needed. The "macOS Desktop Picture" setting turns this off with the rest.
+
+Not done: the login screen after a restart. Aether isn't running then, so macOS shows the last
+desktop picture, which is the wallpaper. Whether the lock screen redraws with a picture set after
+it locked: UNVERIFIED until tested on the owner's Mac.

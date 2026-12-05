@@ -1219,3 +1219,4 @@
 "Measure Again" = "Mesurer à nouveau";
 "Copied" = "Copié";
 "Copy Report" = "Copier le rapport";
+"While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays." = "Lorsque votre Mac est verrouillé ou affiche l’économiseur d’écran de macOS, un écran doté de son propre économiseur y affiche son image (les vidéos en image fixe), et votre fond d’écran revient à votre retour. Pendant le redémarrage et sur l’écran de connexion, macOS affiche votre fond d’écran. Vous pouvez désactiver cela dans Réglages → Écrans.";

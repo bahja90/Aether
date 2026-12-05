@@ -204,7 +204,12 @@ final class PerformanceCheck: ObservableObject {
         let playing = services.engine.assignments.values
             .map { services.library.wallpaper(id: $0.wallpaperID)?.kind == .animated ? "video" : "still" }.sorted()
         let paused = services.engine.isSuspended || services.engine.isManuallyPaused
-        return ["Aether Engine \(ProblemReporter.appVersion()), macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) on \(ProblemReporter.macModel())",
+        #if DEBUG
+        let build = "Build: debug (started from Xcode; uses more memory and processor than the App Store build)"
+        #else
+        let build = "Build: release"
+        #endif
+        return [build,"Aether Engine \(ProblemReporter.appVersion()), macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) on \(ProblemReporter.macModel())",
                 "Displays: \(screens.count) (\(screens.joined(separator: "; ")))",
                 "Playing: \(playing.isEmpty ? "nothing" : playing.joined(separator: ", "))\(paused ? " (paused at the end)" : "")",
                 "Power: \(services.system.isOnBattery ? "battery" : "power adapter"), Low Power Mode \(services.system.isLowPowerModeEnabled ? "on" : "off"), playback quality \(services.engine.performanceMode.rawValue)"]

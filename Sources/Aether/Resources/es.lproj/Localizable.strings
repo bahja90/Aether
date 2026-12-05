@@ -1219,3 +1219,4 @@
 "Measure Again" = "Medir de nuevo";
 "Copied" = "Copiado";
 "Copy Report" = "Copiar el informe";
+"While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays." = "Mientras tu Mac está bloqueado o muestra el salvapantallas de macOS, una pantalla con salvapantallas propio muestra allí su imagen (los vídeos como imagen fija), y tu fondo de pantalla vuelve cuando regresas. Al reiniciar y en la pantalla de inicio de sesión, macOS muestra tu fondo de pantalla. Puedes desactivarlo en Ajustes → Pantallas.";

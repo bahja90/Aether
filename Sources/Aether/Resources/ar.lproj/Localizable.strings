@@ -1320,3 +1320,4 @@
 "Measure Again" = "القياس مرة أخرى";
 "Copied" = "تم النسخ";
 "Copy Report" = "نسخ التقرير";
+"While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays." = "عندما يكون جهاز Mac مقفلاً أو يعرض شاشة التوقف الخاصة بـ macOS، تعرض الشاشة التي لها شاشة توقف خاصة بها صورتها هناك (الفيديو كصورة ثابتة)، وتعود خلفيتك عند رجوعك. أثناء إعادة التشغيل وفي شاشة تسجيل الدخول، يعرض macOS خلفيتك. يمكنك إيقاف ذلك من الإعدادات ← الشاشات.";

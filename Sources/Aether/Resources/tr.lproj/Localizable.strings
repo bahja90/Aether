@@ -1219,3 +1219,4 @@
 "Measure Again" = "Yeniden ölç";
 "Copied" = "Kopyalandı";
 "Copy Report" = "Raporu kopyala";
+"While your Mac is locked or showing macOS’s own screen saver, a display with a screen saver of its own shows its picture there (videos as a still picture), and your wallpaper comes back when you return. While the Mac restarts and on the login screen, macOS shows your wallpaper. You can turn this off in Settings → Displays." = "Mac’iniz kilitliyken veya macOS’in kendi ekran koruyucusunu gösterirken, kendi ekran koruyucusu olan bir ekran orada onun resmini gösterir (videolar durağan resim olarak) ve döndüğünüzde duvar kâğıdınız geri gelir. Yeniden başlatma sırasında ve giriş ekranında macOS duvar kâğıdınızı gösterir. Bunu Ayarlar → Ekranlar’dan kapatabilirsiniz.";

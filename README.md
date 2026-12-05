@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.3 (67)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build (everything from 0.64 to 0.64.2 plus Help → Measure Performance). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.1 (65) built in Xcode with 0 errors and passed `swift test` on the owner's Mac (5 December 2026); 0.64.3 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
+**0.64.4 (68)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's test of 0.64.3 (lower memory, a smoother window, the chosen screen saver on the lock screen). The website part is on Aether-Website branch `feature/0.64`, not deployed. 0.64.3 (67) compiled and ran on the owner's Mac (debug build from Xcode, 5 December 2026); 0.64.4 is not compiled on macOS yet (UNVERIFIED). Not yet checked on GitHub's Mac.
 
 - **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,8 +18,9 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Lighter and smoother (0.64.4):** still wallpapers are loaded at the size the display needs instead of the file's full size, the depth model leaves memory once a wallpaper's depth map is made, the effects shader is prepared once instead of on every change (which briefly froze the window), effect views keep two frame buffers instead of three, picture caches are smaller and the Featured video plays only while the pointer is over it.
 - **Measure performance (0.64.3):** Help → Measure Performance records Aether's memory, processor use and how smoothly it draws for three minutes, with the window open and then with only the wallpaper running, and compares them with the targets (under 500 MB with the window, under 250 MB without, 95% of frames on time). Nothing is sent; the report is copied for you to paste.
-- **A screen saver for each display:** the Screen Saver page in the sidebar (0.64.2; it was in Settings in 0.64) picks a different screen saver for every display, from your own wallpapers and the ones from the Aether website, separate from the desktop. Displays without one show their desktop wallpaper, as before.
+- **A screen saver for each display:** the Screen Saver page in the sidebar (0.64.2; it was in Settings in 0.64) picks a different screen saver for every display, from your own wallpapers and the ones from the Aether website, separate from the desktop. Displays without one show their desktop wallpaper, as before. Since 0.64.4, choosing one switches the screen saver on, and the lock screen and macOS's own screen saver show it too (a video as a still picture).
 - **Back right after a restart:** when Aether opens at login, your wallpapers, playlists, the menu-bar icon, shortcuts and the widget buttons start at once, even when macOS reopens no window.
 - **A matching lock screen:** macOS shows its own desktop picture while the Mac restarts, after quitting, on the lock and login screens and in macOS's own screen saver. Aether now sets it to the wallpaper you chose: your own still images as they are, other wallpapers as a sharp copy at the display's size (up to 4K), with the watermark unless it was removed (Settings → Displays → macOS Desktop Picture). 0.64 used a blurred copy; 0.64.2 makes it clear at the owner's request.
 - **Effects start at once:** the pointer trail and depth tilt start as soon as minimised or hidden windows uncover the desktop, without a click. The desktop widget keeps its picture when macOS dims widgets.
@@ -87,7 +88,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.
 - A screen saver per display (Screen Saver page in the sidebar), chosen separately from the desktop.
-- The macOS desktop picture follows Aether (your own stills as they are, other wallpapers as a sharp copy with the watermark unless removed), so restarts, the lock screen and macOS's screen saver match.
+- The macOS desktop picture follows Aether (your own stills as they are, other wallpapers as a sharp copy with the watermark unless removed), so restarts match; while the Mac is locked or shows macOS's screen saver, displays with a screen saver of their own show it there.
 - Playlists page: playlists picked by their pictures, with an editor to reorder by dragging, remove, add any time or drag in from Discover, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter. Choosing a wallpaper yourself pauses them on that display until you resume.
 - Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
 - Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.

@@ -1,3 +1,17 @@
+# 0.64.4 (68) — Lighter, smoother, and the screen saver on the lock screen
+
+From the owner's test of 0.64.3 on 5 December 2026: Activity Monitor showed 755 MB, and Help → Measure Performance reported 709 MB average with the window open, 505 MB with only the (paused, still) wallpaper, 87.1% of frames on time and a 278 ms pause. That run was a debug build started from Xcode, which uses more than an App Store build. The chosen screen saver did not show. Not compiled on macOS yet (UNVERIFIED); new figures come from the owner's next check.
+
+- **Pictures at the display's size:** `MetalSceneView.desktopPixelLimit` loads a desktop still at the size its display needs (Fill: covering size, Fit: fitting size, plus 8% for the depth tilt), keeping the picture's own colour space. A 5504×3072 wallpaper on a 2940×1912 MacBook display now needs about 29 MB instead of 65 MB. The same applies to plain stills (`ImageDesktopView`) and still screen savers. `WallpaperEngine.pictureSize(at:)` reads the size from the file's header instead of opening the whole file to check it.
+- **Depth model released after use:** `DepthMapService` lets go of the Core ML model once no depth map is being made; maps stay cached on disk.
+- **Shader prepared once:** the scene shader and its three pipelines are compiled once per GPU and shared, instead of from source on the main thread for every new effects view (every wallpaper change and every details panel).
+- **Two frame buffers:** effect views keep two drawables instead of three.
+- **Smaller caches:** card previews 64 MB (was 96 MB), downloaded thumbnails 32 MB (was 48 MB).
+- **Featured video on hover:** the large Featured card in Discover plays its video only while the pointer is over it.
+- **Screen saver:** choosing a screen saver switches "Start the screen saver when the Mac is idle" on. While the Mac is locked or macOS's own screen saver runs (`com.apple.screenIsLocked`, `com.apple.screensaver.didstart`), each display with a screen saver of its own gets its picture as the macOS desktop picture (`DesktopStandIn.Purpose.screenSaver`, kept apart from the desktop's copy); the wallpaper's picture comes back on unlock. Whether the lock screen redraws with a picture changed after locking: UNVERIFIED until the owner tries it. The login screen after a restart still shows the wallpaper.
+- **Measure Performance** now says whether the build was a debug build from Xcode.
+- Translations in all seven languages; new `Release0644Tests`.
+
 # 0.64.3 (67) — The complete 0.64, with Measure Performance
 
 Built 5 December 2026 on `feature/0.64` at the owner's request: no more stages, one build containing all of 0.64 (0.64, 0.64.1, 0.64.2 and this). Not compiled on macOS yet (UNVERIFIED).

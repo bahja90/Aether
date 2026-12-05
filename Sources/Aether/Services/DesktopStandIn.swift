@@ -24,10 +24,18 @@ enum DesktopStandIn {
         return folder
     }
 
+    /// What the copy is for. The lock screen and macOS's screen saver show a display's chosen
+    /// screen saver (0.64.4); its copy is kept apart from the desktop's, so neither is made again
+    /// on every lock and unlock.
+    enum Purpose: Sendable {
+        case desktop, screenSaver
+        var prefix: String { self == .desktop ? "" : "saver-" }
+    }
+
     /// One file per display, wallpaper and watermark state, so macOS notices a change (it caches
     /// by file name) and buying Support This Art produces a new, unmarked copy.
-    static func fileName(displayID: String, wallpaperID: UUID, watermarked: Bool) -> String {
-        "\(safe(displayID))-\(wallpaperID.uuidString)\(watermarked ? "-w" : "").jpg"
+    static func fileName(displayID: String, wallpaperID: UUID, watermarked: Bool, purpose: Purpose = .desktop) -> String {
+        "\(purpose.prefix)\(safe(displayID))-\(wallpaperID.uuidString)\(watermarked ? "-w" : "").jpg"
     }
 
     static func safe(_ displayID: String) -> String {
@@ -44,11 +52,11 @@ enum DesktopStandIn {
     /// `screen`. Older copies for the same display are removed.
     @MainActor
     static func apply(source url: URL, isVideo: Bool, watermarked: Bool, wallpaperID: UUID,
-                      displayID: String, screen: NSScreen) {
+                      displayID: String, screen: NSScreen, purpose: Purpose = .desktop) {
         guard let folder = directory else { return }
         let destination = folder.appendingPathComponent(fileName(displayID: displayID, wallpaperID: wallpaperID,
-                                                                 watermarked: watermarked))
-        let prefix = safe(displayID) + "-"
+                                                                 watermarked: watermarked, purpose: purpose))
+        let prefix = purpose.prefix + safe(displayID) + "-"
         let size = longSide(for: screen)
         Task {
             if !FileManager.default.fileExists(atPath: destination.path) {
@@ -62,7 +70,7 @@ enum DesktopStandIn {
                 if watermarked, let marked = try? WallpaperWatermarkView.posterCopy(of: picture) { picture = marked }
                 writeJPEG(picture, to: destination)
             }
-            // Only the newest copy per display is kept.
+            // Only the newest copy per display (and purpose) is kept.
             if let files = try? FileManager.default.contentsOfDirectory(atPath: folder.path) {
                 for file in files where file.hasPrefix(prefix) && file != destination.lastPathComponent {
                     try? FileManager.default.removeItem(at: folder.appendingPathComponent(file))

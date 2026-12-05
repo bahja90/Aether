@@ -20,7 +20,7 @@ enum PreviewImageCache {
 
     private static let remoteImages: NSCache<NSURL, NSImage> = {
         let cache = NSCache<NSURL, NSImage>()
-        cache.totalCostLimit = 48 * 1024 * 1024
+        cache.totalCostLimit = 32 * 1024 * 1024 // 0.64.4: was 48 MB
         cache.countLimit = 400
         return cache
     }()
@@ -32,7 +32,7 @@ enum PreviewImageCache {
 
     private static let images: NSCache<NSString, NSImage> = {
         let cache = NSCache<NSString, NSImage>()
-        cache.totalCostLimit = 96 * 1024 * 1024
+        cache.totalCostLimit = 64 * 1024 * 1024 // 0.64.4: was 96 MB; a screenful of cards is about 30 MB
         cache.countLimit = 300
         return cache
     }()
