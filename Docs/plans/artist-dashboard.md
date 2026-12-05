@@ -1,6 +1,6 @@
 # Plan: a page where artists follow their own work
 
-Status: **proposed**, waiting for the owner's approval (5 December 2026). Storage changes (a new D1 migration) need this approval before anything is built (AGENTS.md).
+Status: **approved and built** (5 December 2026). The owner chose the email sign-in link and counting every download. Built in app 0.64.10 (74) and on Aether-Website `feature/0.64` (ADR 0003, migration `0006-artist-access.sql`); not deployed.
 
 ## Why
 
@@ -26,7 +26,7 @@ Alternative (owner to choose): no sign-in email; instead every email Aether alre
 
 1. **Totals:** wallpapers published, downloads, people who kept one, average rating.
 2. **Every submission**, newest first: picture, title, status (In review, Approved, Published, Not accepted with the reviewer's reason, Withdrawn), submitted and published dates. A pending submission can be withdrawn.
-3. **Each published wallpaper:** downloads (all time and the last 30 days), people who kept it on their desktop for a day, average rating and number of ratings, its place in Popular, and a 12-week chart of downloads.
+3. **Each published wallpaper:** downloads (all time and the last 30 days), people who kept it on their desktop for a day, average rating and number of ratings, and a 12-week chart of downloads.
 4. **A plain note on the numbers:** downloads and keeps only include people who share anonymous usage, so the real numbers are higher; ratings include everyone who rated.
 5. Links: Submit more art, the Scenes guide, contact.
 
