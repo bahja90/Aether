@@ -24,7 +24,7 @@ struct StorageManagerView: View {
                 .font(.callout).foregroundStyle(.secondary)
             HStack(spacing: 18) {
                 summary(String(localized: "My imports"), items.filter { $0.remoteAsset == nil })
-                summary(String(localized: "Catalog downloads"), items.filter { $0.remoteAsset != nil })
+                summary(String(localized: "Aether wallpapers"), items.filter { $0.remoteAsset != nil })
             }
             List(selection: $selected) {
                 ForEach(items) { wallpaper in
@@ -33,7 +33,7 @@ struct StorageManagerView: View {
                             .frame(width: 76, height: 48).clipShape(RoundedRectangle(cornerRadius: 6))
                         VStack(alignment: .leading, spacing: 4) {
                             Text(wallpaper.title).lineLimit(1).truncationMode(.middle)
-                            Text("\(wallpaper.kind.rawValue) · \(wallpaper.resolution)")
+                            Text("\(wallpaper.kind == .animated ? String(localized: "Animated") : String(localized: "Static")) · \(wallpaper.resolution)")
                                 .font(.caption).foregroundStyle(.secondary)
                             if engine.assignments.values.contains(where: { $0.wallpaperID == wallpaper.id }) {
                                 Label("Applied", systemImage: "display").font(.caption)
@@ -56,10 +56,10 @@ struct StorageManagerView: View {
                 if items.isEmpty { ContentUnavailableView("No Imported Wallpapers", systemImage: "internaldrive") }
             }
             HStack {
-                Button(selected.count == items.count ? "Deselect All" : "Select All") {
+                Button(LocalizedStringKey(selected.count == items.count ? "Deselect All" : "Select All")) {
                     selected = selected.count == items.count ? [] : Set(items.map(\.id))
                 }.disabled(items.isEmpty)
-                Button(findingDuplicates ? "Checking…" : "Select Duplicates") { findDuplicates() }
+                Button(LocalizedStringKey(findingDuplicates ? "Checking…" : "Select Duplicates")) { findDuplicates() }
                     .disabled(findingDuplicates || items.isEmpty)
                     .help("Finds imports that are exactly the same file and selects the extra copies (the oldest copy stays).")
                 Button("Select Unused Downloads") {
@@ -68,7 +68,7 @@ struct StorageManagerView: View {
                                                                 lastUsed: lastUsed, olderThanDays: 30)
                     selected = Set(unused.map(\.id))
                 }
-                .help("Catalog downloads not shown, not favourites and not used for 30 days. They can be downloaded again.")
+                .help("Aether wallpapers that aren’t showing, aren’t favorites and haven’t been used for 30 days. They can be downloaded again.")
                 Text("\(selectedItems.count) selected · \(size(selectedItems.reduce(0) { $0 + bytes($1) }))")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
@@ -80,7 +80,7 @@ struct StorageManagerView: View {
         .confirmationDialog("Move \(selectedItems.count) wallpapers to Trash?", isPresented: $confirmingTrash) {
             Button("Move to Trash", role: .destructive) { trashSelected() }
         } message: {
-            Text("Active wallpapers in this selection will stop. Personal imports move to Trash; their original files are preserved. Catalog downloads are deleted from protected storage and can be downloaded again.")
+            Text("Wallpapers in this selection that are showing will stop. Your own imports move to the Trash; the original files are kept. Downloaded Aether wallpapers are removed and can be downloaded again.")
         }
         .alert(LocalizedStringKey(duplicateGroups?.isEmpty == true ? "No Duplicates" : "Duplicates Found"), isPresented: Binding(
             get: { duplicateGroups != nil }, set: { if !$0 { duplicateGroups = nil } }

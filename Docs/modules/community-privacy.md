@@ -4,7 +4,7 @@ Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. 
 
 ## Purpose
 
-GET ratings supplies aggregate values; POST ratings and reports send wallpaper IDs plus stars or bounded report text. POST events runs only when usage is enabled, which defaults off. Mutations send X-Aether-Client with a locally stored UUID. This is pseudonymous participation, not account authentication.
+GET ratings supplies aggregate values; POST ratings and reports send wallpaper IDs plus stars or bounded report text. POST events runs only when usage is enabled, which defaults off. Mutations send X-Aether-Client with a locally stored UUID. Exception since 0.64.10: every finished catalog download sends `POST downloads` with `{"wallpaperID": …}` only, without X-Aether-Client and without cookies (`CommunityStore.downloadCountRequest`), so artists see real download numbers on their artist page (`https://aetherart.app/artist.html`, Help → Your Art (for Artists)…). The server counts it once per network, wallpaper and day (Aether-Website ADR 0003). App Privacy: Product Interaction is already declared in `PrivacyInfo.xcprivacy`; the App Store Connect answers must still list Product Interaction (owner to confirm before submitting 0.64, UNVERIFIED). This is pseudonymous participation, not account authentication.
 
 ## Key files and interfaces
 
@@ -31,3 +31,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 - **iCloud sync** is off by default and uses the user's own iCloud key-value storage for favourites, playlists, effect settings and clock looks (ADR 0009). No Aether account.
 - **Help → Report a Problem** opens an email to contact@aetherart.app. Optional diagnostics contain versions, Mac model, display sizes, settings, counts and the anonymised event log; never titles, display names, paths or media. The user sees the text before sending.
+
+## 0.64.1 additions
+
+- **Keeps (approved plan `Docs/plans/popular-by-keeps.md`):** `KeepTally` (UserDefaults `Aether.KeepTally.v1`, `Aether.KeepsReported.v1`; wallpaper IDs and seconds only) adds a minute per tick for each Aether wallpaper on a display, skips while the displays sleep, and reports a wallpaper once after 24 hours in total via `CommunityStore.recordKeep` (`POST /api/keeps`), only with Share Anonymous Usage on. `deleteParticipation()` calls `KeepTally.forget()`.
+- `CommunityStore.keepCounts` comes from the optional `keeps` array of `GET /api/ratings`; `LibrarySort.popular` uses it first.
+

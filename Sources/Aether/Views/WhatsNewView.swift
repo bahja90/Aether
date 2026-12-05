@@ -30,6 +30,7 @@ struct WhatsNewView: View {
             }
             HStack {
                 Link("Full release notes", destination: AetherLinks.releaseNotes(for: WhatsNew.currentVersion))
+                    .aetherLink()
                 Spacer()
                 Button("Continue", action: dismiss).buttonStyle(RibbonButtonStyle(compact: true)).keyboardShortcut(.defaultAction)
             }
@@ -37,6 +38,7 @@ struct WhatsNewView: View {
         .padding(28)
         .frame(width: 560, height: 560)
         .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
+        .tint(AetherTheme.violet)
     }
 }
 
@@ -44,7 +46,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.63.6"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64.10"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -57,21 +59,19 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
-        Item(symbol: "play.rectangle.on.rectangle", title: String(localized: "Automation is now Playlists"),
-             detail: String(localized: "A clearer name and a new look: pick wallpapers by their pictures, then add, remove or reorder them any time. When you choose a wallpaper yourself, the playlist pauses on that display until you resume it.")),
-        Item(symbol: "hare", title: String(localized: "Smoother and lighter"),
-             detail: String(localized: "Galleries scroll smoothly, pictures load at the size they are shown, and Aether uses less memory.")),
-        Item(symbol: "rectangle.split.3x1", title: String(localized: "Videos across all your displays"),
-             detail: String(localized: "Spread one video over every display, or let a display copy another and follow its changes.")),
-        Item(symbol: "sunrise", title: String(localized: "An intro at login"),
-             detail: String(localized: "Choose a video that plays once when Aether starts at login, then your wallpapers return.")),
-        Item(symbol: "sparkles.tv", title: String(localized: "HDR video"),
-             detail: String(localized: "HDR wallpapers keep their bright highlights on displays that support it.")),
-        Item(symbol: "paintbrush.pointed", title: String(localized: "Studio for artists"),
-             detail: String(localized: "Paint where each effect shows, offer people your own named sliders, and share Scenes with a short preview clip.")),
-        Item(symbol: "waveform", title: String(localized: "Sound visualiser and your next event"),
-             detail: String(localized: "Bars that move with music from the microphone, and your next calendar event under the clock if you turn it on.")),
-        Item(symbol: "square.and.arrow.down.on.square", title: String(localized: "Moving from Windows?"),
-             detail: String(localized: "File → Import from Wallpaper Engine brings in your video wallpapers with their names.")),
+        Item(symbol: "moon.stars", title: String(localized: "A screen saver for each display"),
+             detail: String(localized: "Choose a different screen saver for every display on the new Screen Saver page in the sidebar, from your own wallpapers and the ones from the Aether website.")),
+        Item(symbol: "power", title: String(localized: "Back right after a restart"),
+             detail: String(localized: "When Aether opens at login, your wallpapers, playlists and menu-bar controls return at once, without opening the window.")),
+        Item(symbol: "photo", title: String(localized: "A matching login screen"),
+             detail: String(localized: "While your Mac restarts, on the lock and login screens and in macOS’s own screen saver, you now see your Aether wallpaper instead of an unrelated picture.")),
+        Item(symbol: "cursorarrow.motionlines", title: String(localized: "Effects start at once"),
+             detail: String(localized: "Minimise or hide your windows and the pointer trail and depth effect start straight away. The desktop widget keeps its picture when macOS dims widgets.")),
+        Item(symbol: "line.3.horizontal.decrease.circle", title: String(localized: "Find the right wallpaper"),
+             detail: String(localized: "Filter Discover by mood, size and artist, and browse picks for the season and what’s new this week.")),
+        Item(symbol: "chart.bar", title: String(localized: "Popular, by what people keep"),
+             detail: String(localized: "Popular now ranks wallpapers by how many people keep them on their desktop for a day, counted only from people who share anonymous usage.")),
+        Item(symbol: "text.bubble", title: String(localized: "Clearer words"),
+             detail: String(localized: "Plainer messages and settings throughout, with fewer technical terms.")),
     ]
 }

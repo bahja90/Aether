@@ -16,10 +16,10 @@ final class MetalSceneView: MTKView {
     var frameRateLimit = 0 { didSet { refreshFrameRate() } }
 
     /// Desktop windows show the cursor trail and the clock; previews only tilt with the pointer.
-    var isDesktop = false { didSet { sceneRenderer?.isDesktop = isDesktop } }
+    var isDesktop = false { didSet { sceneRenderer?.isDesktop = isDesktop; updateClockTicker() } }
     /// Draws the clock in a preview (Studio); desktops always draw it when it is on.
-    var showsClock = false { didSet { if showsClock != oldValue { sceneRenderer?.showsClock = showsClock; sceneRenderer?.resetClock(); requestRedraw() } } }
-    var living = LivingSceneSettings() { didSet { if living != oldValue || !livingApplied { applyLiving(oldValue) } } }
+    var showsClock = false { didSet { if showsClock != oldValue { sceneRenderer?.showsClock = showsClock; sceneRenderer?.resetClock(); requestRedraw(); updateClockTicker() } } }
+    var living = LivingSceneSettings() { didSet { if living != oldValue || !livingApplied { applyLiving(oldValue); updateClockTicker() } } }
     /// Per-wallpaper depth switch (Settings can turn depth off for one wallpaper).
     var depthAllowed = true { didSet { if depthAllowed != oldValue { applyLiving(nil) } } }
 
@@ -36,6 +36,7 @@ final class MetalSceneView: MTKView {
         }
         refreshFrameRate()
         sceneRenderer?.invalidate()
+        updateClockTicker()
     }
 
     @objc private func screenDidChange(_ notification: Notification) {
@@ -57,18 +58,21 @@ final class MetalSceneView: MTKView {
 
     /// `previewMaxPixel` limits the picture's texture for in-app previews (the details panel,
     /// Studio), so a preview of a 5504×3072 wallpaper doesn't keep a full-size copy in memory.
-    /// The desktop passes nil and keeps full resolution.
-    init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode, previewMaxPixel: Int? = nil) throws {
+    /// Since 0.64.4 the desktop passes the size its display needs (`desktopPixelLimit`), keeping
+    /// the picture's own colours; nil keeps the file's full resolution.
+    init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode, previewMaxPixel: Int? = nil,
+         keepsColorSpace: Bool = false) throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw SceneFailure.unavailable }
         imageURL = url
         isOverlay = false
         super.init(frame: .zero, device: device)
         colorPixelFormat = .bgra8Unorm
         framebufferOnly = true
+        Self.limitDrawables(self)
         refreshFrameRate()
         enableSetNeedsDisplay = false
         let renderer = try SceneRenderer(device: device, url: url, effect: effect, mode: mode,
-                                         maxPixel: previewMaxPixel)
+                                         maxPixel: previewMaxPixel, keepsColorSpace: keepsColorSpace)
         sceneRenderer = renderer
         delegate = renderer
     }
@@ -84,11 +88,30 @@ final class MetalSceneView: MTKView {
         clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         layer?.isOpaque = false
         layer?.backgroundColor = NSColor.clear.cgColor
+        Self.limitDrawables(self)
         refreshFrameRate()
         enableSetNeedsDisplay = false
         let renderer = try SceneRenderer(device: device, url: nil, effect: .none, mode: .fill)
         sceneRenderer = renderer
         delegate = renderer
+    }
+
+    /// A wallpaper draws only when something changes, so two frame buffers are enough
+    /// (the default three cost one more full-screen buffer per display, about 22 MB on a MacBook).
+    private static func limitDrawables(_ view: MTKView) {
+        (view.layer as? CAMetalLayer)?.maximumDrawableCount = 2
+    }
+
+    /// The long side, in pixels, a picture needs to cover a display of `screenPixels`: Fill keeps
+    /// the covering size, Fit the fitting size, plus 8% so the depth tilt never shows soft edges.
+    /// nil when the file is already no larger than that (0.64.4: a 5504×3072 picture on a
+    /// 2940×1912 MacBook display needs 3706 px instead of 5504 px, less than half the memory).
+    nonisolated static func desktopPixelLimit(imageSize: CGSize, screenPixels: CGSize, mode: WallpaperScalingMode) -> Int? {
+        guard imageSize.width > 0, imageSize.height > 0, screenPixels.width > 0, screenPixels.height > 0 else { return nil }
+        let x = screenPixels.width / imageSize.width, y = screenPixels.height / imageSize.height
+        let scale = (mode == .fill ? max(x, y) : min(x, y)) * 1.08
+        guard scale < 1 else { return nil }
+        return Int((max(imageSize.width, imageSize.height) * scale).rounded(.up))
     }
 
     static func makeOverlay() -> MetalSceneView? {
@@ -115,6 +138,34 @@ final class MetalSceneView: MTKView {
             sceneRenderer?.clearInteraction()
             requestRedraw()
         }
+        updateClockTicker()
+    }
+
+    /// 0.64.5: a paused wallpaper (on battery, covered, or paused by hand) still shows the right
+    /// time. While paused with the clock on, the view draws once each time the clock's text can
+    /// change: at every new minute, or every second when the clock shows seconds.
+    private var clockTicker: Timer?
+
+    private func updateClockTicker() {
+        clockTicker?.invalidate()
+        clockTicker = nil
+        guard isPaused, window != nil, isDesktop || showsClock, living.clock.isEnabled else { return }
+        let step: TimeInterval = living.clock.showsSeconds ? 1 : 60
+        let fire = Date(timeIntervalSince1970: Self.nextClockChange(after: Date().timeIntervalSince1970, step: step))
+        let timer = Timer(fire: fire, interval: 0, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.requestRedraw()
+                self?.updateClockTicker()
+            }
+        }
+        timer.tolerance = step > 1 ? 0.3 : 0.05
+        RunLoop.main.add(timer, forMode: .common)
+        clockTicker = timer
+    }
+
+    /// The moment just after the clock's next change (a whole minute or second).
+    nonisolated static func nextClockChange(after time: TimeInterval, step: TimeInterval) -> TimeInterval {
+        (floor(time / step) + 1) * step + 0.05
     }
 
     /// Draws once more while paused (a running view picks changes up on its next frame).
@@ -158,9 +209,12 @@ enum PreviewTexture {
     /// ImageIO thumbnails are often stored BGRA (alpha first, little-endian); MTKTextureLoader
     /// can keep that byte order in an RGBA texture, which swaps red and blue (0.63 (57) showed
     /// orange wallpapers blue in previews). Drawing first makes the byte order explicit.
-    static func rgba(from image: CGImage, device: MTLDevice) -> MTLTexture? {
+    /// `keepsColorSpace` keeps the picture's own colour space (the desktop, matching how the full
+    /// file was always uploaded); previews convert to sRGB.
+    static func rgba(from image: CGImage, device: MTLDevice, keepsColorSpace: Bool = false) -> MTLTexture? {
         let width = image.width, height = image.height
-        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let own = image.colorSpace.flatMap { $0.model == .rgb ? $0 : nil }
+        guard width > 0, height > 0, let space = (keepsColorSpace ? own : nil) ?? CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         let bytesPerRow = width * 4
         var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
         let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
@@ -225,21 +279,18 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private var pointerLightOn = false
     private let overlay: Bool
 
-    init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode, maxPixel: Int? = nil) throws {
+    init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode, maxPixel: Int? = nil,
+         keepsColorSpace: Bool = false) throws {
         guard let queue = device.makeCommandQueue() else { throw SceneFailure.unavailable }
         self.device = device
         self.queue = queue
         self.effect = effect
         self.mode = mode
         overlay = url == nil
-        let library = try device.makeLibrary(source: Self.shader, options: nil)
-        let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "sceneVertex")
-        descriptor.fragmentFunction = library.makeFunction(name: "sceneFragment")
-        descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
-        pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
-        trailPipeline = try Self.additivePipeline(device: device, library: library, vertex: "trailVertex", fragment: "trailFragment")
-        sparkPipeline = try Self.additivePipeline(device: device, library: library, vertex: "sparkVertex", fragment: "sparkFragment")
+        let pipelines = try Self.pipelines(for: device)
+        pipeline = pipelines.scene
+        trailPipeline = pipelines.trail
+        sparkPipeline = pipelines.spark
         // A 1×1 placeholder keeps the shader's texture slots valid when there is no depth map or clock.
         let placeholder = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
         placeholder.usage = .shaderRead
@@ -262,7 +313,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
                 .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
             ]
             if let maxPixel, let small = PreviewImageCache.downsample(url: url, maxPixel: maxPixel),
-               let rgba = PreviewTexture.rgba(from: small, device: device) {
+               let rgba = PreviewTexture.rgba(from: small, device: device, keepsColorSpace: keepsColorSpace) {
                 texture = rgba
             } else {
                 texture = try loader.newTexture(URL: url, options: options)
@@ -355,6 +406,28 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
 
     /// Size of the loaded picture, in pixels.
     var pictureSize: CGSize { CGSize(width: texture.width, height: texture.height) }
+
+    /// The shader is compiled once per device and shared by every scene view (0.64.4). Before,
+    /// each new view compiled it from source on the main thread, which froze the app briefly on
+    /// every wallpaper change and every time the details panel opened.
+    private struct Pipelines { let scene: MTLRenderPipelineState; let trail: MTLRenderPipelineState; let spark: MTLRenderPipelineState }
+    private static let pipelineLock = NSLock()
+    private static var cachedPipelines: (device: ObjectIdentifier, value: Pipelines)?
+
+    private static func pipelines(for device: MTLDevice) throws -> Pipelines {
+        pipelineLock.lock(); defer { pipelineLock.unlock() }
+        if let cached = cachedPipelines, cached.device == ObjectIdentifier(device) { return cached.value }
+        let library = try device.makeLibrary(source: shader, options: nil)
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = library.makeFunction(name: "sceneVertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "sceneFragment")
+        descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
+        let value = Pipelines(scene: try device.makeRenderPipelineState(descriptor: descriptor),
+                              trail: try additivePipeline(device: device, library: library, vertex: "trailVertex", fragment: "trailFragment"),
+                              spark: try additivePipeline(device: device, library: library, vertex: "sparkVertex", fragment: "sparkFragment"))
+        cachedPipelines = (ObjectIdentifier(device), value)
+        return value
+    }
 
     private static func additivePipeline(device: MTLDevice, library: MTLLibrary, vertex: String, fragment: String) throws -> MTLRenderPipelineState {
         let descriptor = MTLRenderPipelineDescriptor()

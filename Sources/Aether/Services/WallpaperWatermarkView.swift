@@ -39,9 +39,11 @@ final class WallpaperWatermarkView: NSView {
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw CocoaError(.fileWriteUnknown) }
         context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         let scale = max(1, CGFloat(image.width) / 1600)
+        // 0.64.5: a little further from the edges, so the lock screen never cuts the mark off.
+        let inset = max(20 * scale, CGFloat(min(image.width, image.height)) * 0.035)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
-        drawMark(in: CGRect(x: 20 * scale, y: 20 * scale, width: 360 * scale, height: 76 * scale), scale: scale)
+        drawMark(in: CGRect(x: inset, y: inset, width: 360 * scale, height: 76 * scale), scale: scale)
         NSGraphicsContext.restoreGraphicsState()
         guard let result = context.makeImage() else { throw CocoaError(.fileWriteUnknown) }
         return result

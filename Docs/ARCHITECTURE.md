@@ -4,7 +4,7 @@ Code baseline: `6ce9cad73c08f1bb632c167b8e794c54715945bf`, reviewed 17 November 
 
 ## Components and authority
 
-`AetherApp` injects library, engine, display, automation, system, preference and update objects into SwiftUI views. Most mutable services are `@MainActor`; diagnostics is an actor, downloads use async URLSession, and media preparation may use detached work.
+`AppServices` (started by `AppLifecycleDelegate` at launch, ADR 0013) owns the library, engine, display, automation, system and preference objects; `AetherApp` injects them into SwiftUI views. Most mutable services are `@MainActor`; diagnostics is an actor, downloads use async URLSession, and media preparation may use detached work.
 
 | Data or operation | Authority / flow |
 | --- | --- |

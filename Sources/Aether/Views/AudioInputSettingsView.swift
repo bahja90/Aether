@@ -12,7 +12,7 @@ struct AudioInputSettingsView: View {
             if audio.active {
                 Button("Disable Microphone Input") { audio.stop() }
             } else {
-                Button(audio.requesting ? "Requesting Permission…" : "Enable Microphone Input…") {
+                Button(LocalizedStringKey(audio.requesting ? "Requesting Permission…" : "Enable Microphone Input…")) {
                     Task {
                         await audio.start()
                         if engine.isSuspended { audio.stop() }

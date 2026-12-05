@@ -28,14 +28,21 @@ struct WallpaperMediaView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            media
+            media(size: geometry.size)
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .clipped()
         }
         .allowsHitTesting(false)
     }
 
-    private var media: some View {
+    /// A small card for a downloaded Aether picture shows the catalog's small picture, which is
+    /// already cached, instead of decoding the full 5K file (about 3 s on battery).
+    private func usesSmallPicture(size: CGSize) -> Bool {
+        wallpaper.kind == .staticImage && wallpaper.remoteAsset != nil && wallpaper.cropPosition == nil
+            && max(size.width, size.height) > 0 && max(size.width, size.height) <= 480
+    }
+
+    private func media(size: CGSize) -> some View {
         Group {
             if let url = mediaURL {
                 if !stillThumbnail && (wallpaper.usesScene || livingDepth || (showsClock && wallpaper.kind == .staticImage)) {
@@ -59,6 +66,8 @@ struct WallpaperMediaView: View {
                         sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
                     )
                     }
+                } else if usesSmallPicture(size: size), let asset = wallpaper.remoteAsset {
+                    RemoteWallpaperThumbnail(url: asset.thumbnailURL, mode: scalingMode, colors: wallpaper.colors)
                 } else {
                     StillPreviewView(url: url, mode: scalingMode, crop: wallpaper.cropPosition ?? .center,
                                      colors: wallpaper.colors)
@@ -94,8 +103,10 @@ private struct StillPreviewView: View {
     var body: some View {
         GeometryReader { geometry in
             let pixels = max(geometry.size.width, geometry.size.height) * max(displayScale, 1)
+            // 0.64.5: a picture already in memory is drawn at once, without the colour placeholder first.
+            let ready = image ?? PreviewImageCache.cachedImage(at: url, maxPixel: PreviewImageCache.tier(forPixels: pixels))
             ZStack {
-                if let image {
+                if let image = ready {
                     let rect = CropLayout.frame(source: image.size, container: geometry.size, mode: mode, position: crop)
                     Image(nsImage: image).resizable().interpolation(.high)
                         .frame(width: rect.width, height: rect.height)
@@ -276,23 +287,29 @@ private struct RemoteWallpaperThumbnail: View {
     @State private var image: NSImage?
     var body: some View {
         GeometryReader { geometry in
-            if let image {
-                let rect = CropLayout.frame(source: image.size, container: geometry.size, mode: mode, position: .center)
-                Image(nsImage: image).resizable().frame(width: rect.width, height: rect.height)
-                    .position(x: rect.midX, y: rect.midY)
-            } else {
-                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            // 0.64.5: decoded at the card's own size (640 px for a card on a Retina screen instead
+            // of 960 px), and a picture already in memory is drawn at once, without the placeholder.
+            let tier = PreviewImageCache.tier(forPixels: max(geometry.size.width, geometry.size.height) * max(displayScale, 1))
+            let ready = image ?? PreviewImageCache.remoteThumbnail(for: url, maxPixel: tier)
+            ZStack {
+                if let image = ready {
+                    let rect = CropLayout.frame(source: image.size, container: geometry.size, mode: mode, position: .center)
+                    Image(nsImage: image).resizable().frame(width: rect.width, height: rect.height)
+                        .position(x: rect.midX, y: rect.midY)
+                } else {
+                    LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                }
+            }
+            .task(id: "\(url.absoluteString)#\(tier)") {
+                if let cached = PreviewImageCache.remoteThumbnail(for: url, maxPixel: tier) { image = cached; return }
+                guard let data = try? await RemoteWallpaperCatalog.thumbnail(url), !Task.isCancelled,
+                      let decoded = await PreviewImageCache.decodeThumbnail(data, maxPixel: tier),
+                      !Task.isCancelled else { return }
+                PreviewImageCache.storeRemoteThumbnail(decoded, for: url, tier: tier)
+                image = decoded
             }
         }
         .clipped()
-        .task(id: url) {
-            if let cached = PreviewImageCache.remoteThumbnail(for: url) { image = cached; return }
-            guard let data = try? await RemoteWallpaperCatalog.thumbnail(url), !Task.isCancelled,
-                  let decoded = await PreviewImageCache.decodeThumbnail(data, maxPixel: 960),
-                  !Task.isCancelled else { return }
-            PreviewImageCache.storeRemoteThumbnail(decoded, for: url)
-            image = decoded
-        }
     }
 }
 

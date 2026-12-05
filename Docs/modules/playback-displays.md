@@ -56,6 +56,8 @@ When any Living Scenes feature is on, still wallpapers (not spanned slices) rend
 - **Clocks (0.62, ADR 0010):** one clock design (`LivingSceneSettings.clock`) for every wallpaper, edited in any wallpaper's Effects tab, with colours and gradients, greeting, presets (`ClockPreset`) and a position per display (`clockPlacementByDisplay`). A Scene's author design (`Wallpaper.authorClock`) replaces it unless the Scene is in `ArtistClockStore` (Use My Clock). The global switch always decides whether a clock shows. 0.61 per-wallpaper clocks (`Aether.WallpaperClocks.v1`) are no longer read.
 - **Instant effects (0.62):** `wallpaperDidChange(_:library:displayManager:)` pushes new layers, clock and author design to every display showing that wallpaper, and moves a plain still to the scene renderer when it gains effects. Call it after any change to a wallpaper's effects or clock design.
 - **Quality (0.62):** Maximum by default; `migratedPerformanceMode(stored:defaults:)` moves a saved Balanced to Maximum once.
+- **Memory (0.64.4):** desktop stills load at the size their display needs (`MetalSceneView.desktopPixelLimit`: covering size for Fill, fitting size for Fit, plus 8% for depth tilt), and the file is checked from its header (`WallpaperEngine.pictureSize(at:)`). The scene shader is compiled once per GPU and shared. Effect views keep two drawables. `DepthMapService` releases the Core ML model when no map is being made.
+- **Measuring (0.64.3):** Help → Measure Performance (`PerformanceCheck`, `PerformanceCheckView`) samples memory (`ProcessMetrics.footprintBytes`, Activity Monitor's figure) and processor use once a second for three minutes, and counts skipped frames with a display link on the main window (`FrameClock`) while it is visible. `PerformanceSummary` splits window-open from wallpaper-only time and checks the targets: under 500 MB with the window, under 250 MB without, 95% of frames on time. Video decoding (VTDecoderXPCService) is a separate process and not counted. Nothing is sent or stored.
 
 ## 0.63 additions
 
@@ -74,3 +76,11 @@ When any Living Scenes feature is on, still wallpapers (not spanned slices) rend
 - Uniforms are built by `sceneUniforms` (indices 0…12; 11 and 12 hold the eight sound bands). `renderOffscreen(into:time:)` draws a frame without a window for `ScenePreviewClip`.
 - Visualiser: shader slot 16, after Vignette (15).
 - Clock: `ClockFace.Lines.event` is drawn under the date when `showsNextEvent` is on and `CalendarLineBus` has an event.
+
+## 0.64 additions (ADR 0013)
+
+- Startup: `AppServices.start()` (called from `AppLifecycleDelegate` at launch) runs `prepareSession`, `restoreAssignments`, the intro and the first playlist tick, and watches display changes, wake and the pause settings. Nothing about playback depends on the main window any more.
+- Covered displays: `SystemStateMonitor.refreshSoon()` runs on `NSWindow.didChangeOcclusionStateNotification` and on apps hiding, showing, deactivating or quitting, then again after 0.45 s and 1.1 s (minimise animations). The 3-second timer stays as a safety net.
+- macOS desktop picture: `syncSystemDesktop` ("Match the macOS desktop picture to Aether") uses the user's own stills as they are and `DesktopStandIn.apply` for everything else: a sharp copy at the display's size (≤ 3840 px), watermarked unless removed (0.64.2; 0.64 used a blur). `refreshSystemDesktopPictures` replaces the copies after a purchase.
+- Screen savers per display (Screen Saver page in the sidebar since 0.64.2): `IdleScreenSettings.screenSavers` / `screenSaver(for:)` / `setScreenSaver(_:for:)`; `WallpaperEngine.screenSaverPicks()` and `ScreenSaverWindows` show a chosen wallpaper in its own window above everything; other displays raise their desktop window as before. `screenSaverLibrary` and `screenSaverDisplays` are set by `AppServices`.
+

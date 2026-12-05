@@ -10,7 +10,6 @@ struct SettingsView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var system: SystemStateMonitor
     @EnvironmentObject private var launchAtLogin: LaunchAtLoginManager
-    @EnvironmentObject private var updates: UpdateService
     @EnvironmentObject private var automation: AutomationManager
     @ObservedObject private var cloud = CloudSyncService.shared
     @ObservedObject private var hotKeys = HotKeyManager.shared
@@ -21,7 +20,6 @@ struct SettingsView: View {
     @State private var restoredNeedsRestart = false
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @State private var confirmingReset = false
-    @State private var exportError: String?
     @State private var showingStorage = false
 
     @State private var section: SettingsSection = .general
@@ -84,9 +82,6 @@ struct SettingsView: View {
             Button("Restore") { restorePending() }
             Button("Cancel", role: .cancel) { pendingRestore = nil }
         } message: { Text(restoreSummary) }
-        .alert("Diagnostic Export Failed", isPresented: Binding(
-            get: { exportError != nil }, set: { if !$0 { exportError = nil } }
-        )) { Button("OK") { exportError = nil } } message: { Text(exportError ?? "Could not save the log.") }
         .alert("Launch at Login", isPresented: Binding(
             get: { launchAtLogin.errorMessage != nil },
             set: { if !$0 { launchAtLogin.errorMessage = nil } }
@@ -131,7 +126,7 @@ struct SettingsView: View {
                 ? "Plays once on every display when Aether Engine starts at login, then your wallpapers return."
                 : "Turn on “Launch Aether Engine at login” to choose an intro video.")
             SettingsNote("Closing the window keeps wallpapers running. Quit Aether Engine from its app menu to exit.")
-            Button("Show Onboarding Again") { completedOnboarding = false }
+            Button("Show Welcome Again") { completedOnboarding = false }
         }
         SettingsCard("Appearance") {
             Picker("Theme", selection: $preferences.appearance) {
@@ -139,7 +134,7 @@ struct SettingsView: View {
             }
             .fixedSize()
             SettingsNote("System follows macOS, including scheduled light and dark changes.")
-            Toggle("Use wallpaper colours in the interface", isOn: $preferences.useWallpaperColors)
+            Toggle("Use wallpaper colors in the interface", isOn: $preferences.useWallpaperColors)
             Button("Reset Appearance and Startup Preferences…") { confirmingReset = true }
         }
         SettingsCard("Notifications") {
@@ -183,21 +178,8 @@ struct SettingsView: View {
             Toggle("Draw effects at 30 fps on battery", isOn: livingBinding(\.lowerFrameRateOnBattery))
             SettingsNote("Animation also pauses during display sleep and serious thermal pressure.")
         }
-        SettingsCard("Screen Saver Mode") {
-            Toggle("Show the wallpaper over everything when the Mac is idle", isOn: $engine.idleScreen.isEnabled)
-            Picker("After", selection: $engine.idleScreen.minutes) {
-                ForEach(IdleScreenSettings.choices, id: \.self) { minutes in
-                    Text(minutes == 1 ? String(localized: "1 minute") : String(localized: "\(minutes) minutes")).tag(minutes)
-                }
-            }
-            .fixedSize()
-            .disabled(!engine.idleScreen.isEnabled)
-            SettingsNote("Your wallpapers, effects and clock fill the screen until you move the pointer or press a key. It doesn't start during full-screen video or while an app keeps the display awake. To see it now, choose Wallpaper → Show Wallpaper Over Everything.")
-        }
         SettingsCard("Right Now") {
             EnergyOverview()
-            Divider()
-            PerformanceMonitorView()
         }
         SettingsCard("Microphone for Effects") { AudioInputSettingsView() }
     }
@@ -271,15 +253,15 @@ struct SettingsView: View {
             if AVPlayer.eligibleForHDRPlayback {
                 Text("HDR videos play with their full brightness range on displays that support it.").font(.callout)
             } else {
-                Text("This Mac or its displays can't play HDR video; HDR wallpapers play in standard range.").font(.callout)
+                Text("This Mac or its displays can’t play HDR video; HDR wallpapers play in standard range.").font(.callout)
             }
         }
         SettingsCard("New Displays") {
             Toggle("Give newly connected displays the main display’s wallpaper", isOn: $engine.mirrorToNewDisplays)
         }
         SettingsCard("macOS Desktop Picture") {
-            Toggle("Also set my own still images as the macOS desktop picture", isOn: $engine.syncSystemDesktop)
-            SettingsNote("Keeps the lock screen, Mission Control and the desktop after quitting in step. Catalog wallpapers are never copied out of Aether.")
+            Toggle("Match the macOS desktop picture to Aether", isOn: $engine.syncSystemDesktop)
+            SettingsNote("When Aether isn’t drawing your desktop – while your Mac restarts, after quitting, on the lock and login screens and in macOS’s own screen saver – macOS shows its own desktop picture. Aether sets it to the wallpaper you chose, with the watermark if it hasn’t been removed.")
         }
     }
 
@@ -296,7 +278,7 @@ struct SettingsView: View {
         }
         .disabled(!hotKeys.isEnabled)
         SettingsCard("In the App") {
-            Text("⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Refresh the catalog\n⌘L  Add or remove favourite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
+            Text("⌘O  Import wallpapers\nSpace  Quick Look the focused wallpaper\n←→↑↓  Move between wallpapers\n⌘Y  Quick Look the open wallpaper\n⌘F  Search the gallery\n⌘R  Check for new wallpapers\n⌘L  Add or remove favorite\n⌘A  Select all shown wallpapers while selecting\n⌘↩  Apply to the selected display\n⇧⌘↩  Apply to all displays\n⌘,  Open Settings\n⌥⌘P  Pause or resume animation\n⌥⌘.  Stop all wallpapers")
                 .font(.callout).textSelection(.enabled)
         }
     }
@@ -305,7 +287,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var backupSettings: some View {
         SettingsCard("iCloud") {
-            Toggle("Sync favourites, playlists and effects with iCloud", isOn: $cloud.isEnabled)
+            Toggle("Sync favorites, playlists and effects with iCloud", isOn: $cloud.isEnabled)
             LabeledContent("Status", value: cloud.status)
             if let last = cloud.lastSync {
                 LabeledContent("Last synced", value: last.formatted(date: .abbreviated, time: .shortened))
@@ -318,7 +300,7 @@ struct SettingsView: View {
                     .buttonStyle(RibbonButtonStyle(compact: true))
                 Button("Restore from Backup…") { chooseBackup() }
             }
-            SettingsNote("A backup holds your favourites, effects, clock, playlists, schedules and preferences, not the wallpaper files.")
+            SettingsNote("A backup holds your favorites, effects, clock, playlists, schedules and preferences, not the wallpaper files.")
         }
     }
 
@@ -326,24 +308,14 @@ struct SettingsView: View {
 
     @ViewBuilder private var storage: some View {
         SettingsCard("Wallpaper Library") {
-            LabeledContent("Imported wallpapers", value: "\(library.wallpapers.filter { $0.sourceURL != nil }.count)")
+            LabeledContent("Wallpapers on this Mac", value: "\(library.wallpapers.filter { $0.sourceURL != nil }.count)")
             LabeledContent("Storage used", value: ByteCountFormatter.string(fromByteCount: library.libraryStorageBytes, countStyle: .file))
             Button("Manage Storage…") { showingStorage = true }
                 .buttonStyle(RibbonButtonStyle(compact: true))
-            Toggle("Remove catalog downloads not used for 30 days", isOn: $preferences.autoCleanDownloads)
-                .help("Runs when Aether opens. Never removes your own imports, favourites, wallpapers on screen or in a playlist. Removed catalog wallpapers can be downloaded again.")
+            Toggle("Remove Aether wallpapers not used for 30 days", isOn: $preferences.autoCleanDownloads)
+                .help("Runs when Aether opens. Never removes your own imports, favorites, or wallpapers that are showing or in a playlist. Removed Aether wallpapers can be downloaded again.")
         }
-        SettingsCard("Caches") {
-            HStack {
-                Button("Clear Preview Cache") { PreviewImageCache.clear() }
-                Button("Clear Depth Cache") { Task { await DepthMapService.shared.clearCache() } }
-            }
-            SettingsNote("Frees temporary previews and depth maps. They are made again when needed; your wallpapers are not affected.")
-        }
-        SettingsCard("Diagnostics") {
-            Button("Export Diagnostic Log…") { exportDiagnostics() }
-            SettingsNote("Logs use anonymous identifiers instead of wallpaper titles and display names, and hide your user folder. Media files are not included.")
-        }
+        SettingsCard("Temporary Files") { TemporaryFilesControls() }
     }
 
     // MARK: About
@@ -360,25 +332,18 @@ struct SettingsView: View {
             }
             LabeledContent("Version", value: version)
             LabeledContent("Requires", value: String(localized: "macOS 14 on Apple Silicon"))
-            LabeledContent("Updates", value: updates.status)
-            HStack {
-                Button(updates.isChecking ? "Checking…" : "Check for Updates") {
-                    Task { await updates.checkForUpdates() }
-                }
-                .disabled(!updates.isConfigured || updates.isChecking)
-                if let update = updates.availableUpdate {
-                    Link("Download Aether Engine \(update.version)", destination: update.downloadURL)
-                }
-            }
         }
         SettingsCard("Privacy") {
-            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favourites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed catalog downloads) is off by default. Purchases and restoration use Apple's App Store. Catalog, update and pack downloads contact their hosts. Optional microphone input is processed locally as loudness only, never recorded or uploaded.")
+            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple’s App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac.")
+                .foregroundStyle(.secondary)
+            Text("When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac.")
                 .foregroundStyle(.secondary)
         }
         SettingsCard("Acknowledgements") {
-            Text("The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple's Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")
+            Text("The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple’s Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")
                 .font(.callout).foregroundStyle(.secondary)
             Link("Apache License 2.0", destination: URL(string: "https://www.apache.org/licenses/LICENSE-2.0")!)
+                .aetherLink()
         }
     }
 
@@ -412,7 +377,7 @@ struct SettingsView: View {
         do {
             let data = try Data(contentsOf: url)
             let summary = try BackupService.summary(of: data)
-            restoreSummary = String(localized: "\(summary.favorites) favourites, \(summary.playlists) playlists and \(summary.settings) settings will replace the current ones on this Mac.")
+            restoreSummary = String(localized: "\(summary.favorites) favorites, \(summary.playlists) playlists and \(summary.settings) settings will replace the current ones on this Mac.")
             pendingRestore = data
         } catch {
             restoredNeedsRestart = false
@@ -430,17 +395,6 @@ struct SettingsView: View {
         } catch {
             restoredNeedsRestart = false
             backupMessage = error.localizedDescription
-        }
-    }
-
-    private func exportDiagnostics() {
-        Task {
-            let text = await DiagnosticsService.shared.exportText()
-            let panel = NSSavePanel()
-            panel.nameFieldStringValue = "Aether Engine-Diagnostics.txt"
-            guard panel.runModal() == .OK, let url = panel.url else { return }
-            do { try text.write(to: url, atomically: true, encoding: .utf8) }
-            catch { exportError = error.localizedDescription }
         }
     }
 }
@@ -467,10 +421,10 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var subtitle: LocalizedStringKey {
         switch self {
         case .general: "Startup, appearance, notifications and your purchase."
-        case .playback: "Quality, transitions, saving energy and screen saver mode."
+        case .playback: "Quality, transitions and saving energy."
         case .displays: "What each display shows, and what new displays get."
         case .shortcuts: "Keys that work from any app."
-        case .backup: "Keep your favourites, playlists and effects safe."
+        case .backup: "Keep your favorites, playlists and effects safe."
         case .storage: "Space used by wallpapers, caches and logs."
         case .about: "Version, privacy and acknowledgements."
         }
@@ -546,7 +500,7 @@ private struct EnergyOverview: View {
                     }
                 }
             }
-            Text("Stills with effects draw only when something moves. Videos use the Mac's media engine. Paused displays use almost nothing.")
+            Text("Stills with effects draw only when something moves. Videos use the Mac’s media engine. Paused displays use almost nothing.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -565,5 +519,56 @@ private struct EnergyOverview: View {
             return engine.livingScene.needsVideoOverlay ? String(localized: "Video with effects") : String(localized: "Video")
         }
         return item.usesScene || engine.livingScene.needsRenderer ? String(localized: "Still with effects") : String(localized: "Still image")
+    }
+}
+
+/// Settings → Storage → Temporary Files: how much space they take, a button that shows its
+/// progress, and what it freed (0.64.9; before, the button gave no sign that it had worked).
+private struct TemporaryFilesControls: View {
+    @State private var size: Int64?
+    @State private var freeing = false
+    @State private var freed: Int64?
+
+    var body: some View {
+        LabeledContent("Space used") {
+            if let size { Text(TemporaryFiles.formatted(size)) } else { ProgressView().controlSize(.small) }
+        }
+        HStack(spacing: 12) {
+            Button {
+                Task { await freeUp() }
+            } label: {
+                if freeing {
+                    HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Freeing Up Space…") }
+                } else {
+                    Text("Free Up Space")
+                }
+            }
+            .buttonStyle(RibbonButtonStyle(compact: true))
+            .disabled(freeing || size == 0)
+            if let freed {
+                Label {
+                    if freed > 0 { Text("Freed \(TemporaryFiles.formatted(freed))") } else { Text("Nothing to free") }
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(AetherTheme.live)
+                }
+                .font(.callout)
+                .transition(.opacity)
+                .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        SettingsNote("Removes small previews and 3D depth data that Aether makes again when needed. Your wallpapers are not affected.")
+            .task { size = await TemporaryFiles.currentSize() }
+    }
+
+    private func freeUp() async {
+        freeing = true
+        freed = nil
+        let start = Date()
+        let bytes = await TemporaryFiles.freeUp()
+        // Keep the progress visible for a moment so the click is seen to do something.
+        let elapsed = Date().timeIntervalSince(start)
+        if elapsed < 0.6 { try? await Task.sleep(for: .seconds(0.6 - elapsed)) }
+        size = await TemporaryFiles.currentSize()
+        withAnimation { freed = bytes; freeing = false }
     }
 }

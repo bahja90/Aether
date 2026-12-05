@@ -8,13 +8,34 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.63.6 (63)**, built 4 December 2026 on branch `feature/0.63`. It is 0.63.5 (62) with two pieces of code split up so that the compiler checks them in time on slower Macs: the paid macOS check of 0.63.5 stopped there (CI run 47428004174). No change in what the app does. It compiles on macOS and all 198 tests pass: CI run 47428526708 on 4 December 2026 (tests, App Store Release build, preview build, and a 30-second launch check with memory at most 177 MB). Merged into `main` on 4 December 2026 with the owner's go-ahead. Not uploaded to the App Store yet. The Xcode project has no test target, so ⌘U does nothing there; tests run with `swift test`.
+**0.64.13 (77)**, built 5 December 2026 on branch `feature/0.64`: the complete 0.64 polish update in one build, with the fixes from the owner's tests and Claude's full walkthrough and recheck, plus download counts for artists and a link to their new artist page. 0.64.13 makes the open window much lighter (idle processor use 14% → 3.6% in Claude's recheck of 0.64.11) and fixes stale previews, the VoiceOver card action and two storage labels; 0.64.12 made entering a name end with Return or a click elsewhere and show "Name saved". The website part (including the artist page) is on Aether-Website branch `feature/0.64`, not deployed. 0.64.8 (72) built and ran on the owner's Mac; 0.64.10 failed to build on the owner's Mac (fixed in 0.64.11); 0.64.13 is not compiled on macOS yet as a whole (UNVERIFIED): the recheck fixes passed 246 tests on the owner's Mac on top of 0.64.11, without 0.64.12. Not yet checked on GitHub's Mac.
 
-- **Download for Xcode:** [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip), or the pinned ZIP link in the hand-over. `main` has 0.63.6 (63).
+- **Download for Xcode:** [0.64.13 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/feature/0.64.zip) (branch `feature/0.64`), or [main as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/main.zip). `main` has 0.63.6 (63).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
 - **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
+
+## What's new in 0.64
+
+- **Lighter with the window open (0.64.13):** the window's soft background lights drift without the app redrawing anything, and the app no longer redraws the whole window every 3 seconds, so idle processor use with the window open fell from 14% to 3.6%. Edited pictures get new small previews; VoiceOver opens a card's details instead of applying it; Settings → Storage says "Wallpapers on this Mac" and Manage Storage translates Animated and Static.
+- **Entering a name (0.64.12):** after you type your name for the clock greeting (or your artist name in Studio), pressing Return or clicking anywhere else ends editing, so the cursor stops blinking, and a check mark says "Name saved". Escape puts back the previous name. This works for every text field in the app: a click outside one ends its editing.
+- **Build fix (0.64.11):** the gallery cards' buttons called themselves instead of the library, so 0.64.10 did not build in Xcode.
+- **For artists (0.64.10):** every finished download is counted anonymously (only the wallpaper's ID), and Help → Your Art (for Artists)… opens a page where artists see each submission's status and how many people download, keep and rate their work.
+- **Opens on Discover, quicker Library (0.64.9):** Aether always opens on Discover; Free Up Space shows how much space temporary files use and what it freed; Library opens from small saved copies of your pictures; gallery cards redraw only when they change, so scrolling is smoother.
+- **Walkthrough fixes (0.64.8):** Winter Picks and the moods match whole words (no more Vice City in winter, no fights under Calm), the Filters menu shows how many filters are on, Sort shows the current order, the Community page explains that artists' work appears after review, small cards of downloaded pictures load at once, History and Studio have proper titles, and the app's text uses one spelling and is translated everywhere.
+- **Smooth gallery (0.64.7):** library card pictures are kept on disk after the first download and decoded at the card's size, so scrolling back shows them at once instead of downloading them again.
+- **Clock keeps time while paused (0.64.5):** when the wallpaper pauses (on battery, covered, or by hand) the desktop clock still changes every minute.
+- **Lighter and smoother (0.64.4):** still wallpapers are loaded at the size the display needs instead of the file's full size, the depth model leaves memory once a wallpaper's depth map is made, the effects shader is prepared once instead of on every change (which briefly froze the window), effect views keep two frame buffers instead of three, picture caches are smaller and the Featured video plays only while the pointer is over it.
+- **Measure performance (0.64.3):** Help → Measure Performance records Aether's memory, processor use and how smoothly it draws for three minutes, with the window open and then with only the wallpaper running, and compares them with the targets (under 500 MB with the window, under 250 MB without, 95% of frames on time). Nothing is sent; the report is copied for you to paste.
+- **A screen saver for each display:** the Screen Saver page in the sidebar (0.64.2; it was in Settings in 0.64) picks a different screen saver for every display, from your own wallpapers and the ones from the Aether website, separate from the desktop. Displays without one show their desktop wallpaper, as before. Since 0.64.4, choosing one switches the screen saver on, and the lock screen and macOS's own screen saver show it too (a video as a still picture).
+- **Back right after a restart:** when Aether opens at login, your wallpapers, playlists, the menu-bar icon, shortcuts and the widget buttons start at once, even when macOS reopens no window.
+- **A matching lock screen:** macOS shows its own desktop picture while the Mac restarts, after quitting, on the lock and login screens and in macOS's own screen saver. Aether now sets it to the wallpaper you chose: your own still images as they are, other wallpapers as a sharp copy at the display's size (up to 4K), with the watermark unless it was removed (Settings → Displays → macOS Desktop Picture). 0.64 used a blurred copy; 0.64.2 makes it clear at the owner's request.
+- **Effects start at once:** the pointer trail and depth tilt start as soon as minimised or hidden windows uncover the desktop, without a click. The desktop widget keeps its picture when macOS dims widgets.
+- **Find the right wallpaper (0.64.1):** Discover's Filters menu adds mood (calm, moody, bright, vivid, warm, cool), size and shape (4K, 5K, ultrawide, portrait) and artist; new rows show picks for the season (by tags, hemisphere-aware) and New This Week.
+- **Popular, by what people keep (0.64.1):** Popular ranks by how many installations kept a wallpaper on screen for a day, then by ratings. Counted on this Mac and reported once, only with Share Anonymous Usage on (approved plan `Docs/plans/popular-by-keeps.md`).
+- **Focus filters (0.64.1):** a Focus filter can resume playlists that paused because you chose a wallpaper yourself.
+- **Clearer words:** no "R2", "catalog" or "Download All" in the gallery; Wallpaper → Check for New Wallpapers instead of a Refresh Catalog button; plainer error messages; one Free Up Space button; no developer readouts or update checker in Settings.
 
 ## What's new in 0.63
 
@@ -52,7 +73,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 - **Time of day and Focus:** dawn and dusk wallpapers, and a wallpaper for each Focus.
 - **Browsing:** featured carousel and collections, colour search, recent searches, keyboard navigation, select several wallpapers, drag a card onto a display, Quick Look with Space.
 - **Library:** duplicate detection, backup and restore, optional iCloud sync, and a Now Showing widget with Next and Pause.
-- **Help:** Help → Report a Problem with optional anonymised diagnostics.
+- **Help:** Help → Report a Problem with optional anonymised diagnostics, and Help → Measure Performance (0.64.3): three minutes of memory, processor use and smoothness against the targets, as a report to paste into a message.
 - **Languages:** French, Spanish, Turkish and Japanese, alongside English, German and Arabic.
 
 ## Earlier versions
@@ -66,23 +87,24 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Current features
 
-- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, sorting (Newest, Popular, Top Rated, Name, Resolution) and wallpaper history.
+- Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, filters by mood, size and artist, seasonal picks and New This Week, sorting (Newest, Popular by what people keep, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
 - Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
-- Studio: media inspection, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
-- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualiser), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, greeting, an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
+- Studio: file check, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
+- Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualizer), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, a greeting with your name (confirmed with a check mark when entered), an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
 - Per-display assignments, Fill/Fit, crop positioning (starting from an artwork's focus point when it has one), Span Across Displays for pictures and videos, a display that copies another, Apply to All Displays, an intro video at login, HDR video and a display-arrangement map.
 - Transitions between wallpapers; pausing on battery, Low Power Mode, a full-screen app (only on its display), when a window covers the desktop, or for a chosen time.
-- Screen saver mode inside the app.
+- A screen saver per display (Screen Saver page in the sidebar), chosen separately from the desktop.
+- The macOS desktop picture follows Aether (your own stills as they are, other wallpapers as a sharp copy with the watermark unless removed), so restarts match; while the Mac is locked or shows macOS's screen saver, displays with a screen saver of their own show it there.
 - Playlists page: playlists picked by their pictures, with an editor to reorder by dragging, remove, add any time or drag in from Discover, shuffle, Minutes/Hours/Days intervals, schedules, dawn/day/dusk/night wallpapers on a draggable 24-hour timeline, and a Focus filter. Choosing a wallpaper yourself pauses them on that display until you resume.
 - Menu-bar controls, system-wide shortcuts, Apple Shortcuts and Siri, a Now Showing widget, Quick Look, launch at login and restored assignments.
-- Backup and restore to a file; optional iCloud sync of favourites, playlists and effect settings.
-- System, Light and Dark appearance, optional wallpaper-derived interface colours and Reduce Motion support.
+- Backup and restore to a file; optional iCloud sync of favorites, playlists and effect settings.
+- System, Light and Dark appearance, optional wallpaper-derived interface colors and Reduce Motion support.
 - English, German, Arabic, French, Spanish, Turkish and Japanese.
-- Five-star ratings, private reports, Community artists and Submit Your Art. Personal imports have no community controls.
-- StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for catalog wallpapers.
-- Optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
+- Five-star ratings, private reports, Community artists, Submit Your Art and an artist page on the website (Help → Your Art) where artists follow their submissions, downloads, keeps and ratings. Personal imports have no community controls.
+- StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for Aether wallpapers.
+- Anonymous download counts for artists (the wallpaper's ID only), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
 - Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
 
 Playback uses original video frames rather than frame interpolation.

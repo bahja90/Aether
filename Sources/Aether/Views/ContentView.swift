@@ -12,8 +12,9 @@ struct ContentView: View {
     @EnvironmentObject private var launchAtLogin: LaunchAtLoginManager
     @AppStorage("Aether.CompletedOnboarding") private var completedOnboarding = false
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
-    @State private var section: SidebarSection = SidebarSection(storageKey: UserDefaults.standard.string(forKey: SidebarSection.lastKey) ?? "") ?? .discover
-    @State private var didRestore = false
+    /// Aether always opens on Discover, on a fresh install and every launch after (owner's
+    /// decision, 0.64.9); the page last open is no longer restored.
+    @State private var section: SidebarSection = .launchSection
     @State private var isDropTargeted = false
     @State private var importAfterOnboarding = false
     @Environment(\.openWindow) private var openWindow
@@ -80,36 +81,14 @@ struct ContentView: View {
         }
     }
 
+    // Restoring wallpapers, playlists and the rest now starts with the app (AppServices), so it
+    // also happens at login when no window opens.
     private var withStartup: some View {
         withImporting
-        .task {
-            guard !didRestore else { return }
-            didRestore = true
-            engine.setSceneFrameLimit(preferences.sceneFPS)
-            system.bindPlaybackPolicy(to: engine)
-            guard engine.prepareSession(restoreSaved: preferences.restoreOnLaunch) else { return }
-            if preferences.restoreOnLaunch {
-                engine.restoreAssignments(library: library, displayManager: displays)
-            }
-            let playsIntro = engine.playIntroIfNeeded(library: library, displayManager: displays,
-                                                      launchAtLoginEnabled: launchAtLogin.isEnabled)
-            engine.updatePlaybackPolicy(system: system)
-            automation.start(library: library, engine: engine, displayManager: displays)
-            // During the intro, playlists wait for their next regular check.
-            if !playsIntro { automation.tick(library: library, engine: engine, displayManager: displays) }
-        }
-        .task {
-            await library.refreshCatalog()
-            await CommunityStore.shared.recordActiveDay()
-        }
     }
 
     private var withDisplayObservers: some View {
         withStartup
-        .onChange(of: displays.displays) { _, _ in
-            engine.reconcileDisplays(library: library, displayManager: displays)
-        }
-        .onChange(of: preferences.sceneFPS) { _, fps in engine.setSceneFrameLimit(fps) }
         .background(WindowAppearance(appearance: preferences.appearance))
         .background(HiddenWindowTitle())
         .background(MainWindowRegistration { openWindow(id: "aether-main") })
@@ -118,22 +97,9 @@ struct ContentView: View {
         }
     }
 
+    // Power, sleep and display changes are watched by AppServices so they work with the window closed.
     private var withSystemObservers: some View {
         withDisplayObservers
-        .onChange(of: system.isLowPowerModeEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.isReduceMotionEnabled) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.isThermallyConstrained) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.isDisplaySleeping) { _, sleeping in
-            if !sleeping {
-                displays.refresh()
-                engine.reconcileDisplays(library: library, displayManager: displays)
-            }
-            engine.updatePlaybackPolicy(system: system)
-        }
-        .onChange(of: system.isOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: system.hasFullScreenForegroundApp) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: engine.pauseOnBattery) { _, _ in engine.updatePlaybackPolicy(system: system) }
-        .onChange(of: engine.pauseForFullScreenApps) { _, _ in engine.updatePlaybackPolicy(system: system) }
     }
 
     /// 0.56 additions kept out of `body` so the compiler can type-check it quickly.
@@ -141,16 +107,6 @@ struct ContentView: View {
         windowLayout
             .overlay(alignment: .top) { TrialBannerView().animation(.spring(duration: 0.35), value: engine.trial) }
             .overlay(alignment: .bottom) { UndoToastView().animation(.spring(duration: 0.35), value: engine.undoNotice) }
-            .onChange(of: library.newlyArrived.map(\.id)) { _, _ in
-                NotificationService.shared.announceArrivals(library.newlyArrived)
-            }
-            .task {
-                // Keep Discover current while Aether runs for days; the manifest is small.
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(6 * 3600))
-                    if !Task.isCancelled { await library.refreshCatalog() }
-                }
-            }
             .sheet(isPresented: whatsNewBinding) { WhatsNewView { lastSeenVersion = WhatsNew.currentVersion } }
             .overlay {
                 if let item = library.quickLook {
@@ -184,21 +140,24 @@ struct ContentView: View {
                     .onChange(of: library.navigationRequest) { _, request in
                         if let request { section = request; library.navigationRequest = nil }
                     }
-                    .onChange(of: section) { _, value in
-                        if let key = value.storageKey { UserDefaults.standard.set(key, forKey: SidebarSection.lastKey) }
-                    }
             } detail: {
                 GeometryReader { geometry in
                 HStack(spacing: 0) {
                     Group {
                         if section == .automation {
                             AutomationView()
+                        } else if section == .screenSaver {
+                            ScreenSaverPage()
                         } else if section == .studio || section == .history {
+                            // Same top as the other Library pages: the page title, then the chips.
                             VStack(alignment: .leading, spacing: 0) {
+                                PageHeader(LocalizedStringKey(section.title), subtitle: section.subtitle)
+                                    .padding(.horizontal, 28).padding(.top, 20)
                                 SectionChips(section: section, sort: .constant(LibrarySort.newest.rawValue))
                                     .padding(.horizontal, 28).padding(.top, 14)
                                 if section == .studio { WallpaperStudioView() } else { WallpaperHistoryView() }
                             }
+                            .navigationTitle(section.localizedTitle)
 
                         } else {
                             DiscoverView(section: section)
@@ -257,11 +216,6 @@ struct ContentView: View {
                 DownloadsToolbarButton()
                 SettingsLink { Label("Settings", systemImage: "gearshape") }
                     .help("Settings (⌘,)")
-                Button { Task { await library.refreshCatalog() } } label: {
-                    Label("Refresh Catalog", systemImage: "arrow.clockwise")
-                }
-                .disabled(library.isRefreshingCatalog)
-                .help("Refresh the published wallpaper catalog")
             }
     }
 
@@ -279,10 +233,14 @@ enum SidebarSection: Hashable, Identifiable {
     case library
     case studio
     case automation
+    case screenSaver
     case history
 
-    enum NavGroup { case discover, community, library, automation }
+    enum NavGroup { case discover, community, library, automation, screenSaver }
 
+    /// Where every launch starts.
+    static let launchSection: SidebarSection = .discover
+    /// The page last open, saved before 0.64.9. No longer written or read.
     static let lastKey = "Aether.LastSection"
 
     /// Stable key for remembering the last section between launches (authors are not remembered).
@@ -297,6 +255,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "library"
         case .studio: "studio"
         case .automation: "automation"
+        case .screenSaver: "screensaver"
         case .history: "history"
         case .category(let category): "category:" + category.rawValue
         case .author: nil
@@ -314,6 +273,7 @@ enum SidebarSection: Hashable, Identifiable {
         case "library": self = .library
         case "studio": self = .studio
         case "automation": self = .automation
+        case "screensaver": self = .screenSaver
         case "history": self = .history
         default:
             guard storageKey.hasPrefix("category:"),
@@ -329,6 +289,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .community, .author: .community
         case .library, .history, .studio: .library
         case .automation: .automation
+        case .screenSaver: .screenSaver
         }
     }
 
@@ -347,17 +308,18 @@ enum SidebarSection: Hashable, Identifiable {
     /// Short, section-specific line under the page title.
     var subtitle: LocalizedStringKey {
         switch self {
-        case .discover: "Hand-picked wallpapers from the Aether catalog"
-        case .newContent: "The latest additions to the catalog. New badges clear once you open a wallpaper."
+        case .discover: "Hand-picked wallpapers from Aether"
+        case .newContent: "The latest wallpapers in Aether. New badges clear once you open a wallpaper."
         case .community: "Made by independent artists and credited to them. Newest first; sort by rating to see what is popular."
-        case .author: "Every wallpaper by this artist in the Aether catalog"
-        case .category: "Wallpapers from the Aether catalog in this category"
+        case .author: "Every wallpaper by this artist in Aether"
+        case .category: "Aether wallpapers in this category"
         case .favorites: "Wallpapers you have marked with a heart"
-        case .downloaded: "Catalog wallpapers saved on this Mac for offline use"
+        case .downloaded: "Aether wallpapers saved on this Mac for offline use"
         case .scenes: "Scenes from artists and the ones you make in Studio, with their own effects and clock"
         case .library: "Your own images and videos, plus downloaded wallpapers"
         case .studio: "Turn your images and videos into scenes: effects, a clock design, loops, then export or submit"
         case .automation: "Rotate wallpapers with playlists and schedules"
+        case .screenSaver: "A screen saver for each display, and when it starts."
         case .history: "Wallpapers you have applied recently"
         }
     }
@@ -374,6 +336,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "Library"
         case .studio: "Studio"
         case .automation: "Playlists"
+        case .screenSaver: "Screen Saver"
         case .history: "History"
         }
     }
@@ -390,6 +353,7 @@ enum SidebarSection: Hashable, Identifiable {
         case .library: "square.stack"
         case .studio: "slider.horizontal.3"
         case .automation: "calendar.badge.clock"
+        case .screenSaver: "moon.stars"
         case .history: "clock.arrow.circlepath"
         }
     }
@@ -419,6 +383,7 @@ private struct Sidebar: View {
             SidebarNavButton(title: "Community", icon: "person.2", isOn: selection.navGroup == .community) { selection = .community }
             SidebarNavButton(title: "Library", icon: "square.stack", isOn: selection.navGroup == .library) { selection = .library }
             SidebarNavButton(title: "Playlists", icon: "play.rectangle.on.rectangle", isOn: selection.navGroup == .automation) { selection = .automation }
+            SidebarNavButton(title: "Screen Saver", icon: "moon.stars", isOn: selection.navGroup == .screenSaver) { selection = .screenSaver }
 
             Text("Your displays")
                 .font(.caption).foregroundStyle(.secondary)
@@ -595,7 +560,7 @@ private struct LiveStatusCard: View {
                 }
                 .buttonStyle(GlassIconButtonStyle(size: 28))
                 .help(engine.isManuallyPaused ? "Resume animation (⌥⌘P)" : "Pause animation (⌥⌘P). Right-click to pause for a while.")
-                .accessibilityLabel(engine.isManuallyPaused ? "Resume animation" : "Pause animation")
+                .accessibilityLabel(Text(LocalizedStringKey(engine.isManuallyPaused ? "Resume animation" : "Pause animation")))
                 .contextMenu {
                     ForEach(PauseDuration.allCases) { duration in
                         Button(duration.title) { engine.pause(for: duration, system: system) }
@@ -626,12 +591,16 @@ private struct SidebarSupportButton: View {
                     if store.product != nil { await store.purchase() }
                 }
             } label: {
-                Text(store.isBusy ? "Processing…" : (store.product.map { "Support This Art · \($0.displayPrice)" } ?? "Support This Art"))
+                Group {
+                    if store.isBusy { Text("Processing…") }
+                    else if let product = store.product { Text("Support This Art · \(product.displayPrice)") }
+                    else { Text("Support This Art") }
+                }
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(RibbonButtonStyle(compact: true))
             .disabled(store.isBusy)
-            .help("One-time purchase to remove the watermark from catalog wallpapers. Restore Purchases is in Settings.")
+            .help("One-time purchase to remove the watermark from Aether wallpapers. Restore Purchases is in Settings.")
             .padding(.bottom, 4)
         }
     }

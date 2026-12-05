@@ -72,7 +72,7 @@ struct PlaybackSpeedControl: View {
                     Spacer()
                     Text("2×")
                 }
-                Text("Uses the video's original frames. Slower playback can look less fluid with low-frame-rate sources.")
+                Text("Uses the video’s original frames. Slower playback can look less fluid with low-frame-rate sources.")
                     .font(.caption).foregroundStyle(.secondary)
             }.padding(.top, 4)
         }
@@ -129,11 +129,11 @@ struct FooterPurchaseButton: View {
                     } else if store.isBusy {
                         HStack { ProgressView().controlSize(.small); Text("Processing…") }
                     } else {
-                        Text(store.product.map { "Support This Art · \($0.displayPrice)" } ?? "Support This Art")
+                        if let product = store.product { Text("Support This Art · \(product.displayPrice)") } else { Text("Support This Art") }
                     }
                 }
                 .disabled(store.isBusy || store.isWatermarkRemoved)
-                .help("One-time purchase to remove the watermark from catalog wallpapers")
+                .help("One-time purchase to remove the watermark from Aether wallpapers")
                 Button("Restore Purchases") {
                     Task { await store.restore(); showMessage = store.message != nil }
                 }
@@ -225,8 +225,10 @@ struct WallpaperCommunityControls: View {
                             .accessibilityLabel("Rate \(stars) out of 5 stars")
                             .disabled(community.busy)
                         } }
-                        Spacer()
+                        if includesRating { Spacer() }
                         Button("Report a Problem…") { showingReport = true }
+                            .buttonStyle(SoftButtonStyle())
+                        if !includesRating { Spacer(minLength: 0) }
                     }
                     Text("Ratings and reports are sent to Aether with a random installation identifier. No account is required.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -237,21 +239,25 @@ struct WallpaperCommunityControls: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Report Wallpaper").font(.title2.bold())
                     Text(wallpaper.title).foregroundStyle(.secondary)
-                    Picker("Reason", selection: $reason) { ForEach(reasons, id: \.self) { Text($0) } }
+                    // The reason is sent in English; only its label is translated.
+                    Picker("Reason", selection: $reason) { ForEach(reasons, id: \.self) { Text(LocalizedStringKey($0)) } }
                     TextField("Additional details (optional, up to 1,000 characters)", text: $details, axis: .vertical)
                         .lineLimit(4...7)
                         .onChange(of: details) { _, value in if value.count > 1000 { details = String(value.prefix(1000)) } }
-                    Text("Do not include passwords or personal information. Reports are visible only to Aether's administrator.")
+                    Text("Do not include passwords or personal information. Reports are visible only to Aether’s administrator.")
                         .font(.caption).foregroundStyle(.secondary)
                     if let message = community.message { Text(message).font(.caption) }
                     HStack {
                         Button("Cancel") { showingReport = false }
                         Spacer()
-                        Button(community.busy ? "Sending…" : "Send Report") {
+                        Button {
                             Task { if await community.report(wallpaper, reason: reason, details: details) { showingReport = false; details = "" } }
-                        }.buttonStyle(.borderedProminent).disabled(community.busy)
+                        } label: {
+                            if community.busy { Text("Sending…") } else { Text("Send Report") }
+                        }
+                        .buttonStyle(RibbonButtonStyle(compact: true)).disabled(community.busy)
                     }
-                }.padding(24).frame(width: 460)
+                }.padding(24).frame(width: 460).tint(AetherTheme.violet)
             }
         }
     }
@@ -263,7 +269,7 @@ struct CommunityPrivacyControls: View {
         Toggle("Share usage statistics", isOn: $community.analyticsEnabled)
             .toggleStyle(AuroraToggleStyle())
             .onChange(of: community.analyticsEnabled) { _, enabled in if enabled { Task { await community.recordActiveDay() } } }
-        Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed catalog downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
+        Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed wallpaper downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
             .font(.caption).foregroundStyle(.secondary)
         Button("Delete My Community Data") { Task { await community.deleteParticipation() } }
             .disabled(community.busy)

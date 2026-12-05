@@ -25,7 +25,7 @@ struct EffectMaskPainter: View {
         _mask = State(initialValue: existing ?? .nowhere)
     }
 
-    private var effectName: LocalizedStringKey { LocalizedStringKey(layer.kind.rawValue) }
+    private var effectName: LocalizedStringKey { LocalizedStringKey(layer.kind.title) }
     private var isEmpty: Bool { mask.bytes.allSatisfy { $0 == 0 } }
 
     private var pictureAspect: CGFloat {

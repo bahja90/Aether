@@ -109,7 +109,7 @@ struct WallpaperDetailView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The protected download is deleted. You can download it again from the library.")
+            Text(LocalizedStringKey(current.remoteAsset == nil ? "The imported copy moves to Trash. Your original source file is preserved." : "The protected download is deleted. You can download it again from the library."))
         }
     }
 
@@ -186,7 +186,7 @@ struct WallpaperDetailView: View {
             }
             .buttonStyle(GlassIconButtonStyle())
             .help(current.isFavorite ? "Remove Favorite" : "Add Favorite")
-            .accessibilityLabel(current.isFavorite ? "Remove Favorite" : "Add Favorite")
+            .accessibilityLabel(Text(LocalizedStringKey(current.isFavorite ? "Remove Favorite" : "Add Favorite")))
         }
     }
 
@@ -213,7 +213,7 @@ struct WallpaperDetailView: View {
                 }
             }
             if let display = selectedDisplay {
-                LabeledContent("Resolution", value: display.resolutionLabel)
+                LabeledContent("Your display", value: display.resolutionLabel)
                 if let variant = current.bestVariant(for: display) {
                     LabeledContent("Best version", value: variant.label)
                 }
@@ -296,7 +296,7 @@ struct WallpaperDetailView: View {
                 Toggle(isOn: living(\.trailEnabled)) { Text("Cursor trail") }
                     .toggleStyle(AuroraToggleStyle())
                 if engine.livingScene.trailEnabled {
-                    Picker("Trail colours", selection: living(\.trailStyle)) {
+                    Picker("Trail colors", selection: living(\.trailStyle)) {
                         ForEach(TrailStyle.allCases) { style in Text(LocalizedStringKey(style.rawValue)).tag(style) }
                     }
                 }
@@ -370,10 +370,11 @@ struct WallpaperDetailView: View {
                             library.navigationRequest = .author(current.displayAuthor)
                             library.selection = nil
                         } label: { Text(current.displayAuthor).underline() }
-                        .buttonStyle(.link)
+                        .aetherLink()
                         .help("See all wallpapers by \(current.displayAuthor)")
                         if let site = current.authorURL {
                             Link(destination: site) { Image(systemName: "safari") }
+                                .aetherLink()
                                 .help("Artist’s website: \(site.host ?? site.absoluteString)")
                         }
                     }
@@ -393,16 +394,15 @@ struct WallpaperDetailView: View {
                     }
                 }
             } else {
-                LabeledContent("Tags", value: current.displayTags.isEmpty ? "No tags" : current.displayTags.joined(separator: ", "))
+                LabeledContent("Tags", value: current.displayTags.isEmpty ? String(localized: "No tags") : current.displayTags.joined(separator: ", "))
                 LabeledContent("Category", value: current.category.localizedBrowsingTitle)
             }
-            LabeledContent("Type", value: current.kind.rawValue)
+            LabeledContent("Type") { Text(LocalizedStringKey(current.kind.rawValue)) }
             if current.kind == .animated { PlaybackSpeedControl(wallpaper: current) }
             if current.previewResource != nil, let variant = current.variants.first {
-                Text("Concept artwork · \(variant.pixelWidth) × \(variant.pixelHeight). May appear soft on higher-resolution displays.")
+                Text("Preview picture, \(variant.pixelWidth) × \(variant.pixelHeight). It may look soft on large, sharp displays.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Text(engine.status).font(.caption).foregroundStyle(.secondary)
         }
     }
 

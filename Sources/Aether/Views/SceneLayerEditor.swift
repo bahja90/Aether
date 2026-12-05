@@ -32,7 +32,7 @@ struct SceneLayerEditor: View {
                 ForEach(Array(current.effectiveSceneLayers.enumerated()), id: \.element.id) { index, layer in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Toggle(LocalizedStringKey(layer.kind.rawValue), isOn: value(layer.id, \.isEnabled, fallback: true))
+                            Toggle(LocalizedStringKey(layer.kind.title), isOn: value(layer.id, \.isEnabled, fallback: true))
                                 .help(layer.kind.summary)
                             Spacer(minLength: 4)
                             Button { move(layer.id, by: -1) } label: { Image(systemName: "arrow.up") }
@@ -43,8 +43,8 @@ struct SceneLayerEditor: View {
                                 .help("Remove layer").accessibilityLabel("Remove layer")
                         }
                         .toggleStyle(.checkbox)
-                        LabeledContent("Intensity") { AetherSlider("Intensity", value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1) }
-                        LabeledContent("Layer speed") { AetherSlider("Layer speed", value: value(layer.id, \.speed, fallback: 1), in: 0.1...3) }
+                        SliderRow("Intensity") { AetherSlider("Intensity", value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1) }
+                        SliderRow("Layer speed") { AetherSlider("Layer speed", value: value(layer.id, \.speed, fallback: 1), in: 0.1...3) }
                         Toggle("React to microphone loudness", isOn: value(layer.id, \.reactsToAudio, fallback: false))
                             .toggleStyle(.checkbox).font(.caption)
                         maskRow(layer)
@@ -61,7 +61,7 @@ struct SceneLayerEditor: View {
                             layers.append(SceneLayer(kind: kind))
                             save(layers)
                         } label: {
-                            Text(LocalizedStringKey(kind.rawValue)) + Text(verbatim: "  ") + Text(kind.summary).foregroundColor(.secondary)
+                            Text(LocalizedStringKey(kind.title)) + Text(verbatim: "  ") + Text(kind.summary).foregroundColor(.secondary)
                         }
                         .disabled(current.kind == .animated && kind.needsPicture)
                     }
@@ -100,21 +100,33 @@ struct SceneLayerEditor: View {
                 if painted { Text("Shows only in a painted area") } else { Text("Shows on the whole picture") }
             }
             .font(.caption).foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                Button { paintingLayerID = layer.id } label: {
-                    if painted {
-                        Label("Edit Painted Area…", systemImage: "paintbrush.pointed")
-                    } else {
-                        Label("Paint an Area…", systemImage: "paintbrush.pointed")
-                    }
-                }
-                .buttonStyle(SoftButtonStyle())
-                .disabled(current.playableURL == nil)
-                .help("Paint over the picture to choose where this effect appears")
-                if painted {
-                    Button("Show Everywhere") { setMask(nil, for: layer.id) }.buttonStyle(SoftButtonStyle())
-                }
+            // Side by side when the panel is wide enough, otherwise one under the other, so a
+            // button label never breaks onto two lines.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { maskButtons(layer, painted: painted) }
+                VStack(alignment: .leading, spacing: 6) { maskButtons(layer, painted: painted) }
             }
+        }
+    }
+
+    @ViewBuilder private func maskButtons(_ layer: SceneLayer, painted: Bool) -> some View {
+        Button { paintingLayerID = layer.id } label: {
+            if painted {
+                Label("Edit Painted Area…", systemImage: "paintbrush.pointed")
+            } else {
+                Label("Paint an Area…", systemImage: "paintbrush.pointed")
+            }
+        }
+        .buttonStyle(SoftButtonStyle())
+        .lineLimit(1)
+        .fixedSize()
+        .disabled(current.playableURL == nil)
+        .help("Paint over the picture to choose where this effect appears")
+        if painted {
+            Button("Show Everywhere") { setMask(nil, for: layer.id) }
+                .buttonStyle(SoftButtonStyle())
+                .lineLimit(1)
+                .fixedSize()
         }
     }
 
@@ -172,7 +184,7 @@ struct SceneLayerEditor: View {
 
     private func sliderName(_ control: SceneArtistControl, _ layer: SceneLayer) -> String {
         let label = control.safeLabel
-        return label.isEmpty ? String(localized: String.LocalizationValue(layer.kind.rawValue)) : label
+        return label.isEmpty ? String(localized: String.LocalizationValue(layer.kind.title)) : label
     }
 
     private func setMask(_ mask: SceneMask?, for id: UUID) {

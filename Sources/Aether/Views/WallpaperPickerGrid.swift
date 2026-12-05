@@ -6,6 +6,8 @@ import SwiftUI
 struct WallpaperPickerGrid: View {
     let wallpapers: [Wallpaper]
     @Binding var selection: Set<UUID>
+    /// Hidden when only one wallpaper may be chosen (screen savers).
+    var allowsSelectAll = true
     @State private var query = ""
     @State private var kind: KindFilter = .all
 
@@ -46,6 +48,7 @@ struct WallpaperPickerGrid: View {
                 .overlay(Capsule().strokeBorder(Color.primary.opacity(0.1)))
                 .frame(maxWidth: 220)
                 Spacer(minLength: 8)
+                if allowsSelectAll {
                 Button {
                     if allShownSelected { selection.subtract(shown.map(\.id)) } else { selection.formUnion(shown.map(\.id)) }
                 } label: {
@@ -53,6 +56,7 @@ struct WallpaperPickerGrid: View {
                 }
                 .buttonStyle(SoftButtonStyle())
                 .disabled(shown.isEmpty)
+                }
             }
             ScrollView {
                 if shown.isEmpty {

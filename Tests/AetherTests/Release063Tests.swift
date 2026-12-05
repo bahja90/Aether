@@ -61,7 +61,7 @@ final class Release063Tests: XCTestCase {
 
     func testPreviewTiersRoundUpToAFixedSize() {
         XCTAssertEqual(PreviewImageCache.tier(forPixels: 300), 480)
-        XCTAssertEqual(PreviewImageCache.tier(forPixels: 600), 960)
+        XCTAssertEqual(PreviewImageCache.tier(forPixels: 600), 640, "a card on a Retina screen (0.64.7)")
         XCTAssertEqual(PreviewImageCache.tier(forPixels: 960), 960)
         XCTAssertEqual(PreviewImageCache.tier(forPixels: 1700), 2400)
         XCTAssertEqual(PreviewImageCache.tier(forPixels: 9000), 2400, "previews never decode above 2400 px")

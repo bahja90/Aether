@@ -18,12 +18,17 @@ enum LibrarySort: String, CaseIterable, Identifiable {
     /// - Parameters:
     ///   - ratings: average stars per wallpaper (1–5); missing means unrated.
     ///   - ratingCounts: how many people rated each wallpaper, used for Popular.
-    func sorted(_ wallpapers: [Wallpaper], ratings: [UUID: Double] = [:], ratingCounts: [UUID: Int] = [:]) -> [Wallpaper] {
+    ///   - keepCounts: how many installations kept each wallpaper for a day; Popular's first key
+    ///     (0.64). Without it, Popular orders by ratings as before.
+    func sorted(_ wallpapers: [Wallpaper], ratings: [UUID: Double] = [:], ratingCounts: [UUID: Int] = [:],
+                keepCounts: [UUID: Int] = [:]) -> [Wallpaper] {
         wallpapers.sorted { a, b in
             switch self {
             case .newest:
                 if a.importedAt != b.importedAt { return (a.importedAt ?? .distantPast) > (b.importedAt ?? .distantPast) }
             case .popular:
+                let ka = max(0, keepCounts[a.id] ?? 0), kb = max(0, keepCounts[b.id] ?? 0)
+                if ka != kb { return ka > kb }
                 let aa = max(0, ratingCounts[a.id] ?? 0), bb = max(0, ratingCounts[b.id] ?? 0)
                 if aa != bb { return aa > bb }
                 let ra = Self.validRating(ratings[a.id]) ?? 0, rb = Self.validRating(ratings[b.id]) ?? 0

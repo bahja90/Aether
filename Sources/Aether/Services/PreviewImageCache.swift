@@ -9,7 +9,7 @@ import AVFoundation
 enum PreviewImageCache {
     /// Decode sizes in pixels on the longest side. Cards use the small ones; the details panel
     /// and Studio use the larger ones. Nothing is decoded at full resolution for previews.
-    nonisolated static let pixelTiers = [480, 960, 1600, 2400]
+    nonisolated static let pixelTiers = [480, 640, 960, 1600, 2400] // 640 since 0.64.5: a card on a Retina screen
 
     /// The smallest tier that is at least `pixels` wide, so a 300-point card on a Retina
     /// screen (600 px) decodes at 960 px instead of the original 5504 px.
@@ -18,26 +18,34 @@ enum PreviewImageCache {
         return pixelTiers.first { $0 >= needed } ?? pixelTiers.last!
     }
 
-    private static let remoteImages: NSCache<NSURL, NSImage> = {
-        let cache = NSCache<NSURL, NSImage>()
+    /// Library card pictures, decoded at the card's size (0.64.5: about 0.9 MB each at 640 px,
+    /// so 48 MB holds the whole gallery; before, 960 px pictures in 32 MB held only about 16).
+    private static let remoteImages: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
         cache.totalCostLimit = 48 * 1024 * 1024
         cache.countLimit = 400
         return cache
     }()
-    static func remoteThumbnail(for url: URL) -> NSImage? { remoteImages.object(forKey: url as NSURL) }
-    static func storeRemoteThumbnail(_ image: NSImage, for url: URL) {
+    /// A cached card picture at least `maxPixel` long (any size when `maxPixel` is 0). Never decodes.
+    static func remoteThumbnail(for url: URL, maxPixel: Int = 0) -> NSImage? {
+        for tier in pixelTiers where tier >= maxPixel {
+            if let image = remoteImages.object(forKey: key(url, tier)) { return image }
+        }
+        return nil
+    }
+    static func storeRemoteThumbnail(_ image: NSImage, for url: URL, tier: Int) {
         let cost = image.representations.first.map { $0.pixelsWide * $0.pixelsHigh * 4 } ?? 0
-        remoteImages.setObject(image, forKey: url as NSURL, cost: cost)
+        remoteImages.setObject(image, forKey: key(url, tier), cost: cost)
     }
 
     private static let images: NSCache<NSString, NSImage> = {
         let cache = NSCache<NSString, NSImage>()
-        cache.totalCostLimit = 96 * 1024 * 1024
+        cache.totalCostLimit = 64 * 1024 * 1024 // 0.64.4: was 96 MB; a screenful of cards is about 30 MB
         cache.countLimit = 300
         return cache
     }()
 
-    private static func key(_ url: URL, _ tier: Int) -> NSString { "\(url.path)#\(tier)" as NSString }
+    private static func key(_ url: URL, _ tier: Int) -> NSString { "\(url.absoluteString)#\(tier)" as NSString }
 
     /// A cached preview, if one is ready at this size or larger. Never decodes.
     static func cachedImage(at url: URL, maxPixel: Int) -> NSImage? {
@@ -53,7 +61,12 @@ enum PreviewImageCache {
         if let cached = cachedImage(at: url, maxPixel: tier) { return cached }
         let decoded = await Task.detached(priority: .userInitiated) { () -> CGImage? in
             guard FileManager.default.isReadableFile(atPath: url.path) else { return nil }
-            return downsample(url: url, maxPixel: tier)
+            // A small copy on disk is much quicker than the full-size original (0.64.9).
+            let copy = PreviewDiskCache.file(for: url, tier: tier)
+            if let copy, let stored = PreviewDiskCache.read(copy, maxPixel: tier) { return stored }
+            let image = downsample(url: url, maxPixel: tier)
+            if let copy, let image { PreviewDiskCache.write(image, to: copy) }
+            return image
         }.value
         guard let decoded, !Task.isCancelled else { return nil }
         let image = makeImage(decoded)
@@ -113,11 +126,27 @@ enum PreviewImageCache {
     static func clear() {
         images.removeAllObjects()
         remoteImages.removeAllObjects()
+        returnFreedMemory()
+    }
+
+    /// Memory the app frees stays reserved for it until macOS asks for it back, so Activity
+    /// Monitor keeps showing it. After the window closes, hand it back right away (0.64.5).
+    static func returnFreedMemory() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            DispatchQueue.global(qos: .utility).async { _ = malloc_zone_pressure_relief(nil, 0) }
+        }
     }
 
     static func videoPoster(at url: URL) async -> NSImage? {
         let posterKey = key(url, 0)
         if let image = images.object(forKey: posterKey) { return image }
+        // A stored poster avoids opening the video at all (0.64.9).
+        let copy = PreviewDiskCache.file(for: url, tier: 960, kind: "poster")
+        if let copy, let stored = await Task.detached(priority: .userInitiated, operation: { PreviewDiskCache.read(copy, maxPixel: 960) }).value {
+            let image = makeImage(stored)
+            images.setObject(image, forKey: posterKey, cost: stored.width * stored.height * 4)
+            return image
+        }
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 960, height: 960)
@@ -126,6 +155,10 @@ enum PreviewImageCache {
             try Task.checkCancellation()
             let image = makeImage(result.image)
             images.setObject(image, forKey: posterKey, cost: result.image.width * result.image.height * 4)
+            if let copy {
+                let poster = result.image
+                Task.detached(priority: .utility) { PreviewDiskCache.write(poster, to: copy) }
+            }
             return image
         } catch { return nil }
     }

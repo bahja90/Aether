@@ -20,9 +20,13 @@ struct WallpaperStudioView: View {
     var body: some View {
         GeometryReader { geometry in
             if imported.isEmpty {
-                ContentUnavailableView("Your Studio", systemImage: "slider.horizontal.3",
-                    description: Text("Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene."))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 12) {
+                    ContentUnavailableView("Your Studio", systemImage: "slider.horizontal.3",
+                        description: Text("Import an image or video with Import Wallpaper in the sidebar. Here you can add effects and a clock design, trim loops and export it as a scene."))
+                    Button("Import Wallpaper…") { library.presentImporter = true }
+                        .buttonStyle(RibbonButtonStyle(compact: true))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if geometry.size.width < AppLayout.studioSidebarBreakpoint {
                 VStack(spacing: 0) {
                     HStack {
@@ -154,7 +158,7 @@ private struct WallpaperStudioEditor: View {
                             .lineLimit(2)
                             .truncationMode(.middle)
                             .help(current.title)
-                        Text(current.kind.rawValue).foregroundStyle(.secondary)
+                        Text(LocalizedStringKey(current.kind.rawValue)).foregroundStyle(.secondary)
                     validationBadge
                 }
 
@@ -233,7 +237,7 @@ private struct WallpaperStudioEditor: View {
 
     @ViewBuilder private var exportButton: some View {
         if current.kind == .animated && !current.requiresWatermark {
-            Button(isExporting ? "Exporting…" : "Export Poster Frame…") {
+            Button(LocalizedStringKey(isExporting ? "Exporting…" : "Export Poster Frame…")) {
                 Task { await exportPosterFrame() }
             }
             .disabled(isExporting || isInspecting || inspectionError != nil)
@@ -306,16 +310,18 @@ private struct WallpaperStudioEditor: View {
                 Text("A scene is your picture or video plus its effects and clock, in one .aetherscene file. It holds settings only, never code, so anyone with Aether can open it safely.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                TextField("Artist name", text: $authorName)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 300)
-                    .onSubmit { library.setAuthor(authorName, for: current) }
+                CommitTextField("Artist name", text: $authorName,
+                                savedMessage: String(localized: "Artist name saved"),
+                                clearedMessage: String(localized: "Artist name removed")) { name in
+                    library.setAuthor(name, for: current)
+                }
+                .frame(maxWidth: 440, alignment: .leading)
                 submissionChecks
                 Toggle("Include a 6-second preview clip", isOn: $includesClip)
                     .toggleStyle(AuroraToggleStyle())
                     .help("Records the picture with its effects (or the start of the video) so people can see the Scene move before they open it")
                 HStack {
-                    Button(isExportingScene ? "Exporting…" : "Export Scene…") { Task { await exportScene() } }
+                    Button(LocalizedStringKey(isExportingScene ? "Exporting…" : "Export Scene…")) { Task { await exportScene() } }
                         .disabled(isExportingScene || isInspecting || inspectionError != nil)
                     if let exportStep {
                         ProgressView().controlSize(.small)
@@ -334,7 +340,7 @@ private struct WallpaperStudioEditor: View {
             let longSide = max(report.pixelWidth, report.pixelHeight)
             let shortSide = min(report.pixelWidth, report.pixelHeight)
             checkRow(longSide >= 3840 && shortSide >= 2160, "4K or larger (3840 × 2160)",
-                     "\(report.pixelWidth) × \(report.pixelHeight): the community catalog needs 4K.")
+                     "\(report.pixelWidth) × \(report.pixelHeight): wallpapers shared with the community need 4K.")
             checkRow(report.warnings.isEmpty, "Plays smoothly on every Mac", report.warnings.first ?? "")
             checkRow(!authorName.trimmingCharacters(in: .whitespaces).isEmpty, "Credited to you", "Add your artist name.")
         }
@@ -431,7 +437,7 @@ private struct WallpaperStudioEditor: View {
     }
 
     private var inspectionPanel: some View {
-        GroupBox("Asset Inspection") {
+        GroupBox("About This File") {
             VStack(alignment: .leading, spacing: 10) {
                 if let report {
                     LabeledContent("Resolution", value: report.resolution)
@@ -439,14 +445,8 @@ private struct WallpaperStudioEditor: View {
                     if let duration = report.durationLabel {
                         LabeledContent("Duration", value: duration)
                     }
-                    if let fps = report.nominalFrameRate {
-                        LabeledContent("Source frame rate", value: String(format: "%.2f fps", fps))
-                    }
-                    if let codec = report.codec {
-                        LabeledContent("Format", value: codec)
-                    }
                     if report.warnings.isEmpty {
-                        Label("No compatibility warnings", systemImage: "checkmark.circle")
+                        Label("Ready to use", systemImage: "checkmark.circle")
                             .foregroundStyle(.green)
                     } else {
                         ForEach(report.warnings, id: \.self) { warning in
@@ -458,7 +458,7 @@ private struct WallpaperStudioEditor: View {
                     Label(inspectionError, systemImage: "xmark.octagon")
                         .foregroundStyle(.red)
                 } else {
-                    ProgressView("Inspecting media…")
+                    ProgressView("Checking the file…")
                 }
             }
             .padding(.top, 5)
@@ -487,7 +487,7 @@ private struct WallpaperStudioEditor: View {
                         }
                         .buttonStyle(.borderedProminent)
                     }
-                    Button(previewLoop == nil ? "Preview Loop and Inspect Seam" : "Stop Draft Preview") {
+                    Button(LocalizedStringKey(previewLoop == nil ? "Preview Loop and Inspect Seam" : "Stop Draft Preview")) {
                         previewLoop = previewLoop == nil ? loopStart...loopEnd : nil
                     }
                     Text("Preview does not save the loop or change the desktop. A smooth loop depends on matching start/end imagery; this does not generate missing frames.")

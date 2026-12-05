@@ -51,10 +51,16 @@ actor DepthMapService {
         inFlight[key] = task
         let result = await task.value
         inFlight[key] = nil
+        // 0.64.4: the model (well over 100 MB once loaded) is only needed while a new map is made;
+        // maps are cached on disk, so let it go as soon as nothing else is waiting for it.
+        if inFlight.isEmpty { releaseModel() }
         return result
     }
 
     /// Removes every cached map (Settings → Storage can call this; maps are always re-creatable).
+    /// The folder that holds the cached maps (Settings → Storage counts it).
+    var cacheDirectory: URL { directory }
+
     func clearCache() {
         try? FileManager.default.removeItem(at: directory)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -86,6 +92,14 @@ actor DepthMapService {
     }
 
     // MARK: Core ML
+
+    private func releaseModel() {
+        model = nil
+        modelLoadAttempted = false
+    }
+
+    /// For tests: whether the model is in memory right now.
+    var isModelLoaded: Bool { model != nil }
 
     private func loadModel() -> MLModel? {
         if modelLoadAttempted { return model }

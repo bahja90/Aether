@@ -1,3 +1,138 @@
+# 0.64.13 (77) — Lighter when the window is open, from Claude's full recheck of 0.64.11
+
+Claude rechecked 0.64.11 on the owner's Mac (5 December 2026, Release build, 30 seconds each): idle processor use with the main window open went from 14% to 3.6% with these fixes, and all 246 tests passed (on top of 0.64.11, before 0.64.12 was added). 0.64.13 is 0.64.12 plus these fixes; not compiled on macOS as a whole yet (UNVERIFIED).
+
+- **Background lights drift without app work:** the main window's two aurora lights are moved by Core Animation (`AuroraDriftLights`, `AuroraDriftView`) instead of a SwiftUI repeat-forever animation, which recomputed the window's layout every frame. Same look; with Reduce Motion, or where the background doesn't drift (sheets), the lights stay still.
+- **No full-window redraw every 3 seconds:** `SystemStateMonitor` assigns its published power, thermal and full-screen values only when they change.
+- **Edited pictures get new small copies:** `PreviewDiskCache.file` reads the original's size and date from the file system each time; `URL.resourceValues` cached them, so a picture edited while Aether ran kept its old preview.
+- **VoiceOver opens details:** pressing a gallery card with VoiceOver selects it (shows details), or toggles it while picking several, instead of applying the wallpaper (not checked in the running app, UNVERIFIED).
+- **Storage labels:** Settings → Storage says "Wallpapers on this Mac" (it counted downloads too, not only imports); Manage Storage shows Animated and Static translated. In all seven languages.
+
+# 0.64.12 (76) — Entering a name ends with a confirmation
+
+From the owner's test on 5 December 2026: after typing their name for the clock greeting, pressing Return or clicking outside the field gave no sign that the name was taken, and the cursor kept blinking as if the field was still waiting. The greeting on the wallpaper did show the name. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **Return or a click elsewhere finishes the name:** the greeting name (a wallpaper's Effects tab and Studio's clock designer) and Studio's artist name use a new `CommitTextField`. Return or a click elsewhere ends editing (the cursor stops blinking), trims the name to what is shown (30 characters for the greeting, `ClockSettings.greetingNameLimit`) and shows a check mark with "Name saved" (or "Name removed" when emptied, "Artist name saved" in Studio) for 2.5 seconds, also read out by VoiceOver. Escape puts back the last saved name. The greeting still changes on the wallpaper as you type.
+- **Artist name kept on a click elsewhere:** Studio saved the artist name only on Return; clicking elsewhere now saves it too.
+- **Clicking outside any text field ends its editing:** a click anywhere outside the field being edited (empty space, another control) ends the editing in that window, as in other Mac apps (`EndEditingOnOutsideClick`, installed at launch). Before, the cursor stayed in the field.
+- Translations in all seven languages; new `Release06412Tests`.
+
+# 0.64.11 (75) — Build fix for 0.64.10
+
+From the owner's Xcode build of 0.64.10 on 5 December 2026: 3 errors in DiscoverView, "Cannot find 'actions' in scope". In 0.64.9 the gallery card's select, Quick Look and favorite closures were written as `actions.select()` and so on inside the code that builds `actions`, so they referred to nothing. They now call the library directly (`library.select(wallpaper)`, `library.quickLook = wallpaper`, `library.toggleFavorite(wallpaper)`), as the card did before 0.64.9. Not compiled on macOS yet (UNVERIFIED).
+
+# 0.64.10 (74) — Download counts for artists, and their artist page
+
+At the owner's request (5 December 2026): artists can follow their own work. The owner approved the plan (`Docs/plans/artist-dashboard.md`) and chose sign-in by emailed link and counting every download. The page itself is on Aether-Website `feature/0.64` (`artist.html`, migration `0006-artist-access.sql`, ADR 0003), not deployed. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **Every download counted for artists:** when an Aether wallpaper finishes downloading, the app sends the wallpaper's ID to `https://aetherart.app/api/downloads`, with no installation identifier and no cookies, for everyone. Before, downloads were counted only with "Share usage statistics" on (off by default). With sharing on, the usage record is still sent as before. Settings → About → Privacy says so in plain words.
+- **Artist page:** Help → Your Art (for Artists)… and a "See Your Art" link on the Community page open `aetherart.app/artist.html`, where an artist signs in with an emailed link and sees each submission's status (with the reviewer's reason when not accepted, and withdraw while in review) and, per published wallpaper, downloads (all time, last 30 days, 12 weekly bars), people who kept it and ratings.
+- Translations in all seven languages; new `Release06410Tests`.
+
+# 0.64.9 (73) — Opens on Discover, Free Up Space shows what it did, quicker Library and scrolling
+
+From the owner's test of 0.64.8 on 5 December 2026: the app opened on Playlists after installing a new build; Settings → Storage → Free Up Space gave no sign that anything happened; Library took about a second to appear; scrolling was still a little choppy. The owner confirmed the details panel scrolls with his trackpad. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **Always opens on Discover:** every launch, fresh install or not. The page last open is no longer saved or restored (the old saved value is removed at launch).
+- **Free Up Space:** the Temporary Files card shows the space they use, the button shows "Freeing Up Space…" with a spinner, and then "Freed 84 MB" (or "Nothing to free") with a check mark. It now also empties the library card pictures (Caches/RemoteThumbnails) and the new small copies (below), not only the depth maps and the memory caches (`TemporaryFiles`).
+- **Quicker Library:** pictures of the user's own wallpapers and video posters are kept as small copies in Caches/Aether/Previews at the size shown (`PreviewDiskCache`, at most 600, oldest removed at launch). Opening Library reads these small files instead of decoding every 5K original again; a copy is remade when the original changes. Cache folder only; no user data.
+- **Smoother scrolling:** a gallery card now redraws only when what it shows changes (`WallpaperCardContent`, compared with `Equatable`). Before, any change in the library redrew every card at once: the start of each scroll (which stops the hover preview), hovering a card, and each download step. The start of a scroll and hovering also no longer send a change when nothing changed.
+- Translations in all seven languages; new `Release0649Tests`.
+
+# 0.64.8 (72) — Fixes from a full walkthrough of the app
+
+Claude went through every page of 0.64.7 (71) on the owner's MacBook Air with computer use on 5 December 2026 (Discover with its filters, sort, search and details panel; Community; Library with Imports & Downloads, History and Studio; Playlists; Screen Saver; every Settings section; Help → What's New and Report a Problem). Confirmed working: cards no longer reload when scrolled back to (the 0.64.7 fix), the New Playlist sheet, Settings sections, What's New, the Report a Problem form. Not compiled on macOS yet (UNVERIFIED); `swift test` not run (the cloud workspace has no Swift).
+
+- **Seasons and moods by whole words:** Winter Picks showed Vice City wallpapers ("ice" inside "Vice"), and Calm matched 30 of 49 wallpapers, fights included. Words now match whole (plurals count), with a few more words (icy, snowy, frozen, misty, leaf); "fall" is no longer an autumn word (Waterfall). Calm by colour needs a muted picture (saturation under 0.3), and battle, duel, chase, getaway, storm, fire and similar words rule Calm out (`DiscoveryWords`).
+- **Filters you can see:** the Filters menu shows how many filters are on ("Filters (2)"); the Sort menu shows a check mark next to the current order; changing a filter keeps the filter bar at the top instead of landing somewhere unrelated; the empty result says to change the colour and Filters menus.
+- **Community empty page:** says artists' wallpapers appear after review and offers Submit Your Art, instead of "No Wallpapers Found" with Import Wallpaper.
+- **Faster small cards:** a downloaded Aether picture in a card (up to 480 points) uses the catalog's small picture, already cached, instead of decoding the full 5K file (about 3 s each on battery).
+- **Details panel:** "Resolution" (which showed the display's size) is now "Your display"; the crop and effect sliders line up; "Edit Painted Area…" no longer breaks onto two lines; the old "Applied to …" line is gone; the artist link is violet; the Community box keeps Report a Problem on the left; report reasons and Send Report are translated.
+- **Library History and Studio:** the title bar says History or Studio (it said "Aether Engine"), both pages have the large page title like the other pages, History rows use the glass style, and Studio's empty page has an Import Wallpaper… button.
+- **One spelling:** the app's text is American English throughout (Color, Favorites, anonymized, Sound Visualizer, Color Pulse) with typographic apostrophes; saved effect settings keep their old names inside. Existing translations moved to the new wording.
+- **Translated labels:** several labels built from a condition or a returned string were shown in English in every language (Set Up/Edit Time of Day, Pause/Resume, Exporting…, Select All/Deselect All, Support This Art and others). They are translated now, and four older lines were missing in French, Spanish, Turkish and Japanese.
+- **No system blue:** links (artist, What's New release notes, licence) are violet; the Report a Problem window and the report sheet use violet for checkboxes and the email address.
+- **Smaller things:** Support This Art reads the same in the sidebar and Settings; Settings → General says "Show Welcome Again" like the Help menu; the shortcut remove buttons are read as "Remove shortcut" by VoiceOver; the colour filter is read as "Color filter"; File → Open Aether Window (⌘N) and Window → Aether (⌘0) bring the main window back instead of making a second one; the About window shows a copyright line.
+- Translations in all seven languages; new `Release0648Tests`.
+
+# 0.64.7 (71) — Gallery pictures stay loaded, less memory after closing the window
+
+Claude tested 0.64.6 (70) on the owner's MacBook Air with computer use (5 December 2026, Release build, on battery, still wallpaper paused). Measure Performance, full run: window open 569 MB average, 649 MB peak, 26% processor, 95.2% of frames on time (target met), longest pause 262 ms; wallpaper only 293 MB average, 347 MB peak, 1% processor. Scrolling Discover showed cards falling back to their colour placeholder when scrolled back to. Not compiled on macOS yet (UNVERIFIED).
+
+- **Card pictures kept on disk:** `RemoteWallpaperCatalog.thumbnail` downloaded a library card's picture every time it was not in the small memory cache (it never kept the file). Pictures are now kept in Caches/RemoteThumbnails (SHA-256 file names, newest 400, at most 2 MB each; macOS may clear the folder and Aether downloads them again). New cache in the Caches folder only; no user data.
+- **Decoded at the card's size:** a new 640 px step (`PreviewImageCache.pixelTiers`); a 282-point card on a Retina screen used 960 px pictures (about 2 MB each) and now uses 640 px (about 0.9 MB). The library card cache is 48 MB, enough for the whole gallery, and keyed by size.
+- **No placeholder flash:** a card whose picture is already in memory draws it at once instead of showing the colour placeholder for a frame first (local and library cards).
+- **Memory back to macOS:** after the window closes and the previews are freed, Aether asks macOS to take back the freed memory (`malloc_zone_pressure_relief`), so Activity Monitor shows the lower figure straight away.
+- New `Release0647Tests`; `Release063Tests` updated for the 640 px step.
+
+# 0.64.6 (70) — Build fix for 0.64.5
+
+0.64.5 (69) did not build on the owner's Mac (5 December 2026, Xcode): rewriting `PerformanceCheck` for the guided check dropped `static let shared`, so `AetherApp` reported "Type 'PerformanceCheck' has no member 'shared'" and `PerformanceCheckView` "Failed to produce diagnostic for expression". `shared` is back; nothing else changed apart from removing a redundant `nonisolated` on `DesktopStandIn.cropped`. Everything listed under 0.64.5 is in this build. Not compiled on macOS yet (UNVERIFIED).
+
+# 0.64.5 (69) — Clock while paused, whole watermark on the lock screen, guided performance check
+
+From the owner's test of 0.64.4 on 5 December 2026: the lock screen showed his chosen screen saver (the 0.64.4 fix works), but its watermark was cut off at the left edge; the desktop clock showed 16:02 at 16:05 while the wallpaper was paused on battery; Measure Performance (debug build, stopped after 28 s, 3 s with the window closed) reported 644 MB with the window open. Not compiled on macOS yet (UNVERIFIED).
+
+- **Clock while paused:** a paused scene view (desktop or clock layer over a video) redraws once at each new minute, or each second when the clock shows seconds (`MetalSceneView.updateClockTicker`, `nextClockChange`). Before, pausing froze the clock at the last minute drawn.
+- **Watermark on the lock screen:** the copy macOS shows (desktop and screen saver) is now cut to the display's exact shape around the wallpaper's crop point (`DesktopStandIn.cropped`), so macOS no longer crops its sides, and the watermark sits 3.5% in from the edges. The crop point is part of the copy's file name, so older uncropped copies are not reused.
+- **Guided performance check:** one minute with the window open, then the check asks to close the window (its window comes forward), waits 10 seconds for memory to settle and measures one more minute; it finishes on its own. A part shorter than 20 seconds is reported as "too short to judge" instead of failing.
+- **⌘R runs the Release build:** the shared scheme's Run action now uses Release without the debugger, so tests on the owner's Mac measure what users get. To debug, choose Debug in Edit Scheme. CI is unaffected (it names its configuration).
+- Translations in all seven languages; new `Release0645Tests`; `Release0643Tests` and `Release064Tests` updated.
+
+# 0.64.4 (68) — Lighter, smoother, and the screen saver on the lock screen
+
+From the owner's test of 0.64.3 on 5 December 2026: Activity Monitor showed 755 MB, and Help → Measure Performance reported 709 MB average with the window open, 505 MB with only the (paused, still) wallpaper, 87.1% of frames on time and a 278 ms pause. That run was a debug build started from Xcode, which uses more than an App Store build. The chosen screen saver did not show. Not compiled on macOS yet (UNVERIFIED); new figures come from the owner's next check.
+
+- **Pictures at the display's size:** `MetalSceneView.desktopPixelLimit` loads a desktop still at the size its display needs (Fill: covering size, Fit: fitting size, plus 8% for the depth tilt), keeping the picture's own colour space. A 5504×3072 wallpaper on a 2940×1912 MacBook display now needs about 29 MB instead of 65 MB. The same applies to plain stills (`ImageDesktopView`) and still screen savers. `WallpaperEngine.pictureSize(at:)` reads the size from the file's header instead of opening the whole file to check it.
+- **Depth model released after use:** `DepthMapService` lets go of the Core ML model once no depth map is being made; maps stay cached on disk.
+- **Shader prepared once:** the scene shader and its three pipelines are compiled once per GPU and shared, instead of from source on the main thread for every new effects view (every wallpaper change and every details panel).
+- **Two frame buffers:** effect views keep two drawables instead of three.
+- **Smaller caches:** card previews 64 MB (was 96 MB), downloaded thumbnails 32 MB (was 48 MB).
+- **Featured video on hover:** the large Featured card in Discover plays its video only while the pointer is over it.
+- **Screen saver:** choosing a screen saver switches "Start the screen saver when the Mac is idle" on. While the Mac is locked or macOS's own screen saver runs (`com.apple.screenIsLocked`, `com.apple.screensaver.didstart`), each display with a screen saver of its own gets its picture as the macOS desktop picture (`DesktopStandIn.Purpose.screenSaver`, kept apart from the desktop's copy); the wallpaper's picture comes back on unlock. Whether the lock screen redraws with a picture changed after locking: UNVERIFIED until the owner tries it. The login screen after a restart still shows the wallpaper.
+- **Measure Performance** now says whether the build was a debug build from Xcode.
+- Translations in all seven languages; new `Release0644Tests`.
+
+# 0.64.3 (67) — The complete 0.64, with Measure Performance
+
+Built 5 December 2026 on `feature/0.64` at the owner's request: no more stages, one build containing all of 0.64 (0.64, 0.64.1, 0.64.2 and this). Not compiled on macOS yet (UNVERIFIED).
+
+- **Help → Measure Performance:** a three-minute check (`PerformanceCheck`) of memory (Activity Monitor's figure, `ProcessMetrics.footprintBytes`), processor use per second, and smoothness from a display link on the main window (`FrameClock`, frames skipped while the main thread is busy). It splits the window-open part from the wallpaper-only part and compares them with the 0.63 targets (500 MB, 250 MB, 95% of frames on time). The report (`PerformanceSummary`) is in English, shown in the window and copied; nothing is sent or kept. This is the last open 0.64 item (measurements).
+- Translations in all seven languages; new `Release0643Tests`.
+- Website (Aether-Website `feature/0.64`, not deployed): focus point on upload, from the approved plan `Docs/plans/focus-point-on-upload.md`.
+
+# 0.64.2 (66) — Screen Saver in the sidebar, a clear lock screen
+
+From the owner's notes on 5 December 2026. Not compiled on macOS yet (UNVERIFIED).
+
+- **Screen Saver page in the sidebar:** `SidebarSection.screenSaver` (stored as `screensaver`) shows `ScreenSaverPage`, under Playlists. Removed from Settings so it lives in one place. The page also explains that the lock screen and macOS's screen saver use the macOS desktop picture.
+- **Clear instead of blurred:** `DesktopStandIn` now writes a sharp copy at the display's pixel size (at most 3840 on the long side; video: a frame at that size) as the macOS desktop picture. The Aether Engine watermark is drawn in unless it was removed with Support This Art (`-w` in the file name); after a purchase or restore, `refreshSystemDesktopPictures` replaces the copies. ADR 0013 updated.
+- Translations in all seven languages; tests updated in `Release064Tests` and `Release062Tests`.
+
+# 0.64.1 (65) — Polish, stage 2: filters, seasonal picks, Popular by keeps
+
+Built 5 December 2026 on `feature/0.64`. Not compiled on macOS yet (UNVERIFIED).
+
+- **Filters:** `WallpaperMood` (from palette colours and title/tag words), `ResolutionFilter` (4K, 5K, ultrawide, portrait) and an artist filter, in one Filters menu next to the colour filter in Discover.
+- **Curated rows that change by themselves:** `CuratedCollections` — the season's picks (northern or southern hemisphere from the Mac's region, matched by title, tags and category) and New This Week (first seen in the last seven days; Just Added otherwise). No catalog change.
+- **Popular by keeps** (approved plan, 5 December 2026): `KeepTally` counts minutes each Aether wallpaper is on a display (not while the displays sleep) and reports a wallpaper once after 24 hours in total, only with Share Anonymous Usage on (`POST /api/keeps`). `CommunityStore.keepCounts` reads `keeps` from `GET /api/ratings`; `LibrarySort.popular` orders by keeps, then rating count, then rating. Delete My Participation also clears the tally on this Mac.
+- **Focus filter:** new "Resume paused playlists" option.
+- Website part (not deployed): Aether-Website `feature/0.64` — keeps table and route, Artists view with emails and Featured Artist, 2 GB uploads, privacy policy line.
+- Tests: `Release0641Tests`. Translations in all seven languages.
+
+# 0.64 (64) — Polish, stage 1: restart, login screen, screen savers, clearer words
+
+From the owner's testing on 4 and 5 December 2026. Not compiled on macOS yet (UNVERIFIED).
+
+- **Starts at login without the window.** Restoring wallpapers, playlists, the menu-bar icon, shortcuts, widget buttons, iCloud sync and the 6-hourly check for new wallpapers moved from the main window into `AppServices`, which `AppLifecycleDelegate` starts at launch. Display changes, waking from sleep and new-arrival notices are watched there too, so they work with the window closed. Reopening the window no longer restores the wallpapers a second time.
+- **Blurred macOS desktop picture (`DesktopStandIn`).** When "Match the macOS desktop picture to Aether" is on (the default), your own still images are used as they are and every other wallpaper as a small, heavily blurred copy, so restarts, force quits and the login screen show its colours instead of an unrelated picture. ADR 0013.
+- **Screen saver per display.** New Settings → Screen Saver section (the old Screen Saver Mode card moved there). `IdleScreenSettings.screenSavers` (optional, display ID → wallpaper ID) picks a wallpaper per display; `ScreenSaverWindows` shows it in its own window above everything, with the watermark when it applies. Displays without one raise their desktop wallpaper as before.
+- **Effects wake up at once.** `SystemStateMonitor` now also checks when Aether's windows change visibility and when apps hide, show, deactivate or quit, and again after 0.45 s and 1.1 s while windows finish minimising.
+- **Widget:** the picture is drawn as content, so it stays visible when macOS dims desktop widgets (Widget style "Automatic"); how it looks dimmed is UNVERIFIED until tested.
+- **Clearer words:** removed "R2 · N wallpapers · Up to date" and Download All from the gallery heading (a short note appears only if new wallpapers can't be checked), the Refresh Catalog toolbar button (menu: Wallpaper → Check for New Wallpapers), the Updates row in Settings → About, the CPU readout in Settings → Playback, codec and frame rate in Studio, and Export Diagnostic Log (Report a Problem already attaches anonymised diagnostics). "Catalog" became "Aether wallpapers"; error messages were rewritten in plain language; purchase and community messages are now translated.
+- Removed the unused Publisher Packs screen and its installer, and the performance monitor view.
+- New translations in all seven languages. Tests: `Release064Tests`.
+
 # 0.63.6 (63) — Compiles in time on slower Macs
 
 The owner asked to push 0.63.5 (62) on 4 December 2026. Its paid macOS check (CI run 47428004174) stopped at `swift test`: the compiler could not type-check two expressions in time on GitHub's Mac. 0.63.4 (61) had compiled on the owner's faster Mac. Not compiled on macOS yet (UNVERIFIED).

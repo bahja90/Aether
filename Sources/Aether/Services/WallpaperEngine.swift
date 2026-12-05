@@ -130,6 +130,10 @@ final class WallpaperEngine: ObservableObject {
         didSet { idleScreen.save(); scheduleIdleCheck() }
     }
     @Published private(set) var isShowingIdleScreen = false
+    /// Set by AppServices, so screen savers chosen per display can find their wallpapers.
+    weak var screenSaverLibrary: WallpaperLibrary?
+    weak var screenSaverDisplays: DisplayManager?
+    private let screenSaverWindows = ScreenSaverWindows()
     /// Displays (screen numbers) whose desktop is fully covered by windows right now.
     @Published private(set) var coveredScreens: Set<UInt32> = []
     private var playingState: [String: Bool] = [:]
@@ -469,8 +473,10 @@ final class WallpaperEngine: ObservableObject {
             fail(String(localized: "The wallpaper file is missing or unreadable"), wallpaper: wallpaper, displayID: display.id)
             return false
         }
-        if wallpaper.kind == .staticImage, imageOverride == nil, NSImage(contentsOf: url) == nil {
-            fail(String(localized: "The image cannot be decoded. Choose another wallpaper."), wallpaper: wallpaper, displayID: display.id)
+        // Read only the picture's header: opening the whole file here kept a full copy in memory.
+        let pictureSize = wallpaper.kind == .staticImage && imageOverride == nil ? Self.pictureSize(at: url) : nil
+        if wallpaper.kind == .staticImage, imageOverride == nil, pictureSize == nil {
+            fail(String(localized: "Aether can’t open this picture. Choose another wallpaper."), wallpaper: wallpaper, displayID: display.id)
             return false
         }
         if recordHistory, !isRestoringSnapshot {
@@ -489,8 +495,13 @@ final class WallpaperEngine: ObservableObject {
         let window = makeDesktopWindow(for: screen)
         // Living Scenes: stills get the scene renderer for depth tilt, the cursor trail and the clock.
         let living = livingScene.needsRenderer && wallpaper.kind == .staticImage && imageOverride == nil && !spanned
+        // 0.64.4: the picture is loaded at the size this display needs, not the file's full size.
+        let pixelLimit = pictureSize.flatMap {
+            MetalSceneView.desktopPixelLimit(imageSize: $0, screenPixels: Self.pixelSize(of: screen), mode: scalingMode)
+        }
         if wallpaper.usesScene || living,
-           let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode) {
+           let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode,
+                                           previewMaxPixel: pixelLimit, keepsColorSpace: true) {
             scene.speed = 1
             scene.crop = crop
             scene.layers = wallpaper.effectiveSceneLayers
@@ -518,7 +529,7 @@ final class WallpaperEngine: ObservableObject {
                 configureOverlay(on: video, wallpaper: wallpaper, displayID: display.id)
             }
         } else {
-            window.contentView = ImageDesktopView(image: imageOverride ?? NSImage(contentsOf: url),
+            window.contentView = ImageDesktopView(image: imageOverride ?? Self.desktopPicture(url, pixelLimit: pixelLimit),
                                                   mode: imageOverride == nil ? scalingMode : .fill, crop: imageOverride == nil ? crop : .center)
         }
         if let video = window.contentView as? PlayerDesktopView {
@@ -543,7 +554,7 @@ final class WallpaperEngine: ObservableObject {
                           self.pendingWindows[display.id] === window else { return }
                     if video.player.currentItem?.status == .failed || video.player.status == .failed {
                         self.cancelPendingWallpaper(on: display.id)
-                        self.fail(String(localized: "This video could not be decoded. The previous wallpaper was kept."),
+                        self.fail(String(localized: "Aether can’t play this video. Your previous wallpaper is still showing."),
                                   wallpaper: wallpaper, displayID: display.id)
                         return
                     }
@@ -744,9 +755,7 @@ final class WallpaperEngine: ObservableObject {
             saveHistory()
         }
         saveAssignments()
-        if syncSystemDesktop, !spanned, SystemDesktopSync.isEligible(wallpaper), let url = wallpaper.playableURL {
-            SystemDesktopSync.apply(url, to: screen, mode: scalingMode)
-        }
+        matchSystemDesktop(wallpaper, displayID: display.id, screen: screen, mode: scalingMode, spanned: spanned)
         status = String(localized: "Applied to \(display.name)")
         if playbackIssue?.displayID == display.id { playbackIssue = nil }
         if !spanned { copyToMirrors(wallpaper, from: display.id, scalingMode: scalingMode, crop: crop) }
@@ -1164,7 +1173,7 @@ final class WallpaperEngine: ObservableObject {
             if idle < 1 { setIdleScreen(false) }
             return
         }
-        guard idleScreen.isEnabled, idle >= Double(idleScreen.safeMinutes * 60), !desktopWindows.isEmpty,
+        guard idleScreen.isEnabled, idle >= Double(idleScreen.safeMinutes * 60), !desktopWindows.isEmpty || hasScreenSaverPicks,
               policySystem?.hasFullScreenForegroundApp != true, policySystem?.isDisplaySleeping != true,
               !IdleActivity.isSomethingKeepingTheDisplayAwake() else { return }
         setIdleScreen(true)
@@ -1172,7 +1181,7 @@ final class WallpaperEngine: ObservableObject {
 
     /// Shows the wallpapers above every window now (from the menu bar), until the next input.
     func showIdleScreenNow() {
-        guard !desktopWindows.isEmpty else { return }
+        guard !desktopWindows.isEmpty || hasScreenSaverPicks else { return }
         setIdleScreen(true)
     }
 
@@ -1180,8 +1189,14 @@ final class WallpaperEngine: ObservableObject {
         guard show != isShowingIdleScreen else { return }
         isShowingIdleScreen = show
         if show { idleShownAt = Date() }
-        for window in desktopWindows.values {
+        // Displays with a screen saver of their own get its window; the others raise their
+        // desktop wallpaper above every window.
+        let picks = show ? screenSaverPicks() : []
+        if show { screenSaverWindows.show(picks) } else { screenSaverWindows.hide() }
+        let ownScreenSaver = Set(picks.map(\.displayID))
+        for (displayID, window) in desktopWindows {
             if show {
+                guard !ownScreenSaver.contains(displayID) else { continue }
                 window.level = .screenSaver
                 window.orderFrontRegardless()
             } else {
@@ -1191,6 +1206,86 @@ final class WallpaperEngine: ObservableObject {
         }
         applyPlaybackStates(force: true)
         scheduleIdleCheck()
+    }
+
+    /// Keeps the macOS desktop picture (restart, lock and login screens, macOS's screen saver)
+    /// matched to `wallpaper`: your own still images as they are, everything else as a sharp copy
+    /// with the watermark unless it was removed.
+    private func matchSystemDesktop(_ wallpaper: Wallpaper, displayID: String, screen: NSScreen,
+                                    mode: WallpaperScalingMode, spanned: Bool,
+                                    purpose: DesktopStandIn.Purpose = .desktop) {
+        guard syncSystemDesktop, let url = wallpaper.playableURL else { return }
+        // While the lock screen shows a screen saver, a wallpaper change waits for the return.
+        if purpose == .desktop, systemShowsScreenSavers.contains(displayID) { return }
+        if !spanned, SystemDesktopSync.isEligible(wallpaper) {
+            SystemDesktopSync.apply(url, to: screen, mode: mode)
+        } else {
+            // The copy is cut to the display's shape around the same point as the live wallpaper.
+            let saved = purpose == .desktop ? assignments[displayID].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil } : nil
+            DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
+                                 watermarked: wallpaper.requiresWatermark && !PurchaseStore.shared.isWatermarkRemoved,
+                                 wallpaperID: wallpaper.id, displayID: displayID, screen: screen, purpose: purpose,
+                                 crop: saved ?? wallpaper.focusPoint ?? .center)
+        }
+    }
+
+    // MARK: Lock screen and macOS's screen saver (0.64.4)
+
+    private var systemSaverRunning = false
+    private var screenLocked = false
+    /// Displays whose macOS desktop picture shows their screen saver right now.
+    private var systemShowsScreenSavers: Set<String> = []
+
+    /// macOS's own screen saver and the lock screen show the macOS desktop picture, which Aether
+    /// keeps matched to the wallpaper. While either is up, a display with a screen saver of its
+    /// own shows that picture there instead (a video as a still frame); the wallpaper's picture
+    /// comes back when the person returns. AppServices calls this on macOS's notifications.
+    func systemScreenSaverChanged(running: Bool? = nil, locked: Bool? = nil) {
+        if let running { systemSaverRunning = running }
+        if let locked { screenLocked = locked }
+        let away = systemSaverRunning || screenLocked
+        if away, systemShowsScreenSavers.isEmpty, syncSystemDesktop {
+            let picks = screenSaverPicks()
+            systemShowsScreenSavers = Set(picks.map(\.displayID))
+            for pick in picks {
+                matchSystemDesktop(pick.wallpaper, displayID: pick.displayID, screen: pick.screen, mode: .fill,
+                                   spanned: false, purpose: .screenSaver)
+            }
+        } else if !away, !systemShowsScreenSavers.isEmpty {
+            let shown = systemShowsScreenSavers
+            systemShowsScreenSavers = []
+            guard let library = screenSaverLibrary, let displays = screenSaverDisplays else { return }
+            for displayID in shown {
+                guard let assignment = assignments[displayID], let wallpaper = library.wallpaper(id: assignment.wallpaperID),
+                      let screen = displays.screen(for: displayID) else { continue }
+                matchSystemDesktop(wallpaper, displayID: displayID, screen: screen, mode: assignment.scalingMode,
+                                   spanned: assignment.spanned == true)
+            }
+        }
+    }
+
+    /// After Support This Art (or Restore Purchases) the macOS desktop picture loses its watermark.
+    func refreshSystemDesktopPictures(library: WallpaperLibrary, displayManager: DisplayManager) {
+        for assignment in assignments.values {
+            guard let wallpaper = library.wallpaper(id: assignment.wallpaperID),
+                  let screen = displayManager.screen(for: assignment.displayID) else { continue }
+            matchSystemDesktop(wallpaper, displayID: assignment.displayID, screen: screen,
+                               mode: assignment.scalingMode, spanned: assignment.spanned == true)
+        }
+    }
+
+    private var hasScreenSaverPicks: Bool { !(idleScreen.screenSavers ?? [:]).isEmpty }
+
+    /// The screen savers chosen on the Screen Saver page that can play now (downloaded,
+    /// display connected).
+    private func screenSaverPicks() -> [ScreenSaverWindows.Pick] {
+        guard let library = screenSaverLibrary, let displays = screenSaverDisplays else { return [] }
+        return displays.displays.compactMap { display in
+            guard let id = idleScreen.screenSaver(for: display.id), let wallpaper = library.wallpaper(id: id),
+                  let url = wallpaper.playableURL, FileManager.default.isReadableFile(atPath: url.path),
+                  let screen = displays.screen(for: display.id) else { return nil }
+            return ScreenSaverWindows.Pick(displayID: display.id, wallpaper: wallpaper, url: url, screen: screen)
+        }
     }
 
     // MARK: Focus filters
@@ -1326,7 +1421,36 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private func installImage(url: URL, in window: NSWindow, mode: WallpaperScalingMode) {
-        window.contentView = ImageDesktopView(image: NSImage(contentsOf: url), mode: mode)
+        let limit = Self.pictureSize(at: url).flatMap {
+            MetalSceneView.desktopPixelLimit(imageSize: $0, screenPixels: Self.pixelSize(of: window.screen), mode: mode)
+        }
+        window.contentView = ImageDesktopView(image: Self.desktopPicture(url, pixelLimit: limit), mode: mode)
+    }
+
+    /// A picture's pixel size from its header, without decoding it; nil when macOS can't open it.
+    nonisolated static func pictureSize(at url: URL) -> CGSize? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
+              CGImageSourceGetCount(source) > 0,
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
+              let height = (properties[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+              width > 0, height > 0 else { return nil }
+        // EXIF orientations 5–8 turn the picture on its side.
+        let orientation = (properties[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
+        return orientation >= 5 ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
+    }
+
+    static func pixelSize(of screen: NSScreen?) -> CGSize {
+        guard let screen else { return .zero }
+        return CGSize(width: screen.frame.width * screen.backingScaleFactor, height: screen.frame.height * screen.backingScaleFactor)
+    }
+
+    /// The picture at the size the display needs (or as it is, when it is no larger).
+    static func desktopPicture(_ url: URL, pixelLimit: Int?) -> NSImage? {
+        if let pixelLimit, let small = PreviewImageCache.downsample(url: url, maxPixel: pixelLimit) {
+            return PreviewImageCache.makeImage(small)
+        }
+        return NSImage(contentsOf: url)
     }
 
     private func configure(item: AVPlayerItem) {

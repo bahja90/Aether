@@ -6,9 +6,13 @@ final class CommunityStore: ObservableObject {
     static let shared = CommunityStore()
     struct Summary: Decodable { let average: Double; let count: Int }
     private struct RatingRow: Decodable { let id: String; let average: Double; let count: Int }
-    private struct RatingResponse: Decodable { let ratings: [RatingRow] }
+    private struct KeepRow: Decodable { let id: String; let count: Int }
+    /// `keeps` is optional so the app still works against a website without it.
+    private struct RatingResponse: Decodable { let ratings: [RatingRow]; let keeps: [KeepRow]? }
     @Published private(set) var hasLoaded = false
     @Published private(set) var summaries: [UUID: Summary] = [:]
+    /// How many installations kept each Aether wallpaper for a day (Popular order).
+    @Published private(set) var keepCounts: [UUID: Int] = [:]
     @Published private(set) var ownRatings: [String: Int] = UserDefaults.standard.dictionary(forKey: "Aether.OwnRatings") as? [String: Int] ?? [:]
     @Published var analyticsEnabled = UserDefaults.standard.bool(forKey: "Aether.ShareUsage") {
         didSet { UserDefaults.standard.set(analyticsEnabled, forKey: "Aether.ShareUsage") }
@@ -39,6 +43,12 @@ final class CommunityStore: ObservableObject {
                 next[id] = Summary(average: row.average, count: row.count)
             }
             summaries = next
+            var keeps: [UUID: Int] = [:]
+            for row in result.keeps ?? [] {
+                guard let id = UUID(uuidString: row.id), row.count > 0 else { continue }
+                keeps[id] = row.count
+            }
+            keepCounts = keeps
             hasLoaded = true
             lastRefresh = Date()
         } catch { /* Offline gallery remains usable; never invent aggregate ratings. */ }
@@ -55,8 +65,8 @@ final class CommunityStore: ObservableObject {
             summaries[wallpaper.id] = result
             ownRatings[wallpaper.id.uuidString] = stars
             UserDefaults.standard.set(ownRatings, forKey: "Aether.OwnRatings")
-            message = "Your rating was saved. Thank you."
-        } catch { message = "Your rating was not saved. Check your connection and try again." }
+            message = String(localized: "Your rating was saved. Thank you.")
+        } catch { message = String(localized: "Your rating was not saved. Check your connection and try again.") }
     }
 
     func report(_ wallpaper: Wallpaper, reason: String, details: String) async -> Bool {
@@ -65,14 +75,36 @@ final class CommunityStore: ObservableObject {
         defer { busy = false }
         do {
             _ = try await request("reports", body: ["wallpaperID": wallpaper.id.uuidString.lowercased(), "reason": reason, "details": String(details.prefix(1000))])
-            message = "Your report was sent to Aether for review."
+            message = String(localized: "Your report was sent to Aether for review.")
             return true
-        } catch { message = "Your report was not sent. Please try again or contact contact@aetherart.app."; return false }
+        } catch { message = String(localized: "Your report was not sent. Please try again or contact contact@aetherart.app."); return false }
     }
 
+    /// Counts a finished download so artists can see how often their work is used (0.64.10).
+    /// Sent for everyone, with only the wallpaper's ID: no installation identifier. With usage
+    /// sharing on, the usage record is also sent, as before.
     func recordDownload(_ id: UUID) async {
+        _ = try? await URLSession.shared.data(for: Self.downloadCountRequest(wallpaperID: id))
         guard analyticsEnabled else { return }
         _ = try? await request("events", body: ["type": "download", "wallpaperID": id.uuidString.lowercased()])
+    }
+
+    /// The anonymous download count: the wallpaper's ID and nothing else (no X-Aether-Client).
+    nonisolated static func downloadCountRequest(wallpaperID: UUID) -> URLRequest {
+        var request = URLRequest(url: URL(string: "https://aetherart.app/api/downloads")!, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.httpShouldHandleCookies = false
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(#"{"wallpaperID":"\#(wallpaperID.uuidString.lowercased())"}"#.utf8)
+        return request
+    }
+
+    /// Reports once that this installation kept an Aether wallpaper for a day (only with usage
+    /// sharing on). Returns whether the website accepted it.
+    func recordKeep(_ id: UUID) async -> Bool {
+        guard analyticsEnabled else { return false }
+        return (try? await request("keeps", body: ["wallpaperID": id.uuidString.lowercased()])) != nil
     }
 
     func recordActiveDay() async {
@@ -89,10 +121,11 @@ final class CommunityStore: ObservableObject {
             ownRatings = [:]
             UserDefaults.standard.removeObject(forKey: "Aether.OwnRatings")
             UserDefaults.standard.removeObject(forKey: "Aether.CommunityID")
+            KeepTally.forget()
             lastRefresh = .distantPast
             await refresh()
-            message = "Your ratings, reports and optional usage records were deleted."
-        } catch { message = "Deletion did not complete. Your identifier was kept so you can retry. Usage sharing is off." }
+            message = String(localized: "Your ratings, reports and optional usage records were deleted.")
+        } catch { message = String(localized: "Not everything could be deleted. Try again. Usage sharing is off.") }
     }
 
     private func request(_ path: String, method: String = "POST", body: [String: Any]? = nil) async throws -> Data {

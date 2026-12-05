@@ -173,7 +173,7 @@ enum LayoutCaptureRunner {
         let settings = SettingsView()
             .environmentObject(preferences).environmentObject(engine).environmentObject(displays)
             .environmentObject(library).environmentObject(system)
-            .environmentObject(LaunchAtLoginManager()).environmentObject(UpdateService())
+            .environmentObject(LaunchAtLoginManager())
         let host = NSHostingView(rootView: settings)
         host.frame = NSRect(x: 0, y: 0, width: 680, height: 520)
         let settingsWindow = NSWindow(contentRect: host.frame, styleMask: [.titled, .closable],

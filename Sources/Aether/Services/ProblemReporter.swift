@@ -47,7 +47,7 @@ enum ProblemReporter {
         lines.append("Library: \(imports) imports, \(downloads) downloads")
         lines.append("Problem: \(engine.playbackIssue?.message ?? "none")")
         lines.append("")
-        lines.append("Recent events (anonymised):")
+        lines.append("Recent events (anonymized):")
         let log = await DiagnosticsService.shared.exportText()
         lines.append(contentsOf: log.split(separator: "\n").suffix(200).map(String.init))
         return lines.joined(separator: "\n")

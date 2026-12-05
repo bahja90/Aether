@@ -65,3 +65,24 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - `EffectMaskPainter` (sheet from `SceneLayerEditor`): paints a `SceneMask` with a soft brush over the picture.
 - `SceneLayerEditor(authoring: true)` in Studio shows the artist-slider editor; elsewhere, offered sliders appear under "From the artist".
 - `ClockDesignControls`: "Show my next calendar event", with the privacy note or the way to allow access.
+
+## 0.64 additions
+
+- `App/AppServices.swift` owns the long-lived objects and starts them once at launch (ADR 0013); `AetherApp` reads them from `AppServices.shared` and injects them as before. Don't start services from a window's `.task` again: macOS may reopen no window after a restart.
+- Sidebar: Screen Saver page (`SidebarSection.screenSaver`, `ScreenSaverPage`) under Playlists since 0.64.2 (it was a Settings section in 0.64). Settings: "Temporary Files" shows the space used and one Free Up Space button that shows its progress and what it freed (`TemporaryFiles`, 0.64.9: depth maps, library card pictures and small copies of imports); no Diagnostics card (Report a Problem attaches anonymized diagnostics) and no Updates row.
+- Launch: the main window always opens on Discover (`SidebarSection.launchSection`, 0.64.9); the page last open is not restored.
+- Gallery cards: `WallpaperCard` reads the library, engine and displays and passes plain values to `WallpaperCardContent`, which is `Equatable` so SwiftUI redraws a card only when what it shows changes (0.64.9).
+- Discover's heading shows `WallpaperLibrary.catalogProblem` only when new wallpapers can't be checked; there is no Download All button.
+- Widget: the picture is content, not only `containerBackground`, so it survives macOS dimming widgets.
+
+
+## 0.64.12 additions
+
+- `Views/CommitTextField.swift`: `CommitTextField` for one-line names that are saved when editing ends (Return or a click elsewhere): it drops focus, trims to a limit, calls `onCommit` only when the value changed and shows a check-mark confirmation (also announced to VoiceOver). Escape restores the last confirmed value. The binding still follows each keystroke, so live previews keep working. Use it for name fields instead of a bare `TextField` with `onSubmit`.
+- `EndEditingOnOutsideClick` (same file, installed in `AppLifecycleDelegate.applicationDidFinishLaunching`): a local mouse-down monitor that ends editing when a click lands outside the field being edited in that window. It never swallows the click.
+
+## 0.64.13 additions
+
+- `AetherBackground` drifts its two lights through `AuroraDriftLights` (an `NSViewRepresentable` with Core Animation `CAGradientLayer`s), not a SwiftUI repeat-forever animation, so an open window costs no per-frame layout. Static lights (Reduce Motion, `drifts == false`) stay plain SwiftUI circles.
+- `SystemStateMonitor` assigns `@Published` values only on change; it is observed by the whole main window and Settings and refreshes every 3 seconds.
+- Gallery cards have a default accessibility action that selects (or toggles while picking) instead of inheriting the first inner button's action.
