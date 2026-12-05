@@ -53,22 +53,22 @@ final class Release064Tests: XCTestCase {
 
     func testStandInIsTheSameShapeAndSofter() throws {
         let width = 48, height = 24
-        var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        for y in 0..<height {
-            for x in 0..<width where (x / 4 + y / 4) % 2 == 0 {
-                let i = (y * width + x) * 4
-                pixels[i] = 255; pixels[i + 1] = 255; pixels[i + 2] = 255; pixels[i + 3] = 255
-            }
-        }
-        for y in 0..<height { for x in 0..<width { pixels[(y * width + x) * 4 + 3] = 255 } }
-        let context = try XCTUnwrap(CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8,
+        let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
                                               bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
                                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        for y in stride(from: 0, to: height, by: 4) {
+            for x in stride(from: 0, to: width, by: 4) where (x / 4 + y / 4) % 2 == 0 {
+                context.fill(CGRect(x: x, y: y, width: 4, height: 4))
+            }
+        }
         let sharp = try XCTUnwrap(context.makeImage())
         let soft = try XCTUnwrap(DesktopStandIn.blurred(sharp, radius: 6))
         XCTAssertEqual(soft.width, width)
         XCTAssertEqual(soft.height, height)
-        XCTAssertLessThan(Self.contrast(soft), Self.contrast(sharp) * 0.5, "the copy is blurred")
+        XCTAssertLessThan(try Self.contrast(soft), try Self.contrast(sharp) * 0.5, "the copy is blurred")
     }
 
     // MARK: Plainer wording
@@ -84,14 +84,14 @@ final class Release064Tests: XCTestCase {
 
     // MARK: Helpers
 
-    private static func contrast(_ image: CGImage) -> Double {
+    private static func contrast(_ image: CGImage) throws -> Double {
         let width = image.width, height = image.height
-        var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        let context = CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8,
-                                bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        let values = stride(from: 0, to: pixels.count, by: 4).map { Double(pixels[$0]) }
+        let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                              bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let bytes = try XCTUnwrap(context.data).bindMemory(to: UInt8.self, capacity: width * height * 4)
+        let values = stride(from: 0, to: width * height * 4, by: 4).map { Double(bytes[$0]) }
         let mean = values.reduce(0, +) / Double(values.count)
         return values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(values.count)
     }
