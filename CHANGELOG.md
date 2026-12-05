@@ -1,3 +1,13 @@
+# 0.64.7 (71) — Gallery pictures stay loaded, less memory after closing the window
+
+Claude tested 0.64.6 (70) on the owner's MacBook Air with computer use (5 December 2026, Release build, on battery, still wallpaper paused). Measure Performance, full run: window open 569 MB average, 649 MB peak, 26% processor, 95.2% of frames on time (target met), longest pause 262 ms; wallpaper only 293 MB average, 347 MB peak, 1% processor. Scrolling Discover showed cards falling back to their colour placeholder when scrolled back to. Not compiled on macOS yet (UNVERIFIED).
+
+- **Card pictures kept on disk:** `RemoteWallpaperCatalog.thumbnail` downloaded a library card's picture every time it was not in the small memory cache (it never kept the file). Pictures are now kept in Caches/RemoteThumbnails (SHA-256 file names, newest 400, at most 2 MB each; macOS may clear the folder and Aether downloads them again). New cache in the Caches folder only; no user data.
+- **Decoded at the card's size:** a new 640 px step (`PreviewImageCache.pixelTiers`); a 282-point card on a Retina screen used 960 px pictures (about 2 MB each) and now uses 640 px (about 0.9 MB). The library card cache is 48 MB, enough for the whole gallery, and keyed by size.
+- **No placeholder flash:** a card whose picture is already in memory draws it at once instead of showing the colour placeholder for a frame first (local and library cards).
+- **Memory back to macOS:** after the window closes and the previews are freed, Aether asks macOS to take back the freed memory (`malloc_zone_pressure_relief`), so Activity Monitor shows the lower figure straight away.
+- New `Release0647Tests`; `Release063Tests` updated for the 640 px step.
+
 # 0.64.6 (70) — Build fix for 0.64.5
 
 0.64.5 (69) did not build on the owner's Mac (5 December 2026, Xcode): rewriting `PerformanceCheck` for the guided check dropped `static let shared`, so `AetherApp` reported "Type 'PerformanceCheck' has no member 'shared'" and `PerformanceCheckView` "Failed to produce diagnostic for expression". `shared` is back; nothing else changed apart from removing a redundant `nonisolated` on `DesktopStandIn.cropped`. Everything listed under 0.64.5 is in this build. Not compiled on macOS yet (UNVERIFIED).

@@ -30,3 +30,7 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - `authorURL` (optional, https only, ≤ 200 characters) credits a community artist's website. An invalid value rejects the manifest, as with any other field.
 - Community wallpapers use `collection: "Community"`; the app shows them in the Community section and on artist pages.
 - `maximumAssetBytes` is 2 GB in 0.56, but 0.54 and 0.55 still allow 512 MiB and reject the **whole** manifest above that. Keep every asset ≤ 512 MiB until those versions are rarely used.
+
+## Card pictures (0.64.7)
+
+Library card pictures (`thumbnailURL`) are downloaded once and kept in `Caches/RemoteThumbnails` (SHA-256 of the address as file name, newest 400 kept, 2 MB limit per picture). macOS may clear the folder; Aether then downloads them again. In memory they are decoded at the card's size (`PreviewImageCache.pixelTiers`, 640 px for a card on a Retina screen) in a 48 MB cache keyed by address and size.

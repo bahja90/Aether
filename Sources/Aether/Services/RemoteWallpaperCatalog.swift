@@ -89,10 +89,48 @@ enum RemoteWallpaperCatalog {
         return (try decode(data), data)
     }
 
+    /// A card picture from the library. Since 0.64.5 it is kept in Caches/RemoteThumbnails after the
+    /// first download, so scrolling back (or the next launch) reads it from disk instead of the
+    /// network. Only small preview pictures are kept (at most 2 MB each, newest 400); macOS may
+    /// empty the folder at any time and Aether then downloads them again.
     static func thumbnail(_ url: URL) async throws -> Data {
+        let cached = thumbnailCacheFile(for: url)
+        if let cached, let data = try? Data(contentsOf: cached), !data.isEmpty { return data }
         let file = try await transferPreferringCDN(url, maximum: 2 * 1024 * 1024)
         defer { try? FileManager.default.removeItem(at: file) }
-        return try Data(contentsOf: file)
+        let data = try Data(contentsOf: file)
+        if let cached {
+            try? data.write(to: cached, options: .atomic)
+            pruneThumbnailCache()
+        }
+        return data
+    }
+
+    static let thumbnailCacheLimit = 400
+
+    static var thumbnailCacheFolder: URL? {
+        guard let caches = try? FileManager.default.url(for: .cachesDirectory, in: .userDomainMask,
+                                                        appropriateFor: nil, create: true) else { return nil }
+        let folder = caches.appendingPathComponent("RemoteThumbnails", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    /// One file per thumbnail address (a hash, so any address makes a safe file name).
+    static func thumbnailCacheFile(for url: URL) -> URL? {
+        let name = SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
+        return thumbnailCacheFolder?.appendingPathComponent(name).appendingPathExtension("thumb")
+    }
+
+    /// Keeps the newest `thumbnailCacheLimit` pictures.
+    static func pruneThumbnailCache() {
+        guard let folder = thumbnailCacheFolder,
+              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]),
+              files.count > thumbnailCacheLimit else { return }
+        let dated = files.map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
+        for (file, _) in dated.sorted(by: { $0.1 > $1.1 }).dropFirst(thumbnailCacheLimit) {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     static func download(_ asset: RemoteWallpaperAsset, to folder: URL,

@@ -4,6 +4,8 @@
 
 Updated 5 December 2026:
 
+- **0.64.7 (71)** is on branch `feature/0.64`: card pictures kept on disk and decoded at card size, no placeholder flash, freed memory returned after the window closes. Not compiled on macOS yet (UNVERIFIED).
+- **0.64.6 (70), tested by Claude on the owner's Mac (computer use), 5 December 2026:** built and ran as a Release build. Full Measure Performance run: window open 569 MB average / 649 MB peak, 95.2% of frames on time (met), 26% processor; wallpaper only 293 MB average / 347 MB peak (250 MB target not met), 1% processor. Cards reloaded (downloaded again) when scrolled back to. Newly opened windows could not be captured later in the session (the display had most likely gone to sleep on battery): UNVERIFIED, not treated as a bug.
 - **0.64.6 (70)** is on branch `feature/0.64`: 0.64.5 with the build fix (`PerformanceCheck.shared` was missing). Not compiled on macOS yet (UNVERIFIED).
 - **0.64.5 (69) owner's build, 5 December 2026:** failed with 2 errors, both from the missing `PerformanceCheck.shared`.
 - **0.64.5 (69)** is on branch `feature/0.64`: the complete 0.64 with fixes from the owner's test of 0.64.4 (clock keeps time while paused, whole watermark on the lock screen, guided performance check, ⌘R runs Release). Not compiled on macOS yet (UNVERIFIED).
