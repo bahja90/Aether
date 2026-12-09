@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.15 (79)**, built 9 December 2026 on branch `claude/project-thread-5wd4lt` (not merged into `main` yet): 0.64.14 plus the fix for Apple's 7 December rejection under App Review guideline 5.6 ("features that appear to have been intentionally hidden during the review process"). The App Store build no longer contains the unused update checker or any test mode switched on by environment variables. 0.64.15 has not been compiled on macOS yet (UNVERIFIED). 0.64.14 brought the Dock reopen and widget layout fixes.
+**0.64.15 (79)**, built 9 December 2026 on branch `claude/project-thread-5wd4lt` (not merged into `main` yet): 0.64.14 plus the fix for Apple's 7 December rejection under App Review guideline 5.6 ("features that appear to have been intentionally hidden during the review process"). The App Store build no longer contains the unused update checker or any test mode switched on by environment variables. 0.64.15 was built on the owner's Mac (all 249 tests pass) and uploaded to App Store Connect on 9 December 2026; it has not been submitted for review. 0.64.14 brought the Dock reopen and widget layout fixes.
 
 - **Download for Xcode:** [0.64.15 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/claude/project-thread-5wd4lt.zip) (branch `claude/project-thread-5wd4lt`). `main` has 0.64.13 (77), merged on 5 December 2026 (PR #33).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
