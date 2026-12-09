@@ -166,9 +166,12 @@ final class AppServices {
             .removeDuplicates()
             .dropFirst()
             .filter { $0 }
-            .sink { [weak self] _ in
+            .sink { [weak self] removed in
                 guard let self else { return }
-                engine.refreshSystemDesktopPictures(library: library, displayManager: displays)
+                // @Published sends the new value before the property changes, so the store still
+                // reads false here: pass the value on (0.64.16; supporters' lock screen had the watermark).
+                engine.refreshSystemDesktopPictures(library: library, displayManager: displays,
+                                                    watermarkRemoved: removed)
             }
             .store(in: &subscriptions)
         library.$newlyArrived

@@ -102,7 +102,11 @@ enum SceneArchive {
     /// Writes a scene from a library wallpaper's file and settings.
     static func write(manifest base: SceneManifest, media: URL, preview: Data?, clip: URL? = nil, to destination: URL) throws {
         var manifest = base
-        let mediaName = safeName(media.lastPathComponent)
+        // Scenes are shared and submitted: nothing personal leaves the Mac (0.64.16). The clock
+        // greeting name is the person's own, and the original file name can be too.
+        manifest.clock?.greetingName = ""
+        let mediaExtension = media.pathExtension.lowercased()
+        let mediaName = safeName("media." + (mediaExtension.isEmpty ? "dat" : mediaExtension))
         var files = [SceneManifest.File(role: "media", name: mediaName, byteCount: try size(of: media), sha256: try sha256(of: media))]
         if let preview {
             files.append(.init(role: "preview", name: "preview.jpg", byteCount: Int64(preview.count),

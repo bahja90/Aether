@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.15 (79)**, built 9 December 2026 and merged into `main` the same day (PR #34): 0.64.14 plus the fix for Apple's 7 December rejection under App Review guideline 5.6 ("features that appear to have been intentionally hidden during the review process"). The App Store build no longer contains the unused update checker or any test mode switched on by environment variables. 0.64.15 was built on the owner's Mac (all 249 tests pass) and uploaded to App Store Connect on 9 December 2026; it was submitted for App Review the same day (Waiting for Review). 0.64.14 brought the Dock reopen and widget layout fixes.
+**0.64.16 (80)**, release candidate 2 of 0.64 (9 December 2026, branch `develop`): 0.64.15 plus the two release blockers found in its full QA pass (issue #39): supporters' lock screen showed the watermark again after every launch, and shared Scenes carried the clock greeting name and file name. 0.64.15 (79) stays in App Review on manual release and will not be released; 0.64.16 replaces it once it passes QA. Not compiled on macOS yet (UNVERIFIED).
 
 - **Download for Xcode:** [0.64.15 as a ZIP](https://github.com/bahja90/Aether/archive/2ec14fd2e73f5728aa114ceff2da5d586f88465b.zip) (pinned to merge commit `2ec14fd` on `main`, 9 December 2026). New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.64
 
+- **Release candidate 2 (0.64.16):** after you buy Support This Art, the lock screen, login screen and macOS screen saver stay without the watermark when Aether starts again; a Scene you share no longer contains your clock greeting name or your file's original name.
 - **App Review fix (0.64.15):** after Apple's guideline 5.6 rejection, the App Store build no longer contains the unused in-app update checker (Aether updates only through the App Store) or the screenshot, layout-capture and launch-check test modes that CI switched on with environment variables. Reviewers and customers always run the same app; those test modes stay in the SwiftPM build that CI uses.
 - **Dock icon and widget fixes (0.64.14):** after a restart, when Aether starts at login without a window, clicking its Dock icon opens the window again (before, it only worked after force-quitting Aether). The desktop widget's title, Next and Pause/Resume buttons now fit inside the widget at every size, and its Paused / Now showing label stays readable over any picture.
 - **Lighter with the window open (0.64.13):** the window's soft background lights drift without the app redrawing anything, and the app no longer redraws the whole window every 3 seconds, so idle processor use with the window open fell from 14% to 3.6%. Edited pictures get new small previews; VoiceOver opens a card's details instead of applying it; Settings → Storage says "Wallpapers on this Mac" and Manage Storage translates Animated and Static.

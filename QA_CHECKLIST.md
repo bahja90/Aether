@@ -86,6 +86,7 @@ The update rows matter most: they are what every existing user goes through.
 | --- | --- | --- | --- |
 | P1 | F | M | In TestFlight / sandbox: "Support This Art" shows its price, buying removes the watermark, Restore Purchases restores it on a second account install |
 | P2 | F | M | Cancel and pending purchases leave the watermark and show a clear message |
+| P3 | S | M | With the purchase owned, quit and reopen Aether: the macOS desktop picture (lock screen) is the clean copy, not the `-w` watermarked one (#40) |
 
 ## 7. Accessibility and languages
 
