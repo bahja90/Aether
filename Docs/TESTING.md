@@ -7,7 +7,12 @@ Read [AGENTS.md](../AGENTS.md) before executing commands. This matrix reflects s
 ```sh
 swift test
 python3 Packaging/release-version.py --check
+python3 Packaging/appstore-compliance-check.py   # Linux or Mac: no hidden / environment-switched code in the App Store target
+bash Packaging/preflight.sh                       # Mac: every automated check, results in build/preflight/
+bash Packaging/preflight.sh --install-check       # also the installed copy and widget registrations
 ```
+
+`preflight.sh` is the release candidate gate ([release process](RELEASE_PROCESS.md)); it runs on the owner's Mac instead of paid GitHub macOS runners.
 
 For an authorized unsigned build use the command in AGENTS.md. Native fixture capture is `python3 Packaging/capture-layouts.py "$(swift build --show-bin-path)/Aether" build/layout-captures`; visually inspect its results. Capture isolates library/automation fixtures, but this is not a fully isolated macOS user/Keychain/StoreKit environment. Use a dedicated test user for lifecycle or destructive tests. Existing workflow definitions describe additional checks; do not trigger them without permission.
 
@@ -38,7 +43,7 @@ For an authorized unsigned build use the command in AGENTS.md. Native fixture ca
 | Resource packaging, versions, signing and releases | Existing workflows/scripts and Pipeline tests cover parts | Authorized signed artifact on clean Mac, App Store product/privacy configuration and current rights evidence |
 | Optional update feed / extended decoder | No full production integration tests; both unconfigured/unbundled | Review security/redistribution and build-specific behavior before enabling |
 
-Before any release run the applicable automated suite and physical acceptance above, then resolve [release gates](../RELEASE_CHECKLIST.md) against the [known stale entries](CONTEXT_AUDIT.md). Historical test counts and screenshots do not certify a newer binary or live backend. Record exact commit, artifact version/build, hardware, pass/fail/skip and remaining gaps. Never use real user data as fixtures.
+Before any release run the applicable automated suite and physical acceptance above, then follow [the release process](RELEASE_PROCESS.md), the [QA checklist](../QA_CHECKLIST.md) and the [ship checklist](../RELEASE_CHECKLIST.md), checked against the [known stale entries](CONTEXT_AUDIT.md). Historical test counts and screenshots do not certify a newer binary or live backend. Record exact commit, artifact version/build, hardware, pass/fail/skip and remaining gaps. Never use real user data as fixtures.
 
 ## Launch smoke and memory check
 

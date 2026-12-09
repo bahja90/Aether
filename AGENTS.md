@@ -71,5 +71,6 @@ Start with [architecture](Docs/ARCHITECTURE.md), then the relevant module:
 | Ratings, reports or usage | [Community and privacy](Docs/modules/community-privacy.md) |
 | UI, menu bar, microphone | [App and UI](Docs/modules/app-ui.md), [design](DESIGN_GUIDELINES.md), [categories](CATEGORIES.md) |
 | Packaging, versions, distribution | [Build and release](Docs/modules/build-release.md) |
+| Planning, testing or shipping a release | [Release process](Docs/RELEASE_PROCESS.md), [QA checklist](QA_CHECKLIST.md), [ship checklist](RELEASE_CHECKLIST.md) |
 
 Before a PR read [contributing](Docs/CONTRIBUTING.md); before acceptance read [testing](Docs/TESTING.md). See [glossary](Docs/GLOSSARY.md), [ADRs](Docs/decisions/README.md) and [audit discrepancies](Docs/CONTEXT_AUDIT.md). Tool-specific agent files must only point here, never duplicate these rules.
