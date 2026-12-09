@@ -14,6 +14,8 @@ bash Packaging/preflight.sh --install-check       # also the installed copy and 
 
 `preflight.sh` is the release candidate gate ([release process](RELEASE_PROCESS.md)); it runs on the owner's Mac instead of paid GitHub macOS runners.
 
+Tests run on the owner's own Mac, so they must never change real system state: no macOS desktop picture (set `engine.syncSystemDesktop = false` on any `WallpaperEngine` that applies wallpapers), no login items, no files outside temporary folders. `preflight.sh` exits with the number of failed checks; when piping it into `tee`, use `set -o pipefail` or read the `RESULT` line. Its Release build is unregistered from Launch Services right after compiling, so it never leaves a stale record behind.
+
 For an authorized unsigned build use the command in AGENTS.md. Native fixture capture is `python3 Packaging/capture-layouts.py "$(swift build --show-bin-path)/Aether" build/layout-captures`; visually inspect its results. Capture isolates library/automation fixtures, but this is not a fully isolated macOS user/Keychain/StoreKit environment. Use a dedicated test user for lifecycle or destructive tests. Existing workflow definitions describe additional checks; do not trigger them without permission.
 
 ## Critical scenarios

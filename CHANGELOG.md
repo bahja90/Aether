@@ -1,3 +1,11 @@
+# 0.64.16 (80) — Release candidate 2: supporters' lock screen without the watermark, private Scenes
+
+The first full QA pass under the new [release process](Docs/RELEASE_PROCESS.md) (0.64.15 (79) as release candidate 1, results in issue #39) found two release blockers. 0.64.16 fixes only those; the other findings are in the 0.65 milestone. Not compiled on macOS yet (UNVERIFIED) until preflight runs on the owner's Mac.
+
+- **Lock screen without the watermark for supporters (#40):** after every launch the macOS desktop picture (lock and login screens, macOS's screen saver, the desktop after quitting) went back to the watermarked copy for people who bought Support This Art. The purchase arrives after launch restores the wallpapers, and the refresh it triggers read the purchase state before it had changed. The new state is now passed along.
+- **Nothing personal in shared Scenes (#41):** Share as a Scene no longer includes the clock greeting name or the original file name; the picture or video is stored as `media.<ext>`.
+- **Tests and tooling:** a playback test no longer changes the Mac's real desktop picture; `Packaging/preflight.sh` unregisters its own build from Launch Services and fails on extra registered copies.
+
 # 0.64.15 (79) — App Store build without hidden code paths (App Review guideline 5.6)
 
 On 7 December 2026 Apple rejected App Store version 0.54 (46) and every TestFlight build from 0.55 (47) to 0.64.13 (77) under guideline 5.6, Developer Code of Conduct: "the app contains features that appear to have been intentionally hidden during the review process". Apple did not name the features. 0.64.15 is 0.64.14 with every code path removed from the App Store build that a reviewer could not reach. Built on the owner's Mac on 9 December 2026: all 249 tests pass, Release archive OK, uploaded to App Store Connect.

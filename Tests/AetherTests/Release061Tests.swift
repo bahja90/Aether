@@ -73,6 +73,7 @@ final class Release061Tests: XCTestCase {
         clock.style = .serif
         clock.color = .sunset
         clock.showsGreeting = true
+        clock.greetingName = "Mohamed"
         let manifest = SceneManifest(title: "Aurora Peaks", author: "Mo", authorURL: "https://example.com",
                                      kind: .staticImage, layers: [SceneLayer(kind: .snow), SceneLayer(kind: .ripple)],
                                      clock: clock, depth: true, files: [], createdWith: "test")
@@ -82,10 +83,14 @@ final class Release061Tests: XCTestCase {
         let read = try SceneArchive.readManifest(from: archive)
         XCTAssertEqual(read.title, "Aurora Peaks")
         XCTAssertEqual(read.files.map(\.role), ["media", "preview"])
-        XCTAssertEqual(read.files.first?.name, "Aurora-Peaks-.png")
+        // 0.64.16: no personal data in a shared Scene, neither the file name nor the greeting name.
+        XCTAssertEqual(read.files.first?.name, "media.png")
+        XCTAssertEqual(read.clock?.greetingName, "")
         let extracted = try SceneArchive.extract(archive, to: folder.appendingPathComponent("out"))
         XCTAssertEqual(try Data(contentsOf: extracted.media), try Data(contentsOf: media))
-        XCTAssertEqual(extracted.manifest.clock, clock)
+        var sharedClock = clock
+        sharedClock.greetingName = ""
+        XCTAssertEqual(extracted.manifest.clock, sharedClock)
         XCTAssertEqual(extracted.manifest.layers.map(\.kind), [.snow, .ripple])
         XCTAssertNotNil(extracted.preview)
     }

@@ -1213,7 +1213,7 @@ final class WallpaperEngine: ObservableObject {
     /// with the watermark unless it was removed.
     private func matchSystemDesktop(_ wallpaper: Wallpaper, displayID: String, screen: NSScreen,
                                     mode: WallpaperScalingMode, spanned: Bool,
-                                    purpose: DesktopStandIn.Purpose = .desktop) {
+                                    purpose: DesktopStandIn.Purpose = .desktop, watermarkRemoved: Bool? = nil) {
         guard syncSystemDesktop, let url = wallpaper.playableURL else { return }
         // While the lock screen shows a screen saver, a wallpaper change waits for the return.
         if purpose == .desktop, systemShowsScreenSavers.contains(displayID) { return }
@@ -1223,7 +1223,8 @@ final class WallpaperEngine: ObservableObject {
             // The copy is cut to the display's shape around the same point as the live wallpaper.
             let saved = purpose == .desktop ? assignments[displayID].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil } : nil
             DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
-                                 watermarked: wallpaper.requiresWatermark && !PurchaseStore.shared.isWatermarkRemoved,
+                                 watermarked: wallpaper.requiresWatermark
+                                     && !(watermarkRemoved ?? PurchaseStore.shared.isWatermarkRemoved),
                                  wallpaperID: wallpaper.id, displayID: displayID, screen: screen, purpose: purpose,
                                  crop: saved ?? wallpaper.focusPoint ?? .center)
         }
@@ -1265,12 +1266,15 @@ final class WallpaperEngine: ObservableObject {
     }
 
     /// After Support This Art (or Restore Purchases) the macOS desktop picture loses its watermark.
-    func refreshSystemDesktopPictures(library: WallpaperLibrary, displayManager: DisplayManager) {
+    /// `watermarkRemoved` is the purchase state just published (the store may not hold it yet).
+    func refreshSystemDesktopPictures(library: WallpaperLibrary, displayManager: DisplayManager,
+                                      watermarkRemoved: Bool? = nil) {
         for assignment in assignments.values {
             guard let wallpaper = library.wallpaper(id: assignment.wallpaperID),
                   let screen = displayManager.screen(for: assignment.displayID) else { continue }
             matchSystemDesktop(wallpaper, displayID: assignment.displayID, screen: screen,
-                               mode: assignment.scalingMode, spanned: assignment.spanned == true)
+                               mode: assignment.scalingMode, spanned: assignment.spanned == true,
+                               watermarkRemoved: watermarkRemoved)
         }
     }
 
