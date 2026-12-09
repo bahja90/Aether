@@ -8,16 +8,17 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.14 (78)**, built 9 December 2026 on branch `fix/0.64.14-dock-reopen-widget` (not merged into `main` yet): 0.64.13 plus two fixes from the owner's report. After a restart, clicking the Dock icon opens Aether's window (it did nothing until Aether was force-quit), and the desktop widget's title and buttons fit inside the widget at every size. 0.64.14 is not compiled on macOS yet (UNVERIFIED). Everything else is as in 0.64.13: the complete 0.64 polish update, merged into `main` on 5 December 2026 (PR #33).
+**0.64.15 (79)**, built 9 December 2026 on branch `claude/project-thread-5wd4lt` (not merged into `main` yet): 0.64.14 plus the fix for Apple's 7 December rejection under App Review guideline 5.6 ("features that appear to have been intentionally hidden during the review process"). The App Store build no longer contains the unused update checker or any test mode switched on by environment variables. 0.64.15 has not been compiled on macOS yet (UNVERIFIED). 0.64.14 brought the Dock reopen and widget layout fixes.
 
-- **Download for Xcode:** [0.64.14 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/fix/0.64.14-dock-reopen-widget.zip) (branch `fix/0.64.14-dock-reopen-widget`). `main` has 0.64.13 (77), merged on 5 December 2026 (PR #33).
+- **Download for Xcode:** [0.64.15 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/claude/project-thread-5wd4lt.zip) (branch `claude/project-thread-5wd4lt`). `main` has 0.64.13 (77), merged on 5 December 2026 (PR #33).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
-- **App Store:** 0.54 (46) is in App Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
+- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
 
 ## What's new in 0.64
 
+- **App Review fix (0.64.15):** after Apple's guideline 5.6 rejection, the App Store build no longer contains the unused in-app update checker (Aether updates only through the App Store) or the screenshot, layout-capture and launch-check test modes that CI switched on with environment variables. Reviewers and customers always run the same app; those test modes stay in the SwiftPM build that CI uses.
 - **Dock icon and widget fixes (0.64.14):** after a restart, when Aether starts at login without a window, clicking its Dock icon opens the window again (before, it only worked after force-quitting Aether). The desktop widget's title, Next and Pause/Resume buttons now fit inside the widget at every size, and its Paused / Now showing label stays readable over any picture.
 - **Lighter with the window open (0.64.13):** the window's soft background lights drift without the app redrawing anything, and the app no longer redraws the whole window every 3 seconds, so idle processor use with the window open fell from 14% to 3.6%. Edited pictures get new small previews; VoiceOver opens a card's details instead of applying it; Settings → Storage says "Wallpapers on this Mac" and Manage Storage translates Animated and Static.
 - **Entering a name (0.64.12):** after you type your name for the clock greeting (or your artist name in Studio), pressing Return or clicking anywhere else ends editing, so the cursor stops blinking, and a check mark says "Name saved". Escape puts back the previous name. This works for every text field in the app: a click outside one ends its editing.

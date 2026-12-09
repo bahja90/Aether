@@ -29,10 +29,11 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 ## Configuration inventory (names only)
 
 - Signing: `AETHER_SIGN_IDENTITY` environment variable; script arguments identify input app, output folder and Keychain notarization profile. No credentials are needed for unsigned local builds.
-- Layout capture: `AETHER_LAYOUT_CAPTURE_DIRECTORY`, `AETHER_TEST_LIBRARY_PATH`, `AETHER_STORE_SCREENSHOTS`.
-- Responsiveness smoke probe: `AETHER_SMOKE_HEARTBEAT`.
+- Layout capture: `AETHER_LAYOUT_CAPTURE_DIRECTORY`, `AETHER_TEST_LIBRARY_PATH`, `AETHER_STORE_SCREENSHOTS` (SwiftPM build only).
+- Responsiveness smoke probe: `AETHER_SMOKE_HEARTBEAT` (SwiftPM build only).
+- App Store target: `SWIFT_ACTIVE_COMPILATION_CONDITIONS` adds `APPSTORE`, which compiles the capture and smoke hooks out. Never add hidden, remote-switched or environment-switched behaviour to that target (App Review guideline 5.6).
 - CI-provided/generated: `AETHER_VERSION`, `AETHER_BUILD`, `GITHUB_ENV`, `GITHUB_SHA`.
-- Plist/configuration: `AetherUpdateFeedURL`, `CFBundleIdentifier`, `CFBundleShortVersionString`, `CFBundleVersion`; Xcode `PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`, `MACOSX_DEPLOYMENT_TARGET`, `DEVELOPMENT_TEAM`, `CODE_SIGN_ENTITLEMENTS`.
+- Plist/configuration: `CFBundleIdentifier`, `CFBundleShortVersionString`, `CFBundleVersion`; Xcode `PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`, `MACOSX_DEPLOYMENT_TARGET`, `DEVELOPMENT_TEAM`, `CODE_SIGN_ENTITLEMENTS`.
 
 Treat identifiers/paths as configuration, not credentials. Never include secret values in docs, shell output, fixtures or PR bodies.
 

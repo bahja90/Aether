@@ -91,11 +91,5 @@ final class AutomationModelTests: XCTestCase {
         XCTAssertEqual(PerformanceMode.maximum.maximumResolution, .zero)
     }
 
-    func testUpdateManifestDecoding() throws {
-        let json = #"{"version":"0.31","build":12,"minimumSystemVersion":"14.0","downloadURL":"https://example.com/Aether.zip","releaseNotesURL":null,"sha256":"abc"}"#
-        let manifest = try JSONDecoder().decode(UpdateManifest.self, from: Data(json.utf8))
-        XCTAssertEqual(manifest.version, "0.31")
-        XCTAssertEqual(manifest.build, 12)
-    }
 }
 

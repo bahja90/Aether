@@ -41,9 +41,9 @@
     <string>public.app-category.utilities</string>
     <key>NSHumanReadableCopyright</key><string>© 2026 Aether. Wallpapers © their artists.</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.64.14</string>
+    <string>0.64.15</string>
     <key>CFBundleVersion</key>
-    <string>78</string>
+    <string>79</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSArchitecturePriority</key>
@@ -54,8 +54,6 @@
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
-    <key>AetherUpdateFeedURL</key>
-    <string></string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>

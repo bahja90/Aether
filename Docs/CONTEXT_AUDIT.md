@@ -26,7 +26,7 @@ Historical documents are retained as evidence rather than silently rewritten. Us
 - R2 originals are public. AES-GCM protects local cached bytes but does not prevent URL sharing, playback-copy access by the user or screen capture.
 - Community mutations identify the client through `X-Aether-Client`, a UUID in preferences, not an authenticated Aether account. Server ownership checks, abuse protection and deletion scope cannot be established without backend source/testing.
 - Pack URL checks reject localhost, `.local` and explicit loopback values, but do not implement a complete private-address/DNS policy. Treat untrusted manifests as a review area; checksum/license fields do not authenticate the publisher.
-- UpdateService decodes a configured feed and compares versions; the current implementation does not verify a signature/hash, minimum OS or build order before presenting an update. No feed is configured and no installer is implemented. Re-review before enabling it.
+- UpdateService (an unused, unconfigured update-feed client) was removed in 0.64.15 after the App Review guideline 5.6 rejection. Do not reintroduce an in-app updater.
 - Diagnostics include user-chosen titles and display names. Export is a user action; review/redact sensitive names before sharing. Do not add automatic uploads without approved privacy changes.
 - App Store sandbox and ad-hoc direct packaging have different entitlements. Passing direct-build tests does not establish sandbox/Keychain/StoreKit acceptance.
 

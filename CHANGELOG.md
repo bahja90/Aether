@@ -1,3 +1,11 @@
+# 0.64.15 (79) — App Store build without hidden code paths (App Review guideline 5.6)
+
+On 7 December 2026 Apple rejected App Store version 0.54 (46) and every TestFlight build from 0.55 (47) to 0.64.13 (77) under guideline 5.6, Developer Code of Conduct: "the app contains features that appear to have been intentionally hidden during the review process". Apple did not name the features. 0.64.15 is 0.64.14 with every code path removed from the App Store build that a reviewer could not reach. Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **No in-app updater:** `UpdateService`/`UpdateManifest` (an update-feed client for direct downloads, unreachable since its Settings entry was removed in 0.64), `Packaging/sign-update-manifest.py`, `update-manifest.example.json` and the `AetherUpdateFeedURL` key are deleted. Aether updates only through the App Store.
+- **No environment-switched modes in the App Store build:** the `AetherEngine` target now compiles with `APPSTORE`. It compiles out the layout and store-screenshot capture (`AETHER_LAYOUT_CAPTURE_DIRECTORY`, `AETHER_TEST_LIBRARY_PATH`, `AETHER_STORE_SCREENSHOTS`) and the launch smoke heartbeat (`AETHER_SMOKE_HEARTBEAT`). CI keeps them in the SwiftPM build, which is the only one it captures or smoke-tests.
+- Removed the two update-manifest tests; docs updated (architecture, build module, release checklist, context audit).
+
 # 0.64.14 (78) — The Dock icon opens Aether after a restart, tidy desktop widget
 
 From the owner's report on 9 December 2026: after restarting the Mac, Aether started at login (wallpaper and widgets running) but clicking its Dock icon did nothing until Aether was force-quit and reopened; and the desktop widget's controls looked wrong (the title cut to "etaway", the Resume button to "ume", a play button half off the edge, "Paused" over the artwork). Not compiled on macOS yet (UNVERIFIED); `swift test` not run.

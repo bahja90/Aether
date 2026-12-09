@@ -10,9 +10,15 @@ struct PlaybackStatusView: View {
     @EnvironmentObject private var system: SystemStateMonitor
     /// App Store screenshots show the footer as a customer sees it: collapsed, without the
     /// CI runner's own Reduce Motion pause. Layout review captures keep the list expanded.
+    /// The App Store build never reads these capture variables.
+    #if APPSTORE
+    private static let isStoreCapture = false
+    @State private var expanded = false
+    #else
     private static let isStoreCapture = ProcessInfo.processInfo.environment["AETHER_STORE_SCREENSHOTS"] == "YES"
     @State private var expanded = ProcessInfo.processInfo.environment["AETHER_LAYOUT_CAPTURE_DIRECTORY"] != nil
         && ProcessInfo.processInfo.environment["AETHER_STORE_SCREENSHOTS"] != "YES"
+    #endif
     @State private var retrying = false
 
     var body: some View {
