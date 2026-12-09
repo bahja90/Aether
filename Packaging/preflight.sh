@@ -77,17 +77,32 @@ if [ "$INSTALL" = 1 ]; then
     fi
     echo; echo "Copies of the app on disk (Spotlight):"
     mdfind "kMDItemCFBundleIdentifier == 'com.bahja90.aether'" | sed 's/^/  /'
-    echo; echo "Registered widget extensions (pluginkit):"
+    # Launch Services can keep records of deleted copies (DerivedData, archive intermediates,
+    # temporary build folders, the Trash). The desktop then fails to look up the widget
+    # ("could not be looked up", bundleStubNotSupported) and shows the grey placeholder, even
+    # though pluginkit lists only the right copy. So read lsregister's records, not pluginkit.
+    local LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
     local regs
-    regs="$(pluginkit -mAvvv -i com.bahja90.aether.widgets 2>/dev/null | grep -E '^\s*Path = ' | sed 's/^ *Path = //')"
+    regs="$("$LSREG" -dump 2>/dev/null | awk '
+      /^-----/ { path = "" }
+      /^path:/ { sub(/^path:[ \t]+/, ""); sub(/ \(0x[0-9a-fA-F]+\)$/, ""); path = $0 }
+      /^identifier:/ { id = $2; if ((id == "com.bahja90.aether" || id == "com.bahja90.aether.widgets") && path != "") print path }
+    ' | sort -u)"
+    echo; echo "Launch Services records for Aether (lsregister):"
     echo "$regs" | sed 's/^/  /'
-    local count missing=0
-    count="$(echo "$regs" | grep -c . || true)"
-    while IFS= read -r p; do [ -n "$p" ] && [ ! -e "$p" ] && { echo "  missing on disk: $p"; missing=1; }; done <<< "$regs"
-    if [ "$count" -gt 1 ] || [ "$missing" = 1 ]; then
-      echo "More than one widget registration, or one pointing at a deleted copy: widgets may show the grey placeholder."
-      echo "Clean up (no files deleted): remove old copies from DerivedData/Archives you no longer need, then"
-      echo "  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f -R \"$app\""
+    local stale=0
+    while IFS= read -r p; do
+      [ -z "$p" ] && continue
+      if [ ! -e "$p" ]; then echo "  stale (deleted copy): $p"; stale=$((stale + 1))
+      elif [[ "$p" != "/Applications/Aether Engine.app"* ]]; then echo "  extra copy on disk: $p"; fi
+    done <<< "$regs"
+    echo; echo "Registered widget extensions (pluginkit):"
+    pluginkit -mAvvv -i com.bahja90.aether.widgets 2>/dev/null | grep -E '^\s*Path = ' | sed 's/^ *Path = /  /'
+    if [ "$stale" -gt 0 ]; then
+      echo
+      echo "$stale stale record(s): widgets may stay on the grey placeholder. Clean up (deletes no files):"
+      echo "  for each stale path: \"$LSREG\" -u \"<path>\""
+      echo "  \"$LSREG\" -f -R \"$app\""
       echo "  killall chronod NotificationCenter"
       problems=1
     fi

@@ -104,6 +104,7 @@ The update rows matter most: they are what every existing user goes through.
 | R3 | F | M | App Review notes, screenshots, What's New and the App Store version field describe this version and build |
 | R4 | F | M | Privacy answers match `PrivacyInfo.xcprivacy` and what the app sends (ratings, anonymous usage when on, download counts) |
 | R5 | F | M | The in-app purchase is visible and reviewable in this build; nothing changes payments |
+| R7 | F | M | The widget extension's entitlements match the app's (app group, sandbox, application identifier): `codesign -d --entitlements - "…/AetherWidgets.appex"` on the archived build |
 | R6 | F | M | Content: catalog wallpapers' names and rights notes are as the owner approved (see the rights register) |
 
 ## Results

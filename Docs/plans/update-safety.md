@@ -10,9 +10,15 @@ Two problems in 0.64 appeared only after an update, on the owner's Mac:
 1. After installing 0.64.13 and logging in, Aether started without a window and the Dock icon
    did not open one (fixed in 0.64.14, with a unit test for the window check).
 2. After installing 0.64.15 the desktop widgets stayed on the grey placeholder. On the owner's
-   Mac the cause was macOS still holding records of 17 deleted Xcode copies of the app. Users
-   who update from the App Store don't have those copies, but they can still end up with a
-   widget that never refreshed or saved data written by an older version.
+   Mac the widget extension itself was healthy (it drew all three sizes successfully); the
+   desktop could not look it up ("could not be looked up", bundleStubNotSupported) because
+   Launch Services still held records of 17 deleted Xcode copies, one with the same version
+   and build. That is a developer-Mac problem, caught from now on by
+   `preflight.sh --install-check`, which reads `lsregister -dump` (pluginkit listed only the
+   right copy). Users who update from the App Store don't have those copies, but they can
+   still end up with a widget that never refreshed or saved data written by an older version.
+   The changes below are that second line of defence; they would not have fixed the
+   Launch Services case.
 
 Today the app has no idea it was just updated (only What's New compares versions), so nothing
 re-checks widgets, the login item or saved data after an update.
