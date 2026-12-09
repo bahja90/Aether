@@ -59,7 +59,16 @@ Runs once, early in `applicationDidFinishLaunching`, before the window or wallpa
   if macOS needs the user's approval, Settings → General shows a short note with a button to open
   Login Items. It never turns it on for someone who didn't ask.
 
-### 4. A written contract for saved data
+### 4. Launch never waits on the keychain (#37)
+
+Found in the first preflight run: the catalog cache key is read from the file-based login
+keychain on the main thread during launch. A binary that is not on the item's access list (a
+development build, or any future signing change) gets a password prompt before any window or
+wallpaper appears. Move the key to the data-protection keychain with the app's access group,
+migrate it once, and read it lazily off the main thread when a protected download first needs it.
+The smoke test gets an isolated data folder and key in the SwiftPM build (#38).
+
+### 5. A written contract for saved data
 
 `Docs/modules/` gets one page listing every place Aether keeps data (library file, playlists,
 display assignments, standard settings, shared widget data, iCloud keys, caches) with its owner
@@ -76,6 +85,7 @@ and format version. Every PR that changes one of them must say so (the PR templa
 | Login item: wanted + off after update → registered again; not wanted → untouched; approval needed → note shown | `swift test` with the system call behind a small protocol | Launch at login silently lost |
 | Dock reopen after a login launch that never created a window | `swift test` (extends the 0.64.14 window tests) | The 0.64.13 Dock bug |
 | UI tests: launch, close and reopen the window, smallest window size with every main page reachable, onboarding skip, every Settings page | New `AetherEngineUITests` target (XCUITest), run by `preflight.sh` on the Mac only | Clipped or unreachable controls, window lifecycle |
+| Launch does not touch the keychain; the key is migrated once to the data-protection keychain | `swift test` with the keychain behind a small protocol | Launch blocked by a password prompt (#37) |
 | App Store compliance | `appstore-compliance-check.py` (exists) in preflight and the Linux PR check | Hidden or environment-switched code |
 
 UI tests run against a separate **Testing** build configuration. The App Store Release
