@@ -72,6 +72,12 @@ private struct WallpaperCommands: Commands {
     let automation: AutomationManager
 
     var body: some Commands {
+        // Menu commands exist from launch, also when Aether starts at login with no window, so
+        // the Dock icon and the menu-bar icon can always open the main window.
+        let open = openWindow
+        let _ = MainActor.assumeIsolated {
+            MainWindowCoordinator.shared.setLaunchOpener { open(id: "aether-main") }
+        }
         // One main window: File and Window bring it back instead of making a second copy.
         CommandGroup(replacing: .newItem) {
             Button("Open Aether Window") { MainWindowCoordinator.shared.show() }.keyboardShortcut("n")

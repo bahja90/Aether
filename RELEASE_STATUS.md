@@ -2,8 +2,9 @@
 
 ## Current build
 
-Updated 5 December 2026:
+Updated 9 December 2026:
 
+- **0.64.14 (78)** is on branch `fix/0.64.14-dock-reopen-widget`, from the owner's report on 9 December 2026: after a restart (Aether started at login, no window) the Dock icon did nothing until Aether was force-quit; the desktop widget's title and buttons were cut at its edges. Both fixed. Not merged into `main` (needs the owner's go-ahead); not compiled on macOS yet (UNVERIFIED); `swift test` not run.
 - **0.64.13 (77)** is on `main`, merged on 5 December 2026 at the owner's request (PR #33, `[skip ci]`) for upload to TestFlight from Xcode. It is 0.64.12 plus the fixes from Claude's full recheck of 0.64.11 on the owner's Mac (lights drifted by Core Animation, no redraw every 3 seconds, fresh previews of edited pictures, VoiceOver card action, storage labels). In the recheck (Release, 30 s each) idle processor use with the window open went from 14% to 3.6% and all 246 tests passed, measured on top of 0.64.11 without 0.64.12. 0.64.13 as a whole is not compiled on macOS yet (UNVERIFIED).
 - **0.64.12 (76)** is on branch `feature/0.64`: entering a name (clock greeting, Studio artist name) now ends with Return or a click elsewhere, stops the blinking cursor and shows "Name saved"; a click outside any text field ends its editing (from the owner's test, 5 December 2026). Not compiled on macOS yet (UNVERIFIED).
 - **0.64.11 (75)** is on branch `feature/0.64`: fixes the 3 "Cannot find 'actions' in scope" errors in DiscoverView that stopped 0.64.10 building on the owner's Mac (5 December 2026). Not compiled on macOS yet (UNVERIFIED).

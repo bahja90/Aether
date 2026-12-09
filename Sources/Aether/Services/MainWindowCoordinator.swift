@@ -8,6 +8,11 @@ final class MainWindowCoordinator {
     private weak var window: NSWindow?
     var registeredWindow: NSWindow? { window }
     private var createWindow: (() -> Void)?
+    /// Opens the main window without needing one to exist first. Set by the app's menu
+    /// commands, which SwiftUI builds at launch even when no window opens (at login). Before
+    /// 0.64.14 the only opener came from the window itself, so after a login launch a Dock click
+    /// found nothing to open and the window never appeared until Aether was quit and reopened.
+    private var launchOpener: (() -> Void)?
     private var closeObserver: NSObjectProtocol?
     private var closedWindow: ObjectIdentifier?
 
@@ -32,6 +37,10 @@ final class MainWindowCoordinator {
         }
     }
 
+    func setLaunchOpener(_ open: @escaping () -> Void) {
+        launchOpener = open
+    }
+
     deinit {
         if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
     }
@@ -44,10 +53,24 @@ final class MainWindowCoordinator {
             window.makeKeyAndOrderFront(nil)
             return true
         }
-        guard let createWindow else { return false }
+        // A main window that is showing or in the Dock but never registered. A closed window can
+        // linger in NSApp.windows while it is freed, so only live ones are brought back.
+        if let existing = NSApp.windows.first(where: { Self.isMainWindow($0) && ($0.isVisible || $0.isMiniaturized) }) {
+            if existing.isMiniaturized { existing.deminiaturize(nil) }
+            existing.makeKeyAndOrderFront(nil)
+            return true
+        }
+        guard let open = createWindow ?? launchOpener else { return false }
         // Do not rebuild a scene synchronously inside AppKit's reopen callback.
-        DispatchQueue.main.async { createWindow() }
+        DispatchQueue.main.async { open() }
         return true
+    }
+}
+
+extension MainWindowCoordinator {
+    /// SwiftUI names WindowGroup windows after the scene id ("aether-main-AppWindow-1").
+    static func isMainWindow(_ window: NSWindow) -> Bool {
+        window.identifier?.rawValue.hasPrefix("aether-main") == true
     }
 }
 
