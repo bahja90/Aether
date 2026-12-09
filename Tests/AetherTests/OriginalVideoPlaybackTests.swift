@@ -118,6 +118,13 @@ final class OriginalVideoPlaybackTests: XCTestCase {
         let engine = WallpaperEngine()
         engine.prepareSession(restoreSaved: false)
         engine.crossfadeEnabled = false
+        // Tests run on the developer's own Mac: never change its real macOS desktop picture.
+        // Until 9 December 2026 this test left it pointing at a deleted temporary still.tiff.
+        engine.syncSystemDesktop = false
+        let screen = try XCTUnwrap(NSScreen.screens.first)
+        let desktopPictureBefore = NSWorkspace.shared.desktopImageURL(for: screen)
+        defer { XCTAssertEqual(NSWorkspace.shared.desktopImageURL(for: screen), desktopPictureBefore,
+                               "a test changed the real macOS desktop picture") }
         defer { engine.removeCurrentWallpaper() }
         XCTAssertTrue(engine.apply(still, to: display, scalingMode: .fill, displayManager: displays))
 
