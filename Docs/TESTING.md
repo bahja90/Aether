@@ -43,7 +43,7 @@ For an authorized unsigned build use the command in AGENTS.md. Native fixture ca
 | Resource packaging, versions, signing and releases | Existing workflows/scripts and Pipeline tests cover parts | Authorized signed artifact on clean Mac, App Store product/privacy configuration and current rights evidence |
 | Optional update feed / extended decoder | No full production integration tests; both unconfigured/unbundled | Review security/redistribution and build-specific behavior before enabling |
 
-Before any release run the applicable automated suite and physical acceptance above, then follow [the release process](RELEASE_PROCESS.md), the [QA checklist](../QA_CHECKLIST.md) and the [ship checklist](../RELEASE_CHECKLIST.md), checked against the [known stale entries](CONTEXT_AUDIT.md). Historical test counts and screenshots do not certify a newer binary or live backend. Record exact commit, artifact version/build, hardware, pass/fail/skip and remaining gaps. Never use real user data as fixtures.
+Before any release run the applicable automated suite and physical acceptance above, then follow [the release process](RELEASE_PROCESS.md), the [QA checklist](../QA_CHECKLIST.md) and the [ship checklist](SHIP_CHECKLIST.md), checked against the [known stale entries](CONTEXT_AUDIT.md). Historical test counts and screenshots do not certify a newer binary or live backend. Record exact commit, artifact version/build, hardware, pass/fail/skip and remaining gaps. Never use real user data as fixtures.
 
 ## Launch smoke and memory check
 

@@ -1,27 +1,52 @@
-# Aether ship checklist
+# Aether release checklist
 
-Stage 7 of [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md). Each step that touches `main`,
-App Store Connect or users needs the owner's go-ahead. The 0.51-era gates are in
-[Docs/history](Docs/history/RELEASE_CHECKLIST-0.51.md).
+> Historical gates from the 0.51 era, kept for reference. Releases now follow [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md) and the [ship checklist](Docs/SHIP_CHECKLIST.md).
 
-## Before asking for the go-ahead
+## Final-release branding gate
 
-- [ ] Final candidate's QA checklist complete; no open P0 or P1 issues.
-- [ ] `bash Packaging/preflight.sh --install-check` green on the release commit (summary attached).
-- [ ] Version and build are new; README, CHANGELOG, RELEASE_STATUS and What's New agree.
-- [ ] Data changes listed, each with a migration test from the previous App Store version.
-- [ ] App Review notes drafted for this version (what is new, how to reach each feature, the purchase).
+- Owner decision (2026-11-14): replace the current logo with **Aether Monogram** before the full public release. The selected design is the middle icon in the three-way comparison, originally concept 5 in the five-concept board; it is not Glass Ribbon.
+- Approved visual reference: https://chatgpt.com/library?file_id=libfile_c134554093948191ab3c47b3fcb29556&account_id=personal . Original concept board: https://chatgpt.com/library?file_id=libfile_5d7833f817f081918879db8a2a79de5a&account_id=personal .
+- Prepare production icon masters and small-size variants; apply consistently to the macOS app icon, in-app branding, watermark, App Store assets and support pages.
+- Future documents, websites and videos must use the same Aether Monogram identity, coordinated colors, typography and visual treatment. Produce a concise brand guide and reusable templates before creating release collateral.
+- Visually verify small icons, monochrome uses, light/dark backgrounds and watermark legibility before approving the full release. This checklist records the decision; it does not claim the new assets are implemented.
 
-## Ship (owner's go-ahead)
+## 0.51 integration gates
 
-- [ ] Merge `develop` into `main`; tag `vX.Y.Z` on the merge commit.
-- [ ] In Xcode on the Mac: open `AetherEngine.xcodeproj` from `main` at the tag, Product → Archive → Distribute → App Store Connect.
-- [ ] TestFlight: install over the current App Store version on the owner's Mac; run the update rows (U2–U5) and the smoke rows.
-- [ ] App Store Connect: version field, What's New, review notes, screenshots, privacy answers; choose **Manually release this version**; submit.
-- [ ] After approval: the owner releases; RELEASE_STATUS records the date.
+- Monogram PNG source now matches the approved website asset. Final small-icon, watermark and collateral review remains pending.
+- Extended video decoder is not yet bundled; do not promise universal playback.
+- Community backend requires D1, Cloudflare Access and production validation.
+- App Store privacy answers must be updated for new community/optional analytics data.
+- See `Docs/Release-0.51.md` for outstanding acceptance and submission work.
 
-## After release
+## Product gate
 
-- [ ] Xcode Organizer crashes and App Store reviews checked daily for a week.
-- [ ] Remaining P2/P3 issues moved to the next release's milestone.
-- [ ] `develop` updated from `main` if a hotfix shipped.
+- All P0 acceptance tests pass on Apple Silicon.
+- Wallpaper placement is verified across Spaces, Mission Control, Stage Manager, and multiple displays.
+- Battery, Low Power Mode, full-screen pausing, playlists, schedules, and restoration are verified.
+- VoiceOver, keyboard navigation, Reduce Motion, and window resizing are verified.
+- The changelog and `VERSION` agree.
+
+## Build gate
+
+- Model tests pass.
+- The release binary contains only `arm64`.
+- The app bundle contains `PrivacyInfo.xcprivacy`.
+- The app bundle contains exactly five labeled concept-preview images.
+- Wallpaper Studio inspection, loop persistence, poster export, and Apply controls pass on Apple Silicon.
+- The artifact version and build number match the app’s About settings.
+- The final artifact digest is recorded.
+
+## Distribution gate
+
+- Sign with a Developer ID Application certificate and hardened runtime.
+- Notarize with Apple and staple the ticket.
+- Validate with `spctl --assess --type execute` on a clean Mac.
+- Host the signed update archive and update manifest over HTTPS.
+- Set `AetherUpdateFeedURL` in the production Info.plist to the HTTPS manifest.
+- Tag the verified commit using the approved product version.
+
+The current GitHub workflow uses ad-hoc signing for private testing. Production Developer ID signing and notarization require the owner’s Apple Developer credentials and are intentionally not stored in the repository.
+
+## Deferred owner decisions
+
+- [ ] **Content Rights declaration (App Store Connect › App Information).** Currently "does not contain, show, or access third-party content". Owner decision 2 Dec 2026: revisit once the app is mature, tested and feature-complete, and before third-party publisher packs leave preview. See RELEASE_STATUS.md › App Store Connect status.

@@ -1,8 +1,8 @@
 # 0014 — Release cycles, local preflight and update safety
 
-Status: Proposed
+Status: Accepted
 Date: 9 December 2026
-Evidence / owner approval: the owner asked on 9 December 2026 for Aether to be developed, tested and reviewed the way a development company works, to stop finding and fixing bugs one by one and to save GitHub and Claude usage. Approval of this record is pending.
+Evidence / owner approval: the owner asked on 9 December 2026 for Aether to be developed, tested and reviewed the way a development company works, to stop finding and fixing bugs one by one and to save GitHub and Claude usage. He approved the process and the CI changes on 9 December 2026 ("Yes, adopt all of it").
 
 ## Context
 
@@ -17,4 +17,4 @@ Evidence / owner approval: the owner asked on 9 December 2026 for Aether to be d
 
 ## Consequences
 
-The owner tests less often but with a complete checklist, and reports findings in batches. Fixes wait for the next candidate unless they are P0. CI workflow changes and the `develop` branch need the owner's approval before they are applied. The checklist and preflight have to be kept up to date as features change.
+The owner tests less often but with a complete checklist, and reports findings in batches. Fixes wait for the next candidate unless they are P0. The CI changes are applied with this record; `develop` is created from `main` when the 0.65 cycle starts. The checklist and preflight have to be kept up to date as features change.

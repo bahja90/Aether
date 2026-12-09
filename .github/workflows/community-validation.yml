@@ -1,34 +1,29 @@
 name: Validate next app update
-# macOS minutes are billed at ~10x on the free plan, so pull-request pushes only
-# run the Mac checks when the newest commit message contains "[run checks]".
-# A tiny Linux job checks the release metadata and makes that decision; manual runs always go ahead.
-on: [pull_request, workflow_dispatch]
+# Release process (Docs/RELEASE_PROCESS.md): tests run on the owner's Mac with
+# Packaging/preflight.sh, which is free. GitHub runs only cheap Linux checks on pull requests
+# into develop and main. The macOS job runs only when started by hand (Actions → Run workflow),
+# for example when the Mac is unavailable; macOS minutes count 10x on the free plan.
+on:
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
 concurrency:
   group: next-update-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  gate:
+  checks:
     runs-on: ubuntu-latest
-    outputs:
-      run: ${{ steps.decide.outputs.run }}
     steps:
-      # Cheap Linux check on every push: versions, README and changelog must agree.
       - uses: actions/checkout@v4
-      - run: python3 Packaging/release-version.py --check
-      - id: decide
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "$EVENT" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          MSG="$(gh api "repos/${{ github.repository }}/commits/$SHA" --jq .commit.message)"
-          case "$MSG" in *"[run checks]"*) echo "run=true" >> "$GITHUB_OUTPUT" ;; *) echo "run=false" >> "$GITHUB_OUTPUT" ;; esac
+      - name: Versions, README and changelog agree
+        run: python3 Packaging/release-version.py --check
+      - name: App Store compliance (guideline 5.6)
+        run: python3 Packaging/appstore-compliance-check.py
   validate:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
+    needs: checks
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4

@@ -141,7 +141,7 @@ The minimum main window is 820 × 560 macOS points. Gallery columns adapt to wid
 
 App Store Connect state (versions in review, in-app purchase, privacy label) is recorded in [RELEASE_STATUS.md](RELEASE_STATUS.md#app-store-connect-status).
 
-Physical Apple Silicon acceptance, extended decoder packaging, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [Docs/history/RELEASE_CHECKLIST-0.51.md](Docs/history/RELEASE_CHECKLIST-0.51.md). How releases are made now: [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md) and the [ship checklist](RELEASE_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
+Physical Apple Silicon acceptance, extended decoder packaging, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). How releases are made now: [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md) and the [ship checklist](Docs/SHIP_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
 
 ## Project workflow
 

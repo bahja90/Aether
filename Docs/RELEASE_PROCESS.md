@@ -1,7 +1,6 @@
 # Aether release process
 
-Status: **proposed 9 December 2026, waiting for the owner's approval.** The CI changes in
-"[Continuous integration](#continuous-integration)" are not applied until he approves them.
+Status: **adopted 9 December 2026** (the owner approved the process and the CI changes).
 
 Aether is built the way a small product company builds an app: work is collected into a
 release, developed and reviewed on a shared branch, checked automatically, tested once as a
@@ -54,7 +53,7 @@ submission per release.
 | 4. Release candidate | Feature freeze. Bump version and build once, update README, CHANGELOG, RELEASE_STATUS. Run `bash Packaging/preflight.sh --install-check` on the Mac. Claude runs the scripted QA (see [QA_CHECKLIST.md](../QA_CHECKLIST.md), automated rows). | Preflight green; no open P0/P1 |
 | 5. Acceptance test | Claude hands over the candidate with a pinned source link (`…/archive/<commit>.zip`) and the checklist. The owner tests in one sitting (smoke rows for every candidate, full checklist for the last one) and reports all findings at once. | Checklist filled in |
 | 6. Triage | P0 and P1 are fixed in one batch → next candidate (new version and build). P2 and P3 move to the next release. At most two fix rounds: if a third is needed, the release waits instead of shipping broken. | No open P0/P1 |
-| 7. Ship | Owner says go → merge `develop` into `main`, tag, archive in Xcode from `main`, upload. Install through TestFlight on the owner's Mac (this is the real update path users take) and run the update rows of the checklist. Update App Review notes, then submit with **manual release**. | Approved by Apple; owner releases |
+| 7. Ship | Follow the [ship checklist](SHIP_CHECKLIST.md). Owner says go → merge `develop` into `main`, tag, archive in Xcode from `main`, upload. Install through TestFlight on the owner's Mac (this is the real update path users take) and run the update rows of the checklist. Update App Review notes, then submit with **manual release**. | Approved by Apple; owner releases |
 | 8. Watch | Check crashes in Xcode Organizer and App Store reviews for a week. Only a P0 justifies a hotfix; everything else waits for the next cycle. | — |
 
 ### Severity
@@ -113,12 +112,12 @@ GitHub's macOS runners are the most expensive part of the free plan, and the own
 same checks for free on the real hardware. The rule is: **the Mac runs the tests; GitHub runs
 only cheap Linux checks.**
 
-| Workflow | Today | Proposed (needs approval) |
+| Workflow | Before 9 December 2026 | Now |
 | --- | --- | --- |
 | `community-validation.yml` | Linux metadata check on every PR push; macOS tests when a commit says `[run checks]` | PRs into `develop` and `main` only; Linux job runs `release-version.py --check` and `appstore-compliance-check.py` (about 1 Linux minute). The macOS job runs only by manual dispatch, e.g. when the Mac is unavailable |
 | `appstore-archive.yml` | macOS archive on pushes to `main` touching the project | Manual only (the real archive is made in Xcode on the Mac) |
-| `macos-build.yml` | Skipped unless `[release-build]` | Remove: it packages an ad-hoc signed preview app that is no longer used |
-| `playback-tests.yml` | Manual duplicate of the validation job | Remove |
+| `macos-build.yml` | Skipped unless `[release-build]` | Manual only: packages a preview app and clean App Store screenshots when the owner asks |
+| `playback-tests.yml` | Manual duplicate of the validation job | Removed |
 
 Expected cost: about 1 Linux minute per PR update and no macOS minutes in a normal cycle. If an
 independent clean-machine check is wanted, one manual macOS run on the final candidate costs

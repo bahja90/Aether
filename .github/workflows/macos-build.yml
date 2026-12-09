@@ -1,8 +1,8 @@
 name: Build macOS App
 
+# Manual only (Docs/RELEASE_PROCESS.md): packages a preview app and clean App Store screenshots
+# when the owner asks for them. Releases are archived in Xcode on the Mac.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,6 @@ permissions:
 jobs:
   build:
     name: Compile and package Aether
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-build]')
     runs-on: macos-15
 
     steps:
@@ -27,11 +26,7 @@ jobs:
 
       - name: Verify release version consistency
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && ! git diff --quiet HEAD^ HEAD -- VERSION; then
-            python3 Packaging/release-version.py --check --previous "$(git show HEAD^:VERSION | tr -d '[:space:]')"
-          else
-            python3 Packaging/release-version.py --check
-          fi
+          python3 Packaging/release-version.py --check
 
       - name: Read version
         run: |

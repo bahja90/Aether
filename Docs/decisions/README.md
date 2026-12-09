@@ -17,7 +17,7 @@ These are retrospective records of observed implementation, not invented histori
 | [0011-release-0.63-your-choice-wins](0011-release-0.63-your-choice-wins.md) | Your choice pauses playlists per display, Automation renamed Playlists, mirrors, spanned video, intro at login (Accepted); Popular by keeps (Proposed) |
 | [0012-release-0.63.3-studio-for-artists](0012-release-0.63.3-studio-for-artists.md) | Painted effect areas, artist sliders, Scene preview clips, sound visualiser, calendar line (Accepted) |
 | [0013-release-0.64-app-owned-startup-and-desktop-stand-in](0013-release-0.64-app-owned-startup-and-desktop-stand-in.md) | Start at login without the window, blurred macOS desktop picture, screen savers per display (Accepted) |
-| [0014-release-process](0014-release-process.md) | Release cycles, local preflight on the Mac, App Store compliance check, update safety (Proposed) |
+| [0014-release-process](0014-release-process.md) | Release cycles, local preflight on the Mac, App Store compliance check, update safety (Accepted) |
 
 ## Template for the next numbered record
 

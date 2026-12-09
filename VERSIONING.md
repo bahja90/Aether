@@ -15,6 +15,6 @@ The release command advances VERSION, both Xcode marketing versions, both Xcode 
 
 Update CHANGELOG.md and the App Store Connect version field to the same product version before selecting the new uploaded build. Existing uploaded binaries cannot be relabeled. TestFlight groups need the new version/build assigned or automatic distribution enabled.
 
-Release tags mirror the product version and are created only after successful validation. Each approved release commit includes [release-build] to authorize one macOS artifact workflow. Normal source-only pushes do not compile the app; manual dispatch can rerun validation.
+Release tags mirror the product version and are created only after successful validation. Releases are archived in Xcode on the owner's Mac ([release process](Docs/RELEASE_PROCESS.md)); the `[release-build]` marker no longer starts a workflow. Normal source-only pushes do not compile the app; manual dispatch can rerun validation.
 
-Release candidates (see [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md)): every candidate handed over for testing is a new version and build, e.g. 0.65.0 (80), then 0.65.1 (81) after one fix round. Nothing is handed over between candidates. The `[release-build]` marker belongs to `macos-build.yml`, which the release process proposes to remove.
+Release candidates (see [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md)): every candidate handed over for testing is a new version and build, e.g. 0.65.0 (80), then 0.65.1 (81) after one fix round. Nothing is handed over between candidates.
