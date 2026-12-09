@@ -17,6 +17,8 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
         EndEditingOnOutsideClick.install()
         // Bring the wallpapers back even when macOS reopens no window (for example after a restart).
         AppServices.shared.start()
+        #if !APPSTORE
+        // CI launch smoke test only (SwiftPM build); the App Store build has no test hooks.
         if let path = ProcessInfo.processInfo.environment["AETHER_SMOKE_HEARTBEAT"] {
             let timer = Timer(timeInterval: 0.5, repeats: true) { _ in
                 let stamp = String(ProcessInfo.processInfo.systemUptime)
@@ -25,6 +27,7 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
             RunLoop.main.add(timer, forMode: .common)
             responsivenessProbe = timer
         }
+        #endif
     }
 
     func applicationWillTerminate(_ notification: Notification) {

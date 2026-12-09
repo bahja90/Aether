@@ -83,13 +83,25 @@ struct NowShowingView: View {
         // The picture is part of the content, not only the background: when macOS dims desktop
         // widgets (Widget style "Automatic" while an app is in front) it removes the background,
         // which made the widget black. Content stays, shown in the dimmed style.
+        //
+        // The picture fills whatever size the widget is and never sets that size itself. Before
+        // 0.64.14 a scaled-to-fill picture made the stack as wide (or tall) as the picture, so the
+        // text and buttons were laid out past the widget's edges: "Neon Getaway" showed as
+        // "etaway", "Resume" as "ume", and "Paused" sat on top of the artwork at the top edge.
         ZStack {
             if let image = entry.image {
-                Image(nsImage: image).resizable().scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Color.clear
+                    .overlay {
+                        Image(nsImage: image).resizable().scaledToFill()
+                    }
                     .clipped()
                     .accessibilityHidden(true)
-                LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .bottom, endPoint: .center)
+                // Darker at the top and the bottom, where the status and the title sit.
+                LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0),
+                                       .init(color: .clear, location: 0.3),
+                                       .init(color: .clear, location: 0.45),
+                                       .init(color: .black.opacity(0.7), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
             }
             details
         }
@@ -101,17 +113,23 @@ struct NowShowingView: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 6) {
+            // A small dark pill keeps the status readable over any artwork, and it stays on one line.
             HStack(spacing: 5) {
                 Circle().fill(entry.paused ? Color.white.opacity(0.6) : Color.green).frame(width: 7, height: 7)
                 Text(LocalizedStringKey(entry.title == nil ? "Not running" : (entry.paused ? "Paused" : "Now showing")))
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
             }
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Color.black.opacity(0.35), in: Capsule())
             Spacer(minLength: 0)
             Text(entry.title.map { LocalizedStringKey(stringLiteral: $0) } ?? LocalizedStringKey("Open Aether to choose a wallpaper"))
                 .font(family == .systemSmall ? .headline : .title3.weight(.semibold))
                 .foregroundStyle(.white)
                 .lineLimit(2)
+                .minimumScaleFactor(0.8)
                 .shadow(color: .black.opacity(0.6), radius: 4)
             if entry.title != nil {
                 HStack(spacing: 8) {
@@ -125,10 +143,12 @@ struct NowShowingView: View {
                 .labelStyle(family == .systemSmall ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
                 .buttonStyle(.bordered)
                 .tint(.white)
-                .controlSize(.small)
+                .controlSize(family == .systemLarge ? .regular : .small)
+                .lineLimit(1)
             }
         }
         .padding(14)
+        // Exactly the widget's size: the text wraps and the buttons stay inside its edges.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }

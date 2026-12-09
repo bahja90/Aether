@@ -92,23 +92,6 @@ final class Release055Tests: XCTestCase {
         XCTAssertTrue(WallpaperPack.isRemoteHTTPS(URL(string: "https://example.com/pack.json")!))
     }
 
-    func testUpdateManifestRequiresAValidSignatureFromTheEmbeddedKey() throws {
-        let key = Curve25519.Signing.PrivateKey()
-        let publicKey = key.publicKey.rawRepresentation.base64EncodedString()
-        var manifest = UpdateManifest(version: "0.56", build: 48, minimumSystemVersion: "14.0",
-                                      downloadURL: URL(string: "https://aetherart.app/Aether-0.56.zip")!,
-                                      releaseNotesURL: nil, sha256: String(repeating: "ab", count: 32), signature: nil)
-        XCTAssertFalse(manifest.isTrusted(publicKeyBase64: publicKey), "unsigned")
-        manifest.signature = try key.signature(for: manifest.signedPayload).base64EncodedString()
-        XCTAssertTrue(manifest.isTrusted(publicKeyBase64: publicKey))
-        XCTAssertFalse(manifest.isTrusted(publicKeyBase64: nil), "no embedded key means no updates")
-        XCTAssertFalse(manifest.isTrusted(publicKeyBase64: Curve25519.Signing.PrivateKey().publicKey.rawRepresentation.base64EncodedString()))
-        var tampered = manifest; tampered.downloadURL = URL(string: "https://evil.example/Aether.zip")!
-        XCTAssertFalse(tampered.isTrusted(publicKeyBase64: publicKey))
-        var insecure = manifest; insecure.downloadURL = URL(string: "http://aetherart.app/Aether.zip")!
-        XCTAssertFalse(insecure.isTrusted(publicKeyBase64: publicKey))
-    }
-
     func testDiagnosticsUseAnonymousTokensAndHideTheHomeFolder() {
         let a = DiagnosticsService.token("MAG321UP OLED", kind: "display")
         XCTAssertEqual(a, DiagnosticsService.token("MAG321UP OLED", kind: "display"), "stable for correlation")

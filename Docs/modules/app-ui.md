@@ -86,3 +86,8 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - `AetherBackground` drifts its two lights through `AuroraDriftLights` (an `NSViewRepresentable` with Core Animation `CAGradientLayer`s), not a SwiftUI repeat-forever animation, so an open window costs no per-frame layout. Static lights (Reduce Motion, `drifts == false`) stay plain SwiftUI circles.
 - `SystemStateMonitor` assigns `@Published` values only on change; it is observed by the whole main window and Settings and refreshes every 3 seconds.
 - Gallery cards have a default accessibility action that selects (or toggles while picking) instead of inheriting the first inner button's action.
+
+## 0.64.14 additions
+
+- `MainWindowCoordinator.setLaunchOpener`: `WallpaperCommands` hands the coordinator an `openWindow(id: "aether-main")` action when SwiftUI builds the menus at launch. The window's own opener (`MainWindowRegistration`) only exists once a window has been shown, so after a login launch with no window the Dock icon and the menu-bar "Open Aether" had nothing to open. `show()` now uses the window's opener, else the launch opener, and also brings back a showing or minimized `aether-main` window that never registered.
+- Widget: the picture sits in an overlay on `Color.clear`, so it fills the widget without setting the layout's size. A scaled-to-fill `Image` in the `ZStack` made the stack as large as the picture, which pushed the title, buttons and status past the widget's edges. The status sits in a dark pill; the large widget uses regular-size buttons.

@@ -1,3 +1,19 @@
+# 0.64.15 (79) — App Store build without hidden code paths (App Review guideline 5.6)
+
+On 7 December 2026 Apple rejected App Store version 0.54 (46) and every TestFlight build from 0.55 (47) to 0.64.13 (77) under guideline 5.6, Developer Code of Conduct: "the app contains features that appear to have been intentionally hidden during the review process". Apple did not name the features. 0.64.15 is 0.64.14 with every code path removed from the App Store build that a reviewer could not reach. Built on the owner's Mac on 9 December 2026: all 249 tests pass, Release archive OK, uploaded to App Store Connect.
+
+- **No in-app updater:** `UpdateService`/`UpdateManifest` (an update-feed client for direct downloads, unreachable since its Settings entry was removed in 0.64), `Packaging/sign-update-manifest.py`, `update-manifest.example.json` and the `AetherUpdateFeedURL` key are deleted. Aether updates only through the App Store.
+- **No environment-switched modes in the App Store build:** the `AetherEngine` target now compiles with `APPSTORE`. It compiles out the layout and store-screenshot capture (`AETHER_LAYOUT_CAPTURE_DIRECTORY`, `AETHER_TEST_LIBRARY_PATH`, `AETHER_STORE_SCREENSHOTS`) and the launch smoke heartbeat (`AETHER_SMOKE_HEARTBEAT`). CI keeps them in the SwiftPM build, which is the only one it captures or smoke-tests.
+- Removed the two update-manifest tests; docs updated (architecture, build module, release checklist, context audit).
+
+# 0.64.14 (78) — The Dock icon opens Aether after a restart, tidy desktop widget
+
+From the owner's report on 9 December 2026: after restarting the Mac, Aether started at login (wallpaper and widgets running) but clicking its Dock icon did nothing until Aether was force-quit and reopened; and the desktop widget's controls looked wrong (the title cut to "etaway", the Resume button to "ume", a play button half off the edge, "Paused" over the artwork). Not compiled on macOS yet (UNVERIFIED); `swift test` not run.
+
+- **Dock icon after a login launch:** when Aether starts at login without a window, the Dock icon (and the menu-bar "Open Aether", File → Open Aether Window and Window → Aether) now open the main window. Before, the only way to make a window came from a window that had already been shown, so after a login launch there was nothing to open (`MainWindowCoordinator.setLaunchOpener`, set by the menu commands that SwiftUI builds at launch).
+- **Widget fits its size:** the picture no longer sets the widget's layout size. A wide picture in the small and large widgets made the layout wider than the widget, so the title and buttons were cut at the left edge; in the medium widget it pushed "Paused" up onto the artwork. Now the title, Next and Pause/Resume sit inside the widget, the status sits in a small dark pill, the top and bottom are shaded for readable text and the large widget has full-size buttons.
+- New `Release06414Tests`.
+
 # 0.64.13 (77) — Lighter when the window is open, from Claude's full recheck of 0.64.11
 
 Claude rechecked 0.64.11 on the owner's Mac (5 December 2026, Release build, 30 seconds each): idle processor use with the main window open went from 14% to 3.6% with these fixes, and all 246 tests passed (on top of 0.64.11, before 0.64.12 was added). 0.64.13 is 0.64.12 plus these fixes; not compiled on macOS as a whole yet (UNVERIFIED).

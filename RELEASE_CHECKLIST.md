@@ -41,8 +41,7 @@
 - Sign with a Developer ID Application certificate and hardened runtime.
 - Notarize with Apple and staple the ticket.
 - Validate with `spctl --assess --type execute` on a clean Mac.
-- Host the signed update archive and update manifest over HTTPS.
-- Set `AetherUpdateFeedURL` in the production Info.plist to the HTTPS manifest.
+- Host the signed archive over HTTPS. Aether has no in-app updater (removed in 0.64.15); App Store copies update through the App Store.
 - Tag the verified commit using the approved product version.
 
 The current GitHub workflow uses ad-hoc signing for private testing. Production Developer ID signing and notarization require the owner’s Apple Developer credentials and are intentionally not stored in the repository.

@@ -2,6 +2,18 @@ import AppKit
 import AVFoundation
 import SwiftUI
 
+#if APPSTORE
+/// The App Store build contains no capture or test mode: nothing here reacts to environment
+/// variables, so reviewers and customers always run the same app. CI captures use the SwiftPM build.
+@MainActor
+enum LayoutCaptureRunner {
+    nonisolated static var isActive: Bool { false }
+    nonisolated static var storageDirectory: URL? { nil }
+    static func run(library: WallpaperLibrary, preferences: AppPreferences,
+                    engine: WallpaperEngine, displays: DisplayManager, system: SystemStateMonitor,
+                    show: (SidebarSection) -> Void) async {}
+}
+#else
 /// Explicit CI-only opt-in. Never uses a real library and never runs during normal launches.
 @MainActor
 enum LayoutCaptureRunner {
@@ -284,3 +296,4 @@ private enum CaptureFailure: Error { case windowMissing, bitmap, video }
 
 
 
+#endif
