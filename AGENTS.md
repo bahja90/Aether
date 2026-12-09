@@ -49,7 +49,7 @@ On 2026-12-02 the owner (Mohamed Babiker) delegated day-to-day responsibility fo
 ## Non-negotiable rules
 
 1. Don't implement changes without the owner's explicit approval; propose a plan first. An approved batch authorizes its stated scope, including branches, commits, PRs and the validation runs that scope needs.
-2. Within an approved batch, validation CI may run: PR checks and `workflow_dispatch` of `community-validation.yml`. Batch work to limit macOS runner minutes. Never add `[release-build]`, dispatch `macos-build.yml` or `appstore-archive.yml`, publish R2 objects, submit to Apple, merge to `main` or deploy the website without the owner's explicit go-ahead for that step.
+2. Follow the [release process](Docs/RELEASE_PROCESS.md) (adopted 9 December 2026): tests run on the owner's Mac with `Packaging/preflight.sh`; GitHub runs only the Linux checks on pull requests into `develop` and `main`. Never start a macOS workflow (`community-validation.yml` by hand, `macos-build.yml`, `appstore-archive.yml`) without the owner's go-ahead. Never publish R2 objects, submit to Apple, merge to `main` or deploy the website without the owner's explicit go-ahead for that step.
 3. Never commit secrets, keys, tokens or real user data. Use environment variables and the existing secret store; signing keys/notarization credentials belong in the signing Mac's Keychain or approved secret storage.
 4. Don't delete or migrate user data, or change data storage, without a written plan the owner has approved.
 5. Keep docs true: behavior changes update relevant docs in the same PR. Add an ADR for significant decisions. Mark missing evidence `UNVERIFIED`.
@@ -71,5 +71,6 @@ Start with [architecture](Docs/ARCHITECTURE.md), then the relevant module:
 | Ratings, reports or usage | [Community and privacy](Docs/modules/community-privacy.md) |
 | UI, menu bar, microphone | [App and UI](Docs/modules/app-ui.md), [design](DESIGN_GUIDELINES.md), [categories](CATEGORIES.md) |
 | Packaging, versions, distribution | [Build and release](Docs/modules/build-release.md) |
+| Planning, testing or shipping a release | [Release process](Docs/RELEASE_PROCESS.md), [QA checklist](QA_CHECKLIST.md), [ship checklist](Docs/SHIP_CHECKLIST.md) |
 
 Before a PR read [contributing](Docs/CONTRIBUTING.md); before acceptance read [testing](Docs/TESTING.md). See [glossary](Docs/GLOSSARY.md), [ADRs](Docs/decisions/README.md) and [audit discrepancies](Docs/CONTEXT_AUDIT.md). Tool-specific agent files must only point here, never duplicate these rules.

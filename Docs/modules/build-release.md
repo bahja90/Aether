@@ -18,7 +18,7 @@ All modules depend on correct resources, privacy manifest, plists and included s
 
 ## Gotchas
 
-No pipeline execution is authorized by this document. community-validation triggers every PR; playback-tests filters source/test/project paths; appstore-archive filters main pushes; macos-build is main-push gated by the release-build marker or manual dispatch. Draft PRs can trigger workflows. A docs-only no-CI task uses a skip-ci head commit. Signing/notarization script submits externally.
+No pipeline execution is authorized by this document. Since 9 December 2026 ([release process](../RELEASE_PROCESS.md)): community-validation runs a Linux job (versions + App Store compliance) on PRs into develop and main, and its macOS job only by manual dispatch; appstore-archive and macos-build are manual only; playback-tests was removed. Automated tests run on the owner's Mac with `Packaging/preflight.sh`. Draft PRs can trigger workflows. A docs-only no-CI task uses a skip-ci head commit. Signing/notarization script submits externally.
 
 ## Change together
 
@@ -41,4 +41,4 @@ Treat identifiers/paths as configuration, not credentials. Never include secret 
 
 - **Widget target:** `AetherWidgets` (app extension) is embedded by the app target. Its version and build must match the app; `release-version.py --next` updates all four configurations and `--check` verifies them.
 - **Entitlements:** app group `$(TeamIdentifierPrefix)com.bahja90.aether.shared` (app and widget) and iCloud key-value storage (app). Select the team for both targets when archiving.
-- **CI minutes:** `community-validation.yml` runs its macOS job only on a manual run or when the newest commit message contains the run marker; `playback-tests.yml` is manual only.
+- **CI minutes:** see the release process: no macOS job runs automatically; `playback-tests.yml` was removed on 9 December 2026.

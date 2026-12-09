@@ -1,13 +1,6 @@
 name: Validate App Store Archive
+# Manual only: the real archive is made in Xcode on the owner's Mac (Docs/RELEASE_PROCESS.md).
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'AetherEngine.xcodeproj/**'
-      - 'Packaging/AppStore*'
-      - 'Packaging/release-version.py'
-      - 'VERSION'
-      - '.github/workflows/appstore-archive.yml'
   workflow_dispatch:
 permissions:
   contents: read

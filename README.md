@@ -141,13 +141,13 @@ The minimum main window is 820 × 560 macOS points. Gallery columns adapt to wid
 
 App Store Connect state (versions in review, in-app purchase, privacy label) is recorded in [RELEASE_STATUS.md](RELEASE_STATUS.md#app-store-connect-status).
 
-Physical Apple Silicon acceptance, extended decoder packaging, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
+Physical Apple Silicon acceptance, extended decoder packaging, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). How releases are made now: [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md) and the [ship checklist](Docs/SHIP_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
 
 ## Project workflow
 
 Read [AGENTS.md](AGENTS.md) before starting a development task. It is the source of truth for owner approval, branch/PR review, CI and release permissions, documentation updates, data protection, versioning and Aether Monogram rules. Start with [architecture](Docs/ARCHITECTURE.md), the relevant [module](Docs/modules/app-ui.md) and [testing](Docs/TESTING.md); see [context audit](Docs/CONTEXT_AUDIT.md) for discrepancies in historical release documents.
 
-Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category mappings in [CATEGORIES.md](CATEGORIES.md), and physical-Mac test guidance in [QA_CHECKLIST.md](QA_CHECKLIST.md).
+Interface guidance is in [DESIGN_GUIDELINES.md](DESIGN_GUIDELINES.md), category mappings in [CATEGORIES.md](CATEGORIES.md), and the release candidate test list in [QA_CHECKLIST.md](QA_CHECKLIST.md).
 
 
 ## Catalog title update — 16 November 2026

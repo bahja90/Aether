@@ -1,5 +1,7 @@
 # Aether release checklist
 
+> Historical gates from the 0.51 era, kept for reference. Releases now follow [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md) and the [ship checklist](Docs/SHIP_CHECKLIST.md).
+
 ## Final-release branding gate
 
 - Owner decision (2026-11-14): replace the current logo with **Aether Monogram** before the full public release. The selected design is the middle icon in the three-way comparison, originally concept 5 in the five-concept board; it is not Glass Ribbon.
