@@ -1,6 +1,6 @@
 # 0.64.16 (80) — Release candidate 2: supporters' lock screen without the watermark, private Scenes
 
-The first full QA pass under the new [release process](Docs/RELEASE_PROCESS.md) (0.64.15 (79) as release candidate 1, results in issue #39) found two release blockers. 0.64.16 fixes only those; the other findings are in the 0.65 milestone. Not compiled on macOS yet (UNVERIFIED) until preflight runs on the owner's Mac.
+The first full QA pass under the new [release process](Docs/RELEASE_PROCESS.md) (0.64.15 (79) as release candidate 1, results in issue #39) found two release blockers. 0.64.16 fixes only those; the other findings are in the 0.65 milestone. Preflight on the owner's Mac passed (249 tests) and it was uploaded to App Store Connect on 9 December 2026 (not submitted).
 
 - **Lock screen without the watermark for supporters (#40):** after every launch the macOS desktop picture (lock and login screens, macOS's screen saver, the desktop after quitting) went back to the watermarked copy for people who bought Support This Art. The purchase arrives after launch restores the wallpapers, and the refresh it triggers read the purchase state before it had changed. The new state is now passed along.
 - **Nothing personal in shared Scenes (#41):** Share as a Scene no longer includes the clock greeting name or the original file name; the picture or video is stored as `media.<ext>`.

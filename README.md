@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.16 (80)**, release candidate 2 of 0.64 (9 December 2026, branch `develop`): 0.64.15 plus the two release blockers found in its full QA pass (issue #39): supporters' lock screen showed the watermark again after every launch, and shared Scenes carried the clock greeting name and file name. 0.64.15 (79) stays in App Review on manual release and will not be released; 0.64.16 replaces it once it passes QA. Not compiled on macOS yet (UNVERIFIED).
+**0.64.16 (80)**, release candidate 2 of 0.64 (9 December 2026, branch `develop`): 0.64.15 plus the two release blockers found in its full QA pass (issue #39): supporters' lock screen showed the watermark again after every launch, and shared Scenes carried the clock greeting name and file name. 0.64.15 (79) stays in App Review on manual release and will not be released; 0.64.16 replaces it once it passes QA. Preflight on the owner's Mac passed (249 tests) and it was uploaded to App Store Connect on 9 December 2026 (not submitted).
 
 - **Download for Xcode:** [0.64.16 (80) as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (pinned to commit `f658d65`, release candidate 2). 0.64.15 (79) is on `main` (merge commit `2ec14fd`). New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).

@@ -16,6 +16,7 @@ App Store Connect or users needs the owner's go-ahead. The 0.51-era gates are in
 
 - [ ] Merge `develop` into `main`; tag `vX.Y.Z` on the merge commit.
 - [ ] In Xcode on the Mac: open `AetherEngine.xcodeproj` from `main` at the tag, Product → Archive → Distribute → App Store Connect.
+- [ ] After archiving: `bash Packaging/preflight.sh --install-check`. Every archive registers its `ArchiveIntermediates` copy with Launch Services (seen with 0.64.16); unregister it (`lsregister -u`, widget first) so the desktop widgets keep finding the /Applications copy.
 - [ ] TestFlight: install over the current App Store version on the owner's Mac; run the update rows (U2–U5) and the smoke rows.
 - [ ] App Store Connect: version field, What's New, review notes, screenshots, privacy answers; choose **Manually release this version**; submit.
 - [ ] After approval: the owner releases; RELEASE_STATUS records the date.
