@@ -1454,6 +1454,11 @@ final class WallpaperEngine: ObservableObject {
         if let pixelLimit, let small = PreviewImageCache.downsample(url: url, maxPixel: pixelLimit) {
             return PreviewImageCache.makeImage(small)
         }
+        // Already no larger than the display: decode it once at its own size (#43).
+        if let size = pictureSize(at: url),
+           let decoded = PreviewImageCache.downsample(url: url, maxPixel: Int(max(size.width, size.height).rounded(.up))) {
+            return PreviewImageCache.makeImage(decoded)
+        }
         return NSImage(contentsOf: url)
     }
 
@@ -1566,13 +1571,20 @@ private final class ImageDesktopView: NSView {
         wantsLayer = true
         layer?.masksToBounds = true
         layer?.backgroundColor = NSColor.black.cgColor
-        imageLayer.contents = image
+        // The decoded bitmap itself, not the NSImage: Core Animation then keeps one copy of the
+        // picture instead of the image plus its own rendering of it (#43, wallpaper-only memory).
+        imageLayer.contents = image.flatMap { Self.bitmap(of: $0) } ?? image
         imageLayer.contentsGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
         imageLayer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2
         layer?.addSublayer(imageLayer)
     }
 
     required init?(coder: NSCoder) { nil }
+
+    static func bitmap(of image: NSImage) -> CGImage? {
+        image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+    }
+
     override func layout() {
         super.layout()
         let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)

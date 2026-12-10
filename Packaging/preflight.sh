@@ -117,6 +117,23 @@ if [ "$INSTALL" = 1 ]; then
       echo "  killall chronod NotificationCenter"
       problems=1
     fi
+    # #46: report how the widget extension is signed. A TestFlight build of 0.64.15 had only the
+    # sandbox and app group entitlements on the widget (no application or team identifier, no
+    # embedded profile). macOS accepts that for a team-prefixed app group, so this is reported,
+    # not failed; compare it with the app's own entry on every release candidate.
+    local appex="$app/Contents/PlugIns/AetherWidgets.appex"
+    if [ -d "$appex" ]; then
+      echo; echo "Signing (application identifier, team identifier, app group, embedded profile):"
+      for bundle in "$app" "$appex"; do
+        local ents; ents="$(codesign -d --entitlements - --xml "$bundle" 2>/dev/null)"
+        local line="  $(basename "$bundle"):"
+        for key in com.apple.application-identifier com.apple.developer.team-identifier com.apple.security.application-groups; do
+          if echo "$ents" | grep -q "$key"; then line="$line yes"; else line="$line NO"; fi
+        done
+        [ -f "$bundle/Contents/embedded.provisionprofile" ] && line="$line, profile yes" || line="$line, profile NO"
+        echo "$line"
+      done
+    fi
     return $problems
   }
   step "Installed copy and widget registrations" install_check

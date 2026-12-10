@@ -436,7 +436,7 @@
 "Next" = "Siguiente";
 "Next (→)" = "Siguiente (→)";
 "Next Wallpaper" = "Fondo siguiente";
-"Next change %@" = "Próximo cambio %@";
+"Next change at %@" = "Próximo cambio a las %@";
 "Next wallpaper" = "Fondo siguiente";
 "No Duplicates" = "Sin duplicados";
 "No Favorites Yet" = "Aún no hay favoritos";
@@ -1271,3 +1271,7 @@
 "Extracting seam frames…" = "Extrayendo los fotogramas de la unión…";
 "Open Login Items…" = "Abrir ítems de inicio…";
 "macOS needs your approval before Aether Engine can open at login." = "macOS necesita tu aprobación para que Aether Engine se abra al iniciar sesión.";
+"Your import" = "Importado por ti";
+"You" = "Tú";
+"Move Earlier" = "Mover antes";
+"Move Later" = "Mover después";

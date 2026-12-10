@@ -813,8 +813,10 @@ struct WallpaperCardContent: View, Equatable {
                 }
             }
             HStack(spacing: 8) {
-                Text("By \(wallpaper.displayAuthor)")
-                    .lineLimit(1).truncationMode(.tail)
+                Group {
+                    if let author = wallpaper.creditedAuthor { Text("By \(author)") } else { Text("Your import") }
+                }
+                .lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 4)
                 WallpaperRatingSummary(wallpaper: wallpaper, compact: true)
                     .fixedSize(horizontal: true, vertical: false)

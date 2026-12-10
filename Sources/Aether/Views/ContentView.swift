@@ -14,7 +14,7 @@ struct ContentView: View {
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
     /// Aether always opens on Discover, on a fresh install and every launch after (owner's
     /// decision, 0.64.9); the page last open is no longer restored.
-    @State private var section: SidebarSection = .launchSection
+    @State private var section: SidebarSection = SidebarSection.sessionSection
     @State private var isDropTargeted = false
     @State private var importAfterOnboarding = false
     @Environment(\.openWindow) private var openWindow
@@ -130,6 +130,7 @@ struct ContentView: View {
         VStack(spacing: 0) {
         ZStack {
             PreviewBackground(focus: library.previewFocus, usesWallpaperColors: preferences.useWallpaperColors)
+                .onChange(of: section) { _, page in SidebarSection.sessionSection = page }
 
             NavigationSplitView {
                 Sidebar(selection: $section)
@@ -236,6 +237,9 @@ enum SidebarSection: Hashable, Identifiable {
 
     /// Where every launch starts.
     static let launchSection: SidebarSection = .discover
+    /// The page open when the window last closed, for this run only: a reopened window comes back
+    /// to it (#45), while a new launch still starts on Discover.
+    @MainActor static var sessionSection: SidebarSection = launchSection
     /// The page last open, saved before 0.64.9. No longer written or read.
     static let lastKey = "Aether.LastSection"
 

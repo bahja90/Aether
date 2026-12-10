@@ -11,6 +11,11 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
         !MainWindowCoordinator.shared.show()
     }
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // One window, no tabs: the View menu no longer offers Show Tab Bar and Show All Tabs (#45).
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         CrashRecoveryService.shared.startSession()
         // A click outside a text field being edited ends the editing (and saves it), as in other Mac apps.

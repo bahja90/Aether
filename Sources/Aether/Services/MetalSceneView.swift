@@ -459,9 +459,13 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         clockTexture = nil
     }
 
+    nonisolated static let depthTextureMaximum = 2048
+
     /// Loads the 8-bit depth map into a single-channel texture (read from the red channel in the shader).
     func loadDepth(from url: URL) {
-        guard let image = DepthMapService.loadImage(url, maximum: 4096),
+        // Depth is smooth (the model works at about 518 px), so 2048 px is plenty and keeps the
+        // texture at a quarter of the 4096 px one (#43).
+        guard let image = DepthMapService.loadImage(url, maximum: Self.depthTextureMaximum),
               let gray = DepthMapService.toGray(image),
               let data = gray.dataProvider?.data as Data? else { return }
         let width = gray.width, height = gray.height, rowBytes = gray.bytesPerRow

@@ -498,7 +498,7 @@
 "Next" = "Weiter";
 "Next (→)" = "Weiter (→)";
 "Next Wallpaper" = "Nächstes Hintergrundbild";
-"Next change %@" = "Nächster Wechsel %@";
+"Next change at %@" = "Nächster Wechsel um %@";
 "Next wallpaper" = "Nächster Hintergrund";
 "Next, Previous and Pause from any app (⌃⌥⌘→, ⌃⌥⌘←, ⌃⌥⌘P), plus Pause for 1 hour or until tomorrow." = "Weiter, Zurück und Pause aus jeder App (⌃⌥⌘→, ⌃⌥⌘←, ⌃⌥⌘P), dazu Pause für 1 Stunde oder bis morgen.";
 "No Duplicates" = "Keine Duplikate";
@@ -1368,3 +1368,7 @@
 "Extracting seam frames…" = "Übergangsbilder werden gelesen …";
 "Open Login Items…" = "Anmeldeobjekte öffnen …";
 "macOS needs your approval before Aether Engine can open at login." = "macOS braucht deine Zustimmung, bevor Aether Engine bei der Anmeldung starten kann.";
+"Your import" = "Dein Import";
+"You" = "Du";
+"Move Earlier" = "Nach vorne";
+"Move Later" = "Nach hinten";

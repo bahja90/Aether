@@ -436,7 +436,7 @@
 "Next" = "Sonraki";
 "Next (→)" = "Sonraki (→)";
 "Next Wallpaper" = "Sonraki duvar kâğıdı";
-"Next change %@" = "Sonraki değişim %@";
+"Next change at %@" = "Sonraki değişim saat %@";
 "Next wallpaper" = "Sonraki duvar kâğıdı";
 "No Duplicates" = "Kopya yok";
 "No Favorites Yet" = "Henüz favori yok";
@@ -1271,3 +1271,7 @@
 "Extracting seam frames…" = "Geçiş kareleri çıkarılıyor…";
 "Open Login Items…" = "Giriş Öğelerini Aç…";
 "macOS needs your approval before Aether Engine can open at login." = "Aether Engine'in girişte açılması için macOS'un onayınıza ihtiyacı var.";
+"Your import" = "İçe aktardığınız";
+"You" = "Siz";
+"Move Earlier" = "Öne Taşı";
+"Move Later" = "Arkaya Taşı";

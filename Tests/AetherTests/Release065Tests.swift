@@ -1,6 +1,7 @@
 import Combine
 import CryptoKit
 import Security
+import AppKit
 import XCTest
 @testable import Aether
 
@@ -484,6 +485,66 @@ final class Release065Tests: XCTestCase {
         XCTAssertEqual(scan.items.map(\.url.lastPathComponent), ["a.mov", "b.mp4", "loop.mp4"])
         XCTAssertEqual(scan.items.map(\.title), [nil, nil, "Loop"])
         XCTAssertEqual(scan.skipped, 0)
+    }
+
+    // MARK: Memory (#43)
+
+    func testDepthTextureIsCappedAt2048Pixels() {
+        XCTAssertLessThanOrEqual(MetalSceneView.depthTextureMaximum, 2048)
+    }
+
+    func testSmallStillIsDecodedOnceAsABitmap() throws {
+        let url = try temporaryFolder().appendingPathComponent("small.png")
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 64, pixelsHigh: 32, bitsPerSample: 8,
+                                                 samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: url)
+        let image = try XCTUnwrap(WallpaperEngine.desktopPicture(url, pixelLimit: nil))
+        let bitmap = try XCTUnwrap(image.representations.first as? NSBitmapImageRep)
+        XCTAssertEqual(bitmap.pixelsWide, 64)
+        XCTAssertEqual(bitmap.pixelsHigh, 32)
+        XCTAssertNotNil(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+    }
+
+    // MARK: Polish (#45)
+
+    func testOwnImportsAreNotCreditedToLocal() {
+        var own = Wallpaper.samples[0]
+        own.remoteAsset = nil
+        own.contentOrigin = .personal
+        own.sourceURL = URL(fileURLWithPath: "/tmp/own.png")
+        XCTAssertEqual(own.displayAuthor, "Local")
+        XCTAssertNil(own.creditedAuthor, "the card says Your import instead of By Local")
+        var catalog = Wallpaper.samples[0]
+        catalog.contentOrigin = .catalog
+        catalog.author = "Partner Studio"
+        XCTAssertEqual(catalog.creditedAuthor, "Partner Studio")
+    }
+
+    func testDiagnosticsNeverIncludeDisplayNames() {
+        let text = "Status: Applied to Built-in Retina Display\nApplied to Studio Display (2)"
+        let clean = DiagnosticsService.redactDisplayNames(text, names: ["Built-in Retina Display", "Studio Display", "Studio Display (2)"])
+        XCTAssertFalse(clean.contains("Retina"))
+        XCTAssertFalse(clean.contains("Studio"))
+        XCTAssertEqual(clean, "Status: Applied to a display\nApplied to a display")
+    }
+
+    func testWindowTabsAreTurnedOff() {
+        AppLifecycleDelegate().applicationWillFinishLaunching(Notification(name: NSApplication.willFinishLaunchingNotification))
+        XCTAssertFalse(NSWindow.allowsAutomaticWindowTabbing)
+    }
+
+    func testANewLaunchStartsOnDiscover() {
+        XCTAssertEqual(SidebarSection.launchSection, .discover)
+    }
+
+    func testNeonWallpapersCountAsVivid() throws {
+        let library = WallpaperLibrary(storageDirectory: try temporaryFolder(), catalogKeys: InMemoryCatalogKeyStore())
+        library.searchText = "neon"
+        let found = library.filtered
+        XCTAssertFalse(found.isEmpty)
+        XCTAssertTrue(found.allSatisfy { WallpaperMood.moods(of: $0).contains(.vivid) },
+                      "neon with the Vivid mood must not come back empty")
     }
 }
 

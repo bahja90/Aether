@@ -436,7 +436,7 @@
 "Next" = "次へ";
 "Next (→)" = "次へ（→）";
 "Next Wallpaper" = "次の壁紙";
-"Next change %@" = "次の切り替え：%@";
+"Next change at %@" = "次の切り替え：%@";
 "Next wallpaper" = "次の壁紙";
 "No Duplicates" = "重複はありません";
 "No Favorites Yet" = "お気に入りはまだありません";
@@ -1271,3 +1271,7 @@
 "Extracting seam frames…" = "つなぎ目のフレームを取り出しています…";
 "Open Login Items…" = "ログイン項目を開く…";
 "macOS needs your approval before Aether Engine can open at login." = "Aether Engineをログイン時に開くには、macOSでの許可が必要です。";
+"Your import" = "読み込んだ壁紙";
+"You" = "あなた";
+"Move Earlier" = "前へ移動";
+"Move Later" = "後ろへ移動";
