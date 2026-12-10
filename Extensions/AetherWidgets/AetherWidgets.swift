@@ -14,7 +14,7 @@ enum WidgetShared {
     static var defaults: UserDefaults? { groupID.flatMap { UserDefaults(suiteName: $0) } }
     static var thumbnailURL: URL? {
         groupID.flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }?
-            .appendingPathComponent("now-showing.jpg")
+            .appendingPathComponent(WidgetSnapshot.thumbnailName)
     }
 
     /// Wakes Aether's handler. The notification carries no data.
@@ -42,16 +42,19 @@ struct NowShowingProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NowShowingEntry>) -> Void) {
-        // Aether reloads the widget whenever the wallpaper or pause state changes.
-        completion(Timeline(entries: [current()], policy: .never))
+        // Aether reloads the widget whenever the wallpaper or pause state changes, and at every
+        // launch. The widget also asks again after a while, so one missed reload (for example
+        // right after an update) heals by itself instead of leaving it stale (0.65).
+        let entry = current()
+        completion(Timeline(entries: [entry], policy: .after(WidgetSnapshot.nextRefresh(after: entry.date))))
     }
 
     private func current() -> NowShowingEntry {
-        let defaults = WidgetShared.defaults
-        let image = WidgetShared.thumbnailURL.flatMap { NSImage(contentsOf: $0) }
-        return NowShowingEntry(date: Date(), title: defaults?.string(forKey: "title"),
-                               paused: defaults?.bool(forKey: "paused") ?? false,
-                               animated: defaults?.bool(forKey: "animated") ?? false, image: image)
+        let snapshot = WidgetSnapshot.read(from: WidgetShared.defaults)
+        // No picture without a title: an unknown or missing snapshot shows "Open Aether".
+        let image = snapshot.title == nil ? nil : WidgetShared.thumbnailURL.flatMap { NSImage(contentsOf: $0) }
+        return NowShowingEntry(date: Date(), title: snapshot.title, paused: snapshot.paused,
+                               animated: snapshot.animated, image: image)
     }
 }
 

@@ -50,7 +50,10 @@ enum ProblemReporter {
         lines.append("Recent events (anonymized):")
         let log = await DiagnosticsService.shared.exportText()
         lines.append(contentsOf: log.split(separator: "\n").suffix(200).map(String.init))
-        return lines.joined(separator: "\n")
+        // Status lines and events can say "Applied to Built-in Retina Display"; the text promises
+        // that display names are never included (#45).
+        let names = displays.displays.map(\.name) + NSScreen.screens.map(\.localizedName)
+        return DiagnosticsService.redactDisplayNames(lines.joined(separator: "\n"), names: names)
     }
 
     /// Opens a new email in the user's mail app. Returns false when no mail app can send it;

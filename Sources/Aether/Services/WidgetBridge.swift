@@ -12,7 +12,7 @@ final class WidgetBridge {
     static let shared = WidgetBridge()
     nonisolated static let nextNotification = "com.bahja90.aether.widget.next"
     nonisolated static let pauseNotification = "com.bahja90.aether.widget.pause"
-    nonisolated static let thumbnailName = "now-showing.jpg"
+    nonisolated static let thumbnailName = WidgetSnapshot.thumbnailName
 
     private var handler: ((HotKeyManager.Action) -> Void)?
     private var lastWallpaperID: UUID?
@@ -53,22 +53,30 @@ final class WidgetBridge {
         }
     }
 
+    /// Called once at every launch (update safety, 0.65): the next `publish` writes everything
+    /// again and makes a new picture even when nothing changed, and the widget reloads now. This
+    /// replaces whatever an older version or a missed reload left behind.
+    func republish() {
+        lastState = ""
+        lastWallpaperID = nil
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     /// Writes the current wallpaper's title, pause state and a small picture for the widget.
     func publish(wallpaper: Wallpaper?, paused: Bool, displayCount: Int) {
         guard let defaults else { return }
         let state = "\(wallpaper?.id.uuidString ?? "-")|\(paused)|\(displayCount)"
         guard state != lastState else { return }
         lastState = state
-        defaults.set(wallpaper?.title, forKey: "title")
-        defaults.set(wallpaper?.kind == .animated, forKey: "animated")
-        defaults.set(paused, forKey: "paused")
-        defaults.set(displayCount, forKey: "displays")
-        defaults.set(Date(), forKey: "updated")
+        WidgetSnapshot(title: wallpaper?.title, animated: wallpaper?.kind == .animated, paused: paused,
+                       displays: displayCount, updated: Date(),
+                       appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+            .write(to: defaults)
+        // The new title shows at once (#48); the picture follows when it is ready.
+        WidgetCenter.shared.reloadAllTimelines()
         if wallpaper?.id != lastWallpaperID {
             lastWallpaperID = wallpaper?.id
             refreshThumbnail(for: wallpaper)
-        } else {
-            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
@@ -82,8 +90,14 @@ final class WidgetBridge {
             return
         }
         let isVideo = wallpaper.kind == .animated
-        thumbnailTask = Task {
-            let image: CGImage? = isVideo ? await Self.videoFrame(url) : Self.imageThumbnail(url)
+        // Catalog wallpapers usually have their card picture on disk already: reading that small
+        // JPEG is much faster than decoding a 5K original or a video frame (#48).
+        let cachedCard = wallpaper.remoteAsset.flatMap { RemoteWallpaperCatalog.thumbnailCacheFile(for: $0.thumbnailURL) }
+            .flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+        thumbnailTask = Task.detached(priority: .userInitiated) {
+            let image: CGImage?
+            if let cachedCard, let card = Self.imageThumbnail(cachedCard) { image = card }
+            else { image = isVideo ? await Self.videoFrame(url) : Self.imageThumbnail(url) }
             guard !Task.isCancelled else { return }
             if let image { Self.writeJPEG(image, to: destination) }
             WidgetCenter.shared.reloadAllTimelines()

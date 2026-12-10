@@ -290,13 +290,16 @@ struct PlaylistCard: View {
                         } else if isActive {
                             Circle().fill(AetherTheme.live).frame(width: 7, height: 7).shadow(color: AetherTheme.live, radius: 4)
                         }
-                        Text(playlist.name).font(.headline).lineLimit(1).truncationMode(.middle).help(playlist.name)
+                        // Two lines before anything is cut, so a paused card no longer shows "Q...list" (#45).
+                        Text(playlist.name).font(.headline).lineLimit(2).truncationMode(.tail)
+                            .fixedSize(horizontal: false, vertical: true).help(playlist.name)
                     }
                     Text(summary).font(.caption).foregroundStyle(.secondary)
                     if isPaused {
                         Text("Paused because you chose a wallpaper").font(.caption).foregroundStyle(AetherTheme.ember)
                     } else if isActive, let next = automation.nextRotationDate {
-                        Text("Next change \(next, style: .relative)").font(.caption).foregroundStyle(.secondary)
+                        // A clock time never counts up the way a relative time did once it had passed (#45).
+                        Text("Next change at \(next, style: .time)").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 8)
@@ -448,6 +451,15 @@ private struct PlaylistDetailView: View {
                         }
                         .onDrop(of: [.text], delegate: ReorderDropDelegate(
                             target: wallpaper.id, enabled: reorderable, dragging: $dragging, move: reorder))
+                        // #45: a way to reorder without dragging (also for VoiceOver and keyboards).
+                        .contextMenu {
+                            if reorderable && !playlist.shuffles {
+                                Button("Move Earlier") { reorder(wallpaper.id, to: wallpapers[index - 1].id) }
+                                    .disabled(index == 0)
+                                Button("Move Later") { reorder(wallpaper.id, to: wallpapers[index + 1].id) }
+                                    .disabled(index + 1 >= wallpapers.count)
+                            }
+                        }
                 }
                 Button { adding = true } label: {
                     VStack(spacing: 6) {
@@ -766,7 +778,7 @@ struct PlaylistIntervalEditor: View {
                     .frame(width: 64)
                     .accessibilityLabel("Wallpaper rotation interval")
                 Picker("Interval unit", selection: $unit) {
-                    ForEach(RotationIntervalUnit.allCases) { unit in Text(unit.rawValue).tag(unit) }
+                    ForEach(RotationIntervalUnit.allCases) { unit in Text(LocalizedStringKey(unit.rawValue)).tag(unit) }
                 }
                 .labelsHidden()
                 .frame(width: 100)

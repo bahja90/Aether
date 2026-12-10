@@ -35,7 +35,10 @@ if not binary.is_file():
 for appearance, menu_bar in [("System", "YES"), ("Dark", "NO")]:
     with tempfile.TemporaryDirectory(prefix="aether-smoke-") as directory, tempfile.TemporaryFile(mode="w+") as log:
         heartbeat = pathlib.Path(directory) / "heartbeat"
-        environment = dict(os.environ, AETHER_SMOKE_HEARTBEAT=str(heartbeat))
+        # Isolated data (#38): a fresh Application Support folder and an in-memory catalog key, so
+        # the run never reads or rewrites the developer's library and never shows a keychain prompt.
+        environment = dict(os.environ, AETHER_SMOKE_HEARTBEAT=str(heartbeat),
+                           AETHER_SMOKE_DATA_DIRECTORY=str(pathlib.Path(directory) / "Application Support"))
         process = subprocess.Popen([
             str(binary),
             "-Aether.CompletedOnboarding", "YES",

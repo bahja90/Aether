@@ -17,9 +17,7 @@ enum DesktopStandIn {
     static let maximumSize = 3840
 
     static var directory: URL? {
-        guard let support = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                         appropriateFor: nil, create: true) else { return nil }
-        let folder = support.appendingPathComponent("Aether/DesktopStandIn", isDirectory: true)
+        let folder = AppDataLocation.supportFolder.appendingPathComponent("DesktopStandIn", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder
     }

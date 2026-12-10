@@ -41,7 +41,7 @@ struct QuickLookView: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(current.title).font(.title2.bold()).lineLimit(1)
-                        Text("\(current.displayAuthor) · \(current.resolution)")
+                        Text("\(current.creditedAuthor ?? String(localized: "Your import")) · \(current.resolution)")
                             .foregroundStyle(.white.opacity(0.7)).lineLimit(1)
                     }
                     Spacer(minLength: 12)

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>animated</key>
+	<false/>
+	<key>displays</key>
+	<integer>1</integer>
+	<key>paused</key>
+	<true/>
+	<key>title</key>
+	<string>Harbour Dusk</string>
+	<key>updated</key>
+	<date>2026-12-09T20:00:00Z</date>
+</dict>
+</plist>

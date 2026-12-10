@@ -222,6 +222,11 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         guard requiresWatermark else { return collection == "Scenes" && !clean.isEmpty ? String(clean.prefix(100)) : "Local" }
         return clean.isEmpty ? "Aether" : String(clean.prefix(100))
     }
+    /// The artist to credit, or nil for your own imports, which used to read "By Local" (#45).
+    var creditedAuthor: String? {
+        let author = displayAuthor
+        return !requiresWatermark && author == "Local" ? nil : author
+    }
     static func safePlaybackRate(_ rate: Float) -> Float {
         rate.isFinite ? min(max(rate, 0.5), 2) : 1
     }

@@ -32,7 +32,8 @@ struct WallpaperDownloadButton: View {
                     ProgressView(value: library.downloadProgress)
                         .progressViewStyle(.circular).controlSize(.small)
                 } else {
-                    Image(systemName: ready ? "play.fill" : "arrow.down")
+                    // "Apply" is a desktop, not a play symbol: on a still it read as a video badge (#45).
+                    Image(systemName: ready ? "desktopcomputer" : "arrow.down")
                         .contentTransition(.identity)
                 }
             }

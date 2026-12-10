@@ -13,7 +13,7 @@ final class AppServices {
     static let shared = AppServices()
 
     let preferences = AppPreferences()
-    let library = WallpaperLibrary(storageDirectory: LayoutCaptureRunner.storageDirectory)
+    let library = WallpaperLibrary()
     let engine = WallpaperEngine()
     let displays = DisplayManager()
     let automation = AutomationManager()
@@ -37,12 +37,33 @@ final class AppServices {
         // Pages always start on Discover now; drop the page saved by older versions.
         UserDefaults.standard.removeObject(forKey: "Aether.LastSection")
 
+        // 0. Repairs after an update (migrations, launch at login); never blocks launch.
+        UpdateCoordinator.live(launchAtLogin: launchAtLogin).run()
+
         // 1. The wallpapers first, so the desktop is back as soon as possible.
         engine.screenSaverLibrary = library
         engine.screenSaverDisplays = displays
         observeLockAndScreenSaver()
         engine.setSceneFrameLimit(preferences.sceneFPS)
         system.bindPlaybackPolicy(to: engine)
+        // The widget always gets fresh data at launch, also when nothing changed (update safety).
+        WidgetBridge.shared.republish()
+        if library.hasUnopenedDownloads {
+            // Downloaded catalog wallpapers are decrypted off the main thread first (#37); the
+            // window and menus work meanwhile.
+            Task { [weak self] in
+                await self?.library.openDownloadedWallpapers()
+                self?.restoreDesktop()
+            }
+        } else {
+            restoreDesktop()
+        }
+
+        startControlsAndHousekeeping()
+    }
+
+    /// Puts the saved wallpapers back and starts playlists.
+    private func restoreDesktop() {
         if engine.prepareSession(restoreSaved: preferences.restoreOnLaunch) {
             if preferences.restoreOnLaunch {
                 engine.restoreAssignments(library: library, displayManager: displays)
@@ -55,7 +76,12 @@ final class AppServices {
             if !playsIntro { automation.tick(library: library, engine: engine, displayManager: displays) }
         }
         engine.restoreTimedPause(system: system)
+        // Also when nothing was restored: the widget then says "Open Aether" instead of keeping
+        // what an older version wrote.
+        engine.publishNowShowing()
+    }
 
+    private func startControlsAndHousekeeping() {
         // 2. Controls that work without the window.
         AetherIntentBridge.shared.connect(library: library, engine: engine, displays: displays,
                                           automation: automation, system: system)

@@ -1,12 +1,21 @@
 import Foundation
 import CryptoKit
-import Security
 
 /// Catalog originals are encrypted at rest. AVFoundation requires a readable local
 /// asset, so only the current session has private, randomly named playback copies.
 /// This is cache protection, not DRM: public R2 URLs and screen capture remain outside it.
 struct ProtectedCatalogCache: Sendable {
     let root: URL
+    var keys: any CatalogKeyStore = ProtectedCatalogCache.sharedKeys
+
+    /// One key store for the process, so the keychain is read at most once.
+    static let sharedKeys: any CatalogKeyStore = {
+        #if !APPSTORE
+        // SwiftPM test and smoke runs never touch the developer's keychain (#38).
+        if AppDataLocation.isIsolated { return InMemoryCatalogKeyStore() }
+        #endif
+        return KeychainCatalogKeyStore()
+    }()
     private var vault: URL { root.appendingPathComponent("EncryptedCatalog", isDirectory: true) }
     var session: URL { root.appendingPathComponent("PlaybackSession", isDirectory: true) }
 
@@ -70,36 +79,10 @@ struct ProtectedCatalogCache: Sendable {
                                                attributes: [.posixPermissions: 0o700])
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
     }
-    private func key() throws -> SymmetricKey {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "com.bahja90.aether.catalog-cache",
-            kSecAttrAccount as String: "AES-GCM-v1"]
-        var lookup = query
-        lookup[kSecReturnData as String] = true
-        lookup[kSecMatchLimit as String] = kSecMatchLimitOne
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(lookup as CFDictionary, &result)
-        if status == errSecSuccess, let data = result as? Data, data.count == 32 {
-            return SymmetricKey(data: data)
-        }
-        guard status == errSecItemNotFound else { throw CacheFailure.keychain(status) }
-        let generated = SymmetricKey(size: .bits256)
-        let bytes = generated.withUnsafeBytes { Data($0) }
-        var entry = query
-        entry[kSecValueData as String] = bytes
-        entry[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        let added = SecItemAdd(entry as CFDictionary, nil)
-        if added == errSecDuplicateItem { return try key() }
-        guard added == errSecSuccess else { throw CacheFailure.keychain(added) }
-        return generated
-    }
+    /// Never called on the launch path (#37); see `CatalogKeyStore`.
+    private func key() throws -> SymmetricKey { try keys.key() }
     private enum CacheFailure: LocalizedError {
-        case encryption, keychain(OSStatus)
-        var errorDescription: String? {
-            switch self {
-            case .encryption: String(localized: "Aether couldn’t save this download. Try again.")
-            case .keychain: String(localized: "Aether can’t open its downloaded wallpapers while your login keychain is locked. Restart your Mac or unlock the keychain, then try again.")
-            }
-        }
+        case encryption
+        var errorDescription: String? { String(localized: "Aether couldn’t save this download. Try again.") }
     }
 }

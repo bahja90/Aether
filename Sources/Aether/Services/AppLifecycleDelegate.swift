@@ -11,6 +11,11 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
         !MainWindowCoordinator.shared.show()
     }
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // One window, no tabs: the View menu no longer offers Show Tab Bar and Show All Tabs (#45).
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         CrashRecoveryService.shared.startSession()
         // A click outside a text field being edited ends the editing (and saves it), as in other Mac apps.
@@ -31,10 +36,7 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        if let support = try? FileManager.default.url(for: .applicationSupportDirectory,
-            in: .userDomainMask, appropriateFor: nil, create: false) {
-            ProtectedCatalogCache(root: support.appendingPathComponent("Aether", isDirectory: true)).finishSession()
-        }
+        AppServices.shared.library.finishProtectedSession()
         AudioReactiveMonitor.shared.stop()
         responsivenessProbe?.invalidate()
         CrashRecoveryService.shared.finishSession()
@@ -47,14 +49,7 @@ final class CrashRecoveryService {
     private let markerURL: URL
 
     init() {
-        let support = (try? FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        ).appendingPathComponent("Aether", isDirectory: true)) ?? FileManager.default.temporaryDirectory
-        try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
-        markerURL = support.appendingPathComponent("ActiveSession")
+        markerURL = AppDataLocation.supportFolder.appendingPathComponent("ActiveSession")
     }
 
     func startSession() {

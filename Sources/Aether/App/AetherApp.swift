@@ -14,6 +14,11 @@ struct AetherApp: App {
     private var system: SystemStateMonitor { services.system }
     private var launchAtLogin: LaunchAtLoginManager { services.launchAtLogin }
 
+    init() {
+        // Right-to-left languages mirror the whole window (#42); before the first window opens.
+        AppLanguage.registerLayoutDirection()
+    }
+
     var body: some Scene {
         WindowGroup("Aether Engine", id: "aether-main") {
             ContentView()
@@ -24,6 +29,7 @@ struct AetherApp: App {
                 .environmentObject(automation)
                 .environmentObject(system)
                 .environmentObject(launchAtLogin)
+                .aetherLayoutDirection()
                 .frame(minWidth: AppLayout.minimumWindowWidth, minHeight: AppLayout.minimumWindowHeight)
                 // Normally already started at launch by AppLifecycleDelegate; this only matters
                 // if SwiftUI shows the window first.
@@ -37,6 +43,7 @@ struct AetherApp: App {
 
         Window("Report a Problem", id: "report-problem") {
             ReportProblemView()
+                .aetherLayoutDirection()
                 .environmentObject(preferences)
                 .environmentObject(engine)
                 .environmentObject(displays)
@@ -46,11 +53,13 @@ struct AetherApp: App {
 
         Window("Measure Performance", id: "performance-check") {
             PerformanceCheckView()
+                .aetherLayoutDirection()
         }
         .windowResizability(.contentSize)
 
         Settings {
             SettingsView()
+                .aetherLayoutDirection()
                 .environmentObject(automation)
                 .environmentObject(preferences)
                 .environmentObject(engine)
@@ -88,7 +97,7 @@ private struct WallpaperCommands: Commands {
         }
         CommandGroup(after: .newItem) {
             Button("Import Wallpaper…") { library.presentImporter = true }.keyboardShortcut("o")
-            Button("Import from Wallpaper Engine…") { Task { await WallpaperEngineImport.run(library: library) } }
+            Button("Import Wallpaper Folder…") { Task { await WallpaperEngineImport.run(library: library) } }
         }
         CommandGroup(replacing: .help) {
             Button("Welcome to Aether") {
