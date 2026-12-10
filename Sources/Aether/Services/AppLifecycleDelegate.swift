@@ -31,10 +31,7 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        if let support = try? FileManager.default.url(for: .applicationSupportDirectory,
-            in: .userDomainMask, appropriateFor: nil, create: false) {
-            ProtectedCatalogCache(root: support.appendingPathComponent("Aether", isDirectory: true)).finishSession()
-        }
+        AppServices.shared.library.finishProtectedSession()
         AudioReactiveMonitor.shared.stop()
         responsivenessProbe?.invalidate()
         CrashRecoveryService.shared.finishSession()
@@ -47,14 +44,7 @@ final class CrashRecoveryService {
     private let markerURL: URL
 
     init() {
-        let support = (try? FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        ).appendingPathComponent("Aether", isDirectory: true)) ?? FileManager.default.temporaryDirectory
-        try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
-        markerURL = support.appendingPathComponent("ActiveSession")
+        markerURL = AppDataLocation.supportFolder.appendingPathComponent("ActiveSession")
     }
 
     func startSession() {

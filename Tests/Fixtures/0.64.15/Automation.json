@@ -1,0 +1,16 @@
+{
+  "playlists": [
+    {
+      "id": "3B5D7F91-2468-4ACE-9BDF-13579BDF2468",
+      "name": "Evenings",
+      "wallpaperIDs": [
+        "6F1D2C3B-4A59-4E68-9D7C-0B1A2C3D4E5F",
+        "9E102661-4420-58D3-881D-4FB2E3C78AA9"
+      ],
+      "intervalMinutes": 60,
+      "shuffles": false
+    }
+  ],
+  "schedules": [],
+  "activePlaylistID": "3B5D7F91-2468-4ACE-9BDF-13579BDF2468"
+}

@@ -112,6 +112,13 @@ struct SettingsView: View {
                 get: { launchAtLogin.isEnabled },
                 set: { launchAtLogin.setEnabled($0) }
             ))
+            if launchAtLogin.needsApproval {
+                // Shown when macOS waits for approval, for example after an update (0.65).
+                HStack(alignment: .firstTextBaseline) {
+                    SettingsNote("macOS needs your approval before Aether Engine can open at login.")
+                    Button("Open Login Items…") { launchAtLogin.openLoginItemsSettings() }
+                }
+            }
             Toggle("Restore wallpapers when Aether Engine opens", isOn: $preferences.restoreOnLaunch)
             Toggle("Show the menu-bar icon", isOn: $preferences.showMenuBar)
             Picker("Intro at login", selection: $engine.introWallpaperID) {

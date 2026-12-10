@@ -1311,7 +1311,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     /// Tells the desktop widget what is showing.
-    private func publishNowShowing() {
+    func publishNowShowing() {
         WidgetBridge.shared.publish(wallpaper: activeWallpaper, paused: isManuallyPaused || isSuspended,
                                     displayCount: assignments.count)
     }
