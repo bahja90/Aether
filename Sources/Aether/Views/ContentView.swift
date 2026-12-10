@@ -428,6 +428,9 @@ struct SidebarNavButton: View {
         Button(action: action) {
             Label(title, systemImage: icon)
                 .font(.body.weight(.medium))
+                // Long translations shrink a little instead of being cut off (#42: Arabic "Backup & Sync").
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10).frame(height: 34)
                 .foregroundStyle(isOn ? AetherTheme.onRibbon : (hovering ? Color.primary : Color.secondary))

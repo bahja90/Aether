@@ -766,7 +766,7 @@ struct PlaylistIntervalEditor: View {
                     .frame(width: 64)
                     .accessibilityLabel("Wallpaper rotation interval")
                 Picker("Interval unit", selection: $unit) {
-                    ForEach(RotationIntervalUnit.allCases) { unit in Text(unit.rawValue).tag(unit) }
+                    ForEach(RotationIntervalUnit.allCases) { unit in Text(LocalizedStringKey(unit.rawValue)).tag(unit) }
                 }
                 .labelsHidden()
                 .frame(width: 100)

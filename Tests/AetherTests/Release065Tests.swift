@@ -416,6 +416,75 @@ final class Release065Tests: XCTestCase {
                                         frames: tally).text(context: [])
         XCTAssertTrue(report.contains("too short to judge, scroll for at least 10 s"))
     }
+
+    // MARK: Languages (#42) and neutral import wording (#44)
+
+    private var repositoryRoot: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    }
+
+    private func strings(_ language: String) throws -> [String: String] {
+        let url = repositoryRoot.appendingPathComponent("Sources/Aether/Resources/\(language).lproj/Localizable.strings")
+        return try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: String])
+    }
+
+    func testArabicLaysOutRightToLeft() {
+        XCTAssertEqual(AppLanguage.current(preferred: ["ar-SA", "en"]), "ar")
+        XCTAssertTrue(AppLanguage.isRightToLeft("ar"))
+        XCTAssertEqual(AppLanguage.current(preferred: ["de-DE"]), "de")
+        XCTAssertFalse(AppLanguage.isRightToLeft("de"))
+        XCTAssertEqual(AppLanguage.current(preferred: ["pt-BR"]), "en", "untranslated languages show English, left to right")
+    }
+
+    func testLabelsShownFromSettingsValuesAreTranslated() throws {
+        let keys = AppAppearance.allCases.map(\.rawValue) + RotationIntervalUnit.allCases.map(\.rawValue)
+            + WallpaperScalingMode.allCases.map(\.rawValue) + SceneEffect.allCases.map(\.rawValue)
+        for language in ["de", "ar", "fr", "es", "tr", "ja"] {
+            let table = try strings(language)
+            for key in keys { XCTAssertNotNil(table[key], "\(language): \(key)") }
+            for key in ["Open Login Items…", "macOS needs your approval before Aether Engine can open at login.",
+                        "Import Wallpaper Folder…", "Day starts", "Night starts"] {
+                XCTAssertNotNil(table[key], "\(language): \(key)")
+            }
+        }
+        XCTAssertEqual(Set(try strings("de").keys), Set(try strings("ar").keys))
+    }
+
+    func testGermanUsesOneWordForPlaylistsAndTrials() throws {
+        let german = try strings("de")
+        XCTAssertFalse(german.values.contains { $0.contains("Wiedergabeliste") }, "Playlists and Wiedergabelisten were mixed")
+        XCTAssertEqual(german["Playlists"], "Playlists")
+        XCTAssertFalse(german["Trial ended; previous wallpaper restored"]?.hasPrefix("Test ") ?? true)
+    }
+
+    func testNoShippedTextNamesAnotherWallpaperProduct() throws {
+        let names = ["Wallpaper Engine", "Steam", "Workshop"]
+        let folder = repositoryRoot.appendingPathComponent("Sources/Aether")
+        let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
+        for file in files where ["strings", "swift"].contains(file.pathExtension) {
+            let lines = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+            for line in lines where !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
+                for name in names where line.contains(name) && (file.pathExtension == "strings" || line.contains("\"")) {
+                    XCTFail("\(file.lastPathComponent): \(name) in \(line)")
+                }
+            }
+        }
+    }
+
+    func testFolderImportAlsoTakesLooseVideos() throws {
+        let root = try temporaryFolder()
+        try Data([0]).write(to: root.appendingPathComponent("b.mp4"))
+        try Data([0]).write(to: root.appendingPathComponent("a.mov"))
+        try Data([0]).write(to: root.appendingPathComponent("notes.txt"))
+        let item = root.appendingPathComponent("123")
+        try FileManager.default.createDirectory(at: item, withIntermediateDirectories: true)
+        try Data(#"{"type":"video","file":"loop.mp4","title":"Loop"}"#.utf8).write(to: item.appendingPathComponent("project.json"))
+        try Data([0]).write(to: item.appendingPathComponent("loop.mp4"))
+        let scan = WallpaperEngineImport.scan(folder: root)
+        XCTAssertEqual(scan.items.map(\.url.lastPathComponent), ["a.mov", "b.mp4", "loop.mp4"])
+        XCTAssertEqual(scan.items.map(\.title), [nil, nil, "Loop"])
+        XCTAssertEqual(scan.skipped, 0)
+    }
 }
 
 // MARK: Test doubles

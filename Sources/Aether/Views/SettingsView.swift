@@ -33,7 +33,7 @@ struct SettingsView: View {
                 Spacer(minLength: 0)
             }
             .padding(10)
-            .frame(width: 190)
+            .frame(width: 210)
             .frame(maxHeight: .infinity, alignment: .top)
             .glassPanel(radius: 0)
 
@@ -137,7 +137,7 @@ struct SettingsView: View {
         }
         SettingsCard("Appearance") {
             Picker("Theme", selection: $preferences.appearance) {
-                ForEach(AppAppearance.allCases) { appearance in Text(appearance.rawValue).tag(appearance) }
+                ForEach(AppAppearance.allCases) { appearance in Text(LocalizedStringKey(appearance.rawValue)).tag(appearance) }
             }
             .fixedSize()
             SettingsNote("System follows macOS, including scheduled light and dark changes.")
