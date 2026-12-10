@@ -2,8 +2,9 @@
 
 ## Current build
 
-Updated 9 December 2026:
+Updated 10 December 2026:
 
+- **0.65.0 (81)**, release candidate of 0.65, on branch `claude/project-thread-jhnvjb` (pull request into `develop`), 10 December 2026: the approved 0.65 scope (update safety plan, #37, #38, #42, #43, #44, #45, #46, #48, #49). Linux checks pass (App Store compliance 0 errors, release metadata consistent). Not compiled on macOS yet (UNVERIFIED): next step is `bash Packaging/preflight.sh --install-check` on the owner's Mac, then the QA pass (issue #39 rows plus the 0.65 rows in QA_CHECKLIST.md). 0.64.16 (80) stays the build in App Store Connect until 0.65 passes QA.
 - **App Review, 7 December 2026:** App Store version 0.54 (46) and the TestFlight builds 0.55 (47) to 0.64.13 (77) were all rejected under guideline 5.6, Developer Code of Conduct ("features that appear to have been intentionally hidden during the review process"). No feature was named.
 - **0.64.16 (80)**, release candidate 2, on `develop` (PR #36), 9 December 2026: preflight on the owner's Mac passed (249 tests; only the known smoke failure #38). Archived on the owner's Mac and uploaded to App Store Connect at 21:19 CET at his request (upload only, not submitted). It fixes the two P1s from the RC1 QA pass (#40 supporters' lock-screen watermark after launch, #41 personal data in shared Scenes). The owner chose to let App Review finish on 0.64.15 (79), keep it unreleased (manual release) and ship 0.64.16 instead.
 - **Release process adopted, 9 December 2026** ([Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md), PR #35): release cycles on `develop`, one QA pass per release candidate, tests on the owner's Mac with `Packaging/preflight.sh`, GitHub CI Linux-only. 0.64.15 is treated as release candidate 1 of 0.64 ([QA plan](Docs/plans/rc-0.64.15-qa.md)); fixes found in that pass go into 0.65.

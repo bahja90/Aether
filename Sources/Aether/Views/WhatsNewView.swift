@@ -46,7 +46,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.64.10"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.65.0"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -59,19 +59,15 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
-        Item(symbol: "moon.stars", title: String(localized: "A screen saver for each display"),
-             detail: String(localized: "Choose a different screen saver for every display on the new Screen Saver page in the sidebar, from your own wallpapers and the ones from the Aether website.")),
-        Item(symbol: "power", title: String(localized: "Back right after a restart"),
-             detail: String(localized: "When Aether opens at login, your wallpapers, playlists and menu-bar controls return at once, without opening the window.")),
-        Item(symbol: "photo", title: String(localized: "A matching login screen"),
-             detail: String(localized: "While your Mac restarts, on the lock and login screens and in macOS’s own screen saver, you now see your Aether wallpaper instead of an unrelated picture.")),
-        Item(symbol: "cursorarrow.motionlines", title: String(localized: "Effects start at once"),
-             detail: String(localized: "Minimise or hide your windows and the pointer trail and depth effect start straight away. The desktop widget keeps its picture when macOS dims widgets.")),
-        Item(symbol: "line.3.horizontal.decrease.circle", title: String(localized: "Find the right wallpaper"),
-             detail: String(localized: "Filter Discover by mood, size and artist, and browse picks for the season and what’s new this week.")),
-        Item(symbol: "chart.bar", title: String(localized: "Popular, by what people keep"),
-             detail: String(localized: "Popular now ranks wallpapers by how many people keep them on their desktop for a day, counted only from people who share anonymous usage.")),
-        Item(symbol: "text.bubble", title: String(localized: "Clearer words"),
-             detail: String(localized: "Plainer messages and settings throughout, with fewer technical terms.")),
+        Item(symbol: "scroll", title: String(localized: "Smoother scrolling"),
+             detail: String(localized: "The gallery scrolls more smoothly, and Help → Measure Performance now shows how smoothly it scrolled on your Mac.")),
+        Item(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Updates that look after themselves"),
+             detail: String(localized: "After an update, Aether refreshes its desktop widgets, keeps opening at login if you chose that, and carries over your wallpapers, playlists and settings.")),
+        Item(symbol: "character.bubble", title: String(localized: "Arabic, right to left"),
+             detail: String(localized: "In Arabic, Aether now reads from right to left, and more of the app is translated in every language.")),
+        Item(symbol: "folder", title: String(localized: "Import a wallpaper folder"),
+             detail: String(localized: "File → Import Wallpaper Folder… adds the wallpapers in a folder, including videos placed straight in it.")),
+        Item(symbol: "sparkles", title: String(localized: "Small fixes"),
+             detail: String(localized: "A quicker start, less memory for still wallpapers and many small fixes from testing.")),
     ]
 }

@@ -43,7 +43,7 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 ## 0.63 additions
 
 - `PreviewImageCache`: tiers 480/960/1600/2400 px (`tier(forPixels:)`), async `image(at:maxPixel:)`, bounded caches keyed by path and tier, `clear()` when the main window closes. `ScrollActivity` tells views when the gallery is scrolling.
-- `WallpaperEngineImport`: imports video items from Wallpaper Engine `project.json` folders (one item or a Workshop folder, two levels deep), refuses paths with `..` or absolute paths, renames imports to their titles, skips scene/web/application items.
+- `WallpaperEngineImport` (File → Import Wallpaper Folder…): imports video items from folders whose wallpapers each carry a `project.json` (one item or a folder of items, two levels deep) and, since 0.65, videos placed straight in the chosen folder; refuses paths with `..` or absolute paths, renames imports to their titles, skips scene/web/application items. The app names no third-party product for this import (owner's choice, 10 December 2026).
 - `Wallpaper.focusPoint` (optional) is the artwork's preferred crop for other screen shapes; marking it on the website and admin is not built yet.
 
 ## 0.63.3 additions

@@ -8,13 +8,22 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.16 (80)**, release candidate 2 of 0.64 (9 December 2026, branch `develop`): 0.64.15 plus the two release blockers found in its full QA pass (issue #39): supporters' lock screen showed the watermark again after every launch, and shared Scenes carried the clock greeting name and file name. 0.64.15 (79) stays in App Review on manual release and will not be released; 0.64.16 replaces it once it passes QA. Preflight on the owner's Mac passed (249 tests) and it was uploaded to App Store Connect on 9 December 2026 (not submitted).
+**0.65.0 (81)**, release candidate of 0.65 (10 December 2026, branch `develop`): updates that look after themselves (an update check on every launch, widgets refreshed at launch, launch at login kept on, no keychain prompt), smoother gallery scrolling with scrolling measured in Help → Measure Performance, Arabic right to left, the neutral File → Import Wallpaper Folder…, lower memory for still wallpapers and the fixes from the 0.64.15 QA pass (milestone "0.65"). Not compiled on macOS yet (UNVERIFIED): it is handed over only after preflight passes on the owner's Mac.
 
-- **Download for Xcode:** [0.64.16 (80) as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (pinned to commit `f658d65`, release candidate 2). 0.64.15 (79) is on `main` (merge commit `2ec14fd`). New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
+- **Previous release candidate:** 0.64.16 (80), [as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (commit `f658d65`), uploaded to App Store Connect on 9 December 2026 (not submitted). 0.64.15 (79) is on `main` (merge commit `2ec14fd`). New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
-- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) was resubmitted with a reply on 9 December 2026 and is Waiting for Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
+- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) was resubmitted with a reply on 9 December 2026. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
+
+## What's new in 0.65
+
+- **Updates that look after themselves:** after an update, Aether refreshes its desktop widgets, keeps opening at login if you chose that, and carries over your wallpapers, playlists and settings. Saved data is upgraded in numbered steps that run once; a step that fails is tried again at the next launch. The widget never stays on the grey placeholder: without a wallpaper it shows "Open Aether".
+- **No password prompt at launch:** the key for downloaded wallpapers is read only when one is first opened, from the data-protection keychain.
+- **Smoother scrolling:** hovering a card no longer redraws the gallery, and Help → Measure Performance shows how smoothly you scrolled (frames on time, hitches, the display's refresh rate).
+- **Arabic right to left,** and more of the app translated in every language.
+- **Import Wallpaper Folder…** in the File menu adds the wallpapers in a folder, including videos placed straight in it.
+- **Lighter still wallpapers,** a widget picture that follows Next at once, "Your import" on your own pictures, and the app reopens on the page you used last in a session.
 
 ## What's new in 0.64
 
@@ -92,7 +101,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 - Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, filters by mood, size and artist, seasonal picks and New This Week, sorting (Newest, Popular by what people keep, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
-- Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
+- Local image and video imports, file drops and folders of video wallpapers (File → Import Wallpaper Folder…), with duplicate detection. Originals are preserved; imported copies live in Aether's library.
 - Studio: file check, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
 - Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualizer), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, a greeting with your name (confirmed with a check mark when entered), an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.

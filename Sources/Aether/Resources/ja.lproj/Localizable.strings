@@ -1275,3 +1275,13 @@
 "You" = "あなた";
 "Move Earlier" = "前へ移動";
 "Move Later" = "後ろへ移動";
+"Smoother scrolling" = "よりなめらかなスクロール";
+"The gallery scrolls more smoothly, and Help → Measure Performance now shows how smoothly it scrolled on your Mac." = "ギャラリーのスクロールがよりなめらかになり、「ヘルプ」→「パフォーマンスを測定」でMacでのスクロールのなめらかさを確認できるようになりました。";
+"Updates that look after themselves" = "手間のかからないアップデート";
+"After an update, Aether refreshes its desktop widgets, keeps opening at login if you chose that, and carries over your wallpapers, playlists and settings." = "アップデート後、Aetherはデスクトップウィジェットを更新し、選択していればログイン時に引き続き起動し、壁紙・プレイリスト・設定を引き継ぎます。";
+"Arabic, right to left" = "アラビア語は右から左へ";
+"In Arabic, Aether now reads from right to left, and more of the app is translated in every language." = "アラビア語ではAetherが右から左に表示されるようになり、すべての言語で翻訳される部分が増えました。";
+"Import a wallpaper folder" = "壁紙フォルダを読み込む";
+"File → Import Wallpaper Folder… adds the wallpapers in a folder, including videos placed straight in it." = "「ファイル」→「壁紙フォルダを読み込む…」で、フォルダ内の壁紙を追加できます。フォルダに直接置かれたビデオも含まれます。";
+"Small fixes" = "細かな修正";
+"A quicker start, less memory for still wallpapers and many small fixes from testing." = "起動の高速化、静止画壁紙のメモリ削減、テストで見つかった多くの細かな修正。";

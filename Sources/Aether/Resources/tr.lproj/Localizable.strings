@@ -1275,3 +1275,13 @@
 "You" = "Siz";
 "Move Earlier" = "Öne Taşı";
 "Move Later" = "Arkaya Taşı";
+"Smoother scrolling" = "Daha akıcı kaydırma";
+"The gallery scrolls more smoothly, and Help → Measure Performance now shows how smoothly it scrolled on your Mac." = "Galeri daha akıcı kayıyor; Yardım → Performansı Ölç artık Mac'inizde kaydırmanın ne kadar akıcı olduğunu gösteriyor.";
+"Updates that look after themselves" = "Kendi başının çaresine bakan güncellemeler";
+"After an update, Aether refreshes its desktop widgets, keeps opening at login if you chose that, and carries over your wallpapers, playlists and settings." = "Bir güncellemeden sonra Aether masaüstü widget'larını yeniler, seçtiyseniz oturum açılışında açılmaya devam eder ve duvar kağıtlarınızı, oynatma listelerinizi ve ayarlarınızı korur.";
+"Arabic, right to left" = "Arapça, sağdan sola";
+"In Arabic, Aether now reads from right to left, and more of the app is translated in every language." = "Arapçada Aether artık sağdan sola okunuyor ve uygulamanın daha fazlası her dilde çevrildi.";
+"Import a wallpaper folder" = "Bir duvar kağıdı klasörünü içe aktarın";
+"File → Import Wallpaper Folder… adds the wallpapers in a folder, including videos placed straight in it." = "Dosya → Duvar Kâğıdı Klasörünü İçe Aktar… bir klasördeki duvar kağıtlarını, doğrudan içine konan videolar dahil ekler.";
+"Small fixes" = "Küçük düzeltmeler";
+"A quicker start, less memory for still wallpapers and many small fixes from testing." = "Daha hızlı açılış, durağan duvar kağıtları için daha az bellek ve testlerden gelen birçok küçük düzeltme.";
