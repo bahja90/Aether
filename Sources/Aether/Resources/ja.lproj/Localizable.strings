@@ -1286,3 +1286,9 @@
 "Small fixes" = "細かな修正";
 "A quicker start, less memory for still wallpapers and many small fixes from testing." = "起動の高速化、静止画壁紙のメモリ削減、テストで見つかった多くの細かな修正。";
 "Drifting Fog" = "漂う霧";
+"manual pause" = "手動停止";
+"display sleep" = "ディスプレイのスリープ";
+"Reduce Motion" = "視差効果を減らす";
+"thermal protection" = "温度保護";
+"battery power" = "バッテリー電源";
+"a full-screen application" = "フルスクリーンのアプリ";

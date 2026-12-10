@@ -550,6 +550,20 @@ final class Release065Tests: XCTestCase {
         XCTAssertEqual(AppServices.nextCatalogCheck(afterFailures: 50), .seconds(1800))
     }
 
+    func testPauseReasonsAreTranslated() throws {
+        // QA of 0.65.0 in Arabic: the status said "متوقفة مؤقتًا: battery power".
+        let reasons = ["manual pause", "display sleep", "Reduce Motion", "thermal protection",
+                       "Low Power Mode", "battery power", "a full-screen application"]
+        let source = try String(contentsOf: repositoryRoot.appendingPathComponent("Sources/Aether/Models/PlaybackPolicy.swift"), encoding: .utf8)
+        for language in ["ar", "de", "es", "fr", "ja", "tr"] {
+            let table = try strings(language)
+            for reason in reasons {
+                XCTAssertNotNil(table[reason], "\(reason) in \(language)")
+                XCTAssertTrue(source.contains("String(localized: \"\(reason)\")"), reason)
+            }
+        }
+    }
+
     func testNeonWallpapersCountAsVivid() throws {
         let library = WallpaperLibrary(storageDirectory: try temporaryFolder(), catalogKeys: InMemoryCatalogKeyStore())
         library.searchText = "neon"
