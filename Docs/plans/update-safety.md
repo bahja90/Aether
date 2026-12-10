@@ -1,7 +1,7 @@
 # Plan: updates that repair themselves (proposed for 0.65, batch 1)
 
-Status: **approved 10 December 2026, built in 0.65.0 (81)** (not compiled on macOS yet, UNVERIFIED
-until preflight). Differences from the plan: the widget data is a shared `WidgetSnapshot` file in
+Status: **approved 10 December 2026, built in 0.65.0 (81)** (preflight passed on the owner's Mac on
+10 December 2026, 288 tests). Differences from the plan: the widget data is a shared `WidgetSnapshot` file in
 both targets instead of an `AetherWidgetCore` target, and there is no XCUITest target yet (window
 and Settings checks stay manual QA rows). See [ADR 0015](../decisions/0015-release-0.65-update-safety.md)
 and [saved data](../modules/saved-data.md).

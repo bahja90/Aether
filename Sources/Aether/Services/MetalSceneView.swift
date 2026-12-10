@@ -9,6 +9,9 @@ import simd
 /// Frames are drawn only when something changes (pointer, clock, an animated layer), so a
 /// living still costs almost nothing while the mouse rests. Time advances only while playing.
 final class MetalSceneView: MTKView {
+    /// Longest side of a depth map texture, in pixels (#43).
+    nonisolated static let depthTextureMaximum = 2048
+
     private var sceneRenderer: SceneRenderer?
     private let imageURL: URL?
     /// A transparent effects layer over a video wallpaper (no picture of its own).
@@ -459,13 +462,11 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         clockTexture = nil
     }
 
-    nonisolated static let depthTextureMaximum = 2048
-
     /// Loads the 8-bit depth map into a single-channel texture (read from the red channel in the shader).
     func loadDepth(from url: URL) {
         // Depth is smooth (the model works at about 518 px), so 2048 px is plenty and keeps the
         // texture at a quarter of the 4096 px one (#43).
-        guard let image = DepthMapService.loadImage(url, maximum: Self.depthTextureMaximum),
+        guard let image = DepthMapService.loadImage(url, maximum: MetalSceneView.depthTextureMaximum),
               let gray = DepthMapService.toGray(image),
               let data = gray.dataProvider?.data as Data? else { return }
         let width = gray.width, height = gray.height, rowBytes = gray.bytesPerRow

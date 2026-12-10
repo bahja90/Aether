@@ -395,12 +395,13 @@ final class Release065Tests: XCTestCase {
         var tally = FrameTally()
         let interval = 1.0 / 120
         for _ in 0..<1200 { tally.add(gap: interval, interval: interval) } // idle, on time
-        for _ in 0..<600 { tally.add(gap: interval, interval: interval, scrolling: true) }
+        // 10 s of scrolling at 120 Hz: the least the report judges (minimumScrollingSeconds).
+        for _ in 0..<1200 { tally.add(gap: interval, interval: interval, scrolling: true) }
         tally.add(gap: interval * 3, interval: interval, scrolling: true) // one hitch, two refreshes late
         XCTAssertEqual(tally.refreshRate, 120)
         XCTAssertEqual(tally.hitches, 1)
         XCTAssertEqual(tally.scrollingMissed, 2)
-        XCTAssertEqual(tally.scrollingSeconds, 603.0 / 120, accuracy: 0.001)
+        XCTAssertEqual(tally.scrollingSeconds, 1203.0 / 120, accuracy: 0.001)
         XCTAssertEqual(tally.longestScrollingGap, interval * 3, accuracy: 0.000001)
         XCTAssertGreaterThan(tally.smoothness ?? 0, tally.scrollingSmoothness ?? 1, "idle frames no longer hide hitches")
         let report = PerformanceSummary(samples: Array(repeating: PerformanceSample(windowOpen: true, memoryBytes: 1, cpuPercent: 1), count: 30),
