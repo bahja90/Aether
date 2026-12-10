@@ -1,3 +1,4 @@
+import Combine
 import CryptoKit
 import Security
 import XCTest
@@ -347,6 +348,73 @@ final class Release065Tests: XCTestCase {
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Packaging/launch-smoke-test.py"), encoding: .utf8)
         XCTAssertTrue(script.contains("AETHER_SMOKE_DATA_DIRECTORY"))
+    }
+
+    // MARK: Smooth scrolling (#49)
+
+    func testHoverPreviewDoesNotRedrawTheWholeLibrary() throws {
+        let library = WallpaperLibrary(storageDirectory: try temporaryFolder(), catalogKeys: InMemoryCatalogKeyStore())
+        var libraryChanges = 0, focusChanges = 0
+        let a = library.objectWillChange.sink { libraryChanges += 1 }
+        let b = library.previewFocus.objectWillChange.sink { focusChanges += 1 }
+        defer { a.cancel(); b.cancel() }
+        let first = try XCTUnwrap(library.wallpapers.first)
+        library.previewedWallpaper = nil
+        library.previewedWallpaper = first
+        library.previewedWallpaper = first // same card: nothing to redraw
+        XCTAssertEqual(library.previewedWallpaper?.id, first.id)
+        XCTAssertEqual(libraryChanges, 0, "hovering a card must not redraw the gallery, its rows and the sidebar")
+        XCTAssertEqual(focusChanges, 2)
+    }
+
+    func testGalleryListIsReusedUntilItsInputsChange() {
+        let memo = GalleryListMemo()
+        XCTAssertNil(memo.list(for: "a"))
+        memo.store(Array(Wallpaper.samples.prefix(2)), for: "a")
+        XCTAssertEqual(memo.list(for: "a")?.count, 2)
+        XCTAssertNil(memo.list(for: "b"))
+    }
+
+    func testLibraryRevisionChangesWithTheWallpapers() throws {
+        let library = WallpaperLibrary(storageDirectory: try temporaryFolder(), catalogKeys: InMemoryCatalogKeyStore())
+        let before = library.revision
+        let first = try XCTUnwrap(library.wallpapers.first)
+        library.toggleFavorite(first)
+        XCTAssertNotEqual(library.revision, before)
+    }
+
+    func testDownloadProgressRedrawsOnlyOnWholePercents() {
+        XCTAssertFalse(WallpaperLibrary.progressStepChanged(from: 0.101, to: 0.104))
+        XCTAssertTrue(WallpaperLibrary.progressStepChanged(from: 0.104, to: 0.11))
+        XCTAssertTrue(WallpaperLibrary.progressStepChanged(from: 0.995, to: 1))
+        XCTAssertTrue(WallpaperLibrary.progressStepChanged(from: 0.5, to: 0), "a restarted download shows at once")
+    }
+
+    func testScrollingHitchesAreCountedApartFromIdleFrames() {
+        var tally = FrameTally()
+        let interval = 1.0 / 120
+        for _ in 0..<1200 { tally.add(gap: interval, interval: interval) } // idle, on time
+        for _ in 0..<600 { tally.add(gap: interval, interval: interval, scrolling: true) }
+        tally.add(gap: interval * 3, interval: interval, scrolling: true) // one hitch, two refreshes late
+        XCTAssertEqual(tally.refreshRate, 120)
+        XCTAssertEqual(tally.hitches, 1)
+        XCTAssertEqual(tally.scrollingMissed, 2)
+        XCTAssertEqual(tally.scrollingSeconds, 603.0 / 120, accuracy: 0.001)
+        XCTAssertEqual(tally.longestScrollingGap, interval * 3, accuracy: 0.000001)
+        XCTAssertGreaterThan(tally.smoothness ?? 0, tally.scrollingSmoothness ?? 1, "idle frames no longer hide hitches")
+        let report = PerformanceSummary(samples: Array(repeating: PerformanceSample(windowOpen: true, memoryBytes: 1, cpuPercent: 1), count: 30),
+                                        frames: tally).text(context: [])
+        XCTAssertTrue(report.contains("at 120 Hz"))
+        XCTAssertTrue(report.contains("1 hitches"))
+        XCTAssertTrue(report.contains("target no hitch: NOT met"))
+    }
+
+    func testShortScrollingIsNotJudged() {
+        var tally = FrameTally()
+        for _ in 0..<60 { tally.add(gap: 1.0 / 60, interval: 1.0 / 60, scrolling: true) }
+        let report = PerformanceSummary(samples: [PerformanceSample(windowOpen: true, memoryBytes: 1, cpuPercent: 1)],
+                                        frames: tally).text(context: [])
+        XCTAssertTrue(report.contains("too short to judge, scroll for at least 10 s"))
     }
 }
 

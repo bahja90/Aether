@@ -19,10 +19,6 @@ struct ContentView: View {
     @State private var importAfterOnboarding = false
     @Environment(\.openWindow) private var openWindow
 
-    private var palette: [Color] {
-        guard preferences.useWallpaperColors else { return [] }
-        return library.previewedWallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]
-    }
 
     // `body` is built from smaller pieces so the compiler can type-check each one quickly,
     // even on slower Macs. Together they are the same chain of modifiers, in the same order.
@@ -133,7 +129,7 @@ struct ContentView: View {
     private var windowLayout: some View {
         VStack(spacing: 0) {
         ZStack {
-            AetherBackground(palette: palette, animationKey: library.previewedWallpaper?.id)
+            PreviewBackground(focus: library.previewFocus, usesWallpaperColors: preferences.useWallpaperColors)
 
             NavigationSplitView {
                 Sidebar(selection: $section)
@@ -637,3 +633,16 @@ struct PauseNoticeView: View {
     }
 }
 
+
+/// The window's background in the colors of the wallpaper under the pointer. Observes only the
+/// hover preview, so hovering redraws the background and not the whole window (0.65, #49).
+private struct PreviewBackground: View {
+    @ObservedObject var focus: PreviewFocus
+    let usesWallpaperColors: Bool
+
+    var body: some View {
+        AetherBackground(palette: usesWallpaperColors
+                            ? (focus.wallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]) : [],
+                         animationKey: focus.wallpaper?.id)
+    }
+}

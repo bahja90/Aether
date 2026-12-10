@@ -27,8 +27,21 @@ struct DiscoverView: View {
     @FocusState private var searchFocused: Bool
     let section: SidebarSection
     @ObservedObject private var community = CommunityStore.shared
+    @State private var listMemo = GalleryListMemo()
 
+    /// The gallery's wallpapers. The body asks for them about a dozen times (grid, rows, counts,
+    /// selection); since 0.65 they are filtered and sorted once per change, not once per use (#49).
     private var wallpapers: [Wallpaper] {
+        let key = [String(library.revision), library.searchText, String(describing: section), filterSignature,
+                   librarySort, String(community.revision), String(library.firstSeenCatalogDates.count)]
+            .joined(separator: "\u{1F}")
+        if let cached = listMemo.list(for: key) { return cached }
+        let list = filteredWallpapers
+        listMemo.store(list, for: key)
+        return list
+    }
+
+    private var filteredWallpapers: [Wallpaper] {
         let filtered = library.filtered.filter { wallpaper in
             guard wallpaper.playableURL != nil || wallpaper.remoteAsset != nil else { return false }
             let sectionMatches: Bool
@@ -189,7 +202,7 @@ struct DiscoverView: View {
     }
 
     private func galleryCard(_ wallpaper: Wallpaper) -> some View {
-        WallpaperCard(wallpaper: wallpaper)
+        WallpaperCard(wallpaper: wallpaper, focus: library.previewFocus)
             .focused($focusedID, equals: wallpaper.id)
             .onHover { hovering in
                 // No video previews start while the gallery is scrolling.
@@ -653,6 +666,8 @@ struct WallpaperCardActions {
 /// download step) redrew all cards at once, which showed as small hitches while scrolling.
 struct WallpaperCard: View {
     let wallpaper: Wallpaper
+    /// The hover preview, observed here rather than through the library (0.65, #49).
+    @ObservedObject var focus: PreviewFocus
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
@@ -662,7 +677,7 @@ struct WallpaperCard: View {
         WallpaperCardContent(
             wallpaper: wallpaper,
             isSelected: library.selection?.id == id,
-            isPreviewed: library.previewedWallpaper?.id == id,
+            isPreviewed: focus.wallpaper?.id == id,
             isAssigned: engine.assignments.values.contains { $0.wallpaperID == id },
             shownOn: displays.displays.filter { engine.assignments[$0.id]?.wallpaperID == id }.map(\.name),
             isNew: library.isNew(wallpaper),
@@ -998,7 +1013,7 @@ private struct CollectionRow: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 16) {
                     ForEach(wallpapers) { wallpaper in
-                        WallpaperCard(wallpaper: wallpaper)
+                        WallpaperCard(wallpaper: wallpaper, focus: library.previewFocus)
                             .frame(width: 230)
                             .onHover { if $0 { library.previewedWallpaper = wallpaper } }
                     }
@@ -1007,5 +1022,20 @@ private struct CollectionRow: View {
                 .padding(.horizontal, 4)
             }
         }
+    }
+}
+
+/// Remembers the gallery's last filtered and sorted list with the inputs it was made from. A plain
+/// reference kept in `@State`, so storing a list never causes a redraw by itself.
+@MainActor
+final class GalleryListMemo {
+    private var key: String?
+    private var list: [Wallpaper] = []
+
+    func list(for key: String) -> [Wallpaper]? { key == self.key ? list : nil }
+
+    func store(_ list: [Wallpaper], for key: String) {
+        self.key = key
+        self.list = list
     }
 }

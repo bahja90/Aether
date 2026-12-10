@@ -7,9 +7,18 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class WallpaperLibrary: ObservableObject {
-    @Published private(set) var wallpapers: [Wallpaper] = []
+    @Published private(set) var wallpapers: [Wallpaper] = [] { didSet { revision &+= 1 } }
+    /// Changes with every change to `wallpapers`, so views can tell cheaply whether to filter again.
+    private(set) var revision = 0
     @Published var selection: Wallpaper?
-    @Published var previewedWallpaper: Wallpaper?
+    /// The wallpaper the pointer rests on (its card plays, the window takes its colors). Kept in
+    /// its own small object since 0.65 (#49): it changes on every hover and when scrolling starts,
+    /// and as a library property each change redrew the whole gallery, its rows and the sidebar.
+    let previewFocus = PreviewFocus()
+    var previewedWallpaper: Wallpaper? {
+        get { previewFocus.wallpaper }
+        set { if previewFocus.wallpaper != newValue { previewFocus.wallpaper = newValue } }
+    }
     @Published var presentImporter = false
     @Published var searchText = ""
     @Published var importError: String?
@@ -205,6 +214,11 @@ final class WallpaperLibrary: ObservableObject {
         if let id = previewedWallpaper?.id { previewedWallpaper = wallpaper(id: id) ?? wallpapers.first }
     }
 
+    /// True when the shown download progress moves to another whole percent (or finishes).
+    nonisolated static func progressStepChanged(from old: Double, to new: Double) -> Bool {
+        new >= 1 || new < old || Int(new * 100) != Int(old * 100)
+    }
+
     @discardableResult
     func downloadWallpaper(_ wallpaper: Wallpaper) async -> Wallpaper? {
         guard let asset = wallpaper.remoteAsset else { return wallpaper }
@@ -219,7 +233,11 @@ final class WallpaperLibrary: ObservableObject {
                 url = try await Task.detached { try cache.materialize(asset) }.value
             } else {
                 let original = try await RemoteWallpaperCatalog.download(asset, to: folder) { [self] progress in
-                    await MainActor.run { self.downloadProgress = progress }
+                    // Whole percents only: every change redraws the gallery, so a stream of tiny
+                    // steps made scrolling stutter during downloads (0.65, #49).
+                    await MainActor.run {
+                        if Self.progressStepChanged(from: self.downloadProgress, to: progress) { self.downloadProgress = progress }
+                    }
                 }
                 defer { try? FileManager.default.removeItem(at: original) }
                 url = try await Task.detached(priority: .userInitiated) { try cache.store(original, asset: asset) }.value
@@ -990,4 +1008,10 @@ enum StorageCleanup {
             return used < cutoff
         }
     }
+}
+
+/// See `WallpaperLibrary.previewFocus`. Only the views that show the hover preview observe it.
+@MainActor
+final class PreviewFocus: ObservableObject {
+    @Published fileprivate(set) var wallpaper: Wallpaper?
 }

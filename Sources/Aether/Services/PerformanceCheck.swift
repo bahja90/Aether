@@ -17,11 +17,39 @@ struct FrameTally: Equatable, Sendable {
     /// Longest time between two frames, in seconds.
     var longestGap: Double = 0
 
-    mutating func add(gap: Double, interval: Double) {
+    /// Frames while the gallery was actually scrolling (0.65, #49). Idle frames are almost
+    /// always on time, so the overall figure hid scrolling hitches.
+    var scrollingDelivered = 0
+    var scrollingMissed = 0
+    /// Scrolling frames that came one or more refreshes late (what people see as a stutter).
+    var hitches = 0
+    var longestScrollingGap: Double = 0
+    /// The display's refresh rate during the check (60 on most Macs, 120 on ProMotion).
+    var refreshRate: Int = 0
+
+    mutating func add(gap: Double, interval: Double, scrolling: Bool = false) {
         guard gap > 0, interval > 0, gap.isFinite, interval.isFinite else { return }
+        let skipped = max(0, Int((gap / interval).rounded()) - 1)
         delivered += 1
-        missed += max(0, Int((gap / interval).rounded()) - 1)
+        missed += skipped
         longestGap = max(longestGap, gap)
+        refreshRate = max(refreshRate, Int((1 / interval).rounded()))
+        guard scrolling else { return }
+        scrollingDelivered += 1
+        scrollingMissed += skipped
+        if skipped > 0 { hitches += 1 }
+        longestScrollingGap = max(longestScrollingGap, gap)
+    }
+
+    /// Share of frames shown on time while scrolling, or nil when there was no scrolling.
+    var scrollingSmoothness: Double? {
+        let expected = scrollingDelivered + scrollingMissed
+        return expected > 0 ? Double(scrollingDelivered) / Double(expected) : nil
+    }
+
+    /// Seconds of scrolling measured, from the frames and the refresh rate.
+    var scrollingSeconds: Double {
+        refreshRate > 0 ? Double(scrollingDelivered + scrollingMissed) / Double(refreshRate) : 0
     }
 
     /// Share of frames shown on time, or nil when nothing was measured.
@@ -47,6 +75,8 @@ struct PerformanceSummary: Equatable {
     static let wallpaperOnlyMemoryTarget: UInt64 = 250 * megabyte
     /// At least 95 % of frames on time while the window is open.
     static let smoothnessTarget = 0.95
+    /// #49: no frame a refresh late while scrolling, judged on at least this much scrolling.
+    static let minimumScrollingSeconds = 10.0
     /// A part shorter than this is reported as "too short to judge" instead of passing or failing
     /// (0.64.5: two early runs had only 3 and 12 seconds with the window closed).
     static let minimumSeconds = 20
@@ -99,6 +129,15 @@ struct PerformanceSummary: Equatable {
                 lines.append("  Smoothness: \(String(format: "%.1f", smooth * 100))% of frames on time (\(frames.delivered) frames, \(frames.missed) skipped; longest pause \(pause) ms) (target 95%: \(Self.verdict(smooth >= Self.smoothnessTarget, seconds: part.seconds)))")
             } else {
                 lines.append("  Smoothness: not measured")
+            }
+            if let smooth = frames.scrollingSmoothness {
+                let pause = Int((frames.longestScrollingGap * 1000).rounded())
+                let enough = frames.scrollingSeconds >= Self.minimumScrollingSeconds
+                let verdict = !enough ? "too short to judge, scroll for at least \(Int(Self.minimumScrollingSeconds)) s"
+                    : frames.hitches == 0 ? "met" : "NOT met"
+                lines.append("  Scrolling: \(String(format: "%.1f", frames.scrollingSeconds)) s at \(frames.refreshRate) Hz, \(String(format: "%.1f", smooth * 100))% of frames on time, \(frames.hitches) hitches (longest pause \(pause) ms) (target no hitch: \(verdict))")
+            } else {
+                lines.append("  Scrolling: not measured (scroll through Discover while the check runs)")
             }
         } else {
             lines.append("  Not measured: the window was not open during the check.")
@@ -163,7 +202,12 @@ final class PerformanceCheck: ObservableObject {
         // Without this, macOS slows timers down while Aether has no visible window (App Nap).
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep],
                                                          reason: "Measuring Aether's performance")
-        clock.onFrame = { [weak self] gap, interval in self?.frames.add(gap: gap, interval: interval) }
+        clock.onFrame = { [weak self] gap, interval in
+            self?.frames.add(gap: gap, interval: interval, scrolling: ScrollActivity.isScrolling)
+        }
+        // #45: the check asks to scroll Discover, so open the window on Discover first.
+        MainWindowCoordinator.shared.show()
+        AppServices.shared.library.navigationRequest = .discover
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
@@ -240,8 +284,7 @@ final class PerformanceCheck: ObservableObject {
         activity = nil
         report = PerformanceSummary(samples: samples, frames: frames).text(context: Self.context())
         state = .finished
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(report, forType: .string)
+        // The report is copied only when the person presses Copy Report (#45).
         NSApp.activate(ignoringOtherApps: true)
         presentWindow?()
     }
