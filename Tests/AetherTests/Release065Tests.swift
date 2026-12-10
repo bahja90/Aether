@@ -539,6 +539,31 @@ final class Release065Tests: XCTestCase {
         XCTAssertEqual(SidebarSection.launchSection, .discover)
     }
 
+    func testFailedCatalogCheckIsRetriedWithinMinutes() {
+        // QA of 0.65.0: after a login launch before Wi-Fi was up, "Can't check for new wallpapers"
+        // stayed for 6 hours. A failed check is now tried again after 30 s, 2 min, 10 min, then every 30 min.
+        XCTAssertEqual(AppServices.nextCatalogCheck(afterFailures: 0), .seconds(6 * 3600))
+        XCTAssertEqual(AppServices.nextCatalogCheck(afterFailures: 1), .seconds(30))
+        XCTAssertEqual(AppServices.nextCatalogCheck(afterFailures: 2), .seconds(120))
+        XCTAssertEqual(AppServices.nextCatalogCheck(afterFailures: 3), .seconds(600))
+        XCTAssertEqual(AppServices.nextCatalogCheck(afterFailures: 4), .seconds(1800))
+        XCTAssertEqual(AppServices.nextCatalogCheck(afterFailures: 50), .seconds(1800))
+    }
+
+    func testPauseReasonsAreTranslated() throws {
+        // QA of 0.65.0 in Arabic: the status said "متوقفة مؤقتًا: battery power".
+        let reasons = ["manual pause", "display sleep", "Reduce Motion", "thermal protection",
+                       "Low Power Mode", "battery power", "a full-screen application"]
+        let source = try String(contentsOf: repositoryRoot.appendingPathComponent("Sources/Aether/Models/PlaybackPolicy.swift"), encoding: .utf8)
+        for language in ["ar", "de", "es", "fr", "ja", "tr"] {
+            let table = try strings(language)
+            for reason in reasons {
+                XCTAssertNotNil(table[reason], "\(reason) in \(language)")
+                XCTAssertTrue(source.contains("String(localized: \"\(reason)\")"), reason)
+            }
+        }
+    }
+
     func testNeonWallpapersCountAsVivid() throws {
         let library = WallpaperLibrary(storageDirectory: try temporaryFolder(), catalogKeys: InMemoryCatalogKeyStore())
         library.searchText = "neon"

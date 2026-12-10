@@ -149,16 +149,22 @@ final class WallpaperLibrary: ObservableObject {
 
     private var catalogCacheURL: URL { stateURL.deletingLastPathComponent().appendingPathComponent("Catalog-cache.json") }
 
-    func refreshCatalog() async {
-        guard !isRefreshingCatalog else { return }
+    /// Returns false when the check failed (no network, server error), so the caller can try
+    /// again soon. A check already running or a cancelled one counts as fine.
+    @discardableResult
+    func refreshCatalog() async -> Bool {
+        guard !isRefreshingCatalog else { return true }
         isRefreshingCatalog = true
         defer { isRefreshingCatalog = false }
         do {
             let (_, data) = try await RemoteWallpaperCatalog.fetch()
             try acceptCatalog(data)
-        } catch is CancellationError { }
-        catch {
+            return true
+        } catch is CancellationError {
+            return true
+        } catch {
             catalogProblem = String(localized: "Can’t check for new wallpapers right now. Everything you have still works.")
+            return false
         }
     }
 

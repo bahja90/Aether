@@ -1,3 +1,11 @@
+# 0.65.1 (82) — Release candidate 2 of 0.65: fixes from Claude's QA pass of 0.65.0
+
+Claude tested 0.65.0 (81) from TestFlight on the owner's Mac on 10 December 2026, installed over 0.64.16: the update kept the downloads and settings, Aether started at login after a restart, the widget was refreshed 4 seconds after launch, there was no keychain prompt, and with only the wallpaper running Aether used 178 MB on average (target under 250 MB met). Arabic mirrors the main window and Settings. Two problems found, both fixed here:
+
+- **Wallpaper check retried after a login launch:** when Aether starts at login before Wi-Fi is up, the check for new wallpapers failed and Discover said "Can't check for new wallpapers right now" for up to 6 hours. A failed check is now tried again after 30 seconds, 2 minutes, 10 minutes, then every 30 minutes.
+- **Translated pause reasons:** the playback status said, for example, "Paused for battery power" in English inside the Arabic, German and other translations. The reasons (battery power, Low Power Mode, display sleep and the others) are now translated in all six languages.
+- Not measured yet: scrolling with a real trackpad (the 0.65.0 window-open figures, 471 MB and 80.7% of frames on time, came from accessibility scroll jumps, not trackpad scrolling).
+
 # 0.65.0 (81) — Release candidate: updates that look after themselves, smoother scrolling, Arabic right to left
 
 The 0.65 release cycle on `develop` (milestone "0.65", scope approved by the owner on 10 December 2026). Built in one batch from the [update safety plan](Docs/plans/update-safety.md) and the findings of the 0.64.15 QA pass (issue #39). Preflight on the owner's Mac passed on 10 December 2026 (288 tests, App Store target Release build, smoke test), after one round of fixes found by the first run (a constant the test could not see, the missing "Drifting Fog" translation, a scrolling test fixture shorter than the 10 s the report judges); the only failed row is the install check, because 0.64.16 is still installed.

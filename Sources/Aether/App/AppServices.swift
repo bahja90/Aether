@@ -123,16 +123,25 @@ final class AppServices {
             if AppServices.shared.engine.livingScene.clock.showsNextEvent, NextEventProvider.currentAccess() == .allowed {
                 await NextEventProvider.shared.start()
             }
-            await library.refreshCatalog()
             await CommunityStore.shared.recordActiveDay()
         }
-        // Keep the wallpapers current while Aether runs for days; the list is small.
+        // Keep the wallpapers current while Aether runs for days; the list is small. A check that
+        // fails (at login the network is often not up yet) is tried again within minutes, not in
+        // 6 hours, so "Can't check for new wallpapers" goes away by itself (0.65 QA).
         catalogRefresh = Task { [library] in
+            var failures = 0
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(6 * 3600))
-                if !Task.isCancelled { await library.refreshCatalog() }
+                failures = await library.refreshCatalog() ? 0 : failures + 1
+                try? await Task.sleep(for: Self.nextCatalogCheck(afterFailures: failures))
             }
         }
+    }
+
+    /// Waits after a failed catalog check: 30 s, 2 min, 10 min, then every 30 min; 6 hours after a good one.
+    nonisolated static let catalogRetryDelays: [Duration] = [.seconds(30), .seconds(120), .seconds(600), .seconds(1800)]
+    nonisolated static func nextCatalogCheck(afterFailures failures: Int) -> Duration {
+        guard failures > 0 else { return .seconds(6 * 3600) }
+        return catalogRetryDelays[min(failures, catalogRetryDelays.count) - 1]
     }
 
     /// Changes that used to be watched by the main window, so they now work while it is closed.

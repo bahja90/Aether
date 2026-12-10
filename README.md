@@ -8,7 +8,7 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.65.0 (81)**, release candidate of 0.65 (10 December 2026, branch `develop`): updates that look after themselves (an update check on every launch, widgets refreshed at launch, launch at login kept on, no keychain prompt), smoother gallery scrolling with scrolling measured in Help → Measure Performance, Arabic right to left, the neutral File → Import Wallpaper Folder…, lower memory for still wallpapers and the fixes from the 0.64.15 QA pass (milestone "0.65"). Preflight on the owner's Mac passed on 10 December 2026 (288 tests, App Store target Release build, smoke test), after one round of fixes found by the first run (a constant the test could not see, the missing "Drifting Fog" translation, a scrolling test fixture shorter than the 10 s the report judges); the only failed row is the install check, because 0.64.16 is still installed.
+**0.65.1 (82)**, release candidate 2 of 0.65 (10 December 2026, branch `develop`): 0.65.0 (81) plus the two fixes from Claude's QA pass of 0.65.0 on the owner's Mac (the wallpaper check is retried after a login launch without Wi-Fi; pause reasons are translated). 0.65.0 brought updates that look after themselves (an update check on every launch, widgets refreshed at launch, launch at login kept on, no keychain prompt), smoother gallery scrolling with scrolling measured in Help → Measure Performance, Arabic right to left, the neutral File → Import Wallpaper Folder… and lower memory for still wallpapers. Not compiled on macOS yet (UNVERIFIED) until preflight.
 
 - **Previous release candidate:** 0.64.16 (80), [as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (commit `f658d65`), uploaded to App Store Connect on 9 December 2026 (not submitted). 0.64.15 (79) is on `main` (merge commit `2ec14fd`). New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
@@ -18,6 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.65
 
+- **Release candidate 2 (0.65.1):** after Aether starts at login before Wi-Fi is up, it checks for new wallpapers again within minutes instead of 6 hours; "Paused for battery power" and the other pause reasons are translated.
 - **Updates that look after themselves:** after an update, Aether refreshes its desktop widgets, keeps opening at login if you chose that, and carries over your wallpapers, playlists and settings. Saved data is upgraded in numbered steps that run once; a step that fails is tried again at the next launch. The widget never stays on the grey placeholder: without a wallpaper it shows "Open Aether".
 - **No password prompt at launch:** the key for downloaded wallpapers is read only when one is first opened, from the data-protection keychain.
 - **Smoother scrolling:** hovering a card no longer redraws the gallery, and Help → Measure Performance shows how smoothly you scrolled (frames on time, hitches, the display's refresh rate).
