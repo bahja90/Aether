@@ -41,7 +41,8 @@ final class Release0652Tests: XCTestCase {
     }
 
     func testFanArtNoticeIsOptionalAndDecodes() throws {
-        let base = #"{"id":"9E102661-4420-58D3-881D-4FB2E3C78AA9","title":"T","collection":"C","category":"Game","kind":"Static","palette":{"primary":"000000","secondary":"000000","accent":"000000"},"variants":[]"#
+        // A saved library wallpaper always has isFavorite and playbackRate (synthesized Codable needs them).
+        let base = #"{"id":"9E102661-4420-58D3-881D-4FB2E3C78AA9","title":"T","collection":"C","category":"Game","kind":"Static","palette":{"primary":"000000","secondary":"000000","accent":"000000"},"variants":[],"isFavorite":false,"playbackRate":1"#
         let plain = try JSONDecoder().decode(Wallpaper.self, from: Data((base + "}").utf8))
         XCTAssertNil(plain.fanArt)
         let labelled = try JSONDecoder().decode(Wallpaper.self, from: Data(
