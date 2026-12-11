@@ -871,7 +871,7 @@
     },
     {
       "id": "2C2695EC-BF5E-5DAC-BB29-0445F8F6BCB8",
-      "title": "Stormbound Colossus — Golden Tempest",
+      "title": "Godfrey — Storm of the First Lord",
       "collection": "Elden Ring",
       "category": "Game",
       "kind": "Static",
@@ -906,16 +906,21 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Elden Ring",
         "Godfrey",
         "Boss Fight",
         "Dark Fantasy"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Elden Ring",
+        "owner": "FromSoftware and Bandai Namco"
+      }
     },
     {
       "id": "9125DB8D-9F1B-5747-BBE3-F28F89F0958F",
-      "title": "Obsidian Sentinel — Skyward Clash",
+      "title": "Maliketh — Black Blade Ascendant",
       "collection": "Elden Ring",
       "category": "Game",
       "kind": "Static",
@@ -950,16 +955,21 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Elden Ring",
         "Maliketh",
         "Black Blade",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Elden Ring",
+        "owner": "FromSoftware and Bandai Namco"
+      }
     },
     {
       "id": "96EBA115-85CB-5722-9895-8B61C2F6230A",
-      "title": "Ancient Stormwyrm — Tempest Beyond Time",
+      "title": "Placidusax — Storm Beyond Time",
       "collection": "Elden Ring",
       "category": "Game",
       "kind": "Static",
@@ -994,16 +1004,21 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Elden Ring",
         "Placidusax",
         "Storm",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Elden Ring",
+        "owner": "FromSoftware and Bandai Namco"
+      }
     },
     {
       "id": "FABF03B2-B161-508F-9315-8BBB6FDB4FB6",
-      "title": "Crimson Warlord — Falling Stars",
+      "title": "Radahn — Starscourge Showdown",
       "collection": "Elden Ring",
       "category": "Game",
       "kind": "Static",
@@ -1038,16 +1053,21 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Elden Ring",
         "Radahn",
         "Starscourge",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Elden Ring",
+        "owner": "FromSoftware and Bandai Namco"
+      }
     },
     {
       "id": "159D06AF-50A1-5BFB-9EAF-A221FE6F4952",
-      "title": "Scarlet Duelist — Blooming Blade",
+      "title": "Malenia — Blade of Miquella",
       "collection": "Elden Ring",
       "category": "Game",
       "kind": "Static",
@@ -1082,12 +1102,17 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Elden Ring",
         "Malenia",
         "Blade of Miquella",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Elden Ring",
+        "owner": "FromSoftware and Bandai Namco"
+      }
     },
     {
       "id": "2A77DEA4-A5DC-5C9B-958B-8DAF00C87838",
@@ -1134,15 +1159,20 @@
         }
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Vice City",
         "Sunset"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "62063F69-E5F7-5B18-817E-76AA80A14132",
-      "title": "Obsidian Sentinel — Ruined Citadel",
+      "title": "Maliketh — Black Blade Vigil",
       "collection": "Elden Ring",
       "category": "Game",
       "kind": "Animated",
@@ -1185,11 +1215,16 @@
         }
       },
       "tags": [
+        "Fan art",
         "Elden Ring",
         "Maliketh",
         "Black Blade"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Elden Ring",
+        "owner": "FromSoftware and Bandai Namco"
+      }
     },
     {
       "id": "7D686D27-13A4-5227-8477-AF5A719FE75E",
@@ -1236,11 +1271,16 @@
         }
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Seven Stars",
         "Sword Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "4CBBD25F-EDA3-5710-9FED-1EC7CFA5F4AF",
@@ -1279,11 +1319,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Ocean Drive",
         "City"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "195E4295-6172-5A85-921A-7B2BFFDC3148",
@@ -1322,11 +1367,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Vice City",
         "Rooftops"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "0981CCCC-AC50-52F8-8AFD-ADA7F51E0E47",
@@ -1365,12 +1415,17 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Lucia",
         "Neon",
         "Night"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "EF0BEB22-5052-5994-8199-D065D4F16B9C",
@@ -1409,11 +1464,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Neon",
         "Getaway"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "A10F3E71-FDBA-5FAA-BD26-824E4640BEB3",
@@ -1452,10 +1512,15 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Leonida"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "E3CB87B5-7CC2-5673-993D-35FBE0C4B00F",
@@ -1494,11 +1559,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Vice City",
         "Dawn"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "8A7B6FF5-B091-5C96-8165-036B2BE3D6BB",
@@ -1537,11 +1607,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Offshore",
         "Midnight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "15181634-E258-59B0-B2A8-415428EE438B",
@@ -1580,11 +1655,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Leonida",
         "Storm"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "004C5D9F-9714-58DC-9F20-67E9D27101E1",
@@ -1623,11 +1703,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Jason",
         "Golden Hour"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "8D1F4442-85F8-5B67-B20E-181227265756",
@@ -1666,11 +1751,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "GTA 6",
         "Vice City",
         "Afterglow"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Grand Theft Auto VI",
+        "owner": "Rockstar Games"
+      }
     },
     {
       "id": "6D30D8B0-83C9-56A4-B615-FE53960130A1",
@@ -1709,11 +1799,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Duel",
         "Bell"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "2E20928D-4935-588B-9127-8E2A56F9E18C",
@@ -1752,11 +1847,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Commander Cleave",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "E1B2BC0C-6041-56D2-9D61-4F4A8DABB409",
@@ -1795,11 +1895,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Seven Stars",
         "Sword Formation"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "A2ABCE33-5E8D-50EB-876E-77E3DD588179",
@@ -1838,11 +1943,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Huangxing",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "13FFACCD-F527-55A5-831D-127C28440EEC",
@@ -1881,12 +1991,17 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Lion Dance",
         "Fire",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "5E4B612C-362E-5F78-9799-A7A9ABA866C0",
@@ -1925,12 +2040,17 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Tie Sha",
         "Axe",
         "Boss Fight"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "8BA9784B-C2E7-5152-AE63-CA14B3C7C19A",
@@ -1969,11 +2089,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Temple",
         "Swords"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     },
     {
       "id": "5555CD51-B4B1-5B0F-B9C1-8924B648A256",
@@ -2012,11 +2137,16 @@
         "licenseEvidence": "Not attached"
       },
       "tags": [
+        "Fan art",
         "Phantom Blade Zero",
         "Snow",
         "Crimson"
       ],
-      "author": "Aether"
+      "author": "Aether",
+      "fanArt": {
+        "work": "Phantom Blade Zero",
+        "owner": "S-GAME"
+      }
     }
   ]
 }

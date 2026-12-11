@@ -8,16 +8,17 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.65.1 (82)**, release candidate 2 of 0.65 (10 December 2026, branch `develop`): 0.65.0 (81) plus the two fixes from Claude's QA pass of 0.65.0 on the owner's Mac (the wallpaper check is retried after a login launch without Wi-Fi; pause reasons are translated). 0.65.0 brought updates that look after themselves (an update check on every launch, widgets refreshed at launch, launch at login kept on, no keychain prompt), smoother gallery scrolling with scrolling measured in Help → Measure Performance, Arabic right to left, the neutral File → Import Wallpaper Folder… and lower memory for still wallpapers. Not compiled on macOS yet (UNVERIFIED) until preflight.
+**0.65.2 (83)**, release candidate 3 of 0.65 (11 December 2026, branch `develop`): 0.65.1 (82) with the changes for App Review after the second guideline 5.6 rejection: the 26 wallpapers of GTA VI, Elden Ring and Phantom Blade Zero are labelled openly as unofficial fan art (Details says whose work they show, the Elden Ring characters are named again, every one is tagged "Fan art"), and Settings → About → Privacy states that each finished download is counted anonymously. 0.65 brought updates that look after themselves, keychain-free launch, smoother scrolling, Arabic right to left and File → Import Wallpaper Folder…. Not compiled on macOS yet (UNVERIFIED) until preflight.
 
 - **Previous release candidate:** 0.64.16 (80), [as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (commit `f658d65`), uploaded to App Store Connect on 9 December 2026 (not submitted). 0.64.15 (79) is on `main` (merge commit `2ec14fd`). New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
-- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) was resubmitted with a reply on 9 December 2026. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
+- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) and the 0.65.0 (81) beta were rejected again under 5.6 on 11 December 2026; 0.65.2 is prepared for resubmission. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
 
 ## What's new in 0.65
 
+- **Release candidate 3 (0.65.2):** fan art says what it is. The GTA VI, Elden Ring and Phantom Blade Zero wallpapers show "Fan art" and a line in Details naming the game and its owner ("Not made, approved or endorsed by …"), and the Elden Ring titles name their characters again. Settings → About → Privacy says that each finished download is counted anonymously for artists. A Linux check now fails if catalog art from a known game has no fan-art notice.
 - **Release candidate 2 (0.65.1):** after Aether starts at login before Wi-Fi is up, it checks for new wallpapers again within minutes instead of 6 hours; "Paused for battery power" and the other pause reasons are translated.
 - **Updates that look after themselves:** after an update, Aether refreshes its desktop widgets, keeps opening at login if you chose that, and carries over your wallpapers, playlists and settings. Saved data is upgraded in numbered steps that run once; a step that fails is tried again at the next launch. The widget never stays on the grey placeholder: without a wallpaper it shows "Open Aether".
 - **No password prompt at launch:** the key for downloaded wallpapers is read only when one is first opened, from the data-protection keychain.
@@ -117,7 +118,8 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - English, German, Arabic, French, Spanish, Turkish and Japanese.
 - Five-star ratings, private reports, Community artists, Submit Your Art and an artist page on the website (Help → Your Art) where artists follow their submissions, downloads, keeps and ratings. Personal imports have no community controls.
 - StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for Aether wallpapers.
-- Anonymous download counts for artists (the wallpaper's ID only), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
+- Fan art of games labelled openly ("Fan art" and the work's owner in Details).
+- Anonymous download counts for artists (the wallpaper's ID only, stated in Settings → About → Privacy), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
 - Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
 
 Playback uses original video frames rather than frame interpolation.
