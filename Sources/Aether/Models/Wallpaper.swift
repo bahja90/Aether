@@ -193,6 +193,9 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     /// view on portrait and ultrawide displays when there is no crop of your own. Optional
     /// catalog key `focusPoint`; older catalogs and libraries leave it empty.
     var focusPoint: CropPosition? = nil
+    /// Set on unofficial fan art of a game, film or show (catalog key `fanArt`, ignored by older
+    /// versions). The app says so openly wherever the wallpaper is described (0.65.2, App Review).
+    var fanArt: FanArtNotice? = nil
     /// The artist's clock: from an imported scene, or from the catalog.
     var authorClock: ClockSettings? { clockDesign ?? scene?.clock }
     /// A wallpaper with built-in effects or their own clock design.
@@ -307,6 +310,18 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         let missing = max(0, display.pixelWidth - variant.pixelWidth) + max(0, display.pixelHeight - variant.pixelHeight)
         let excess = max(0, variant.pixelWidth - display.pixelWidth) + max(0, variant.pixelHeight - display.pixelHeight)
         return ratioPenalty + Double(missing * 20 + excess)
+    }
+}
+
+/// Where a fan-art wallpaper comes from: the original work and who owns it.
+struct FanArtNotice: Codable, Hashable, Sendable {
+    var work: String
+    var owner: String
+
+    /// The sentence shown in Details, e.g. "Unofficial fan art of Elden Ring. Not made, approved or
+    /// endorsed by FromSoftware and Bandai Namco."
+    var statement: String {
+        String(localized: "Unofficial fan art of \(work). Not made, approved or endorsed by \(owner).")
     }
 }
 

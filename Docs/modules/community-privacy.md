@@ -37,3 +37,7 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - **Keeps (approved plan `Docs/plans/popular-by-keeps.md`):** `KeepTally` (UserDefaults `Aether.KeepTally.v1`, `Aether.KeepsReported.v1`; wallpaper IDs and seconds only) adds a minute per tick for each Aether wallpaper on a display, skips while the displays sleep, and reports a wallpaper once after 24 hours in total via `CommunityStore.recordKeep` (`POST /api/keeps`), only with Share Anonymous Usage on. `deleteParticipation()` calls `KeepTally.forget()`.
 - `CommunityStore.keepCounts` comes from the optional `keeps` array of `GET /api/ratings`; `LibrarySort.popular` uses it first.
 
+
+## Anonymous download count (stated from 0.65.2)
+
+Every finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads` for everyone, without a client identifier or cookies (0.64.10). Usage sharing (off by default) adds the identified usage event on top. Settings → Privacy states the anonymous count from 0.65.2; App Store Connect review notes and privacy answers must state it as well.
