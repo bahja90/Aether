@@ -40,4 +40,4 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 ## Anonymous download count (stated from 0.65.2)
 
-Every finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads` for everyone, without a client identifier or cookies (0.64.10). Usage sharing (off by default) adds the identified usage event on top. Settings → Privacy states the anonymous count from 0.65.2; App Store Connect review notes and privacy answers must state it as well.
+Every finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads` for everyone, without a client identifier or cookies (0.64.10). Usage sharing (off by default) adds the identified usage event on top. Settings → About → Privacy states the anonymous count from 0.65.2; App Store Connect review notes and privacy answers must state it as well.
