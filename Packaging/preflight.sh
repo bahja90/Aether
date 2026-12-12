@@ -25,7 +25,12 @@ BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Packaging/Info.plis
 OUT="build/preflight/${VERSION}-${BUILD}"
 mkdir -p "$OUT"
 SUMMARY="$OUT/summary.txt"
-COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo 'no git')"
+COMMIT="$(git rev-parse --short HEAD 2>/dev/null)"
+if [ -z "$COMMIT" ]; then
+  # A GitHub source ZIP unpacks into Aether-<full commit>; use that so results match a commit.
+  COMMIT="$(basename "$PWD" | sed -nE 's/^Aether-([0-9a-f]{40})$/\1/p' | cut -c1-7)"
+  COMMIT="${COMMIT:-unknown commit (no .git, not a GitHub ZIP folder)}"
+fi
 {
   echo "Aether preflight ${VERSION} (${BUILD}) at ${COMMIT}"
   echo "Date: $(date '+%Y-%m-%d %H:%M %Z')"
@@ -35,6 +40,7 @@ COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo 'no git')"
   echo
 } > "$SUMMARY"
 
+LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 FAILED=0
 step() { # step <name> <command...>
   local name="$1"; shift
@@ -59,6 +65,11 @@ if [ "$QUICK" = 0 ]; then
   step "App Store target compiles (Release)" xcodebuild -project AetherEngine.xcodeproj -scheme AetherEngine \
     -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build/preflight/DerivedData \
     CODE_SIGNING_ALLOWED=NO build
+  # Building registers the product with Launch Services. Left registered, it becomes a stale record
+  # once this folder is deleted, and the desktop can then fail to find the widget (grey placeholder).
+  BUILT_APP="build/preflight/DerivedData/Build/Products/Release/Aether Engine.app"
+  [ -d "$BUILT_APP" ] && "$LSREG" -u "$PWD/$BUILT_APP/Contents/PlugIns/AetherWidgets.appex" >/dev/null 2>&1
+  [ -d "$BUILT_APP" ] && "$LSREG" -u "$PWD/$BUILT_APP" >/dev/null 2>&1
   step "Preview build (swift build)" swift build
   step "Launch, responsiveness and memory smoke" python3 Packaging/launch-smoke-test.py "$(swift build --show-bin-path)/Aether"
 fi
@@ -81,7 +92,6 @@ if [ "$INSTALL" = 1 ]; then
     # temporary build folders, the Trash). The desktop then fails to look up the widget
     # ("could not be looked up", bundleStubNotSupported) and shows the grey placeholder, even
     # though pluginkit lists only the right copy. So read lsregister's records, not pluginkit.
-    local LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
     local regs
     regs="$("$LSREG" -dump 2>/dev/null | awk '
       /^-----/ { path = "" }
@@ -90,21 +100,39 @@ if [ "$INSTALL" = 1 ]; then
     ' | sort -u)"
     echo; echo "Launch Services records for Aether (lsregister):"
     echo "$regs" | sed 's/^/  /'
-    local stale=0
+    local stale=0 extra=0
     while IFS= read -r p; do
       [ -z "$p" ] && continue
       if [ ! -e "$p" ]; then echo "  stale (deleted copy): $p"; stale=$((stale + 1))
-      elif [[ "$p" != "/Applications/Aether Engine.app"* ]]; then echo "  extra copy on disk: $p"; fi
+      elif [[ "$p" != "/Applications/Aether Engine.app"* ]]; then echo "  extra registered copy: $p"; extra=$((extra + 1)); fi
     done <<< "$regs"
     echo; echo "Registered widget extensions (pluginkit):"
     pluginkit -mAvvv -i com.bahja90.aether.widgets 2>/dev/null | grep -E '^\s*Path = ' | sed 's/^ *Path = /  /'
-    if [ "$stale" -gt 0 ]; then
+    if [ "$stale" -gt 0 ] || [ "$extra" -gt 0 ]; then
       echo
-      echo "$stale stale record(s): widgets may stay on the grey placeholder. Clean up (deletes no files):"
-      echo "  for each stale path: \"$LSREG\" -u \"<path>\""
+      echo "$stale stale and $extra extra registration(s): the desktop may look up the wrong copy and show"
+      echo "the grey widget placeholder. Clean up (deletes no files):"
+      echo "  for each path above: \"$LSREG\" -u \"<path>\""
       echo "  \"$LSREG\" -f -R \"$app\""
       echo "  killall chronod NotificationCenter"
       problems=1
+    fi
+    # #46: report how the widget extension is signed. A TestFlight build of 0.64.15 had only the
+    # sandbox and app group entitlements on the widget (no application or team identifier, no
+    # embedded profile). macOS accepts that for a team-prefixed app group, so this is reported,
+    # not failed; compare it with the app's own entry on every release candidate.
+    local appex="$app/Contents/PlugIns/AetherWidgets.appex"
+    if [ -d "$appex" ]; then
+      echo; echo "Signing (application identifier, team identifier, app group, embedded profile):"
+      for bundle in "$app" "$appex"; do
+        local ents; ents="$(codesign -d --entitlements - --xml "$bundle" 2>/dev/null)"
+        local line="  $(basename "$bundle"):"
+        for key in com.apple.application-identifier com.apple.developer.team-identifier com.apple.security.application-groups; do
+          if echo "$ents" | grep -q "$key"; then line="$line yes"; else line="$line NO"; fi
+        done
+        [ -f "$bundle/Contents/embedded.provisionprofile" ] && line="$line, profile yes" || line="$line, profile NO"
+        echo "$line"
+      done
     fi
     return $problems
   }

@@ -14,15 +14,11 @@ struct ContentView: View {
     @AppStorage(WhatsNew.lastSeenKey) private var lastSeenVersion = ""
     /// Aether always opens on Discover, on a fresh install and every launch after (owner's
     /// decision, 0.64.9); the page last open is no longer restored.
-    @State private var section: SidebarSection = .launchSection
+    @State private var section: SidebarSection = SidebarSection.sessionSection
     @State private var isDropTargeted = false
     @State private var importAfterOnboarding = false
     @Environment(\.openWindow) private var openWindow
 
-    private var palette: [Color] {
-        guard preferences.useWallpaperColors else { return [] }
-        return library.previewedWallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]
-    }
 
     // `body` is built from smaller pieces so the compiler can type-check each one quickly,
     // even on slower Macs. Together they are the same chain of modifiers, in the same order.
@@ -133,7 +129,8 @@ struct ContentView: View {
     private var windowLayout: some View {
         VStack(spacing: 0) {
         ZStack {
-            AetherBackground(palette: palette, animationKey: library.previewedWallpaper?.id)
+            PreviewBackground(focus: library.previewFocus, usesWallpaperColors: preferences.useWallpaperColors)
+                .onChange(of: section) { _, page in SidebarSection.sessionSection = page }
 
             NavigationSplitView {
                 Sidebar(selection: $section)
@@ -240,6 +237,9 @@ enum SidebarSection: Hashable, Identifiable {
 
     /// Where every launch starts.
     static let launchSection: SidebarSection = .discover
+    /// The page open when the window last closed, for this run only: a reopened window comes back
+    /// to it (#45), while a new launch still starts on Discover.
+    @MainActor static var sessionSection: SidebarSection = launchSection
     /// The page last open, saved before 0.64.9. No longer written or read.
     static let lastKey = "Aether.LastSection"
 
@@ -432,6 +432,9 @@ struct SidebarNavButton: View {
         Button(action: action) {
             Label(title, systemImage: icon)
                 .font(.body.weight(.medium))
+                // Long translations shrink a little instead of being cut off (#42: Arabic "Backup & Sync").
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10).frame(height: 34)
                 .foregroundStyle(isOn ? AetherTheme.onRibbon : (hovering ? Color.primary : Color.secondary))
@@ -637,3 +640,16 @@ struct PauseNoticeView: View {
     }
 }
 
+
+/// The window's background in the colors of the wallpaper under the pointer. Observes only the
+/// hover preview, so hovering redraws the background and not the whole window (0.65, #49).
+private struct PreviewBackground: View {
+    @ObservedObject var focus: PreviewFocus
+    let usesWallpaperColors: Bool
+
+    var body: some View {
+        AetherBackground(palette: usesWallpaperColors
+                            ? (focus.wallpaper?.colors ?? [Color.indigo, Color.purple, Color.orange]) : [],
+                         animationKey: focus.wallpaper?.id)
+    }
+}

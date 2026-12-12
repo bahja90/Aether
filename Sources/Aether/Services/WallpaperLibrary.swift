@@ -7,9 +7,18 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class WallpaperLibrary: ObservableObject {
-    @Published private(set) var wallpapers: [Wallpaper] = []
+    @Published private(set) var wallpapers: [Wallpaper] = [] { didSet { revision &+= 1 } }
+    /// Changes with every change to `wallpapers`, so views can tell cheaply whether to filter again.
+    private(set) var revision = 0
     @Published var selection: Wallpaper?
-    @Published var previewedWallpaper: Wallpaper?
+    /// The wallpaper the pointer rests on (its card plays, the window takes its colors). Kept in
+    /// its own small object since 0.65 (#49): it changes on every hover and when scrolling starts,
+    /// and as a library property each change redrew the whole gallery, its rows and the sidebar.
+    let previewFocus = PreviewFocus()
+    var previewedWallpaper: Wallpaper? {
+        get { previewFocus.wallpaper }
+        set { if previewFocus.wallpaper != newValue { previewFocus.wallpaper = newValue } }
+    }
     @Published var presentImporter = false
     @Published var searchText = ""
     @Published var importError: String?
@@ -87,20 +96,75 @@ final class WallpaperLibrary: ObservableObject {
         }
     }
 
-    private var protectedCache: ProtectedCatalogCache { ProtectedCatalogCache(root: stateURL.deletingLastPathComponent()) }
+    private var protectedCache: ProtectedCatalogCache {
+        ProtectedCatalogCache(root: stateURL.deletingLastPathComponent(), keys: catalogKeys)
+    }
+    private let catalogKeys: any CatalogKeyStore
+    /// Downloaded catalog wallpapers whose protected copy is opened after launch (#37), with the
+    /// record saved for each, so a save in the meantime keeps them.
+    private var unopenedDownloads: [UUID: Wallpaper] = [:]
+
+    /// Downloaded catalog wallpapers that `openDownloadedWallpapers()` has not opened yet.
+    var hasUnopenedDownloads: Bool { !unopenedDownloads.isEmpty }
+
+    /// Opens downloaded catalog wallpapers. Decrypting them needs the catalog key from the keychain,
+    /// so it runs off the main thread after launch instead of in `init` (#37): a keychain prompt or
+    /// a slow keychain can no longer hold up the window or the desktop. A wallpaper that can't be
+    /// opened keeps its record and encrypted copy and is tried again on the next launch.
+    func openDownloadedWallpapers() async {
+        let cache = protectedCache
+        let owner = try? catalogFolder().resolvingSymlinksInPath()
+        for (id, record) in unopenedDownloads.sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
+            guard let asset = record.remoteAsset else { unopenedDownloads[id] = nil; continue }
+            let legacyCopy = record.sourceURL
+            do {
+                let url = try await Task.detached(priority: .userInitiated) { () throws -> URL in
+                    if cache.contains(asset) { return try cache.materialize(asset) }
+                    // Migrate only Aether-owned legacy catalog copies, never personal files.
+                    guard let old = legacyCopy, let owner, FileManager.default.fileExists(atPath: old.path),
+                          old.resolvingSymlinksInPath().deletingLastPathComponent() == owner else {
+                        throw CocoaError(.fileNoSuchFile)
+                    }
+                    let stored = try cache.store(old, asset: asset)
+                    try FileManager.default.removeItem(at: old)
+                    return stored
+                }.value
+                unopenedDownloads[id] = nil
+                if let current = wallpaper(id: id), current.remoteAsset?.sha256 == asset.sha256 {
+                    if current.sourceURL == nil { update(id: id) { $0.sourceURL = url } }
+                    else { try? FileManager.default.removeItem(at: url); save() }
+                } else {
+                    // Removed from the catalog meanwhile; the next save drops it, as before 0.65.
+                    try? FileManager.default.removeItem(at: url)
+                    save()
+                }
+            } catch {
+                operationError = "A downloaded wallpaper could not be opened: \(error.localizedDescription). Its protected copy was kept; retry the download."
+            }
+        }
+    }
+
+    /// Removes this session's decrypted playback copies (when Aether quits).
+    func finishProtectedSession() { protectedCache.finishSession() }
 
     private var catalogCacheURL: URL { stateURL.deletingLastPathComponent().appendingPathComponent("Catalog-cache.json") }
 
-    func refreshCatalog() async {
-        guard !isRefreshingCatalog else { return }
+    /// Returns false when the check failed (no network, server error), so the caller can try
+    /// again soon. A check already running or a cancelled one counts as fine.
+    @discardableResult
+    func refreshCatalog() async -> Bool {
+        guard !isRefreshingCatalog else { return true }
         isRefreshingCatalog = true
         defer { isRefreshingCatalog = false }
         do {
             let (_, data) = try await RemoteWallpaperCatalog.fetch()
             try acceptCatalog(data)
-        } catch is CancellationError { }
-        catch {
+            return true
+        } catch is CancellationError {
+            return true
+        } catch {
             catalogProblem = String(localized: "Can’t check for new wallpapers right now. Everything you have still works.")
+            return false
         }
     }
 
@@ -156,6 +220,11 @@ final class WallpaperLibrary: ObservableObject {
         if let id = previewedWallpaper?.id { previewedWallpaper = wallpaper(id: id) ?? wallpapers.first }
     }
 
+    /// True when the shown download progress moves to another whole percent (or finishes).
+    nonisolated static func progressStepChanged(from old: Double, to new: Double) -> Bool {
+        new >= 1 || new < old || Int(new * 100) != Int(old * 100)
+    }
+
     @discardableResult
     func downloadWallpaper(_ wallpaper: Wallpaper) async -> Wallpaper? {
         guard let asset = wallpaper.remoteAsset else { return wallpaper }
@@ -170,7 +239,11 @@ final class WallpaperLibrary: ObservableObject {
                 url = try await Task.detached { try cache.materialize(asset) }.value
             } else {
                 let original = try await RemoteWallpaperCatalog.download(asset, to: folder) { [self] progress in
-                    await MainActor.run { self.downloadProgress = progress }
+                    // Whole percents only: every change redraws the gallery, so a stream of tiny
+                    // steps made scrolling stutter during downloads (0.65, #49).
+                    await MainActor.run {
+                        if Self.progressStepChanged(from: self.downloadProgress, to: progress) { self.downloadProgress = progress }
+                    }
                 }
                 defer { try? FileManager.default.removeItem(at: original) }
                 url = try await Task.detached(priority: .userInitiated) { try cache.store(original, asset: asset) }.value
@@ -327,14 +400,9 @@ final class WallpaperLibrary: ObservableObject {
     /// Rediscovered imports receive placeholder metadata at launch; exact values are filled in off the main thread.
     private var pendingMetadataRefresh: [UUID] = []
 
-    init(storageDirectory: URL? = nil) {
-        let support = (try? FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        )) ?? FileManager.default.temporaryDirectory
-        let folder = storageDirectory ?? support.appendingPathComponent("Aether", isDirectory: true)
+    init(storageDirectory: URL? = nil, catalogKeys: (any CatalogKeyStore)? = nil) {
+        self.catalogKeys = catalogKeys ?? ProtectedCatalogCache.sharedKeys
+        let folder = storageDirectory ?? AppDataLocation.supportFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         stateURL = folder.appendingPathComponent("Library.json")
         do { try protectedCache.beginSession() }
@@ -702,21 +770,18 @@ final class WallpaperLibrary: ObservableObject {
         let imported = state.imported.compactMap { item -> Wallpaper? in
             var item = item
             if let asset = item.remoteAsset {
-                do {
-                    if protectedCache.contains(asset) {
-                        item.sourceURL = try protectedCache.materialize(asset)
-                    } else if let old = item.sourceURL, FileManager.default.fileExists(atPath: old.path) {
-                        // Migrate only Aether-owned legacy catalog copies, never personal files.
-                        let owner = try catalogFolder().resolvingSymlinksInPath()
-                        guard old.resolvingSymlinksInPath().deletingLastPathComponent() == owner else { return nil }
-                        item.sourceURL = try protectedCache.store(old, asset: asset)
-                        try FileManager.default.removeItem(at: old)
-                    } else { return nil }
-                    return item
-                } catch {
-                    operationError = "A downloaded wallpaper could not be opened: \(error.localizedDescription). Its protected copy was kept; retry the download."
-                    return nil
-                }
+                // Opened by `openDownloadedWallpapers()` after launch, off the main thread: this
+                // needs the keychain, which must never hold up launch (#37).
+                if protectedCache.contains(asset) {
+                    unopenedDownloads[item.id] = item
+                } else if let old = item.sourceURL, FileManager.default.fileExists(atPath: old.path) {
+                    // Migrate only Aether-owned legacy catalog copies, never personal files.
+                    guard let owner = try? catalogFolder().resolvingSymlinksInPath(),
+                          old.resolvingSymlinksInPath().deletingLastPathComponent() == owner else { return nil }
+                    unopenedDownloads[item.id] = item
+                } else { return nil }
+                item.sourceURL = nil
+                return item
             }
             guard let url = item.sourceURL, FileManager.default.fileExists(atPath: url.path) else { return nil }
             return item
@@ -775,7 +840,8 @@ final class WallpaperLibrary: ObservableObject {
     private func save() {
         guard canSaveState else { return }
         let state = LibraryState(
-            imported: wallpapers.filter { $0.sourceURL != nil },
+            // Downloads still being opened after launch keep the record they were saved with.
+            imported: wallpapers.compactMap { $0.sourceURL != nil ? $0 : unopenedDownloads[$0.id] },
             viewedCatalogIDs: viewedCatalogIDs,
             firstSeenCatalogDates: firstSeenCatalogDates,
             tagsByID: Dictionary(uniqueKeysWithValues: wallpapers.map { ($0.id.uuidString, $0.displayTags) }),
@@ -948,4 +1014,10 @@ enum StorageCleanup {
             return used < cutoff
         }
     }
+}
+
+/// See `WallpaperLibrary.previewFocus`. Only the views that show the hover preview observe it.
+@MainActor
+final class PreviewFocus: ObservableObject {
+    @Published fileprivate(set) var wallpaper: Wallpaper?
 }

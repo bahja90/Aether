@@ -147,6 +147,37 @@ def check_plists(errors: list[str], warnings: list[str]) -> None:
                 warnings.append(f"{APPSTORE_ENTITLEMENTS.relative_to(ROOT)}: {key} entitlement needs a review note")
 
 
+# Third-party games, films and shows that catalog art may depict. Such art must say so openly
+# (catalog key `fanArt`), never be disguised by a neutral title (App Review 5.2.1 / 5.6, Dec 2026).
+FRANCHISE_TERMS = ("gta", "grand theft auto", "vice city", "leonida", "elden ring", "phantom blade")
+CATALOGS = (ROOT / "Sources/Aether/Resources/catalog.json", ROOT / "Content/catalog.json")
+
+
+def check_catalogs(errors: list[str]) -> None:
+    import json
+    texts = []
+    for path in CATALOGS:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        texts.append(text)
+        try:
+            items = json.loads(text).get("wallpapers", [])
+        except ValueError as error:
+            errors.append(f"{path.relative_to(ROOT)}: not valid JSON ({error})")
+            continue
+        for item in items:
+            words = " ".join([item.get("collection", ""), *item.get("tags", []),
+                              item.get("remoteAsset", {}).get("url", "")]).lower().replace("%20", " ")
+            if any(term in words for term in FRANCHISE_TERMS):
+                notice = item.get("fanArt") or {}
+                if not notice.get("work") or not notice.get("owner"):
+                    errors.append(f"{path.relative_to(ROOT)}: \"{item.get('title')}\" depicts a third-party "
+                                  "work but has no `fanArt` notice (say so openly, App Review 5.2.1/5.6)")
+    if len(texts) == 2 and texts[0] != texts[1]:
+        errors.append("Content/catalog.json and the bundled catalog differ; keep both copies identical")
+
+
 def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -157,6 +188,7 @@ def main() -> int:
         scan_swift(path, errors, warnings)
     check_project(errors)
     check_plists(errors, warnings)
+    check_catalogs(errors)
     for line in warnings:
         print(f"warning: {line}")
     for line in errors:

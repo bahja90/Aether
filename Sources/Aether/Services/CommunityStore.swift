@@ -10,9 +10,11 @@ final class CommunityStore: ObservableObject {
     /// `keeps` is optional so the app still works against a website without it.
     private struct RatingResponse: Decodable { let ratings: [RatingRow]; let keeps: [KeepRow]? }
     @Published private(set) var hasLoaded = false
-    @Published private(set) var summaries: [UUID: Summary] = [:]
+    @Published private(set) var summaries: [UUID: Summary] = [:] { didSet { revision &+= 1 } }
     /// How many installations kept each Aether wallpaper for a day (Popular order).
-    @Published private(set) var keepCounts: [UUID: Int] = [:]
+    @Published private(set) var keepCounts: [UUID: Int] = [:] { didSet { revision &+= 1 } }
+    /// Changes whenever ratings or keep counts change; galleries use it to reuse their sorted list.
+    private(set) var revision = 0
     @Published private(set) var ownRatings: [String: Int] = UserDefaults.standard.dictionary(forKey: "Aether.OwnRatings") as? [String: Int] ?? [:]
     @Published var analyticsEnabled = UserDefaults.standard.bool(forKey: "Aether.ShareUsage") {
         didSet { UserDefaults.standard.set(analyticsEnabled, forKey: "Aether.ShareUsage") }

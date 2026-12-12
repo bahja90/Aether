@@ -146,8 +146,11 @@ struct WallpaperDetailView: View {
                     .accessibilityLabel("Rename")
                 }
             }
-            Text("\(current.category.localizedBrowsingTitle) · \(current.displayAuthor) · \(current.resolution)")
-                .font(.callout).foregroundStyle(.secondary)
+            Text(([current.category.localizedBrowsingTitle]
+                  + (current.fanArt == nil ? [] : [String(localized: "Fan art")])
+                  + [current.creditedAuthor ?? String(localized: "Your import"), current.resolution]).joined(separator: " · "))
+                // Stronger than .secondary: over the panel's glass it was hard to read (#45).
+                .font(.callout).foregroundStyle(Color.primary.opacity(0.78))
                 .lineLimit(2)
         }
     }
@@ -380,7 +383,14 @@ struct WallpaperDetailView: View {
                     }
                 }
             } else {
-                LabeledContent("Artist", value: current.displayAuthor)
+                LabeledContent("Artist", value: current.creditedAuthor ?? String(localized: "You"))
+            }
+            if let fanArt = current.fanArt {
+                LabeledContent("Fan art") {
+                    Text(fanArt.statement)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
             }
             WallpaperCommunityControls(wallpaper: current, includesRating: false)
             if current.canEditMetadata {

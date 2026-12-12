@@ -1,3 +1,47 @@
+# 0.65.2 (83) — Release candidate 3 of 0.65: fan art labelled openly, download count stated
+
+On 11 December 2026 App Review rejected 0.64.15 (79) and the 0.65.0 (81) beta again under guideline 5.6 ("features that appear to have been intentionally hidden during the review process"), without naming a feature. An audit found no hidden code, but three things Apple could read as concealment. The owner chose to keep the game art and say so openly.
+
+- **Fan art labelled:** the 26 catalog wallpapers of GTA VI, Elden Ring and Phantom Blade Zero carry a new optional catalog key `fanArt` (`work`, `owner`; older versions ignore it). Details shows "Fan art" in its summary line and the sentence "Unofficial fan art of <work>. Not made, approved or endorsed by <owner>." (owners: Rockstar Games; FromSoftware and Bandai Namco; S-GAME), and each is tagged "Fan art". The six Elden Ring titles renamed on 16 November 2026 to neutral names name their characters again (Content/TITLE_RENAMES.md). Both catalog copies stay identical.
+- **Download count stated:** since 0.64.10 every finished catalog download sends the wallpaper's ID (nothing else) to aetherart.app for artists' counts, with or without usage sharing. Settings → About → Privacy now says so in all seven languages; the App Store Connect review notes and privacy answers must say so too.
+- **Check:** `Packaging/appstore-compliance-check.py` fails when catalog art whose collection, tags or file name names a known game has no `fanArt` notice, or when the two catalog copies differ (52 errors on 0.65.1's catalog, 0 now).
+- The live catalog on R2 must be published with the same entries for the labels to show in installed apps (needs the owner's go-ahead).
+- New `Release0652Tests`.
+
+# 0.65.1 (82) — Release candidate 2 of 0.65: fixes from Claude's QA pass of 0.65.0
+
+Claude tested 0.65.0 (81) from TestFlight on the owner's Mac on 10 December 2026, installed over 0.64.16: the update kept the downloads and settings, Aether started at login after a restart, the widget was refreshed 4 seconds after launch, there was no keychain prompt, and with only the wallpaper running Aether used 178 MB on average (target under 250 MB met). Arabic mirrors the main window and Settings. Two problems found, both fixed here:
+
+- **Wallpaper check retried after a login launch:** when Aether starts at login before Wi-Fi is up, the check for new wallpapers failed and Discover said "Can't check for new wallpapers right now" for up to 6 hours. A failed check is now tried again after 30 seconds, 2 minutes, 10 minutes, then every 30 minutes.
+- **Translated pause reasons:** the playback status said, for example, "Paused for battery power" in English inside the Arabic, German and other translations. The reasons (battery power, Low Power Mode, display sleep and the others) are now translated in all six languages.
+- Not measured yet: scrolling with a real trackpad (the 0.65.0 window-open figures, 471 MB and 80.7% of frames on time, came from accessibility scroll jumps, not trackpad scrolling).
+
+# 0.65.0 (81) — Release candidate: updates that look after themselves, smoother scrolling, Arabic right to left
+
+The 0.65 release cycle on `develop` (milestone "0.65", scope approved by the owner on 10 December 2026). Built in one batch from the [update safety plan](Docs/plans/update-safety.md) and the findings of the 0.64.15 QA pass (issue #39). Preflight on the owner's Mac passed on 10 December 2026 (288 tests, App Store target Release build, smoke test), after one round of fixes found by the first run (a constant the test could not see, the missing "Drifting Fog" translation, a scrolling test fixture shorter than the 10 s the report judges); the only failed row is the install check, because 0.64.16 is still installed.
+
+- **Update check on every launch (`UpdateCoordinator`):** Aether records the version and build it last ran and, after an update, runs numbered upgrade steps for saved data in order, once each. A step that fails is recorded and tried again next launch instead of being skipped or blocking launch; a fresh install runs no steps. Saved data written by 0.64.15 is kept as a synthetic test copy in `Tests/Fixtures/0.64.15/` (no real user data) and must keep loading. Every place Aether saves data is listed in [Docs/modules/saved-data.md](Docs/modules/saved-data.md).
+- **Widgets can't stay stale:** the app refreshes every widget at launch, widget timelines ask macOS to come back after 30 minutes, and the shared widget data carries a schema version; data the widget doesn't understand shows a real "Open Aether" state instead of the grey placeholder. Next updates the widget's title at once and its picture right after, from the card picture already on disk (#48).
+- **Launch at login stays on:** the choice is remembered separately from macOS's registration. After an update, if you wanted it and macOS dropped it, Aether registers again; if macOS needs your approval, Settings → General says so with an Open Login Items… button. It is never switched on for someone who didn't ask.
+- **No keychain prompt at launch (#37):** the key for downloaded wallpapers moved to the data-protection keychain (the old copy is migrated once, never deleted, never replaced by a new key) and is read only when a downloaded wallpaper is first opened, off the main thread.
+- **Isolated smoke test (#38):** SwiftPM test and smoke runs use their own data folder and an in-memory key, so they never touch the owner's library or keychain.
+- **Smoother scrolling (#49):** hovering a card no longer redraws the whole gallery (the previewed wallpaper has its own small object), the filtered list is worked out once per change instead of on every redraw, and download progress updates on whole percents. Help → Measure Performance now records scrolling separately: seconds scrolled, the display's refresh rate, frames on time and hitches (the target is no hitch). The owner's MacBook Air has a 60 Hz display, so 120 Hz can only be checked on a ProMotion display (UNVERIFIED).
+- **Arabic right to left (#42):** with Arabic chosen, every window mirrors. Missing translations added in all six languages (theme, fill and fit, intervals, Day/Night, login items); German says Playlist instead of Wiedergabeliste.
+- **Import Wallpaper Folder… (#44):** the folder import has neutral wording and names no other product, at the owner's choice. It also imports videos placed straight in the chosen folder.
+- **Less memory (#43):** still wallpapers are kept as one decoded bitmap instead of being decoded again for every frame, depth maps are capped at 2048 pixels, and small desktop pictures are decoded once.
+- **Widget signing check (#46):** `Packaging/preflight.sh --install-check` reports the app's and the widget's signing (application identifier, team, app group, embedded profile), so a mismatch is seen before upload.
+- **Polish from the walkthrough (#45):** your own imports say "Your import" (the Artist row says "You") instead of an empty name; the window reopens on the last page used in this session; sidebar labels shrink instead of being cut; window tabs are off; playlist tiles have Move Earlier / Move Later; "Next change at" shows a time; the Apply button has a display icon; names are left out of problem reports.
+- **What's New** lists the 0.65 highlights.
+- New `Release065Tests`; Linux checks: App Store compliance 0 errors, release metadata consistent.
+
+# 0.64.16 (80) — Release candidate 2: supporters' lock screen without the watermark, private Scenes
+
+The first full QA pass under the new [release process](Docs/RELEASE_PROCESS.md) (0.64.15 (79) as release candidate 1, results in issue #39) found two release blockers. 0.64.16 fixes only those; the other findings are in the 0.65 milestone. Preflight on the owner's Mac passed (249 tests) and it was uploaded to App Store Connect on 9 December 2026 (not submitted).
+
+- **Lock screen without the watermark for supporters (#40):** after every launch the macOS desktop picture (lock and login screens, macOS's screen saver, the desktop after quitting) went back to the watermarked copy for people who bought Support This Art. The purchase arrives after launch restores the wallpapers, and the refresh it triggers read the purchase state before it had changed. The new state is now passed along.
+- **Nothing personal in shared Scenes (#41):** Share as a Scene no longer includes the clock greeting name or the original file name; the picture or video is stored as `media.<ext>`.
+- **Tests and tooling:** a playback test no longer changes the Mac's real desktop picture; `Packaging/preflight.sh` unregisters its own build from Launch Services and fails on extra registered copies.
+
 # 0.64.15 (79) — App Store build without hidden code paths (App Review guideline 5.6)
 
 On 7 December 2026 Apple rejected App Store version 0.54 (46) and every TestFlight build from 0.55 (47) to 0.64.13 (77) under guideline 5.6, Developer Code of Conduct: "the app contains features that appear to have been intentionally hidden during the review process". Apple did not name the features. 0.64.15 is 0.64.14 with every code path removed from the App Store build that a reviewer could not reach. Built on the owner's Mac on 9 December 2026: all 249 tests pass, Release archive OK, uploaded to App Store Connect.

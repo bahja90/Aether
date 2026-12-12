@@ -56,13 +56,7 @@ final class AutomationManager: ObservableObject {
     private var playlistIndexes: [UUID: Int] = [:]
 
     init(storageDirectory: URL? = nil) {
-        let support = (try? FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        )) ?? FileManager.default.temporaryDirectory
-        let folder = storageDirectory ?? support.appendingPathComponent("Aether", isDirectory: true)
+        let folder = storageDirectory ?? AppDataLocation.supportFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         stateURL = folder.appendingPathComponent("Automation.json")
         load()

@@ -13,7 +13,7 @@ final class AppServices {
     static let shared = AppServices()
 
     let preferences = AppPreferences()
-    let library = WallpaperLibrary(storageDirectory: LayoutCaptureRunner.storageDirectory)
+    let library = WallpaperLibrary()
     let engine = WallpaperEngine()
     let displays = DisplayManager()
     let automation = AutomationManager()
@@ -37,12 +37,33 @@ final class AppServices {
         // Pages always start on Discover now; drop the page saved by older versions.
         UserDefaults.standard.removeObject(forKey: "Aether.LastSection")
 
+        // 0. Repairs after an update (migrations, launch at login); never blocks launch.
+        UpdateCoordinator.live(launchAtLogin: launchAtLogin).run()
+
         // 1. The wallpapers first, so the desktop is back as soon as possible.
         engine.screenSaverLibrary = library
         engine.screenSaverDisplays = displays
         observeLockAndScreenSaver()
         engine.setSceneFrameLimit(preferences.sceneFPS)
         system.bindPlaybackPolicy(to: engine)
+        // The widget always gets fresh data at launch, also when nothing changed (update safety).
+        WidgetBridge.shared.republish()
+        if library.hasUnopenedDownloads {
+            // Downloaded catalog wallpapers are decrypted off the main thread first (#37); the
+            // window and menus work meanwhile.
+            Task { [weak self] in
+                await self?.library.openDownloadedWallpapers()
+                self?.restoreDesktop()
+            }
+        } else {
+            restoreDesktop()
+        }
+
+        startControlsAndHousekeeping()
+    }
+
+    /// Puts the saved wallpapers back and starts playlists.
+    private func restoreDesktop() {
         if engine.prepareSession(restoreSaved: preferences.restoreOnLaunch) {
             if preferences.restoreOnLaunch {
                 engine.restoreAssignments(library: library, displayManager: displays)
@@ -55,7 +76,12 @@ final class AppServices {
             if !playsIntro { automation.tick(library: library, engine: engine, displayManager: displays) }
         }
         engine.restoreTimedPause(system: system)
+        // Also when nothing was restored: the widget then says "Open Aether" instead of keeping
+        // what an older version wrote.
+        engine.publishNowShowing()
+    }
 
+    private func startControlsAndHousekeeping() {
         // 2. Controls that work without the window.
         AetherIntentBridge.shared.connect(library: library, engine: engine, displays: displays,
                                           automation: automation, system: system)
@@ -97,16 +123,25 @@ final class AppServices {
             if AppServices.shared.engine.livingScene.clock.showsNextEvent, NextEventProvider.currentAccess() == .allowed {
                 await NextEventProvider.shared.start()
             }
-            await library.refreshCatalog()
             await CommunityStore.shared.recordActiveDay()
         }
-        // Keep the wallpapers current while Aether runs for days; the list is small.
+        // Keep the wallpapers current while Aether runs for days; the list is small. A check that
+        // fails (at login the network is often not up yet) is tried again within minutes, not in
+        // 6 hours, so "Can't check for new wallpapers" goes away by itself (0.65 QA).
         catalogRefresh = Task { [library] in
+            var failures = 0
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(6 * 3600))
-                if !Task.isCancelled { await library.refreshCatalog() }
+                failures = await library.refreshCatalog() ? 0 : failures + 1
+                try? await Task.sleep(for: Self.nextCatalogCheck(afterFailures: failures))
             }
         }
+    }
+
+    /// Waits after a failed catalog check: 30 s, 2 min, 10 min, then every 30 min; 6 hours after a good one.
+    nonisolated static let catalogRetryDelays: [Duration] = [.seconds(30), .seconds(120), .seconds(600), .seconds(1800)]
+    nonisolated static func nextCatalogCheck(afterFailures failures: Int) -> Duration {
+        guard failures > 0 else { return .seconds(6 * 3600) }
+        return catalogRetryDelays[min(failures, catalogRetryDelays.count) - 1]
     }
 
     /// Changes that used to be watched by the main window, so they now work while it is closed.
@@ -166,9 +201,12 @@ final class AppServices {
             .removeDuplicates()
             .dropFirst()
             .filter { $0 }
-            .sink { [weak self] _ in
+            .sink { [weak self] removed in
                 guard let self else { return }
-                engine.refreshSystemDesktopPictures(library: library, displayManager: displays)
+                // @Published sends the new value before the property changes, so the store still
+                // reads false here: pass the value on (0.64.16; supporters' lock screen had the watermark).
+                engine.refreshSystemDesktopPictures(library: library, displayManager: displays,
+                                                    watermarkRemoved: removed)
             }
             .store(in: &subscriptions)
         library.$newlyArrived

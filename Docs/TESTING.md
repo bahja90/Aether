@@ -14,6 +14,8 @@ bash Packaging/preflight.sh --install-check       # also the installed copy and 
 
 `preflight.sh` is the release candidate gate ([release process](RELEASE_PROCESS.md)); it runs on the owner's Mac instead of paid GitHub macOS runners.
 
+Tests run on the owner's own Mac, so they must never change real system state: no macOS desktop picture (set `engine.syncSystemDesktop = false` on any `WallpaperEngine` that applies wallpapers), no login items, no files outside temporary folders. `preflight.sh` exits with the number of failed checks; when piping it into `tee`, use `set -o pipefail` or read the `RESULT` line. Its Release build is unregistered from Launch Services right after compiling, so it never leaves a stale record behind.
+
 For an authorized unsigned build use the command in AGENTS.md. Native fixture capture is `python3 Packaging/capture-layouts.py "$(swift build --show-bin-path)/Aether" build/layout-captures`; visually inspect its results. Capture isolates library/automation fixtures, but this is not a fully isolated macOS user/Keychain/StoreKit environment. Use a dedicated test user for lifecycle or destructive tests. Existing workflow definitions describe additional checks; do not trigger them without permission.
 
 ## Critical scenarios
@@ -47,7 +49,7 @@ Before any release run the applicable automated suite and physical acceptance ab
 
 ## Launch smoke and memory check
 
-`Packaging/launch-smoke-test.py` launches the real executable twice (System + menu bar, Dark without menu bar) for 30 s each. It fails if the main run loop stops producing heartbeats, if resident memory exceeds `AETHER_MAX_RSS_MB` (default 1024) or grows more than `AETHER_MAX_RSS_GROWTH_MB` (default 256) between 10 s and 30 s. It runs on pull requests (`community-validation.yml`, debug build) and in the release workflow (packaged build). It does not exercise a large personal library or long-running playback.
+`Packaging/launch-smoke-test.py` launches the real executable twice (System + menu bar, Dark without menu bar) for 30 s each. It fails if the main run loop stops producing heartbeats, if resident memory exceeds `AETHER_MAX_RSS_MB` (default 1024) or grows more than `AETHER_MAX_RSS_GROWTH_MB` (default 256) between 10 s and 30 s. It runs on pull requests (`community-validation.yml`, debug build) and in the release workflow (packaged build). It does not exercise a large personal library or long-running playback. Since 0.65 each run gets its own data folder (`AETHER_SMOKE_DATA_DIRECTORY`, SwiftPM build only) and an in-memory catalog key, so it never reads the Mac's real library or keychain (#38); `swift test` is isolated the same way (`AppDataLocation.isIsolated`).
 
 ## Remote layout review
 

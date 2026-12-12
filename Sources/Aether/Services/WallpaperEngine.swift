@@ -1213,7 +1213,7 @@ final class WallpaperEngine: ObservableObject {
     /// with the watermark unless it was removed.
     private func matchSystemDesktop(_ wallpaper: Wallpaper, displayID: String, screen: NSScreen,
                                     mode: WallpaperScalingMode, spanned: Bool,
-                                    purpose: DesktopStandIn.Purpose = .desktop) {
+                                    purpose: DesktopStandIn.Purpose = .desktop, watermarkRemoved: Bool? = nil) {
         guard syncSystemDesktop, let url = wallpaper.playableURL else { return }
         // While the lock screen shows a screen saver, a wallpaper change waits for the return.
         if purpose == .desktop, systemShowsScreenSavers.contains(displayID) { return }
@@ -1223,7 +1223,8 @@ final class WallpaperEngine: ObservableObject {
             // The copy is cut to the display's shape around the same point as the live wallpaper.
             let saved = purpose == .desktop ? assignments[displayID].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil } : nil
             DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
-                                 watermarked: wallpaper.requiresWatermark && !PurchaseStore.shared.isWatermarkRemoved,
+                                 watermarked: wallpaper.requiresWatermark
+                                     && !(watermarkRemoved ?? PurchaseStore.shared.isWatermarkRemoved),
                                  wallpaperID: wallpaper.id, displayID: displayID, screen: screen, purpose: purpose,
                                  crop: saved ?? wallpaper.focusPoint ?? .center)
         }
@@ -1265,12 +1266,15 @@ final class WallpaperEngine: ObservableObject {
     }
 
     /// After Support This Art (or Restore Purchases) the macOS desktop picture loses its watermark.
-    func refreshSystemDesktopPictures(library: WallpaperLibrary, displayManager: DisplayManager) {
+    /// `watermarkRemoved` is the purchase state just published (the store may not hold it yet).
+    func refreshSystemDesktopPictures(library: WallpaperLibrary, displayManager: DisplayManager,
+                                      watermarkRemoved: Bool? = nil) {
         for assignment in assignments.values {
             guard let wallpaper = library.wallpaper(id: assignment.wallpaperID),
                   let screen = displayManager.screen(for: assignment.displayID) else { continue }
             matchSystemDesktop(wallpaper, displayID: assignment.displayID, screen: screen,
-                               mode: assignment.scalingMode, spanned: assignment.spanned == true)
+                               mode: assignment.scalingMode, spanned: assignment.spanned == true,
+                               watermarkRemoved: watermarkRemoved)
         }
     }
 
@@ -1307,7 +1311,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     /// Tells the desktop widget what is showing.
-    private func publishNowShowing() {
+    func publishNowShowing() {
         WidgetBridge.shared.publish(wallpaper: activeWallpaper, paused: isManuallyPaused || isSuspended,
                                     displayCount: assignments.count)
     }
@@ -1450,6 +1454,11 @@ final class WallpaperEngine: ObservableObject {
         if let pixelLimit, let small = PreviewImageCache.downsample(url: url, maxPixel: pixelLimit) {
             return PreviewImageCache.makeImage(small)
         }
+        // Already no larger than the display: decode it once at its own size (#43).
+        if let size = pictureSize(at: url),
+           let decoded = PreviewImageCache.downsample(url: url, maxPixel: Int(max(size.width, size.height).rounded(.up))) {
+            return PreviewImageCache.makeImage(decoded)
+        }
         return NSImage(contentsOf: url)
     }
 
@@ -1562,13 +1571,20 @@ private final class ImageDesktopView: NSView {
         wantsLayer = true
         layer?.masksToBounds = true
         layer?.backgroundColor = NSColor.black.cgColor
-        imageLayer.contents = image
+        // The decoded bitmap itself, not the NSImage: Core Animation then keeps one copy of the
+        // picture instead of the image plus its own rendering of it (#43, wallpaper-only memory).
+        imageLayer.contents = image.flatMap { Self.bitmap(of: $0) } ?? image
         imageLayer.contentsGravity = mode == .fill ? .resizeAspectFill : .resizeAspect
         imageLayer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2
         layer?.addSublayer(imageLayer)
     }
 
     required init?(coder: NSCoder) { nil }
+
+    static func bitmap(of image: NSImage) -> CGImage? {
+        image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+    }
+
     override func layout() {
         super.layout()
         let rect = CropLayout.frame(source: sourceSize, container: bounds.size, mode: mode, position: crop)

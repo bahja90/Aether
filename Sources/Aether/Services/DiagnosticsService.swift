@@ -41,6 +41,14 @@ actor DiagnosticsService {
         return kind + "#" + digest.prefix(3).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// Replaces every display name with "a display", longest first so that one name inside
+    /// another ("Studio Display" in "Studio Display (2)") is removed whole.
+    nonisolated static func redactDisplayNames(_ text: String, names: [String]) -> String {
+        Set(names.map { $0.trimmingCharacters(in: .whitespaces) }).filter { $0.count >= 2 }
+            .sorted { $0.count > $1.count }
+            .reduce(text) { result, name in result.replacingOccurrences(of: name, with: "a display") }
+    }
+
     /// Replace the user's home folder in any path with "~".
     nonisolated static func redactPaths(_ text: String) -> String {
         text.replacingOccurrences(of: #"/Users/[^/\s]+"#, with: "~", options: .regularExpression)

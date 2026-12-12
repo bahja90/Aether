@@ -33,7 +33,7 @@ struct SettingsView: View {
                 Spacer(minLength: 0)
             }
             .padding(10)
-            .frame(width: 190)
+            .frame(width: 210)
             .frame(maxHeight: .infinity, alignment: .top)
             .glassPanel(radius: 0)
 
@@ -112,6 +112,13 @@ struct SettingsView: View {
                 get: { launchAtLogin.isEnabled },
                 set: { launchAtLogin.setEnabled($0) }
             ))
+            if launchAtLogin.needsApproval {
+                // Shown when macOS waits for approval, for example after an update (0.65).
+                HStack(alignment: .firstTextBaseline) {
+                    SettingsNote("macOS needs your approval before Aether Engine can open at login.")
+                    Button("Open Login Items…") { launchAtLogin.openLoginItemsSettings() }
+                }
+            }
             Toggle("Restore wallpapers when Aether Engine opens", isOn: $preferences.restoreOnLaunch)
             Toggle("Show the menu-bar icon", isOn: $preferences.showMenuBar)
             Picker("Intro at login", selection: $engine.introWallpaperID) {
@@ -130,7 +137,7 @@ struct SettingsView: View {
         }
         SettingsCard("Appearance") {
             Picker("Theme", selection: $preferences.appearance) {
-                ForEach(AppAppearance.allCases) { appearance in Text(appearance.rawValue).tag(appearance) }
+                ForEach(AppAppearance.allCases) { appearance in Text(LocalizedStringKey(appearance.rawValue)).tag(appearance) }
             }
             .fixedSize()
             SettingsNote("System follows macOS, including scheduled light and dark changes.")
@@ -334,7 +341,7 @@ struct SettingsView: View {
             LabeledContent("Requires", value: String(localized: "macOS 14 on Apple Silicon"))
         }
         SettingsCard("Privacy") {
-            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple’s App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac.")
+            Text("Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple’s App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac. Each finished catalog download is also counted anonymously, with only the wallpaper’s ID and nothing that identifies you or this Mac, so artists can see how often their work is used.")
                 .foregroundStyle(.secondary)
             Text("When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac.")
                 .foregroundStyle(.secondary)

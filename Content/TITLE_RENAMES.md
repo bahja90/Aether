@@ -12,3 +12,7 @@
 | 62063F69-E5F7-5B18-817E-76AA80A14132 | Maliketh — Black Blade Vigil | Obsidian Sentinel — Ruined Citadel |
 
 Keep original URLs, SHA-256, byte counts, dimensions, metrics, creator records and collection attribution. Publish the catalog metadata separately to make the display-name changes live. Existing ratings, reports, downloads and personal creation records remain associated with the same IDs.
+
+## Reversed, 11 December 2026
+
+After App Review's second guideline 5.6 rejection the owner chose to label the game art openly instead of using neutral names. The six titles above are back to their previous titles, and every GTA VI, Elden Ring and Phantom Blade Zero entry carries a `fanArt` notice naming the work and its owner. Neutral titles for recognisable characters read as disguise; don't reintroduce them.

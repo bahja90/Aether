@@ -18,6 +18,7 @@ Stop testing and report at once on a P0 (crash, data loss, purchase broken, revi
 | A1 | S | A | `bash Packaging/preflight.sh --install-check` passes: versions agree, App Store compliance, all unit tests, App Store target compiles in Release, launch smoke and memory, installed copy and widget registrations |
 | A2 | S | A | Test count is not lower than the last release's (record it) |
 | A3 | F | M | Help → Measure Performance on the Release build: under 500 MB with the window, under 250 MB wallpaper only, 95% of frames on time; compare with the last release |
+| A4 | S | M | Help → Measure Performance, scrolling part: scroll Discover for at least 10 s; the report says "no hitch: met" at the display's refresh rate (60 Hz on the MacBook Air; 120 Hz needs a ProMotion display) (#49) |
 
 ## 1. Install and update
 
@@ -32,6 +33,8 @@ The update rows matter most: they are what every existing user goes through.
 | U5 | S | P | After an update, **launch at login** is still registered (System Settings → General → Login Items) and starts Aether after logging out and in |
 | U6 | F | P | Saved data from the previous App Store version (library, playlists, display assignments, settings, shared widget data) loads without loss (migration test with a saved fixture) |
 | U7 | F | M | Only one Aether copy is registered (`--install-check` row of A1). On the owner's Mac, old Xcode copies are cleaned out before testing so results match a user's Mac |
+| U8 | S | A | Update paths and the 0.64.15 saved-data fixture pass in `swift test` (`Release065Tests`): fresh install, same version, update, failed step retried |
+| U9 | S | M | First launch after installing the candidate over the previous build shows no keychain password prompt, and downloaded wallpapers still open (#37) |
 
 ## 2. Launch and window
 
@@ -54,6 +57,7 @@ The update rows matter most: they are what every existing user goes through.
 | G4 | F | M | Widget style "Automatic" with an app in front (dimmed widgets): picture and text stay |
 | G5 | F | P | No wallpaper applied (fresh install): the widget shows a real "Open Aether" state, never the grey placeholder |
 | G6 | F | M | After sleep/wake and after a restart, widgets still show the current wallpaper |
+| G7 | F | M | Press Next in a widget or the app: the widget's title changes at once and its picture within about a second (#48) |
 
 ## 4. Displays, sleep and power
 
@@ -79,6 +83,7 @@ The update rows matter most: they are what every existing user goes through.
 | F5 | F | M | Screen Saver page: a different screen saver per display |
 | F6 | F | M | Settings: every page opens; backup and restore; iCloud sync on and off (favourites and playlists only) |
 | F7 | F | M | Help → Report a Problem and Measure Performance produce text to copy; nothing is sent without the user |
+| F8 | F | M | File → Import Wallpaper Folder… imports a folder of wallpapers and videos placed straight in it; no third-party product is named anywhere in the app (#44) |
 
 ## 6. Purchase (check only, never change products or prices)
 
@@ -86,6 +91,7 @@ The update rows matter most: they are what every existing user goes through.
 | --- | --- | --- | --- |
 | P1 | F | M | In TestFlight / sandbox: "Support This Art" shows its price, buying removes the watermark, Restore Purchases restores it on a second account install |
 | P2 | F | M | Cancel and pending purchases leave the watermark and show a clear message |
+| P3 | S | M | With the purchase owned, quit and reopen Aether: the macOS desktop picture (lock screen) is the clean copy, not the `-w` watermarked one (#40) |
 
 ## 7. Accessibility and languages
 
@@ -94,6 +100,7 @@ The update rows matter most: they are what every existing user goes through.
 | L1 | F | M | VoiceOver: Discover → card → Apply → Settings can be done without the pointer; keyboard navigation works |
 | L2 | F | M | Light, Dark, Increase Contrast, larger text: readable everywhere |
 | L3 | F | A/M | German (longest text) and Arabic (right to left): no clipped labels; translation completeness test passes |
+| L4 | F | M | With Arabic as the Mac's or Aether's language, the main window, Settings and Report a Problem mirror (sidebar on the right, text right-aligned) (#42) |
 
 ## 8. App Store review compliance
 
@@ -105,6 +112,7 @@ The update rows matter most: they are what every existing user goes through.
 | R4 | F | M | Privacy answers match `PrivacyInfo.xcprivacy` and what the app sends (ratings, anonymous usage when on, download counts) |
 | R5 | F | M | The in-app purchase is visible and reviewable in this build; nothing changes payments |
 | R7 | F | M | The widget extension's entitlements match the app's (app group, sandbox, application identifier): `codesign -d --entitlements - "…/AetherWidgets.appex"` on the archived build |
+| R8 | F | A | `preflight.sh --install-check` signing report: the app and widget show the same team and app group (#46) |
 | R6 | F | M | Content: catalog wallpapers' names and rights notes are as the owner approved (see the rights register) |
 
 ## Results

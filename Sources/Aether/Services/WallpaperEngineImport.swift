@@ -1,11 +1,12 @@
 import AppKit
 import Foundation
 
-/// Brings plain videos from a Wallpaper Engine folder into Aether, for people moving from
-/// Windows. Wallpaper Engine keeps each item in its own folder with a `project.json`.
-/// Video items are imported with their titles; scene, web and application items are skipped,
-/// because they contain code or Wallpaper Engine's own scene format (Aether wallpapers never
-/// contain code).
+/// File → Import Wallpaper Folder: brings the video wallpapers in a folder into Aether. Loose
+/// videos in the chosen folder are imported, and so are folders that describe one wallpaper each
+/// with a `project.json` (the layout some Windows wallpaper apps use), with their titles. Scene,
+/// web and application items are skipped because they contain code (Aether wallpapers never do).
+///
+/// The app's text names no other product (owner's decision for 0.65, #44, App Review).
 enum WallpaperEngineImport {
     struct Item: Equatable {
         let url: URL
@@ -33,13 +34,20 @@ enum WallpaperEngineImport {
     }
 
     /// Looks through the chosen folder and the folders inside it (two levels, which covers both
-    /// one item's folder and the whole Workshop folder).
+    /// one item's folder and a folder that holds many of them), plus loose videos in the folder.
     static func scan(folder: URL, fileManager: FileManager = .default) -> Scan {
         var scan = Scan()
         var folders = [folder]
         if let children = try? fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey],
                                                                options: [.skipsHiddenFiles]) {
             folders += children.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        }
+        if let files = try? fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil,
+                                                            options: [.skipsHiddenFiles]) {
+            for file in files.sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
+            where videoExtensions.contains(file.pathExtension.lowercased()) && fileManager.isReadableFile(atPath: file.path) {
+                scan.items.append(Item(url: file, title: nil))
+            }
         }
         for candidate in folders.prefix(2000) {
             let project = candidate.appendingPathComponent("project.json")
@@ -61,7 +69,7 @@ enum WallpaperEngineImport {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.message = String(localized: "Choose a Wallpaper Engine folder, or the Workshop folder that holds many of them.")
+        panel.message = String(localized: "Choose a folder of video wallpapers, or a folder with one subfolder per wallpaper.")
         panel.prompt = String(localized: "Import")
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         let access = folder.startAccessingSecurityScopedResource()
@@ -74,11 +82,11 @@ enum WallpaperEngineImport {
             imported += 1
         }
         if scan.items.isEmpty, scan.skipped == 0 {
-            library.notice = String(localized: "No Wallpaper Engine items were found in that folder.")
+            library.notice = String(localized: "No video wallpapers were found in that folder.")
         } else if scan.skipped > 0 {
-            library.notice = String(localized: "Imported \(imported) videos from Wallpaper Engine. \(scan.skipped) scene, web or app wallpapers were skipped: they contain code, which Aether doesn’t run.")
+            library.notice = String(localized: "Imported \(imported) videos. \(scan.skipped) scene, web or app wallpapers were skipped: they contain code, which Aether doesn’t run.")
         } else {
-            library.notice = String(localized: "Imported \(imported) videos from Wallpaper Engine.")
+            library.notice = String(localized: "Imported \(imported) videos.")
         }
     }
 }

@@ -8,16 +8,28 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.64.15 (79)**, built 9 December 2026 on branch `claude/project-thread-5wd4lt` (not merged into `main` yet): 0.64.14 plus the fix for Apple's 7 December rejection under App Review guideline 5.6 ("features that appear to have been intentionally hidden during the review process"). The App Store build no longer contains the unused update checker or any test mode switched on by environment variables. 0.64.15 was built on the owner's Mac (all 249 tests pass) and uploaded to App Store Connect on 9 December 2026; it was submitted for App Review the same day (Waiting for Review). 0.64.14 brought the Dock reopen and widget layout fixes.
+**0.65.2 (83)**, release candidate 3 of 0.65 (11 December 2026, branch `develop`): 0.65.1 (82) with the changes for App Review after the second guideline 5.6 rejection: the 26 wallpapers of GTA VI, Elden Ring and Phantom Blade Zero are labelled openly as unofficial fan art (Details says whose work they show, the Elden Ring characters are named again, every one is tagged "Fan art"), and Settings → About → Privacy states that each finished download is counted anonymously. 0.65 brought updates that look after themselves, keychain-free launch, smoother scrolling, Arabic right to left and File → Import Wallpaper Folder…. Preflight on the owner's Mac passed (293 tests); uploaded and resubmitted to App Review on 11 December 2026 (Waiting for Review, manual release).
 
-- **Download for Xcode:** [0.64.15 as a ZIP](https://github.com/bahja90/Aether/archive/refs/heads/claude/project-thread-5wd4lt.zip) (branch `claude/project-thread-5wd4lt`). `main` has 0.64.13 (77), merged on 5 December 2026 (PR #33).
+- **Previous release candidate:** 0.64.16 (80), [as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (commit `f658d65`), uploaded to App Store Connect on 9 December 2026 (not submitted). 0.64.15 (79) is on `main` (merge commit `2ec14fd`) until PR #51 brings 0.65.2 there. New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
-- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) was resubmitted with a reply on 9 December 2026 and is Waiting for Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
+- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) and the 0.65.0 (81) beta were rejected again under 5.6 on 11 December 2026; 0.65.2 (83) was resubmitted on 11 December 2026 and is Waiting for Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
 
+## What's new in 0.65
+
+- **Release candidate 3 (0.65.2):** fan art says what it is. The GTA VI, Elden Ring and Phantom Blade Zero wallpapers show "Fan art" and a line in Details naming the game and its owner ("Not made, approved or endorsed by …"), and the Elden Ring titles name their characters again. Settings → About → Privacy says that each finished download is counted anonymously for artists. A Linux check now fails if catalog art from a known game has no fan-art notice.
+- **Release candidate 2 (0.65.1):** after Aether starts at login before Wi-Fi is up, it checks for new wallpapers again within minutes instead of 6 hours; "Paused for battery power" and the other pause reasons are translated.
+- **Updates that look after themselves:** after an update, Aether refreshes its desktop widgets, keeps opening at login if you chose that, and carries over your wallpapers, playlists and settings. Saved data is upgraded in numbered steps that run once; a step that fails is tried again at the next launch. The widget never stays on the grey placeholder: without a wallpaper it shows "Open Aether".
+- **No password prompt at launch:** the key for downloaded wallpapers is read only when one is first opened, from the data-protection keychain.
+- **Smoother scrolling:** hovering a card no longer redraws the gallery, and Help → Measure Performance shows how smoothly you scrolled (frames on time, hitches, the display's refresh rate).
+- **Arabic right to left,** and more of the app translated in every language.
+- **Import Wallpaper Folder…** in the File menu adds the wallpapers in a folder, including videos placed straight in it.
+- **Lighter still wallpapers,** a widget picture that follows Next at once, "Your import" on your own pictures, and the app reopens on the page you used last in a session.
+
 ## What's new in 0.64
 
+- **Release candidate 2 (0.64.16):** after you buy Support This Art, the lock screen, login screen and macOS screen saver stay without the watermark when Aether starts again; a Scene you share no longer contains your clock greeting name or your file's original name.
 - **App Review fix (0.64.15):** after Apple's guideline 5.6 rejection, the App Store build no longer contains the unused in-app update checker (Aether updates only through the App Store) or the screenshot, layout-capture and launch-check test modes that CI switched on with environment variables. Reviewers and customers always run the same app; those test modes stay in the SwiftPM build that CI uses.
 - **Dock icon and widget fixes (0.64.14):** after a restart, when Aether starts at login without a window, clicking its Dock icon opens the window again (before, it only worked after force-quitting Aether). The desktop widget's title, Next and Pause/Resume buttons now fit inside the widget at every size, and its Paused / Now showing label stays readable over any picture.
 - **Lighter with the window open (0.64.13):** the window's soft background lights drift without the app redrawing anything, and the app no longer redraws the whole window every 3 seconds, so idle processor use with the window open fell from 14% to 3.6%. Edited pictures get new small previews; VoiceOver opens a card's details instead of applying it; Settings → Storage says "Wallpapers on this Mac" and Manage Storage translates Animated and Static.
@@ -91,7 +103,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 
 - Published remote catalog with a featured carousel, collections (Scenes, Top Rated, In Motion, Just Added), categories, tags, artists, favorites, search by name or colour, filters by mood, size and artist, seasonal picks and New This Week, sorting (Newest, Popular by what people keep, Top Rated, Name, Resolution) and wallpaper history.
 - Static and animated wallpaper downloads with progress, HTTPS size bounds and SHA-256 checks; downloaded content is kept for offline use.
-- Local image and video imports, file drops and video wallpapers from Wallpaper Engine folders, with duplicate detection. Originals are preserved; imported copies live in Aether's library.
+- Local image and video imports, file drops and folders of video wallpapers (File → Import Wallpaper Folder…), with duplicate detection. Originals are preserved; imported copies live in Aether's library.
 - Studio: file check, loop trimming, poster export, effects and clock design with a live preview, and export as an `.aetherscene` Scene with an optional 6-second preview clip.
 - Living Scenes: depth tilt for stills, 15 Metal effects (including a sound visualizer), effect areas painted in Studio, sliders artists offer with their Scenes (particles, light and picture effects), the cursor trail, light that follows the pointer and one desktop clock with styles, colours, a greeting with your name (confirmed with a check mark when entered), an optional next-calendar-event line, presets and a position per display, all set in a wallpaper's Effects tab and shown on the desktop as you change them. Effects work over still and video wallpapers.
 - Native AVFoundation video playback with looping and speeds from 0.5× to 2×.
@@ -106,7 +118,8 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - English, German, Arabic, French, Spanish, Turkish and Japanese.
 - Five-star ratings, private reports, Community artists, Submit Your Art and an artist page on the website (Help → Your Art) where artists follow their submissions, downloads, keeps and ratings. Personal imports have no community controls.
 - StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for Aether wallpapers.
-- Anonymous download counts for artists (the wallpaper's ID only), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
+- Fan art of games labelled openly ("Fan art" and the work's owner in Details).
+- Anonymous download counts for artists (the wallpaper's ID only, stated in Settings → About → Privacy), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
 - Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
 
 Playback uses original video frames rather than frame interpolation.

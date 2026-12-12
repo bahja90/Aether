@@ -29,7 +29,7 @@ struct PerformanceCheckView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Press Start, then scroll through Discover for one minute.", systemImage: "1.circle")
                 Label("When asked, close the Aether window and leave your Mac alone for another minute.", systemImage: "2.circle")
-                Label("The result appears here and is copied, ready to paste into a message.", systemImage: "3.circle")
+                Label("The result appears here. Copy it to paste into a message.", systemImage: "3.circle")
             }
             .fixedSize(horizontal: false, vertical: true)
             HStack {
@@ -74,7 +74,7 @@ struct PerformanceCheckView: View {
 
     private var result: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("The report below is on the clipboard. Paste it into a message or an email to support.")
+            Text("Copy the report below to paste it into a message or an email to support.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView {
