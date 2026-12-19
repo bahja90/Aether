@@ -22,6 +22,25 @@ enum WidgetShared {
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                                              CFNotificationName(name as CFString), nil, nil, true)
     }
+
+    /// 0.65.4: posts, then waits (briefly) until Aether has written the new state. WidgetKit
+    /// redraws the widget when the button's intent returns, so the widget then changes together
+    /// with the desktop instead of showing the old wallpaper until a later reload (#48).
+    static func postAndWait(_ name: String, timeout: TimeInterval = 1.5) async {
+        let before = updatedStamp()
+        post(name)
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            try? await Task.sleep(nanoseconds: 40_000_000)
+            if updatedStamp() != before { return }
+        }
+    }
+
+    /// The snapshot's time and the picture's file date: either changes when Aether has updated.
+    private static func updatedStamp() -> [Date?] {
+        let picture = thumbnailURL.flatMap { try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate }
+        return [defaults?.object(forKey: WidgetSnapshot.Key.updated) as? Date, picture]
+    }
 }
 
 struct NowShowingEntry: TimelineEntry {
@@ -63,7 +82,7 @@ struct WidgetNextWallpaperIntent: AppIntent {
     static var description = IntentDescription("Shows the next wallpaper in Aether Engine.")
 
     func perform() async throws -> some IntentResult {
-        WidgetShared.post("com.bahja90.aether.widget.next")
+        await WidgetShared.postAndWait("com.bahja90.aether.widget.next")
         return .result()
     }
 }
@@ -73,7 +92,7 @@ struct WidgetTogglePauseIntent: AppIntent {
     static var description = IntentDescription("Pauses or resumes Aether Engine's animated wallpapers.")
 
     func perform() async throws -> some IntentResult {
-        WidgetShared.post("com.bahja90.aether.widget.pause")
+        await WidgetShared.postAndWait("com.bahja90.aether.widget.pause")
         return .result()
     }
 }
