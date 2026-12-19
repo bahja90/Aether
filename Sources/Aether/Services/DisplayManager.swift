@@ -1,10 +1,18 @@
 import AppKit
 import ColorSync
+import Combine
 import SwiftUI
 
 @MainActor
 final class DisplayManager: ObservableObject {
-    @Published private(set) var displays: [DisplayProfile] = []
+    @Published private(set) var displays: [DisplayProfile] = [] {
+        didSet { if displays != oldValue { displaysChanged.send(displays) } }
+    }
+    /// Sent after `displays` holds the new list. `$displays` fires before the property changes, so
+    /// code that reacts to it and reads `displays` (as the wallpaper windows do) saw the previous
+    /// screens: closing the lid left the laptop's wallpaper on the external display, and opening it
+    /// again removed the laptop's wallpaper instead of restoring it (0.65.3).
+    let displaysChanged = PassthroughSubject<[DisplayProfile], Never>()
     private var observer: NSObjectProtocol?
 
     init() {
@@ -23,7 +31,7 @@ final class DisplayManager: ObservableObject {
     }
 
     func refresh() {
-        displays = NSScreen.screens.compactMap { screen in
+        update(NSScreen.screens.compactMap { screen in
             guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else {
                 return nil
             }
@@ -45,7 +53,12 @@ final class DisplayManager: ObservableObject {
                 frame: screen.frame
             )
         }
-        .sorted { lhs, rhs in lhs.isMain && !rhs.isMain }
+        .sorted { lhs, rhs in lhs.isMain && !rhs.isMain })
+    }
+
+    /// Stores a new screen list; `displaysChanged` follows once it is stored.
+    func update(_ profiles: [DisplayProfile]) {
+        displays = profiles
     }
 
     private static func persistentID(for number: NSNumber) -> String {

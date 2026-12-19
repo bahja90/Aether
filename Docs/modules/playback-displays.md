@@ -23,7 +23,7 @@ App UI and automation call the engine; preferences and StoreKit affect policy/wa
 
 ## Gotchas
 
-Persistent hardware display UUIDs support reconnect and legacy numeric-ID migration. Preserve disconnected assignments. Original frames are timed at 0.5×–2×; there is no interpolation. Scene pacing follows each display; effect time progression must not depend on frame count. Pause conditions compose rather than allowing one resume to override another.
+Persistent hardware display UUIDs support reconnect and legacy numeric-ID migration. Preserve disconnected assignments. React to display changes through `DisplayManager.displaysChanged`, which fires after `displays` holds the new list; `$displays` fires before it, so a reconcile driven by it used the previous screens (the 0.65.2 lid-close bug). Count running displays with `connectedAssignments(on:)`, never `assignments.count`. Original frames are timed at 0.5×–2×; there is no interpolation. Scene pacing follows each display; effect time progression must not depend on frame count. Pause conditions compose rather than allowing one resume to override another.
 
 ## Change together
 

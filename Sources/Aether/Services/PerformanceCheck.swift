@@ -301,7 +301,7 @@ final class PerformanceCheck: ObservableObject {
             let size = screen.convertRectToBacking(screen.frame).size
             return "\(Int(size.width))×\(Int(size.height)) at \(screen.maximumFramesPerSecond) Hz"
         }
-        let playing = services.engine.assignments.values
+        let playing = services.engine.connectedAssignments(on: services.displays.displays)
             .map { services.library.wallpaper(id: $0.wallpaperID)?.kind == .animated ? "video" : "still" }.sorted()
         let paused = services.engine.isSuspended || services.engine.isManuallyPaused
         #if DEBUG

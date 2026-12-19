@@ -268,6 +268,21 @@ final class WallpaperEngine: ObservableObject {
 
     func isRendering(on displayID: String) -> Bool { desktopWindows[displayID] != nil }
 
+    /// Assignments of the displays connected now. Assignments of a disconnected display are kept so its
+    /// wallpaper returns with it, but it isn't running anywhere: "Running on 3 displays" with two
+    /// screens counted those (0.65.3).
+    func connectedAssignments(on displays: [DisplayProfile]) -> [DisplayAssignment] {
+        Self.connectedAssignments(assignments, on: displays)
+    }
+
+    static func connectedAssignments(_ assignments: [String: DisplayAssignment],
+                                     on displays: [DisplayProfile]) -> [DisplayAssignment] {
+        displays.compactMap { display in
+            assignments[display.id] ?? display.legacyID.flatMap { assignments[$0] }
+        }
+        .sorted { $0.displayID < $1.displayID }
+    }
+
     // MARK: Living Scenes
 
     @Published private(set) var livingScene = LivingSceneSettings.load()
