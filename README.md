@@ -8,6 +8,8 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
+**0.65.4 (85)**, release candidate 5 of 0.65 (19 December 2026): 0.65.3 (84) with Next made instant. Next (menu bar, shortcut, widget, Shortcuts) changes every screen that shows a wallpaper in the same moment, the next wallpaper is decoded ahead of time, so a large picture or a video no longer holds the change up, and the widget changes together with the desktop.
+
 **0.65.3 (84)**, release candidate 4 of 0.65 (19 December 2026, `develop` at `a369d66`, uploaded to App Store Connect, not submitted): 0.65.2 (83) with the fixes from Claude's two-display QA pass on the owner's Mac (built-in screen and a 27-inch 1440p 180 Hz monitor): closing and opening the laptop lid no longer leaves the laptop's wallpaper on the other screen or loses it afterwards, Aether's desktop widgets keep their picture and text while an app is in front, the status says how many connected displays show a wallpaper, and the screen saver picker works with VoiceOver. 0.65.2 (83) was resubmitted to App Review on 11 December 2026 (Waiting for Review, manual release).
 
 - **Previous release candidate:** 0.64.16 (80), [as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (commit `f658d65`), uploaded to App Store Connect on 9 December 2026 (not submitted). 0.64.15 (79) is on `main` (merge commit `2ec14fd`) until PR #51 brings 0.65.2 there. New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
@@ -18,6 +20,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.65
 
+- **Release candidate 5 (0.65.4):** Next feels instant. With two screens, both change in the same moment (before, Next changed only one of them), the next wallpaper is decoded ahead of time so even a 6K picture or a 4K video changes at once, and the widget's picture and title change together with the desktop instead of a second or two later.
 - **Release candidate 4 (0.65.3):** with a second display, closing the laptop lid no longer leaves the laptop's wallpaper in a corner of the other screen, and opening it brings the laptop's live wallpaper and clock back. Desktop widgets keep the wallpaper's picture, title and buttons when an app is in front (before, they turned into a blank grey card on every screen). "Running on 2 displays" counts only the screens that are connected. VoiceOver can pick a screen saver or a playlist wallpaper in the picker.
 - **Release candidate 3 (0.65.2):** fan art says what it is. The GTA VI, Elden Ring and Phantom Blade Zero wallpapers show "Fan art" and a line in Details naming the game and its owner ("Not made, approved or endorsed by …"), and the Elden Ring titles name their characters again. Settings → About → Privacy says that each finished download is counted anonymously for artists. A Linux check now fails if catalog art from a known game has no fan-art notice.
 - **Release candidate 2 (0.65.1):** after Aether starts at login before Wi-Fi is up, it checks for new wallpapers again within minutes instead of 6 hours; "Paused for battery power" and the other pause reasons are translated.

@@ -63,8 +63,9 @@ final class MetalSceneView: MTKView {
     /// Studio), so a preview of a 5504×3072 wallpaper doesn't keep a full-size copy in memory.
     /// Since 0.64.4 the desktop passes the size its display needs (`desktopPixelLimit`), keeping
     /// the picture's own colours; nil keeps the file's full resolution.
+    /// `prepared` is the picture already decoded at `previewMaxPixel` (0.65.4, see PreparedWallpapers).
     init(url: URL, effect: SceneEffect, mode: WallpaperScalingMode, previewMaxPixel: Int? = nil,
-         keepsColorSpace: Bool = false) throws {
+         keepsColorSpace: Bool = false, prepared: CGImage? = nil) throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw SceneFailure.unavailable }
         imageURL = url
         isOverlay = false
@@ -75,7 +76,7 @@ final class MetalSceneView: MTKView {
         refreshFrameRate()
         enableSetNeedsDisplay = false
         let renderer = try SceneRenderer(device: device, url: url, effect: effect, mode: mode,
-                                         maxPixel: previewMaxPixel, keepsColorSpace: keepsColorSpace)
+                                         maxPixel: previewMaxPixel, keepsColorSpace: keepsColorSpace, prepared: prepared)
         sceneRenderer = renderer
         delegate = renderer
     }
@@ -283,7 +284,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private let overlay: Bool
 
     init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode, maxPixel: Int? = nil,
-         keepsColorSpace: Bool = false) throws {
+         keepsColorSpace: Bool = false, prepared: CGImage? = nil) throws {
         guard let queue = device.makeCommandQueue() else { throw SceneFailure.unavailable }
         self.device = device
         self.queue = queue
@@ -315,7 +316,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             let options: [MTKTextureLoader.Option: Any] = [
                 .SRGB: false, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue)
             ]
-            if let maxPixel, let small = PreviewImageCache.downsample(url: url, maxPixel: maxPixel),
+            if let maxPixel, let small = prepared ?? PreviewImageCache.downsample(url: url, maxPixel: maxPixel),
                let rgba = PreviewTexture.rgba(from: small, device: device, keepsColorSpace: keepsColorSpace) {
                 texture = rgba
             } else {

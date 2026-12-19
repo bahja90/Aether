@@ -161,6 +161,18 @@ final class AppServices {
     }
 
     private func observeChanges() {
+        // 0.65.4: once the wallpapers or the playlist settle, decode what Next would show next,
+        // so Next changes every screen and the widget at once. (Read a second later: `$assignments`
+        // fires before the new value is stored.)
+        engine.$assignments.map { _ in () }
+            .merge(with: automation.$activePlaylistID.map { _ in () }, automation.$playlists.map { _ in () },
+                   library.$wallpapers.map { _ in () }, displays.displaysChanged.map { _ in () })
+            .debounce(for: .seconds(1), scheduler: RunLoop.main)
+            .sink { [weak self] in
+                guard let self else { return }
+                automation.prepareUpcoming(library: library, engine: engine, displayManager: displays)
+            }
+            .store(in: &subscriptions)
         // After the list is stored (not `$displays`, which fires before): the engine reads it.
         displays.displaysChanged
             .sink { [weak self] _ in

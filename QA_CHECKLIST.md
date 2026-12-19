@@ -57,7 +57,8 @@ The update rows matter most: they are what every existing user goes through.
 | G4 | F | M | Widget style "Automatic" with an app in front (dimmed widgets), on every display: picture and text stay, never a blank grey card |
 | G5 | F | P | No wallpaper applied (fresh install): the widget shows a real "Open Aether" state, never the grey placeholder |
 | G6 | F | M | After sleep/wake and after a restart, widgets still show the current wallpaper |
-| G7 | F | M | Press Next in a widget or the app: the widget's title changes at once and its picture within about a second (#48) |
+| G7 | F | M | Press Next in a widget or the app: the widget's title and picture change together with the desktop (#48, 0.65.4) |
+| G8 | F | M | With two displays, press Next (menu bar, shortcut, widget) 10 times through stills, large pictures and videos: every screen changes in the same moment, well under a second, never one screen first or only one |
 
 ## 4. Displays, sleep and power
 

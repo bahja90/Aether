@@ -68,16 +68,85 @@ final class WidgetBridge {
         let state = "\(wallpaper?.id.uuidString ?? "-")|\(paused)|\(displayCount)"
         guard state != lastState else { return }
         lastState = state
+        // 0.65.4: the picture goes in place before the title, so both change in the same reload.
+        // Usually it was made ahead of time (prepareThumbnails) or is a catalog card on disk.
+        if wallpaper?.id != lastWallpaperID {
+            lastWallpaperID = wallpaper?.id
+            if !useReadyThumbnail(for: wallpaper) { refreshThumbnail(for: wallpaper) }
+        }
         WidgetSnapshot(title: wallpaper?.title, animated: wallpaper?.kind == .animated, paused: paused,
                        displays: displayCount, updated: Date(),
                        appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
             .write(to: defaults)
         // The new title shows at once (#48); the picture follows when it is ready.
         WidgetCenter.shared.reloadAllTimelines()
-        if wallpaper?.id != lastWallpaperID {
-            lastWallpaperID = wallpaper?.id
-            refreshThumbnail(for: wallpaper)
+    }
+
+    nonisolated static let upcomingPrefix = "upcoming-"
+    nonisolated static func upcomingName(_ id: UUID) -> String { upcomingPrefix + id.uuidString + ".jpg" }
+
+    private struct ThumbnailSource: Sendable {
+        let url: URL
+        let isVideo: Bool
+        let isCard: Bool
+    }
+
+    /// Catalog wallpapers usually have their card picture on disk already: reading that small
+    /// JPEG is much faster than decoding a 5K original or a video frame (#48).
+    private func thumbnailSource(for wallpaper: Wallpaper) -> ThumbnailSource? {
+        if let card = wallpaper.remoteAsset.flatMap({ RemoteWallpaperCatalog.thumbnailCacheFile(for: $0.thumbnailURL) }),
+           FileManager.default.fileExists(atPath: card.path) {
+            return ThumbnailSource(url: card, isVideo: false, isCard: true)
         }
+        guard let url = wallpaper.playableURL else { return nil }
+        return ThumbnailSource(url: url, isVideo: wallpaper.kind == .animated, isCard: false)
+    }
+
+    /// Makes the widget pictures for what Next would show (0.65.4), so the widget changes in the
+    /// same moment as the desktop instead of a second or two later (#48). Old ones are removed.
+    func prepareThumbnails(for wallpapers: [Wallpaper]) {
+        guard let container else { return }
+        var seen = Set<UUID>()
+        let upcoming = wallpapers.filter { seen.insert($0.id).inserted }.prefix(PreparedWallpapers.limit)
+        let keep = Set(upcoming.map { Self.upcomingName($0.id) })
+        if let files = try? FileManager.default.contentsOfDirectory(atPath: container.path) {
+            for file in files where file.hasPrefix(Self.upcomingPrefix) && !keep.contains(file) {
+                try? FileManager.default.removeItem(at: container.appendingPathComponent(file))
+            }
+        }
+        for wallpaper in upcoming {
+            let destination = container.appendingPathComponent(Self.upcomingName(wallpaper.id))
+            guard !FileManager.default.fileExists(atPath: destination.path),
+                  let source = thumbnailSource(for: wallpaper) else { continue }
+            Task.detached(priority: .utility) {
+                let image = source.isVideo ? await Self.videoFrame(source.url) : Self.imageThumbnail(source.url)
+                guard let image else { return }
+                Self.writeAtomically(image, to: destination)
+            }
+        }
+    }
+
+    /// Puts a ready picture in place at once: one made ahead of time, or a catalog card.
+    private func useReadyThumbnail(for wallpaper: Wallpaper?) -> Bool {
+        guard let wallpaper, let container else { return false }
+        let destination = container.appendingPathComponent(Self.thumbnailName)
+        let ready = container.appendingPathComponent(Self.upcomingName(wallpaper.id))
+        if FileManager.default.fileExists(atPath: ready.path), rename(ready.path, destination.path) == 0 {
+            thumbnailTask?.cancel()
+            return true
+        }
+        guard let source = thumbnailSource(for: wallpaper), source.isCard,
+              let image = Self.imageThumbnail(source.url) else { return false }
+        thumbnailTask?.cancel()
+        Self.writeAtomically(image, to: destination)
+        return true
+    }
+
+    /// Written beside the file and moved over it, so the widget never reads half a picture.
+    nonisolated static func writeAtomically(_ image: CGImage, to url: URL) {
+        let partial = url.appendingPathExtension("partial")
+        writeJPEG(image, to: partial)
+        if rename(partial.path, url.path) != 0 { try? FileManager.default.removeItem(at: partial) }
     }
 
     private func refreshThumbnail(for wallpaper: Wallpaper?) {
@@ -99,7 +168,7 @@ final class WidgetBridge {
             if let cachedCard, let card = Self.imageThumbnail(cachedCard) { image = card }
             else { image = isVideo ? await Self.videoFrame(url) : Self.imageThumbnail(url) }
             guard !Task.isCancelled else { return }
-            if let image { Self.writeJPEG(image, to: destination) }
+            if let image { Self.writeAtomically(image, to: destination) }
             WidgetCenter.shared.reloadAllTimelines()
         }
     }

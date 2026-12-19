@@ -165,6 +165,19 @@ final class WallpaperEngine: ObservableObject {
     private var pendingSpanFrames: [String: CGRect] = [:]
     private var spanSyncTask: Task<Void, Never>?
     private var pendingWindows: [String: NSWindow] = [:]
+    /// What Next would show, decoded ahead of time (0.65.4).
+    let prepared = PreparedWallpapers()
+    /// Changes started inside `together`, shown in the same moment once all are ready (0.65.4).
+    private struct ApplyBatch {
+        let id = UUID()
+        var waiting: Set<String> = []
+        var ready: [(displayID: String, show: () -> Void)] = []
+        var collecting = true
+    }
+    private var batch: ApplyBatch?
+    private var isShowingBatch = false
+    /// The longest a fast display waits for a slow one (a video whose first frame isn't ready).
+    nonisolated static let batchWait: TimeInterval = 1.5
     private struct PendingVideoRequest: Equatable {
         let wallpaperID: UUID
         let url: URL
@@ -507,6 +520,7 @@ final class WallpaperEngine: ObservableObject {
         // Automation may repeat a request while a decoder is warming up. Do not starve it.
         if pendingRequests[display.id] == request, !spanned { return true }
         cancelPendingWallpaper(on: display.id)
+        if !spanned { joinBatch(display.id) }
         let window = makeDesktopWindow(for: screen)
         // Living Scenes: stills get the scene renderer for depth tilt, the cursor trail and the clock.
         let living = livingScene.needsRenderer && wallpaper.kind == .staticImage && imageOverride == nil && !spanned
@@ -514,9 +528,11 @@ final class WallpaperEngine: ObservableObject {
         let pixelLimit = pictureSize.flatMap {
             MetalSceneView.desktopPixelLimit(imageSize: $0, screenPixels: Self.pixelSize(of: screen), mode: scalingMode)
         }
+        // 0.65.4: decoded ahead of time when this is what Next was expected to show.
+        let preparedPicture = pixelLimit.flatMap { prepared.image(for: PreparedWallpapers.Key(url: url, pixels: $0, start: 0)) }
         if wallpaper.usesScene || living,
            let scene = try? MetalSceneView(url: url, effect: wallpaper.sceneEffect ?? .fog, mode: scalingMode,
-                                           previewMaxPixel: pixelLimit, keepsColorSpace: true) {
+                                           previewMaxPixel: pixelLimit, keepsColorSpace: true, prepared: preparedPicture) {
             scene.speed = 1
             scene.crop = crop
             scene.layers = wallpaper.effectiveSceneLayers
@@ -544,7 +560,8 @@ final class WallpaperEngine: ObservableObject {
                 configureOverlay(on: video, wallpaper: wallpaper, displayID: display.id)
             }
         } else {
-            window.contentView = ImageDesktopView(image: imageOverride ?? Self.desktopPicture(url, pixelLimit: pixelLimit),
+            window.contentView = ImageDesktopView(image: imageOverride ?? preparedPicture.map(PreviewImageCache.makeImage)
+                                                      ?? Self.desktopPicture(url, pixelLimit: pixelLimit),
                                                   mode: imageOverride == nil ? scalingMode : .fill, crop: imageOverride == nil ? crop : .center)
         }
         if let video = window.contentView as? PlayerDesktopView {
@@ -555,6 +572,11 @@ final class WallpaperEngine: ObservableObject {
             window.backgroundColor = .clear
             video.frame = CGRect(origin: .zero, size: screen.frame.size)
             video.layout()
+            // 0.65.4: the video's first frame, decoded ahead of time, shows until the video is ready.
+            if !spanned, let key = preparedKey(for: wallpaper, url: url, screen: screen, mode: scalingMode),
+               let poster = prepared.image(for: key) {
+                video.holdPreparedPoster(poster)
+            }
             if let previous = desktopWindows[display.id] {
                 window.order(.above, relativeTo: previous.windowNumber)
             } else { window.orderBack(nil) }
@@ -573,15 +595,20 @@ final class WallpaperEngine: ObservableObject {
                                   wallpaper: wallpaper, displayID: display.id)
                         return
                     }
-                    if video.isReadyForDisplay || video.prepareDecodedPoster() {
+                    if video.isReadyForDisplay || video.hasPreparedPoster || video.prepareDecodedPoster() {
                         video.playback.endFrameProbe()
-                        self.pendingWindows.removeValue(forKey: display.id)
-                        self.pendingRequests.removeValue(forKey: display.id)
-                        self.pendingTasks.removeValue(forKey: display.id)
-                        video.playback.setMuted(self.isMuted)
-                        self.finishApply(wallpaper, window: window, screen: screen, display: display,
-                                         scalingMode: scalingMode, crop: crop, recordHistory: recordHistory,
-                                         spanned: spanned)
+                        // Stays pending until shown, so a newer change on this display still closes it.
+                        self.show(on: display.id) { [weak self] in
+                            guard let self, self.pendingWindows[display.id] === window else { return }
+                            self.pendingWindows.removeValue(forKey: display.id)
+                            self.pendingRequests.removeValue(forKey: display.id)
+                            self.pendingTasks.removeValue(forKey: display.id)
+                            video.playback.setMuted(self.isMuted)
+                            video.showPreparedPosterIfNeeded()
+                            self.finishApply(wallpaper, window: window, screen: screen, display: display,
+                                             scalingMode: scalingMode, crop: crop, recordHistory: recordHistory,
+                                             spanned: spanned)
+                        }
                         return
                     }
                     do { try await Task.sleep(nanoseconds: 50_000_000) }
@@ -595,8 +622,10 @@ final class WallpaperEngine: ObservableObject {
                 Task { await DiagnosticsService.shared.record("Video readiness timeout: " + detail) }
             }
         } else {
-            finishApply(wallpaper, window: window, screen: screen, display: display,
-                        scalingMode: scalingMode, crop: crop, recordHistory: recordHistory, spanned: spanned)
+            show(on: display.id) { [weak self] in
+                self?.finishApply(wallpaper, window: window, screen: screen, display: display,
+                                  scalingMode: scalingMode, crop: crop, recordHistory: recordHistory, spanned: spanned)
+            }
         }
         return true
     }
@@ -688,6 +717,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private func cancelPendingWallpaper(on displayID: String) {
+        leaveBatch(displayID)
         pendingTasks.removeValue(forKey: displayID)?.cancel()
         pendingRequests.removeValue(forKey: displayID)
         if let window = pendingWindows.removeValue(forKey: displayID) { closeDesktopWindow(window) }
@@ -778,6 +808,99 @@ final class WallpaperEngine: ObservableObject {
         let event = "Applied \(DiagnosticsService.token(wallpaper.id.uuidString, kind: "wallpaper")) to \(DiagnosticsService.token(display.id, kind: "display")) using \(scalingMode.rawValue)"
         Task { await DiagnosticsService.shared.record(event) }
 
+    }
+
+    // MARK: Changing every display together (0.65.4)
+
+    /// Runs `changes` (calls to `apply` or `restore`) and shows their results on every display in
+    /// the same moment, then tells the widget once. A display that is not ready within
+    /// `batchWait` (a video that has no first frame yet) changes as soon as it is.
+    func together(_ changes: () -> Void) {
+        guard batch == nil else { changes(); return }
+        let current = ApplyBatch()
+        batch = current
+        changes()
+        batch?.collecting = false
+        showBatchIfReady()
+        guard batch?.id == current.id else { return }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.batchWait))
+            guard let self, self.batch?.id == current.id else { return }
+            self.showBatch()
+        }
+    }
+
+    /// True while `together` is still waiting for a display.
+    var isChangingTogether: Bool { batch != nil }
+
+    private func joinBatch(_ displayID: String) {
+        guard batch?.collecting == true else { return }
+        batch?.waiting.insert(displayID)
+    }
+
+    /// Shows a finished change now, or holds it until the other displays in the batch are ready.
+    private func show(on displayID: String, _ work: @escaping () -> Void) {
+        guard batch?.waiting.contains(displayID) == true else { work(); return }
+        batch?.ready.removeAll { $0.displayID == displayID }
+        batch?.ready.append((displayID, work))
+        showBatchIfReady()
+    }
+
+    /// A display whose change failed or was replaced no longer holds the others back.
+    private func leaveBatch(_ displayID: String) {
+        guard batch?.waiting.contains(displayID) == true else { return }
+        batch?.waiting.remove(displayID)
+        batch?.ready.removeAll { $0.displayID == displayID }
+        showBatchIfReady()
+    }
+
+    private func showBatchIfReady() {
+        guard let current = batch, !current.collecting,
+              Set(current.ready.map(\.displayID)) == current.waiting else { return }
+        showBatch()
+    }
+
+    private func showBatch() {
+        guard let current = batch else { return }
+        batch = nil
+        guard !current.ready.isEmpty else { return }
+        // The main display goes last, so the widget names the wallpaper on the main display.
+        let mainID = mirrorDisplayManager?.displays.first(where: \.isMain)?.id
+        let ordered = current.ready.filter { $0.displayID != mainID } + current.ready.filter { $0.displayID == mainID }
+        // All in one turn of the run loop, so the window server shows them in the same frame.
+        isShowingBatch = true
+        ordered.forEach { $0.show() }
+        isShowingBatch = false
+        publishNowShowing()
+    }
+
+    /// Decodes, in the background, what Next would show on each display (see PreparedWallpapers).
+    func prepareUpcoming(_ steps: [(wallpaper: Wallpaper, display: DisplayProfile, scalingMode: WallpaperScalingMode)],
+                         displayManager: DisplayManager) {
+        let wanted = steps.compactMap { step -> (key: PreparedWallpapers.Key, isVideo: Bool)? in
+            guard let url = step.wallpaper.playableURL, let screen = displayManager.screen(for: step.display.id),
+                  let key = preparedKey(for: step.wallpaper, url: url, screen: screen, mode: step.scalingMode)
+            else { return nil }
+            return (key, step.wallpaper.kind == .animated)
+        }
+        prepared.prepare(wanted)
+        WidgetBridge.shared.prepareThumbnails(for: steps.map(\.wallpaper))
+    }
+
+    /// Stills that are larger than the display (the slow ones) and videos; small stills decode fast.
+    func preparedKey(for wallpaper: Wallpaper, url: URL, screen: NSScreen, mode: WallpaperScalingMode) -> PreparedWallpapers.Key? {
+        let screenPixels = Self.pixelSize(of: screen)
+        switch wallpaper.kind {
+        case .animated:
+            let side = Int(max(screenPixels.width, screenPixels.height).rounded(.up))
+            guard side > 0 else { return nil }
+            return PreparedWallpapers.Key(url: url, pixels: side, start: max(0, wallpaper.loopStart ?? 0))
+        case .staticImage:
+            guard let size = Self.pictureSize(at: url),
+                  let limit = MetalSceneView.desktopPixelLimit(imageSize: size, screenPixels: screenPixels, mode: mode)
+            else { return nil }
+            return PreparedWallpapers.Key(url: url, pixels: limit, start: 0)
+        }
     }
 
     func restore(_ entry: WallpaperHistoryEntry, library: WallpaperLibrary, displayManager: DisplayManager,
@@ -1327,8 +1450,11 @@ final class WallpaperEngine: ObservableObject {
 
     /// Tells the desktop widget what is showing.
     func publishNowShowing() {
+        // During `together` the widget is told once, after every display has changed.
+        guard !isShowingBatch else { return }
+        let count = mirrorDisplayManager.map { connectedAssignments(on: $0.displays).count } ?? assignments.count
         WidgetBridge.shared.publish(wallpaper: activeWallpaper, paused: isManuallyPaused || isSuspended,
-                                    displayCount: assignments.count)
+                                    displayCount: count)
     }
 
     func removeCurrentWallpaper() {
@@ -1515,6 +1641,17 @@ final class PlayerDesktopView: NSView {
         guard let image = playback.decodedSourceFrame() else { return false }
         surface.showDecodedPoster(image)
         return true
+    }
+    /// A first frame decoded ahead of time (0.65.4): the change needn't wait for the decoder.
+    private var preparedPoster: CGImage?
+    var hasPreparedPoster: Bool { preparedPoster != nil }
+    func holdPreparedPoster(_ image: CGImage) { preparedPoster = image }
+    /// Shown as the change happens (not before, or it would flash ahead of the crossfade),
+    /// and only until the video draws.
+    func showPreparedPosterIfNeeded() {
+        guard let poster = preparedPoster else { return }
+        preparedPoster = nil
+        surface.showDecodedPoster(poster)
     }
     var readinessDescription: String {
         let itemStatus = player.currentItem.map { String($0.status.rawValue) } ?? "none"
