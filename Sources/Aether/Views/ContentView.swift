@@ -531,6 +531,7 @@ enum WallpaperDrag {
 private struct LiveStatusCard: View {
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var system: SystemStateMonitor
+    @EnvironmentObject private var displays: DisplayManager
 
     private var paused: Bool { engine.isManuallyPaused || engine.suspensionReason != nil }
 
@@ -541,7 +542,8 @@ private struct LiveStatusCard: View {
         }
         if engine.isManuallyPaused { return String(localized: "Paused") }
         if let reason = engine.suspensionReason { return String(localized: "Paused for \(reason)") }
-        let count = engine.assignments.count
+        // Only the displays connected now; a disconnected display keeps its assignment (0.65.3).
+        let count = engine.connectedAssignments(on: displays.displays).count
         if count == 0 { return String(localized: "No wallpaper running") }
         return count == 1 ? String(localized: "Running on 1 display") : String(localized: "Running on \(count) displays")
     }

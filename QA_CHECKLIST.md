@@ -54,7 +54,7 @@ The update rows matter most: they are what every existing user goes through.
 | G1 | S | P | Small, medium and large: picture, title and buttons fit inside the widget (no "etaway"/"ume" cut-offs), with short and very long titles |
 | G2 | S | M | Next changes the wallpaper; Pause/Resume toggles and the label follows |
 | G3 | F | M | Change the wallpaper in the app: every widget updates within a few seconds |
-| G4 | F | M | Widget style "Automatic" with an app in front (dimmed widgets): picture and text stay |
+| G4 | F | M | Widget style "Automatic" with an app in front (dimmed widgets), on every display: picture and text stay, never a blank grey card |
 | G5 | F | P | No wallpaper applied (fresh install): the widget shows a real "Open Aether" state, never the grey placeholder |
 | G6 | F | M | After sleep/wake and after a restart, widgets still show the current wallpaper |
 | G7 | F | M | Press Next in a widget or the app: the widget's title changes at once and its picture within about a second (#48) |
@@ -65,7 +65,7 @@ The update rows matter most: they are what every existing user goes through.
 | --- | --- | --- | --- |
 | D1 | S | M | Built-in display: still and video wallpaper apply, effects and clock draw |
 | D2 | F | M | Two displays: different wallpapers on each; span across both; copy one to the other |
-| D3 | F | M | Unplug and replug the external display while playing: the right wallpaper returns, no stale window |
+| D3 | F | M | Unplug and replug the external display while playing, and with an external display close and open the laptop lid: the right wallpaper returns on every screen, no stale window (no second wallpaper in a corner), and the status counts only connected displays |
 | D4 | S | M | Sleep the Mac for at least a minute, wake it: wallpapers, clock and widget resume; clock shows the right time |
 | D5 | F | M | On battery and in Low Power Mode, video pauses; plugged in, it resumes; manual pause stays paused |
 | D6 | F | M | Full-screen app on one display pauses only that display; Spaces and Mission Control show the wallpaper |

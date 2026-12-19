@@ -83,20 +83,29 @@ struct NowShowingView: View {
     let entry: NowShowingEntry
 
     var body: some View {
-        // The picture is part of the content, not only the background: when macOS dims desktop
-        // widgets (Widget style "Automatic" while an app is in front) it removes the background,
-        // which made the widget black. Content stays, shown in the dimmed style.
-        //
-        // The picture fills whatever size the widget is and never sets that size itself. Before
-        // 0.64.14 a scaled-to-fill picture made the stack as wide (or tall) as the picture, so the
-        // text and buttons were laid out past the widget's edges: "Neon Getaway" showed as
-        // "etaway", "Resume" as "ume", and "Paused" sat on top of the artwork at the top edge.
+        // The picture is the widget's background and macOS may not remove it (see
+        // `containerBackgroundRemovable(false)` below). When an app is in front, macOS draws desktop
+        // widgets in its dimmed style: it removed a removable background (the widget went black,
+        // 0.64), and a picture drawn as content was tinted into one solid shape that also hid the
+        // white text, so the widget looked blank grey (0.65.2, both displays). Apple's guidance for a
+        // photo that fills the widget is a non-removable background, with full colour for media art.
+        details
+            .containerBackground(for: .widget) { background }
+    }
+
+    /// The artwork, or Aether's gradient when nothing is showing.
+    ///
+    /// The picture fills whatever size the widget is and never sets that size itself. Before
+    /// 0.64.14 a scaled-to-fill picture made the stack as wide (or tall) as the picture, so the
+    /// text and buttons were laid out past the widget's edges: "Neon Getaway" showed as
+    /// "etaway", "Resume" as "ume", and "Paused" sat on top of the artwork at the top edge.
+    private var background: some View {
         ZStack {
+            LinearGradient(colors: [Color(red: 0.36, green: 0.26, blue: 0.85), Color(red: 0.89, green: 0.42, blue: 1.0)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
             if let image = entry.image {
                 Color.clear
-                    .overlay {
-                        Image(nsImage: image).resizable().scaledToFill()
-                    }
+                    .overlay { artwork(image) }
                     .clipped()
                     .accessibilityHidden(true)
                 // Darker at the top and the bottom, where the status and the title sit.
@@ -106,11 +115,15 @@ struct NowShowingView: View {
                                        .init(color: .black.opacity(0.7), location: 1)],
                                startPoint: .top, endPoint: .bottom)
             }
-            details
         }
-        .containerBackground(for: .widget) {
-            LinearGradient(colors: [Color(red: 0.36, green: 0.26, blue: 0.85), Color(red: 0.89, green: 0.42, blue: 1.0)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    /// The wallpaper is media art (like an album cover), so it keeps its colours in the dimmed style.
+    @ViewBuilder private func artwork(_ image: NSImage) -> some View {
+        if #available(macOS 15.0, *) {
+            Image(nsImage: image).resizable().widgetAccentedRenderingMode(.fullColor).scaledToFill()
+        } else {
+            Image(nsImage: image).resizable().scaledToFill()
         }
     }
 
@@ -172,6 +185,8 @@ struct NowShowingWidget: Widget {
         .description("The wallpaper on your desktop, with Next and Pause.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
+        // The wallpaper fills the widget: macOS keeps it when it dims desktop widgets (0.65.3).
+        .containerBackgroundRemovable(false)
     }
 }
 

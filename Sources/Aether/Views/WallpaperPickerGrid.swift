@@ -100,9 +100,13 @@ private struct PickerTile: View {
         .buttonStyle(.plain)
         .focusEffectDisabled()
         .help(wallpaper.title)
+        // Replacing the button's children with one element also drops its press action, so VoiceOver
+        // (and anything else that presses through accessibility) could not pick a screen saver or a
+        // playlist wallpaper (0.65.3). Give the element the button's action back.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(wallpaper.title)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, toggle)
     }
 }
 

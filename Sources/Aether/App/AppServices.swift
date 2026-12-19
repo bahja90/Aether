@@ -161,9 +161,8 @@ final class AppServices {
     }
 
     private func observeChanges() {
-        displays.$displays
-            .removeDuplicates()
-            .dropFirst()
+        // After the list is stored (not `$displays`, which fires before): the engine reads it.
+        displays.displaysChanged
             .sink { [weak self] _ in
                 guard let self else { return }
                 engine.reconcileDisplays(library: library, displayManager: displays)

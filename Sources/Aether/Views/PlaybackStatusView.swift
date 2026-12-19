@@ -8,6 +8,9 @@ struct PlaybackStatusView: View {
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var displays: DisplayManager
     @EnvironmentObject private var system: SystemStateMonitor
+
+    /// Only the displays connected now (0.65.3).
+    private var running: [DisplayAssignment] { engine.connectedAssignments(on: displays.displays) }
     /// App Store screenshots show the footer as a customer sees it: collapsed, without the
     /// CI runner's own Reduce Motion pause. Layout review captures keep the list expanded.
     /// The App Store build never reads these capture variables.
@@ -62,7 +65,7 @@ struct PlaybackStatusView: View {
             if expanded, !issuesOnly {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(engine.assignments.values.sorted(by: { $0.displayID < $1.displayID }), id: \.displayID) { assignment in
+                        ForEach(running, id: \.displayID) { assignment in
                             HStack {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(library.wallpaper(id: assignment.wallpaperID)?.title ?? String(localized: "Unavailable wallpaper"))
@@ -77,13 +80,13 @@ struct PlaybackStatusView: View {
                             }
                             .padding(.vertical, 5)
                         }
-                        if engine.assignments.isEmpty {
+                        if running.isEmpty {
                             Text("No wallpaper is running. Choose one in the gallery and press Apply.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     }
                 }
-                .frame(height: min(160, CGFloat(max(1, engine.assignments.count)) * 44))
+                .frame(height: min(160, CGFloat(max(1, running.count)) * 44))
                 Divider()
             }
             if !issuesOnly {
@@ -128,7 +131,7 @@ struct PlaybackStatusView: View {
     private var statusSymbol: String {
         if engine.playbackIssue != nil { return "exclamationmark.triangle.fill" }
         if engine.suspensionReason != nil || engine.isManuallyPaused { return "pause.circle.fill" }
-        return engine.assignments.isEmpty ? "display" : "play.circle.fill"
+        return running.isEmpty ? "display" : "play.circle.fill"
     }
 
     private var statusText: String {
@@ -137,10 +140,10 @@ struct PlaybackStatusView: View {
         }
         if engine.pauseUntilNextLogin, engine.isManuallyPaused { return String(localized: "Paused until next login") }
         if let reason = engine.suspensionReason, !Self.isStoreCapture { return String(localized: "Animation paused for \(reason)") }
-        if engine.assignments.isEmpty {
+        if running.isEmpty {
             return engine.status == String(localized: "Ready") ? String(localized: "No wallpaper running") : engine.status
         }
-        let count = engine.assignments.count
+        let count = running.count
         return count == 1 ? String(localized: "Running on 1 display") : String(localized: "Running on \(count) displays")
     }
 
