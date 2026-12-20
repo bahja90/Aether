@@ -1,7 +1,7 @@
 import XCTest
 @testable import Aether
 
-/// 0.65.5: Discover no longer lists every wallpaper under its rows. All Wallpapers is its own page
+/// 0.65.5 (86): Discover no longer lists every wallpaper under its rows. All Wallpapers is its own page
 /// that adds cards a page at a time as you scroll, with search, sort and filters.
 @MainActor
 final class Release0655Tests: XCTestCase {
