@@ -220,6 +220,9 @@ struct ContentView: View {
 
 enum SidebarSection: Hashable, Identifiable {
     case discover
+    /// Every wallpaper, loaded page by page as you scroll, with search and filters (0.65.5).
+    /// Replaces the All Wallpapers grid that used to sit under Discover's rows.
+    case browse
     case newContent
     case community
     case author(String)
@@ -247,6 +250,7 @@ enum SidebarSection: Hashable, Identifiable {
     var storageKey: String? {
         switch self {
         case .discover: "discover"
+        case .browse: "browse"
         case .newContent: "new"
         case .community: "community"
         case .favorites: "favorites"
@@ -265,6 +269,7 @@ enum SidebarSection: Hashable, Identifiable {
     init?(storageKey: String) {
         switch storageKey {
         case "discover": self = .discover
+        case "browse": self = .browse
         case "new": self = .newContent
         case "community": self = .community
         case "favorites": self = .favorites
@@ -285,7 +290,7 @@ enum SidebarSection: Hashable, Identifiable {
     /// Which sidebar destination is lit for this section.
     var navGroup: NavGroup {
         switch self {
-        case .discover, .newContent, .favorites, .downloaded, .scenes, .category: .discover
+        case .discover, .browse, .newContent, .favorites, .downloaded, .scenes, .category: .discover
         case .community, .author: .community
         case .library, .history, .studio: .library
         case .automation: .automation
@@ -295,7 +300,7 @@ enum SidebarSection: Hashable, Identifiable {
 
     var isGallery: Bool {
         switch self {
-        case .discover, .newContent, .community, .author, .category, .favorites, .downloaded, .scenes, .library: true
+        case .discover, .browse, .newContent, .community, .author, .category, .favorites, .downloaded, .scenes, .library: true
         default: false
         }
     }
@@ -309,6 +314,7 @@ enum SidebarSection: Hashable, Identifiable {
     var subtitle: LocalizedStringKey {
         switch self {
         case .discover: "Hand-picked wallpapers from Aether"
+        case .browse: "Every wallpaper in Aether. Search, filter and sort; more appear as you scroll."
         case .newContent: "The latest wallpapers in Aether. New badges clear once you open a wallpaper."
         case .community: "Made by independent artists and credited to them. Newest first; sort by rating to see what is popular."
         case .author: "Every wallpaper by this artist in Aether"
@@ -326,6 +332,7 @@ enum SidebarSection: Hashable, Identifiable {
     var title: String {
         switch self {
         case .discover: "Discover"
+        case .browse: "All Wallpapers"
         case .newContent: "New Arrivals"
         case .community: "Community"
         case .author(let name): name
@@ -343,6 +350,7 @@ enum SidebarSection: Hashable, Identifiable {
     var icon: String {
         switch self {
         case .discover: "sparkles"
+        case .browse: "square.grid.3x3"
         case .newContent: "sparkle"
         case .community: "person.2"
         case .author: "person.crop.square"
