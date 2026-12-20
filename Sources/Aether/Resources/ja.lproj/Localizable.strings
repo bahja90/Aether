@@ -1297,3 +1297,8 @@
 "Your library, preferences and diagnostics stay on this Mac unless you turn on iCloud sync, which stores favorites, playlists and effect settings in your own iCloud account. No app account is required. Ratings and reports are sent only when you choose to send them. Optional usage sharing (active days and completed wallpaper downloads) is off by default. Purchases and restoration use Apple’s App Store. Downloading wallpapers contacts Aether’s servers. Optional microphone input is processed on this Mac as loudness and eight sound levels, never recorded or uploaded. Optional calendar access reads only the time and title of your next event, on this Mac. Each finished catalog download is also counted anonymously, with only the wallpaper’s ID and nothing that identifies you or this Mac, so artists can see how often their work is used." = "ライブラリ、環境設定、診断情報はこのMacに保存されます。iCloud同期をオンにした場合のみ、お気に入り、プレイリスト、エフェクト設定がご自身のiCloudアカウントに保存されます。アプリのアカウントは不要です。評価と報告は、送信を選んだときだけ送られます。任意の利用状況の共有（利用日数と完了した壁紙のダウンロード）は初期設定でオフです。購入と復元にはAppleのApp Storeを使います。壁紙をダウンロードするとAetherのサーバに接続します。任意のマイク入力はこのMacで音量と8つの音域レベルとして処理され、録音やアップロードはされません。任意のカレンダーアクセスは、このMacで次の予定の時刻と件名だけを読み取ります。完了したカタログのダウンロードは、壁紙のIDのみで匿名でカウントされます。あなたやこのMacを特定する情報は含まれず、アーティストが作品の利用回数を確認できるようにするためです。";
 "Fan art" = "ファンアート";
 "Unofficial fan art of %@. Not made, approved or endorsed by %@." = "%@の非公式ファンアートです。%@が制作、承認、推奨したものではありません。";
+/* 0.65.5: All Wallpapers page */
+"Browse All Wallpapers" = "すべての壁紙を見る";
+"Search, filter and sort every wallpaper in Aether" = "Aetherのすべての壁紙を検索、絞り込み、並べ替え";
+"Opens every wallpaper with search and filters" = "検索とフィルタ付きですべての壁紙を開きます";
+"Every wallpaper in Aether. Search, filter and sort; more appear as you scroll." = "Aetherのすべての壁紙。検索、絞り込み、並べ替えができ、スクロールすると続きが表示されます。";

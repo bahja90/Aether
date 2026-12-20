@@ -28,6 +28,9 @@ struct DiscoverView: View {
     let section: SidebarSection
     @ObservedObject private var community = CommunityStore.shared
     @State private var listMemo = GalleryListMemo()
+    /// How many cards of the grid exist right now. The grid starts with one page and adds the next
+    /// as the end comes near, so a catalog of any size opens as fast as a small one (0.65.5).
+    @State private var visibleCount = GalleryPaging.pageSize
 
     /// The gallery's wallpapers. The body asks for them about a dozen times (grid, rows, counts,
     /// selection); since 0.65 they are filtered and sorted once per change, not once per use (#49).
@@ -46,7 +49,7 @@ struct DiscoverView: View {
             guard wallpaper.playableURL != nil || wallpaper.remoteAsset != nil else { return false }
             let sectionMatches: Bool
             switch section {
-            case .discover, .newContent:
+            case .discover, .browse, .newContent:
                 sectionMatches = true
             case .community:
                 sectionMatches = wallpaper.isCommunity
@@ -94,9 +97,24 @@ struct DiscoverView: View {
         withDialogs(withSelection(GeometryReader { geometry in gallery(size: geometry.size) }))
             .toolbar {
                 ToolbarItem(placement: .automatic) { searchField.frame(width: 180) }
-                ToolbarItem(placement: .automatic) { selectButton }
+                // Discover has no grid to select from since 0.65.5.
+                ToolbarItem(placement: .automatic) { if section != .discover { selectButton } }
             }
             .task { await community.refresh() }
+            // Discover has no grid since 0.65.5: typing a search there opens All Wallpapers with it.
+            .onChange(of: library.searchText) { _, text in
+                visibleCount = GalleryPaging.pageSize
+                if section == .discover, !text.isEmpty { library.navigationRequest = .browse }
+            }
+            .onChange(of: librarySort) { _, _ in visibleCount = GalleryPaging.pageSize }
+            .onChange(of: section) { _, page in
+                visibleCount = GalleryPaging.pageSize
+                // Discover is a front page: coming back to it clears the search and filters that
+                // narrowed All Wallpapers, so its featured rows always show.
+                if page == .discover {
+                    library.searchText = ""; kindFilter = .all; clearFilters()
+                }
+            }
             .onAppear {
                 ScrollActivity.startMonitoring()
                 // Only publish when something changes: every publish redraws the gallery.
@@ -116,6 +134,11 @@ struct DiscoverView: View {
                 galleryHeader
                 if wallpapers.isEmpty {
                     emptyState
+                } else if section == .discover {
+                    browseAllCard
+                    if let problem = library.catalogProblem {
+                        Text(problem).font(.caption).foregroundStyle(.secondary)
+                    }
                 } else {
                     wallpaperGrid(columns: columns)
                 }
@@ -130,9 +153,10 @@ struct DiscoverView: View {
                     .onTapGesture { if library.selection != nil { library.selection = nil } }
             }
         }
-        // Turning a filter on or off hides or shows the featured rows above the grid. Keep the
-        // filter bar at the top so the view doesn't land somewhere unrelated.
+        // Turning a filter on or off changes the grid. Keep the filter bar at the top so the view
+        // doesn't land somewhere unrelated, and start again from the first page.
         .onChange(of: filterSignature) { _, _ in
+            visibleCount = GalleryPaging.pageSize
             withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(Self.filterAnchor, anchor: .top) }
         }
         }
@@ -144,7 +168,7 @@ struct DiscoverView: View {
 
     @ViewBuilder private var galleryHeader: some View {
         PageHeader(LocalizedStringKey(section.title), subtitle: section.subtitle)
-        if section == .discover, !isFiltering {
+        if section == .discover {
             let featured = Self.featuredSet(from: wallpapers)
             if !featured.isEmpty { FeaturedCarousel(wallpapers: featured) }
         }
@@ -152,12 +176,12 @@ struct DiscoverView: View {
         if !recentSearchList.isEmpty, library.searchText.isEmpty, searchFocused {
             recentSearchRow
         }
-        if section == .discover, !isFiltering {
+        if section == .discover {
             collectionRows
         }
         if section == .community { CommunityBanner() }
         if case .author(let name) = section { AuthorBanner(name: name, wallpapers: wallpapers) }
-        filterHeader.id(Self.filterAnchor)
+        if section != .discover { filterHeader.id(Self.filterAnchor) }
     }
 
     private static let filterAnchor = "gallery-filters"
@@ -190,15 +214,49 @@ struct DiscoverView: View {
     }
 
     private func wallpaperGrid(columns: [GridItem]) -> some View {
-        LazyVGrid(columns: columns, spacing: 20) {
-            ForEach(wallpapers) { wallpaper in
+        let visible = wallpapers.prefix(visibleCount)
+        // The grid is lazy, so a card appears only when it scrolls near the window. When the card a
+        // few rows before the end appears, the next page is added.
+        let trigger = GalleryPaging.triggerIndex(visible: visible.count, total: wallpapers.count, columns: columns.count)
+            .map { visible[visible.startIndex + $0].id }
+        return LazyVGrid(columns: columns, spacing: 20) {
+            ForEach(visible) { wallpaper in
                 galleryCard(wallpaper)
+                    .onAppear { if wallpaper.id == trigger { loadNextPage() } }
             }
         }
         // Arrow keys move between cards; Return opens details, Space opens Quick Look.
         .onMoveCommand { direction in
             moveFocus(direction, columns: columns.count)
         }
+    }
+
+    private func loadNextPage() {
+        visibleCount = GalleryPaging.nextCount(after: visibleCount, total: wallpapers.count)
+    }
+
+    /// The entry to All Wallpapers at the end of Discover, in place of the grid of every wallpaper.
+    private var browseAllCard: some View {
+        Button { library.navigationRequest = .browse } label: {
+            HStack(spacing: 16) {
+                Image(systemName: "square.grid.3x3.fill").font(.title).foregroundStyle(.tint)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Browse All Wallpapers").font(.headline)
+                    Text("Search, filter and sort every wallpaper in Aether")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 12)
+                Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14))
+            .contentShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens every wallpaper with search and filters")
     }
 
     private func galleryCard(_ wallpaper: Wallpaper) -> some View {
@@ -360,7 +418,9 @@ struct DiscoverView: View {
             CollectionRow(title: "Top Rated", subtitle: "Loved by the Aether community", wallpapers: topRated, seeAll: nil)
         }
         if animated.count >= 3 {
-            CollectionRow(title: "In Motion", subtitle: "Animated wallpapers", wallpapers: animated) { kindFilter = .animated }
+            CollectionRow(title: "In Motion", subtitle: "Animated wallpapers", wallpapers: animated) {
+                kindFilter = .animated; library.navigationRequest = .browse
+            }
         }
         if seasonal.count >= 3 {
             CollectionRow(title: LocalizedStringKey(season.title), subtitle: LocalizedStringKey(season.subtitle), wallpapers: seasonal, seeAll: nil)
@@ -389,6 +449,7 @@ struct DiscoverView: View {
         @unknown default: return
         }
         guard list.indices.contains(next) else { return }
+        if next >= visibleCount - max(columns, 1) { loadNextPage() }
         focusedID = list[next].id
         library.previewedWallpaper = list[next]
     }
@@ -461,7 +522,7 @@ struct DiscoverView: View {
 
     private var filterTitle: some View {
         HStack(alignment: .firstTextBaseline, spacing: AetherTheme.Spacing.s) {
-            if section == .discover {
+            if section == .browse {
                 Text("All Wallpapers")
                     .font(AetherTheme.Font.sectionTitle)
                     .accessibilityAddTraits(.isHeader)
@@ -474,7 +535,7 @@ struct DiscoverView: View {
                 .font(.callout.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(Text("\(wallpapers.count) wallpapers"))
-            if section == .discover, let problem = library.catalogProblem {
+            if section == .browse, let problem = library.catalogProblem {
                 Text(problem).font(.caption).foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -879,7 +940,8 @@ struct SectionChips: View {
     private var items: [(String, SidebarSection)] {
         switch section.navGroup {
         case .discover:
-            return [(String(localized: "All"), .discover), (String(localized: "New"), .newContent),
+            return [(String(localized: "Featured"), .discover), (String(localized: "All"), .browse),
+                    (String(localized: "New"), .newContent),
                     (String(localized: "Scenes"), .scenes),
                     (String(localized: "Favorites"), .favorites), (String(localized: "Downloaded"), .downloaded)]
                 + WallpaperCategory.browsingCategories.map { ($0.localizedBrowsingTitle, .category($0)) }
@@ -1039,5 +1101,22 @@ final class GalleryListMemo {
     func store(_ list: [Wallpaper], for key: String) {
         self.key = key
         self.list = list
+    }
+}
+
+/// Page-by-page loading for the wallpaper grid (0.65.5). Kept apart from the view so it can be tested.
+enum GalleryPaging {
+    /// About six rows in a wide window: enough to fill the screen, small enough to open at once.
+    static let pageSize = 60
+
+    static func nextCount(after current: Int, total: Int) -> Int {
+        min(max(current, 0) + pageSize, max(total, 0))
+    }
+
+    /// Index (within the visible cards) of the card whose appearance loads the next page: two rows
+    /// before the end, so the next page is ready before the end is reached. Nil when all are shown.
+    static func triggerIndex(visible: Int, total: Int, columns: Int) -> Int? {
+        guard visible > 0, visible < total else { return nil }
+        return max(0, visible - 2 * max(columns, 1))
     }
 }

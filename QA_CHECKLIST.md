@@ -77,7 +77,8 @@ The update rows matter most: they are what every existing user goes through.
 
 | ID | Tier | How | Steps → expected |
 | --- | --- | --- | --- |
-| F1 | S | M | Discover: carousel, collections, filters (mood, size, Artist), search, sort; download, Try and Undo, Apply |
+| F1 | S | M | Discover: carousel, collections and the Browse All Wallpapers card at the end (no grid of every wallpaper under the rows); typing in search on Discover opens All Wallpapers with the search; download, Try and Undo, Apply |
+| F1b | S | M | All Wallpapers (Discover → All chip or Browse All card): filters (type, colour, mood, size, Artist), search, sort; scrolling to the end keeps adding cards without a pause; arrow keys past the last card load more; In Motion's See All opens it with Animated on; going back to Featured clears the search and filters |
 | F2 | F | M | Library: import a picture and a video (picker and drag), rename, favourite, delete (original file untouched), Free Up Space |
 | F3 | F | M | Studio: effects, clock, painted effect areas, Share as a Scene, open the Scene again |
 | F4 | F | M | Playlists: create, reorder, shuffle, time of day; picking a wallpaper by hand pauses the playlist and Resume works |

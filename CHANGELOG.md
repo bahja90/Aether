@@ -1,3 +1,13 @@
+# Unreleased (next 0.65 candidate) — Discover without the list of every wallpaper
+
+The owner, on 0.65.4: "I don't think we need that section, the all wallpapers … in the future we might have thousands or … hundreds of thousands of wallpapers. That will slow down the app."
+
+- **Discover is a front page:** the All Wallpapers grid under Discover's rows is gone. Discover shows the featured carousel, its curated rows (Scenes, Top Rated, In Motion, the season, New This Week / Just Added) and a **Browse All Wallpapers** card at the end.
+- **All Wallpapers page:** a new page under Discover (the "All" chip; the first chip is now "Featured" for Discover itself) with search, sort and the type, colour, mood, size and Artist filters. Typing a search on Discover opens it with the search; In Motion's See All opens it with Animated on. Going back to Featured clears the search and filters.
+- **Loads page by page:** every wallpaper grid (All Wallpapers, categories, Community, Library and the rest) now draws 60 cards and adds the next 60 when you scroll within two rows of the end (`GalleryPaging`), instead of handing the grid every wallpaper at once.
+- Note: the catalog itself is still one `catalog.json` file, capped at 1,000 wallpapers and 2 MB. Going far past that needs a paged catalog from the server (a separate piece of work on the website and R2).
+- New strings translated into all six languages. New `Release0655Tests`; QA rows F1 and F1b.
+
 # 0.65.4 (85) — Release candidate 5 of 0.65: Next is instant, on every screen and the widget
 
 The owner, on 0.65.3 (84) with two displays: "sometimes, not all the time, there is a delay when I click on next", up to 4 seconds on some wallpapers, and "once the user press on next, the wallpaper on the widget itself and the wallpaper on whatever screens … they should change simultaneously." Three causes, all fixed:
