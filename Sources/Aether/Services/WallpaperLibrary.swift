@@ -300,7 +300,7 @@ final class WallpaperLibrary: ObservableObject {
                 $0.hasBurnedInMark = asset.clean != nil && !clean
             }
             if wantsClean, !clean { cleanCopyMissing?() }
-            Task { await CommunityStore.shared.recordDownload(wallpaper.id) }
+            Task { await countDownload(wallpaper.id) }
             markDownloaded(wallpaper.id)
             return self.wallpaper(id: wallpaper.id)
         } catch is CancellationError { return nil }
@@ -312,10 +312,12 @@ final class WallpaperLibrary: ObservableObject {
 
     // MARK: With or without the watermark (0.66)
 
-    /// The purchase Apple signed, or nil without Support This Art. Tests replace these two.
+    /// The purchase Apple signed, or nil without Support This Art. Tests replace these three.
     var signedPurchase: () -> String? = { PurchaseStore.shared.signedPurchase }
     var downloadClean: (RemoteWallpaperAsset, UUID, String, URL, @escaping @Sendable (Double) async -> Void) async throws -> URL
         = { try await CleanFileService.shared.download($0, wallpaperID: $1, purchase: $2, to: $3, progress: $4) }
+    /// Adds one to the public download count on the website.
+    var countDownload: (UUID) async -> Void = { await CommunityStore.shared.recordDownload($0) }
     /// Called when a supporter's download fell back to the watermarked copy.
     var cleanCopyMissing: (() -> Void)?
 
