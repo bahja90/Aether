@@ -264,14 +264,35 @@ struct WallpaperCommunityControls: View {
     }
 }
 
+/// The consent for the artists' download count, in the welcome and in Settings (0.66.1).
+struct DownloadCountControl: View {
+    @ObservedObject private var community = CommunityStore.shared
+    private let isOn: Binding<Bool>?
+
+    /// Without a binding the switch changes the stored choice at once.
+    init(isOn: Binding<Bool>? = nil) { self.isOn = isOn }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Count my downloads for artists", isOn: isOn ?? $community.countsDownloads)
+                .toggleStyle(AuroraToggleStyle())
+            Text("When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 struct CommunityPrivacyControls: View {
     @ObservedObject private var community = CommunityStore.shared
     var body: some View {
+        DownloadCountControl()
         Toggle("Share usage statistics", isOn: $community.analyticsEnabled)
             .toggleStyle(AuroraToggleStyle())
             .onChange(of: community.analyticsEnabled) { _, enabled in if enabled { Task { await community.recordActiveDay() } } }
         Text("Off by default. When enabled, Aether receives a random installation identifier, active days and completed wallpaper downloads. No local filenames, wallpaper images or audio are sent. This helps measure downloads and return visits.")
             .font(.caption).foregroundStyle(.secondary)
+        Link("Privacy Policy", destination: AetherLinks.privacyPolicy).aetherLink()
         Button("Delete My Community Data") { Task { await community.deleteParticipation() } }
             .disabled(community.busy)
         if let message = community.message { Text(message).font(.caption).foregroundStyle(.secondary) }

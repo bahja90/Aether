@@ -6,9 +6,9 @@ The app is free. Every bundled catalog and newly downloaded wallpaper-pack item 
 
 Product ID (case-sensitive): `com.bahja90.aether.removeWatermark`
 Product type: **Non-Consumable**
-Reference name: **Aether Engine Remove Watermark**
-English display name: **Remove Watermark**
-English description: **Remove watermarks from all catalog wallpapers.**
+Reference name: **Aether Engine Support This Art**
+English display name: **Support This Art**
+English description: **Removes the Aether watermark for good.**
 Target US base price: **USD 4.99**, one time. The app displays StoreKit's localized price.
 
 The implementation uses StoreKit 2 verified current entitlements and transaction updates. It handles pending/cancelled purchases, verification failures, refunds/revocations, explicit Restore Purchases, and product-unavailable states. The entitlement is not granted by a UserDefaults Boolean. No app account or subscription is needed.
@@ -22,9 +22,9 @@ The original Mac copy came from a ZIP and cannot use git pull unless you subsequ
 1. Download the latest main branch ZIP from GitHub and extract it into a new folder.
 2. Open **AetherEngine.xcodeproj**, not Package.swift.
 3. Select target **AetherEngine > Signing & Capabilities**.
-4. Select **Momin Abidelrahman**, the team owning App Store Connect app 6832689357. Keep automatic signing enabled.
-5. Confirm **Bundle ID com.bahja90.aether**, the **Version** in `VERSION` and the **Build** in `CURRENT_PROJECT_VERSION` (0.54 / 46 at the time of writing). Increase the build number if it has already been uploaded.
-6. Run the app. **Settings > General > Purchase** contains Remove Watermark and Restore Purchases.
+4. Check the team (set for both targets with `Packaging/app-identity.py`, see [Docs/NEW_ACCOUNT.md](../Docs/NEW_ACCOUNT.md)). Keep automatic signing enabled.
+5. Confirm **Bundle ID com.bahja90.aether**, the **Version** in `VERSION` and the **Build** in `CURRENT_PROJECT_VERSION`. Increase the build number if it has already been uploaded.
+6. Run the app. **Settings > General > Support This Art** contains the purchase and Restore Purchases.
 7. Once product setup below is complete, choose **Product > Archive > Distribute App > App Store Connect > Upload**.
 
 If you use a cloned working copy, pull main after preserving your local changes and re-check your signing team. Do not overwrite local signing edits blindly.
@@ -37,7 +37,7 @@ If you use a cloned working copy, pull main after preserving your local changes 
 4. Enter the exact Product ID and reference name above. Do not reuse a different ID from another app.
 5. Set US base price **USD 4.99** and review availability and localized prices.
 6. Add English display name/description above. Add other localizations as desired.
-7. Supply the required review screenshot from the app's **Settings > General > Purchase** screen and review notes. Suggested notes: No app login. Apply a bundled wallpaper to see the free watermark. Open Settings > General > Purchase; buying Remove Watermark hides the overlay on all active catalog wallpapers. Personal imports stay watermark-free.
+7. Supply the required review screenshot from the app's **Settings > General > Support This Art** screen and the review notes below.
 8. Complete all required product metadata. Check the product is available in the sandbox; availability changes may take time to propagate.
 9. For the first production In-App Purchase, attach the product to the app version's review submission. TestFlight distribution does not publish the app or start charging real customers.
 
@@ -49,7 +49,7 @@ The repository does not create or activate the real App Store Connect product or
 >
 > **Free use:** every wallpaper in the gallery can be downloaded and used for free, at full resolution. The free file has a visible "Aether Engine" watermark in its lower left corner.
 >
-> **In-app purchase "Support This Art"** (`com.bahja90.aether.removeWatermark`, non-consumable): Settings → General → Purchase, or the button at the bottom of the sidebar. It removes the watermark. To do this the app downloads the original of each wallpaper from our own server, aetherart.app. The app sends the signed StoreKit transaction to that server, which verifies Apple's signature, the bundle ID and the product, and then allows the download for one hour. Sandbox purchases are accepted, so this works during review. It needs an internet connection; until the original has arrived the wallpaper keeps its watermark.
+> **In-app purchase "Support This Art"** (`com.bahja90.aether.removeWatermark`, non-consumable): Settings → General → Support This Art, or the button at the bottom of the sidebar. It removes the watermark. To do this the app downloads the original of each wallpaper from our own server, aetherart.app. The app sends the signed StoreKit transaction to that server, which verifies Apple's signature, the bundle ID and the product, and then allows the download for one hour. Sandbox purchases are accepted, so this works during review. It needs an internet connection; until the original has arrived the wallpaper keeps its watermark.
 >
 > **To see it:** download any wallpaper in Discover, choose Apply, buy Support This Art, and the wallpaper changes to the version without the watermark within a few seconds. Restore Purchases is in Settings.
 >

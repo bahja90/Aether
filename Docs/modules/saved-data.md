@@ -37,7 +37,7 @@ Rules (from the [update safety plan](../plans/update-safety.md), approved 10 Dec
 | `LastRunVersion`, `LastRunBuild`, `MigrationLevel`, `MigrationFailure` | `UpdateCoordinator` |
 | `LaunchAtLoginWanted` | `LaunchAtLoginManager` (the user's choice, kept apart from macOS's registration) |
 | `ShowMenuBar`, `RestoreOnLaunch`, `Appearance`, `AnimatePreviews`, `WallpaperColors`, `LibrarySort`, `RecentSearches`, `AutoCleanDownloads`, `SceneFPS`, `LivingSceneSettingsChanged`, `GlobalHotKeys.Enabled`, `Notify.*`, `Review.*` | Settings and views |
-| `ShareUsage`, `CommunityID`, `OwnRatings` | `CommunityStore` (anonymous) |
+| `ShareUsage`, `CountDownloads` (0.66.1, not in backups), `CommunityID`, `OwnRatings` | `CommunityStore` (anonymous) |
 | `iCloudSync` | `CloudSyncService` |
 | `LastSection` | Removed by upgrade step 2 (0.65): the app opens on Discover |
 

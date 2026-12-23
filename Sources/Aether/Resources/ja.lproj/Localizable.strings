@@ -1314,3 +1314,8 @@
 "When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Support This Artを購入済みの場合、AetherはAppleが署名した購入記録をaetherart.appに送信します。サーバーはこれを確認してから、透かしなしの壁紙を送ります。名前、メールアドレス、支払い情報は含まれません。";
 "Support This Art goes further" = "Support This Artがさらに進化";
 "Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Aetherの壁紙は、画像の中に透かしが入るようになりました。Support This Artを購入済みの場合、Aetherは透かしなしの壁紙を専用サーバーから取得します。アーティストの原画は公開されなくなりました。";
+
+/* 0.66.1: consent for the download count, privacy policy link */
+"Count my downloads for artists" = "アーティストのためにダウンロードを集計する";
+"If “Count my downloads for artists” is on, Aether tells its server which wallpaper finished downloading. Only the wallpaper is sent, never an identifier for you or your Mac. You can change this in Settings → General." = "「アーティストのためにダウンロードを集計する」がオンの場合、Aetherはダウンロードが完了した壁紙をサーバに伝えます。送信されるのは壁紙の情報だけで、あなたやMacを識別する情報は送信されません。設定→一般で変更できます。";
+"Privacy Policy" = "プライバシーポリシー";

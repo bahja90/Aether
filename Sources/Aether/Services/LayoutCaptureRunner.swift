@@ -158,48 +158,68 @@ enum LayoutCaptureRunner {
     private static func captureStoreScreenshots(window: NSWindow, folder: URL,
         library: WallpaperLibrary, preferences: AppPreferences, engine: WallpaperEngine,
         displays: DisplayManager, system: SystemStateMonitor, show: (SidebarSection) -> Void) async throws {
-        preferences.appearance = .light
-        preferences.useWallpaperColors = false
+        preferences.appearance = .dark
+        preferences.useWallpaperColors = true
         preferences.animatePreviews = false
-        NSApp.appearance = NSAppearance(named: .aqua)
-        window.setContentSize(CGSize(width: 1280, height: 640))
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        window.setContentSize(CGSize(width: 1360, height: 765))
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        // Screenshots may only show art Aether holds the rights to (guideline 2.3.9), so the
+        // labelled fan art is left out of the pictures; the app itself keeps it.
+        for _ in 0..<20 where library.isRefreshingCatalog { try await Task.sleep(for: .milliseconds(500)) }
+        var (manifest, _) = try await RemoteWallpaperCatalog.fetch()
+        manifest.wallpapers.removeAll { $0.fanArt != nil || $0.category == .game }
+        try library.acceptCatalog(JSONEncoder().encode(manifest))
         library.selection = nil
         library.previewedWallpaper = library.wallpapers.first
-        show(.discover)
-        try await Task.sleep(for: .seconds(2))
-        try saveStoreShot(window.contentView, to: folder.appendingPathComponent("01-discover.png"),
-            title: "Your desktop. Your atmosphere.", subtitle: "Images, videos and a space that feels like yours.")
+        let art = library.wallpapers
 
-        guard let first = library.wallpapers.first,
-              let item = await library.downloadWallpaper(first), let source = item.sourceURL,
-              let imported = await library.importWallpaper(from: source) else { throw CaptureFailure.bitmap }
-        library.rename(imported, to: item.title)
+        func shot(_ file: String, _ section: SidebarSection, _ title: String, _ subtitle: String, wait: Double = 6) async throws {
+            show(section)
+            try await Task.sleep(for: .seconds(wait))
+            try saveStoreShot(window.contentView, to: folder.appendingPathComponent(file), title: title, subtitle: subtitle)
+        }
+        try await shot("01-discover.jpg", .discover, "Living wallpapers for your Mac",
+                       "Still and animated art, picked by hand.", wait: 10)
+        try await shot("02-all-wallpapers.jpg", .browse, "Find the one that fits",
+                       "Search and filter by type, color, mood and size.")
+
+        guard let first = art.first(where: { $0.kind == .staticImage }),
+              let item = await library.downloadWallpaper(first) else { throw CaptureFailure.bitmap }
+        library.select(item)
+        try await shot("03-details.jpg", .browse, "Every display, its own wallpaper",
+                       "Choose a display, adjust the crop, and add effects or a clock.")
         library.selection = nil
-        show(.studio)
-        try await Task.sleep(for: .seconds(2))
-        try saveStoreShot(window.contentView, to: folder.appendingPathComponent("02-studio.png"),
-            title: "Make it fit your world.", subtitle: "Inspect your media, choose a display and fine-tune the crop.")
+        try await shot("04-studio.jpg", .studio, "Make it yours",
+                       "Bring your own pictures and videos into Studio.")
+        let automation = AppServices.shared.automation
+        automation.createPlaylist(name: "Calm mornings", wallpaperIDs: art.prefix(5).map(\.id), intervalMinutes: 30, shuffles: true)
+        automation.createPlaylist(name: "After dark", wallpaperIDs: art.suffix(5).map(\.id), intervalMinutes: 120, shuffles: false)
+        try await shot("05-playlists.jpg", .automation, "Wallpapers that change with your day",
+                       "Rotate by timer, time of day or Focus.")
+        try await shot("06-screen-saver.jpg", .screenSaver, "Beautiful when you step away",
+                       "Pick a screen saver for each display.")
 
         let settings = SettingsView()
             .environmentObject(preferences).environmentObject(engine).environmentObject(displays)
             .environmentObject(library).environmentObject(system)
-            .environmentObject(LaunchAtLoginManager())
+            .environmentObject(LaunchAtLoginManager()).environmentObject(automation)
         let host = NSHostingView(rootView: settings)
-        host.frame = NSRect(x: 0, y: 0, width: 680, height: 520)
+        host.frame = NSRect(x: 0, y: 0, width: 820, height: 600)
         let settingsWindow = NSWindow(contentRect: host.frame, styleMask: [.titled, .closable],
                                       backing: .buffered, defer: false)
         settingsWindow.title = "Aether Engine Settings"
         settingsWindow.contentView = host
         settingsWindow.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .seconds(5))
-        try saveStoreShot(host, to: folder.appendingPathComponent("03-purchase-review.png"),
-            title: "Remove Watermark", subtitle: "Aether Engine → Settings → General → Support This Art")
+        try saveStoreShot(host, to: folder.appendingPathComponent("07-purchase-review.jpg"),
+            title: "Support This Art", subtitle: "Aether Engine → Settings → General → Support This Art")
         settingsWindow.orderOut(nil)
         let report: [String: Any] = [
-            "files": ["01-discover.png", "02-studio.png", "03-purchase-review.png"],
-            "dimensions": "1280x800",
+            "files": ["01-discover.jpg", "02-all-wallpapers.jpg", "03-details.jpg", "04-studio.jpg",
+                      "05-playlists.jpg", "06-screen-saver.jpg", "07-purchase-review.jpg"],
+            "dimensions": "2880x1800",
             "source": "Actual native SwiftUI views from this commit; original R2 artwork only.",
             "purchaseState": PurchaseStore.shared.product == nil ? "Product unavailable on runner; no simulated price or entitlement." : "Real StoreKit product loaded.",
             "note": "Human visual review required before upload. No UI, prices or purchase states are composited."
@@ -214,32 +234,36 @@ enum LayoutCaptureRunner {
         view.layoutSubtreeIfNeeded()
         guard let capture = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw CaptureFailure.bitmap }
         view.cacheDisplay(in: view.bounds, to: capture)
+        // 2880 × 1800 pixels, drawn in 1440 × 900 points, without transparency (App Store Connect).
         guard let cgImage = capture.cgImage,
-              let canvas = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1280, pixelsHigh: 800,
+              let canvas = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 2880, pixelsHigh: 1800,
                 bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
-              let context = NSGraphicsContext(bitmapImageRep: canvas) else { throw CaptureFailure.bitmap }
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { throw CaptureFailure.bitmap }
+        canvas.size = NSSize(width: 1440, height: 900)
+        guard let context = NSGraphicsContext(bitmapImageRep: canvas) else { throw CaptureFailure.bitmap }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
-        NSColor(calibratedRed: 0.95, green: 0.96, blue: 0.94, alpha: 1).setFill()
-        NSRect(x: 0, y: 0, width: 1280, height: 800).fill()
-        let titleStyle: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 34, weight: .semibold),
-            .foregroundColor: NSColor(calibratedRed: 0.07, green: 0.17, blue: 0.16, alpha: 1)
-        ]
-        (title as NSString).draw(at: NSPoint(x: 32, y: 738), withAttributes: titleStyle)
-        (subtitle as NSString).draw(at: NSPoint(x: 34, y: 704), withAttributes: [
-            .font: NSFont.systemFont(ofSize: 16),
-            .foregroundColor: NSColor.secondaryLabelColor
-        ])
+        NSGradient(colors: [NSColor(calibratedRed: 0.10, green: 0.07, blue: 0.20, alpha: 1),
+                            NSColor(calibratedRed: 0.24, green: 0.12, blue: 0.36, alpha: 1)])?
+            .draw(in: NSRect(x: 0, y: 0, width: 1440, height: 900), angle: 60)
+        func centered(_ text: String, y: CGFloat, font: NSFont, color: NSColor) {
+            let line = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color])
+            line.draw(at: NSPoint(x: (1440 - line.size().width) / 2, y: y))
+        }
+        centered(title, y: 824, font: .systemFont(ofSize: 38, weight: .semibold), color: .white)
+        centered(subtitle, y: 790, font: .systemFont(ofSize: 18), color: NSColor(white: 1, alpha: 0.78))
         let image = NSImage(cgImage: cgImage, size: view.bounds.size)
-        let scale = min(1216 / view.bounds.width, 664 / view.bounds.height)
+        let scale = min(1340 / view.bounds.width, 740 / view.bounds.height)
         let size = CGSize(width: view.bounds.width * scale, height: view.bounds.height * scale)
-        image.draw(in: NSRect(x: (1280 - size.width) / 2, y: 24, width: size.width, height: size.height),
-                   from: .zero, operation: .sourceOver, fraction: 1)
+        let frame = NSRect(x: (1440 - size.width) / 2, y: 30, width: size.width, height: size.height)
+        let outline = NSBezierPath(roundedRect: frame, xRadius: 12, yRadius: 12)
+        NSColor(calibratedRed: 0.09, green: 0.08, blue: 0.13, alpha: 1).setFill()
+        outline.fill()
+        outline.addClip()
+        image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1)
         NSGraphicsContext.restoreGraphicsState()
-        guard let png = canvas.representation(using: .png, properties: [:]) else { throw CaptureFailure.bitmap }
-        try png.write(to: url, options: .atomic)
+        guard let jpeg = canvas.representation(using: .jpeg, properties: [.compressionFactor: 0.95]) else { throw CaptureFailure.bitmap }
+        try jpeg.write(to: url, options: .atomic)
     }
 
     private static func saveWindowFrame(_ window: NSWindow, to url: URL) throws {

@@ -1314,3 +1314,8 @@
 "When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Support This Art’ı satın aldıysanız Aether, Apple’ın imzaladığı satın alma kaydını aetherart.app’e gönderir. Sunucu, filigransız bir duvar kâğıdı göndermeden önce bu kaydı denetler. Kayıtta ad, e-posta adresi veya ödeme bilgisi yoktur.";
 "Support This Art goes further" = "Support This Art artık daha kapsamlı";
 "Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Aether duvar kâğıtlarında filigran artık resmin içinde. Support This Art’ı satın aldıysanız Aether her duvar kâğıdının filigransız halini kendi sunucusundan alır; böylece sanatçıların özgün dosyaları artık herkese açık değildir.";
+
+/* 0.66.1: consent for the download count, privacy policy link */
+"Count my downloads for artists" = "İndirmelerimi sanatçılar için say";
+"If “Count my downloads for artists” is on, Aether tells its server which wallpaper finished downloading. Only the wallpaper is sent, never an identifier for you or your Mac. You can change this in Settings → General." = "“İndirmelerimi sanatçılar için say” açıksa Aether, hangi duvar kâğıdının indirilmesinin bittiğini sunucusuna bildirir. Yalnızca duvar kâğıdı gönderilir; size veya Mac’inize ait bir kimlik asla gönderilmez. Bunu Ayarlar → Genel bölümünden değiştirebilirsiniz.";
+"Privacy Policy" = "Gizlilik Politikası";

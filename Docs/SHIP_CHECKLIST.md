@@ -6,6 +6,7 @@ App Store Connect or users needs the owner's go-ahead. The 0.51-era gates are in
 
 ## Before asking for the go-ahead
 
+- [ ] First submission from the new developer account: [NEW_ACCOUNT.md](NEW_ACCOUNT.md) done.
 - [ ] Final candidate's QA checklist complete; no open P0 or P1 issues.
 - [ ] `bash Packaging/preflight.sh --install-check` green on the release commit (summary attached).
 - [ ] Version and build are new; README, CHANGELOG, RELEASE_STATUS and What's New agree.

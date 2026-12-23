@@ -4,7 +4,7 @@ Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. 
 
 ## Purpose
 
-GET ratings supplies aggregate values; POST ratings and reports send wallpaper IDs plus stars or bounded report text. POST events runs only when usage is enabled, which defaults off. Mutations send X-Aether-Client with a locally stored UUID. Exception since 0.64.10: every finished catalog download sends `POST downloads` with `{"wallpaperID": …}` only, without X-Aether-Client and without cookies (`CommunityStore.downloadCountRequest`), so artists see real download numbers on their artist page (`https://aetherart.app/artist.html`, Help → Your Art (for Artists)…). The server counts it once per network, wallpaper and day (Aether-Website ADR 0003). App Privacy: Product Interaction is already declared in `PrivacyInfo.xcprivacy`; the App Store Connect answers must still list Product Interaction (owner to confirm before submitting 0.64, UNVERIFIED). This is pseudonymous participation, not account authentication.
+GET ratings supplies aggregate values; POST ratings and reports send wallpaper IDs plus stars or bounded report text. POST events runs only when usage is enabled, which defaults off. Mutations send X-Aether-Client with a locally stored UUID. Exception since 0.64.10: a finished catalog download sends `POST downloads` with `{"wallpaperID": …}` only, without X-Aether-Client and without cookies (`CommunityStore.downloadCountRequest`), so artists see real download numbers on their artist page (`https://aetherart.app/artist.html`, Help → Your Art (for Artists)…). The server counts it once per network, wallpaper and day (Aether-Website ADR 0003). App Privacy: Product Interaction is already declared in `PrivacyInfo.xcprivacy`; the App Store Connect answers must still list Product Interaction (owner to confirm before submitting 0.64, UNVERIFIED). This is pseudonymous participation, not account authentication.
 
 ## Key files and interfaces
 
@@ -40,9 +40,9 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - `CommunityStore.keepCounts` comes from the optional `keeps` array of `GET /api/ratings`; `LibrarySort.popular` uses it first.
 
 
-## Anonymous download count (stated from 0.65.2)
+## Anonymous download count (with consent since 0.66.1)
 
-Every finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads` for everyone, without a client identifier or cookies (0.64.10). Usage sharing (off by default) adds the identified usage event on top. Settings → About → Privacy states the anonymous count from 0.65.2; App Store Connect review notes and privacy answers must state it as well.
+A finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads`, without a client identifier or cookies, only when **Count my downloads for artists** is on (`CommunityStore.countsDownloads`, `Aether.CountDownloads`; ADR 0018). The welcome's last page asks; skipping it leaves the count off. Usage sharing (off by default) adds the identified usage event and doesn't depend on this switch. App Store Connect review notes and privacy answers must describe both.
 
 ## Purchase record (0.66)
 
