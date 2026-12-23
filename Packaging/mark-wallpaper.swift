@@ -91,8 +91,10 @@ func markVideo(_ input: URL, _ output: URL, icon: NSImage) async throws {
     drawMark(in: context, picture: size, icon: icon)
     guard let drawn = context.makeImage() else { stop("The mark could not be drawn.") }
     let mark = CIImage(cgImage: drawn)
+    // Blend like the still pictures and the app do; Core Image's linear default makes the plate much lighter.
+    let blending = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!])
     let composition = try await AVMutableVideoComposition.videoComposition(with: video) { request in
-        request.finish(with: mark.composited(over: request.sourceImage).cropped(to: request.sourceImage.extent), context: nil)
+        request.finish(with: mark.composited(over: request.sourceImage).cropped(to: request.sourceImage.extent), context: blending)
     }
     composition.renderSize = size
 
