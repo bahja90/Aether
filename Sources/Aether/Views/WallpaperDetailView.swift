@@ -193,6 +193,11 @@ struct WallpaperDetailView: View {
         }
     }
 
+    /// Supporters download the original, everyone else the copy with the watermark.
+    private func downloadBytes(_ asset: RemoteWallpaperAsset) -> Int64 {
+        PurchaseStore.shared.isWatermarkRemoved ? asset.clean?.byteCount ?? asset.byteCount : asset.byteCount
+    }
+
     @ViewBuilder private var downloadStatus: some View {
         if library.downloadingID == current.id {
             ProgressView(value: library.downloadProgress).tint(AetherTheme.violet)
@@ -202,7 +207,7 @@ struct WallpaperDetailView: View {
                 Button("Cancel") { downloadTask?.cancel() }
             }.font(.caption)
         } else if current.playableURL == nil, let asset = current.remoteAsset {
-            Text("\(ByteCountFormatter.string(fromByteCount: asset.byteCount, countStyle: .file)) download · Saved for offline playback")
+            Text("\(ByteCountFormatter.string(fromByteCount: downloadBytes(asset), countStyle: .file)) download · Saved for offline playback")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

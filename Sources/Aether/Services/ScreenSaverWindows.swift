@@ -61,16 +61,8 @@ final class ScreenSaverWindows {
                 content.layer?.addSublayer(layer)
             }
             if pick.wallpaper.requiresWatermark, !PurchaseStore.shared.isWatermarkRemoved {
-                let watermark = WallpaperWatermarkView(frame: .zero)
-                watermark.translatesAutoresizingMaskIntoConstraints = false
-                watermark.wantsLayer = true
-                content.addSubview(watermark)
-                NSLayoutConstraint.activate([
-                    watermark.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
-                    watermark.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -24),
-                    watermark.widthAnchor.constraint(equalToConstant: 360),
-                    watermark.heightAnchor.constraint(equalToConstant: 76)
-                ])
+                _ = WallpaperWatermarkView.add(to: content, for: pick.wallpaper, picture: WallpaperEngine.mediaSize(of: pick.wallpaper),
+                                               mode: .fill, crop: .center, corner: CGPoint(x: 24, y: 24))
             }
             window.orderFrontRegardless()
             windows[pick.displayID] = window

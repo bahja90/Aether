@@ -24,6 +24,9 @@ final class AppServices {
     private var statusItem: StatusItemController?
     private var subscriptions: Set<AnyCancellable> = []
     private var catalogRefresh: Task<Void, Never>?
+    private var copyMatch: Task<Void, Never>?
+    private var copyMatchIsForSupporter = false
+    private var copyMatchRun: UUID?
     private var lockObservers: [NSObjectProtocol] = []
 
     private init() {}
@@ -54,6 +57,7 @@ final class AppServices {
             Task { [weak self] in
                 await self?.library.openDownloadedWallpapers()
                 self?.restoreDesktop()
+                self?.matchCopies()
             }
         } else {
             restoreDesktop()
@@ -117,6 +121,7 @@ final class AppServices {
         }
 
         observeChanges()
+        library.cleanCopyMissing = { [weak self] in self?.matchCopies() }
         Task { [library] in
             await PurchaseStore.shared.start()
             // The calendar line under the clock, only if it is on and access was already given.
@@ -146,6 +151,48 @@ final class AppServices {
         await PurchaseStore.shared.refreshEntitlements()
         let changed = await library.recheckCatalogCopies()
         if !changed.isEmpty { engine.originDidChange(for: changed, library: library, displayManager: displays) }
+        matchCopies()
+    }
+
+    /// Swaps downloaded Aether wallpapers for the version that fits the purchase (0.66): after
+    /// Support This Art or a refund, at launch, and with every catalog check. When Aether's server
+    /// can't be reached it tries again after the same waits as the catalog check.
+    private func matchCopies() {
+        let store = PurchaseStore.shared
+        // Before Apple's records were read once, a supporter would look like someone who isn't.
+        guard store.hasReadEntitlements else { return }
+        let isSupporter = store.signedPurchase != nil
+        if copyMatch != nil {
+            if copyMatchIsForSupporter == isSupporter { return }
+            copyMatch?.cancel()
+        }
+        guard library.needsCopyMatch(isSupporter: isSupporter) else {
+            copyMatch = nil
+            copyMatchRun = nil
+            store.cleanCopies = .ready
+            return
+        }
+        copyMatchIsForSupporter = isSupporter
+        let run = UUID()
+        copyMatchRun = run
+        copyMatch = Task { [weak self, library, engine, displays] in
+            var failures = 0
+            var outcome = WallpaperLibrary.CopyMatch.done
+            while !Task.isCancelled {
+                if isSupporter, failures == 0 { store.cleanCopies = .downloading }
+                outcome = await library.matchCopies(isSupporter: isSupporter, first: Set(engine.assignments.values.map(\.wallpaperID))) {
+                    engine.fileDidChange(for: $0, library: library, displayManager: displays)
+                }
+                guard !Task.isCancelled, outcome == .tryAgainSoon else { break }
+                failures += 1
+                if isSupporter { store.cleanCopies = .waitingForServer }
+                try? await Task.sleep(for: Self.nextCatalogCheck(afterFailures: failures))
+            }
+            // A newer run took over.
+            guard let self, copyMatchRun == run else { return }
+            copyMatch = nil
+            store.cleanCopies = isSupporter && outcome == .tryAgainLater ? .refused : .ready
+        }
     }
 
     /// Waits after a failed catalog check: 30 s, 2 min, 10 min, then every 30 min; 6 hours after a good one.
@@ -229,6 +276,7 @@ final class AppServices {
                 // reads false here: pass the value on (0.64.16; supporters' lock screen had the watermark).
                 engine.refreshSystemDesktopPictures(library: library, displayManager: displays,
                                                     watermarkRemoved: removed)
+                matchCopies()
             }
             .store(in: &subscriptions)
         library.$newlyArrived

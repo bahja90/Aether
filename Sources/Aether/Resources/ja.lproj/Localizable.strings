@@ -1306,3 +1306,11 @@
 /* 0.65.6: security check */
 "“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "「%@」はAetherの壁紙のため、再度読み込まずにAetherのギャラリーから開きます。";
 "This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "この画像は大きすぎて安全に開けません。Aetherで開ける画像は3億画素までです。";
+
+/* 0.66: wallpapers without the watermark from the server */
+"Downloading your wallpapers again without the watermark…" = "透かしなしの壁紙をダウンロードし直しています…";
+"Aether can’t reach its server. Your wallpapers keep the watermark until it can, and Aether tries again by itself." = "Aetherのサーバーに接続できません。接続できるまで壁紙には透かしが残ります。Aetherが自動的に再試行します。";
+"Aether’s server didn’t send the wallpapers without the watermark. Aether tries again in a few hours. If this stays, write to contact@aetherart.app." = "Aetherのサーバーから透かしなしの壁紙が届きませんでした。数時間後に再試行します。解決しない場合はcontact@aetherart.appまでご連絡ください。";
+"When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Support This Artを購入済みの場合、AetherはAppleが署名した購入記録をaetherart.appに送信します。サーバーはこれを確認してから、透かしなしの壁紙を送ります。名前、メールアドレス、支払い情報は含まれません。";
+"Support This Art goes further" = "Support This Artがさらに進化";
+"Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Aetherの壁紙は、画像の中に透かしが入るようになりました。Support This Artを購入済みの場合、Aetherは透かしなしの壁紙を専用サーバーから取得します。アーティストの原画は公開されなくなりました。";

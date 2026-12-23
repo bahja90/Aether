@@ -46,7 +46,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.65.0"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.66.0"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -59,6 +59,8 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
+        Item(symbol: "checkmark.seal", title: String(localized: "Support This Art goes further"),
+             detail: String(localized: "Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public.")),
         Item(symbol: "scroll", title: String(localized: "Smoother scrolling"),
              detail: String(localized: "The gallery scrolls more smoothly, and Help → Measure Performance now shows how smoothly it scrolled on your Mac.")),
         Item(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Updates that look after themselves"),

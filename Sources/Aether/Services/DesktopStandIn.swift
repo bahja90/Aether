@@ -33,11 +33,12 @@ enum DesktopStandIn {
     /// One file per display, wallpaper and watermark state, so macOS notices a change (it caches
     /// by file name) and buying Support This Art produces a new, unmarked copy.
     /// The crop point is part of the name too (0.64.5), so moving the crop makes a new copy and
-    /// the uncropped copies made by 0.64.2 to 0.64.4 are never reused.
+    /// the uncropped copies made by 0.64.2 to 0.64.4 are never reused. A copy of a file that has the
+    /// watermark inside the picture says so too (0.66).
     static func fileName(displayID: String, wallpaperID: UUID, watermarked: Bool, purpose: Purpose = .desktop,
-                         crop: CropPosition = .center) -> String {
+                         crop: CropPosition = .center, burnedIn: Bool = false) -> String {
         let cropTag = "-c\(Int((crop.horizontal * 100).rounded()))x\(Int((crop.vertical * 100).rounded()))"
-        return "\(purpose.prefix)\(safe(displayID))-\(wallpaperID.uuidString)\(cropTag)\(watermarked ? "-w" : "").jpg"
+        return "\(purpose.prefix)\(safe(displayID))-\(wallpaperID.uuidString)\(cropTag)\(burnedIn ? "-m" : "")\(watermarked ? "-w" : "").jpg"
     }
 
     /// Cuts `image` to the display's shape around `anchor` (the wallpaper's crop point, used like
@@ -70,13 +71,16 @@ enum DesktopStandIn {
     }
 
     /// Makes (or reuses) the copy for this wallpaper and sets it as the macOS desktop picture of
-    /// `screen`. Older copies for the same display are removed.
+    /// `screen`. Older copies for the same display are removed. `watermarked` draws the mark;
+    /// `burnedIn` says that the file already has it (perhaps outside this display's part of it).
     @MainActor
     static func apply(source url: URL, isVideo: Bool, watermarked: Bool, wallpaperID: UUID,
-                      displayID: String, screen: NSScreen, purpose: Purpose = .desktop, crop: CropPosition = .center) {
+                      displayID: String, screen: NSScreen, purpose: Purpose = .desktop, crop: CropPosition = .center,
+                      burnedIn: Bool = false) {
         guard let folder = directory else { return }
         let destination = folder.appendingPathComponent(fileName(displayID: displayID, wallpaperID: wallpaperID,
-                                                                 watermarked: watermarked, purpose: purpose, crop: crop))
+                                                                 watermarked: watermarked, purpose: purpose, crop: crop,
+                                                                 burnedIn: burnedIn))
         let aspect = screen.frame.height > 0 ? screen.frame.width / screen.frame.height : 0
         let prefix = purpose.prefix + safe(displayID) + "-"
         let size = longSide(for: screen)

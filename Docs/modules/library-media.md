@@ -54,3 +54,7 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 - `.aetherscene` may hold one `clip` file (MP4/MOV/M4V, ≤ 40 MB), written after the preview and returned as `Extracted.clip`.
 - `ScenePreviewClip.recordStill` (offscreen Metal + AVAssetWriter) and `recordVideo` (first 6 seconds) make the clip during Studio's "Export Scene…".
+
+## Two versions of a download (0.66)
+
+`WallpaperLibrary.openCopy` gets one version of a catalog wallpaper, from the encrypted cache or by download; `downloadWallpaper` chooses the original when there is a signed purchase and falls back to the marked copy. `matchCopies` swaps downloaded files after a purchase or refund. The old playback file is deleted 30 seconds after the swap, its encrypted copy at once. `hasBurnedInMark` says which version `sourceURL` is and is never saved: every property of `Wallpaper` that must be saved is listed in `Wallpaper.CodingKeys`.

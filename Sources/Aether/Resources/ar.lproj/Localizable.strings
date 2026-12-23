@@ -1403,3 +1403,11 @@
 /* 0.65.6: security check */
 "“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "«%@» خلفية من Aether، لذا تُفتح من معرض Aether بدلًا من استيرادها مرة أخرى.";
 "This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "هذه الصورة أكبر من أن تُفتح بأمان. يفتح Aether الصور حتى 300 ميغابكسل.";
+
+/* 0.66: wallpapers without the watermark from the server */
+"Downloading your wallpapers again without the watermark…" = "يجري تنزيل خلفياتك من جديد بدون العلامة المائية…";
+"Aether can’t reach its server. Your wallpapers keep the watermark until it can, and Aether tries again by itself." = "يتعذّر على Aether الوصول إلى خادمه. تبقى العلامة المائية على خلفياتك إلى أن يتمكن من ذلك، وسيحاول Aether مجددًا من تلقاء نفسه.";
+"Aether’s server didn’t send the wallpapers without the watermark. Aether tries again in a few hours. If this stays, write to contact@aetherart.app." = "لم يرسل خادم Aether الخلفيات بدون العلامة المائية. سيحاول Aether مجددًا بعد بضع ساعات. إذا استمرت المشكلة، فراسلنا على contact@aetherart.app.";
+"When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "إذا اشتريت Support This Art، يرسل Aether سجل الشراء الموقَّع من Apple إلى aetherart.app، الذي يتحقق منه قبل إرسال أي خلفية بدون العلامة المائية. لا يحتوي السجل على اسم أو بريد إلكتروني أو بيانات دفع.";
+"Support This Art goes further" = "‏Support This Art بخطوة أبعد";
+"Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "أصبحت العلامة المائية الآن داخل صور خلفيات Aether نفسها. إذا اشتريت Support This Art، يجلب Aether كل خلفية بدونها من خادمه الخاص، فلا تبقى أعمال الفنانين الأصلية متاحة للعموم.";

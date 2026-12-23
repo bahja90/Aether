@@ -115,7 +115,10 @@ final class WallpaperLibrary: ObservableObject {
         let cache = protectedCache
         let owner = try? catalogFolder().resolvingSymlinksInPath()
         for (id, record) in unopenedDownloads.sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
-            guard let asset = record.remoteAsset else { unopenedDownloads[id] = nil; continue }
+            guard let published = record.remoteAsset else { unopenedDownloads[id] = nil; continue }
+            // The clean file first: whoever has it bought it, and until Apple's records were read
+            // the watermark is drawn over it. `matchCopies` then puts the right version in place.
+            let asset = [published.cleanVersion, published].compactMap { $0 }.first(where: cache.contains) ?? published
             let legacyCopy = record.sourceURL
             do {
                 let url = try await Task.detached(priority: .userInitiated) { () throws -> URL in
@@ -130,8 +133,9 @@ final class WallpaperLibrary: ObservableObject {
                     return stored
                 }.value
                 unopenedDownloads[id] = nil
-                if let current = wallpaper(id: id), current.remoteAsset?.sha256 == asset.sha256 {
-                    if current.sourceURL == nil { update(id: id) { $0.sourceURL = url } }
+                if let current = wallpaper(id: id),
+                   let marked = current.remoteAsset?.hasBurnedInMark(inFileWithHash: asset.sha256) {
+                    if current.sourceURL == nil { update(id: id) { $0.sourceURL = url; $0.hasBurnedInMark = marked } }
                     else { try? FileManager.default.removeItem(at: url); save() }
                 } else {
                     // Removed from the catalog meanwhile; the next save drops it, as before 0.65.
@@ -160,15 +164,17 @@ final class WallpaperLibrary: ObservableObject {
         var changed: Set<UUID> = []
         for file in files {
             guard let item = wallpaper(id: file.id), item.remoteAsset == nil, item.sourceURL == file.url else { continue }
-            if let original = result.copies[file.id], !item.requiresWatermark {
-                let artist = wallpaper(id: original)?.author
+            if let original = result.copies[file.id],
+               !item.requiresWatermark || item.hasBurnedInMark != original.hasBurnedInMark {
+                let artist = wallpaper(id: original.id)?.author
                 update(id: file.id) {
                     $0.contentOrigin = .catalog
+                    $0.hasBurnedInMark = original.hasBurnedInMark
                     if ($0.author ?? "").isEmpty { $0.author = artist }
                 }
                 changed.insert(file.id)
             } else if result.ownFiles.contains(file.id), item.contentOrigin == .catalog {
-                update(id: file.id) { $0.contentOrigin = .personal }
+                update(id: file.id) { $0.contentOrigin = .personal; $0.hasBurnedInMark = false }
                 changed.insert(file.id)
             }
         }
@@ -224,7 +230,8 @@ final class WallpaperLibrary: ObservableObject {
         return items.map { item in
             var result = item
             if result.tags == nil, let original = known[item.id],
-               original.remoteAsset?.sha256 == item.remoteAsset?.sha256 {
+               let bundledFile = original.remoteAsset?.sha256,
+               item.remoteAsset?.hasBurnedInMark(inFileWithHash: bundledFile) != nil {
                 result.tags = original.tags
             }
             return result
@@ -242,8 +249,12 @@ final class WallpaperLibrary: ObservableObject {
             item.playbackRate = old.effectivePlaybackRate
             item.sceneEffect = old.sceneEffect; item.sceneLayers = old.sceneLayers
             item.cropPosition = old.cropPosition; item.loopStart = old.loopStart; item.loopEnd = old.loopEnd
-            if old.remoteAsset?.sha256 == item.remoteAsset?.sha256,
-               let url = old.sourceURL, FileManager.default.fileExists(atPath: url.path) { item.sourceURL = url }
+            // The downloaded file stays when it is either version of the entry: a catalog that moves
+            // to watermarked copies must not throw away what is already on this Mac.
+            if let hash = old.downloadedFileHash, let marked = item.remoteAsset?.hasBurnedInMark(inFileWithHash: hash),
+               let url = old.sourceURL, FileManager.default.fileExists(atPath: url.path) {
+                item.sourceURL = url; item.hasBurnedInMark = marked
+            }
             return item
         }
         wallpapers = personal + merged
@@ -263,45 +274,143 @@ final class WallpaperLibrary: ObservableObject {
         downloadingID = wallpaper.id; downloadProgress = 0
         defer { downloadingID = nil; downloadProgress = 0 }
         do {
-            let folder = try catalogFolder()
-            let cache = protectedCache
-            let url: URL
-            if cache.contains(asset) {
-                url = try await Task.detached { try cache.materialize(asset) }.value
-            } else {
-                let original = try await RemoteWallpaperCatalog.download(asset, to: folder) { [self] progress in
-                    // Whole percents only: every change redraws the gallery, so a stream of tiny
-                    // steps made scrolling stutter during downloads (0.65, #49).
-                    await MainActor.run {
-                        if Self.progressStepChanged(from: self.downloadProgress, to: progress) { self.downloadProgress = progress }
-                    }
-                }
-                defer { try? FileManager.default.removeItem(at: original) }
-                url = try await Task.detached(priority: .userInitiated) { try cache.store(original, asset: asset) }.value
-            }
-            var accepted = false
-            var playbackURL = url
-            defer {
-                if !accepted {
-                    try? FileManager.default.removeItem(at: url)
-                    if playbackURL != url { try? FileManager.default.removeItem(at: playbackURL) }
+            let report: @Sendable (Double) async -> Void = { [self] progress in
+                // Whole percents only: every change redraws the gallery, so a stream of tiny
+                // steps made scrolling stutter during downloads (0.65, #49).
+                await MainActor.run {
+                    if Self.progressStepChanged(from: self.downloadProgress, to: progress) { self.downloadProgress = progress }
                 }
             }
-            var candidate = wallpaper; candidate.sourceURL = url
-            if candidate.kind == .animated {
-                candidate.sourceURL = try await VideoCompatibility.prepare(candidate, in: url.deletingLastPathComponent())
-            } else { _ = try await WallpaperAssetInspector.inspect(candidate) }
-            playbackURL = candidate.sourceURL ?? url
-            try Task.checkCancellation()
-            guard let current = self.wallpaper(id: wallpaper.id), current.remoteAsset == asset else { return nil }
-            accepted = true
-            if playbackURL != url { try? FileManager.default.removeItem(at: url) }
-            update(id: wallpaper.id) { $0.sourceURL = playbackURL; $0.contentOrigin = .catalog }
+            let wantsClean = asset.clean != nil && signedPurchase() != nil
+            var clean = wantsClean
+            let playbackURL: URL
+            do { playbackURL = try await openCopy(of: wallpaper, clean: clean, progress: report) }
+            catch let error where clean && !(error is CancellationError) && !Task.isCancelled {
+                // Aether's server can't be reached or refused: the wallpaper still works, with its
+                // watermark, and `matchCopies` replaces it later.
+                clean = false
+                playbackURL = try await openCopy(of: wallpaper, clean: false, progress: report)
+            }
+            guard !Task.isCancelled, let current = self.wallpaper(id: wallpaper.id), current.remoteAsset == asset else {
+                try? FileManager.default.removeItem(at: playbackURL)
+                return nil
+            }
+            update(id: wallpaper.id) {
+                $0.sourceURL = playbackURL; $0.contentOrigin = .catalog
+                $0.hasBurnedInMark = asset.clean != nil && !clean
+            }
+            if wantsClean, !clean { cleanCopyMissing?() }
             Task { await CommunityStore.shared.recordDownload(wallpaper.id) }
             markDownloaded(wallpaper.id)
             return self.wallpaper(id: wallpaper.id)
         } catch is CancellationError { return nil }
-        catch { operationError = error.localizedDescription; return nil }
+        catch {
+            if !Task.isCancelled { operationError = error.localizedDescription }
+            return nil
+        }
+    }
+
+    // MARK: With or without the watermark (0.66)
+
+    /// The purchase Apple signed, or nil without Support This Art. Tests replace these two.
+    var signedPurchase: () -> String? = { PurchaseStore.shared.signedPurchase }
+    var downloadClean: (RemoteWallpaperAsset, UUID, String, URL, @escaping @Sendable (Double) async -> Void) async throws -> URL
+        = { try await CleanFileService.shared.download($0, wallpaperID: $1, purchase: $2, to: $3, progress: $4) }
+    /// Called when a supporter's download fell back to the watermarked copy.
+    var cleanCopyMissing: (() -> Void)?
+
+    /// One version of a catalog wallpaper as a checked file for playback: from the protected cache,
+    /// or downloaded into it. The original only comes from Aether's server.
+    private func openCopy(of wallpaper: Wallpaper, clean: Bool,
+                          progress: @escaping @Sendable (Double) async -> Void = { _ in }) async throws -> URL {
+        guard let asset = clean ? wallpaper.remoteAsset?.cleanVersion : wallpaper.remoteAsset else {
+            throw RemoteWallpaperCatalog.Failure.invalidCatalog
+        }
+        let cache = protectedCache
+        let url: URL
+        if cache.contains(asset) {
+            url = try await Task.detached { try cache.materialize(asset) }.value
+        } else {
+            let folder = try catalogFolder()
+            let file: URL
+            if clean {
+                guard let purchase = signedPurchase() else { throw CleanFileService.Failure.refused }
+                file = try await downloadClean(asset, wallpaper.id, purchase, folder, progress)
+            } else {
+                file = try await RemoteWallpaperCatalog.download(asset, to: folder, progress: progress)
+            }
+            defer { try? FileManager.default.removeItem(at: file) }
+            url = try await Task.detached(priority: .userInitiated) { try cache.store(file, asset: asset) }.value
+        }
+        do {
+            var candidate = wallpaper; candidate.sourceURL = url
+            var playable = url
+            if candidate.kind == .animated {
+                playable = try await VideoCompatibility.prepare(candidate, in: url.deletingLastPathComponent())
+                if playable != url { try? FileManager.default.removeItem(at: url) }
+            } else { _ = try await WallpaperAssetInspector.inspect(candidate) }
+            do { try Task.checkCancellation() }
+            catch { try? FileManager.default.removeItem(at: playable); throw error }
+            return playable
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
+    }
+
+    enum CopyMatch { case done, tryAgainSoon, tryAgainLater }
+
+    /// True when a downloaded wallpaper is not the version this person should have.
+    func needsCopyMatch(isSupporter: Bool) -> Bool {
+        wallpapers.contains { $0.needsOtherCopy(isSupporter: isSupporter) }
+    }
+
+    /// Gives every downloaded Aether wallpaper the version that fits the purchase: the original for
+    /// supporters, the copy with the watermark for everyone else (after a refund). `first` are the
+    /// wallpapers on a display. Until a version has arrived the old one keeps playing, and the
+    /// watermark is drawn over an original that is no longer paid for.
+    func matchCopies(isSupporter: Bool, first: Set<UUID> = [], fileChanged: (UUID) -> Void) async -> CopyMatch {
+        let waiting = wallpapers.filter { $0.needsOtherCopy(isSupporter: isSupporter) }.map(\.id)
+        var result = CopyMatch.done
+        for id in waiting.filter(first.contains) + waiting.filter({ !first.contains($0) }) {
+            guard !Task.isCancelled else { return .done }
+            guard let item = wallpaper(id: id), item.needsOtherCopy(isSupporter: isSupporter), downloadingID != id,
+                  let asset = item.remoteAsset, let oldURL = item.sourceURL, let oldHash = item.downloadedFileHash else { continue }
+            do {
+                let url = try await openCopy(of: item, clean: isSupporter)
+                guard !Task.isCancelled, let current = wallpaper(id: id),
+                      current.remoteAsset == asset, current.sourceURL == oldURL else {
+                    try? FileManager.default.removeItem(at: url)
+                    continue
+                }
+                update(id: id) { $0.sourceURL = url; $0.hasBurnedInMark = !isSupporter }
+                forgetCached(oldHash, of: asset)
+                fileChanged(id)
+                // A display may still be fading from the old file.
+                Task {
+                    try? await Task.sleep(for: .seconds(30))
+                    try? FileManager.default.removeItem(at: oldURL)
+                }
+            } catch is CancellationError {
+                return .done
+            } catch CleanFileService.Failure.refused {
+                return .tryAgainLater
+            } catch {
+                // One bad file must not hold up the others, but an unreachable server ends the round.
+                result = .tryAgainSoon
+                if error is CleanFileService.Failure || error is URLError { return result }
+            }
+        }
+        // Something downloaded or changed meanwhile gets another round.
+        return needsCopyMatch(isSupporter: isSupporter) ? .tryAgainSoon : result
+    }
+
+    /// Removes one version from the protected cache unless another wallpaper still uses that file.
+    private func forgetCached(_ hash: String, of asset: RemoteWallpaperAsset) {
+        guard !wallpapers.contains(where: { $0.downloadedFileHash?.lowercased() == hash.lowercased() }) else { return }
+        for version in [asset, asset.cleanVersion].compactMap({ $0 }) where version.sha256.lowercased() == hash.lowercased() {
+            try? protectedCache.remove(version)
+        }
     }
 
     // MARK: Download queue
@@ -519,7 +628,7 @@ final class WallpaperLibrary: ObservableObject {
             let original = try await Task.detached(priority: .userInitiated) {
                 try CatalogArtMatcher.match(file, among: assets)
             }.value
-            if let original, let existing = wallpaper(id: original) {
+            if let original, let existing = wallpaper(id: original.id) {
                 previewedWallpaper = existing
                 selection = existing
                 notice = String(localized: "“\(existing.title)” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again.")
@@ -753,8 +862,9 @@ final class WallpaperLibrary: ObservableObject {
         if let asset = wallpaper.remoteAsset {
             if !wallpapers.contains(where: { $0.id != wallpaper.id && $0.sourceURL != nil && $0.remoteAsset?.sha256 == asset.sha256 }) {
                 try protectedCache.remove(asset)
+                if let clean = asset.cleanVersion { try protectedCache.remove(clean) }
             }
-            update(id: wallpaper.id) { $0.sourceURL = nil }
+            update(id: wallpaper.id) { $0.sourceURL = nil; $0.hasBurnedInMark = false }
         } else {
             wallpapers.removeAll { $0.id == wallpaper.id }
         }
@@ -824,7 +934,7 @@ final class WallpaperLibrary: ObservableObject {
             if let asset = item.remoteAsset {
                 // Opened by `openDownloadedWallpapers()` after launch, off the main thread: this
                 // needs the keychain, which must never hold up launch (#37).
-                if protectedCache.contains(asset) {
+                if protectedCache.contains(asset) || asset.cleanVersion.map(protectedCache.contains) == true {
                     unopenedDownloads[item.id] = item
                 } else if let old = item.sourceURL, FileManager.default.fileExists(atPath: old.path) {
                     // Migrate only Aether-owned legacy catalog copies, never personal files.

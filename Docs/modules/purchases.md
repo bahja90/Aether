@@ -16,6 +16,8 @@ Since 0.65.6 `grantsUnlock` holds every rule for a verified transaction: product
 
 `CatalogArtMatcher` recognises an exact copy of a catalog file by size and SHA-256. Importing one opens the catalog wallpaper; `WallpaperLibrary.recheckCatalogCopies` gives copies already in the library `contentOrigin = catalog`, and `WallpaperEngine.originDidChange` updates the displays (ADR 0016).
 
+Since 0.66 the purchase also opens the originals (ADR 0017). `PurchaseStore.signedPurchase` is Apple's signed transaction, in memory only; `hasReadEntitlements` is false until StoreKit answered once. `CleanFileService` sends it to `aetherart.app/api/clean/pass` and downloads with the pass it gets. `AppServices.matchCopies` runs after a purchase, restore or refund, at launch and with every catalog check, and sets `PurchaseStore.cleanCopies` for the text in `PurchaseControls`. The watermark on the display follows StoreKit at once; the file follows when it has arrived.
+
 ## Dependencies
 
 Engine desktop watermark and Studio poster export depend on entitlement/origin policy. Personal imports are exempt under current model policy; downloaded packs retain provenance.

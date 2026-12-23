@@ -40,3 +40,7 @@ Pictures of the user's own wallpapers and video posters are kept as small JPEG c
 ## Fan art (0.65.2)
 
 Catalog art that shows a third-party game, film or show carries `"fanArt": {"work": "...", "owner": "..."}`. The app shows "Fan art" and "Unofficial fan art of <work>. Not made, approved or endorsed by <owner>." in Details, and the entry is tagged "Fan art". Never give such art a neutral title to hide what it shows (App Review 5.2.1/5.6). `Packaging/appstore-compliance-check.py` enforces the notice for known franchises and keeps `Content/catalog.json` identical to the bundled copy. Labelling does not grant rights: the art is still unlicensed (UNVERIFIED rights), which App Review may reject under 5.2.1.
+
+## Watermarked copies and originals (0.66)
+
+`remoteAsset.clean` (`sha256`, `byteCount`, `extension`) is optional. With it, the public file has the watermark inside the picture and the original comes only from Aether's server (ADR 0017). `validate` refuses an entry whose two versions have the same checksum. Without it an entry works as before. The Observatory on the website writes this key; `Packaging/prepare-r2-catalog.py` refuses a catalog that has it, because the script reads originals from a folder and would publish their checksums as the public file.

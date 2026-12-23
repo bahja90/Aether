@@ -196,6 +196,10 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     /// Set on unofficial fan art of a game, film or show (catalog key `fanArt`, ignored by older
     /// versions). The app says so openly wherever the wallpaper is described (0.65.2, App Review).
     var fanArt: FanArtNotice? = nil
+    /// True while the file at `sourceURL` is the public copy with the watermark inside the picture
+    /// (0.66). Known from the file's checksum, set when Aether opens the file, and never read from
+    /// a catalog, backup or Library.json (see `CodingKeys`).
+    var hasBurnedInMark = false
     /// The artist's clock: from an imported scene, or from the catalog.
     var authorClock: ClockSettings? { clockDesign ?? scene?.clock }
     /// A wallpaper with built-in effects or their own clock design.
@@ -209,6 +213,18 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     }
     /// Published through the artist submission flow (aetherart.app/submit).
     var isCommunity: Bool { remoteAsset != nil && collection == "Community" }
+
+    /// The checksum of the downloaded file: a catalog entry can have two versions of it (0.66).
+    var downloadedFileHash: String? {
+        guard sourceURL != nil, let asset = remoteAsset else { return nil }
+        return hasBurnedInMark ? asset.sha256 : (asset.clean?.sha256 ?? asset.sha256)
+    }
+
+    /// Whether the downloaded file is the wrong version for this person: supporters get the clean
+    /// file, everyone else the copy with the watermark in it.
+    func needsOtherCopy(isSupporter: Bool) -> Bool {
+        sourceURL != nil && remoteAsset?.clean != nil && hasBurnedInMark == isSupporter
+    }
 
     static func normalizedTags(_ values: [String]) -> [String] {
         var seen = Set<String>()
@@ -267,6 +283,15 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     var usesScene: Bool { kind == .staticImage && effectiveSceneLayers.contains(where: \.isEnabled) }
     var resolution: String {
         variants.max(by: { $0.pixelWidth < $1.pixelWidth })?.label ?? "Local"
+    }
+
+    /// Everything that is saved and published. `hasBurnedInMark` is left out on purpose: a file
+    /// must never be able to say that a picture already carries its watermark. A new stored
+    /// property needs a line here (`Release066Tests` compares the two).
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case id, title, collection, category, kind, sourceURL, previewResource, sceneEffect, sceneLayers,
+             cropPosition, palette, variants, isFavorite, playbackRate, loopStart, loopEnd, importedAt,
+             contentOrigin, remoteAsset, tags, author, authorURL, clockDesign, scene, focusPoint, fanArt
     }
 
     init(

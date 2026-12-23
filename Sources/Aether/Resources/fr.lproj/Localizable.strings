@@ -1306,3 +1306,11 @@
 /* 0.65.6: security check */
 "“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "« %@ » est un fond d’écran Aether ; il s’ouvre donc depuis la galerie d’Aether au lieu d’être importé à nouveau.";
 "This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "Cette image est trop grande pour être ouverte en toute sécurité. Aether ouvre les images jusqu’à 300 mégapixels.";
+
+/* 0.66: wallpapers without the watermark from the server */
+"Downloading your wallpapers again without the watermark…" = "Nouveau téléchargement de vos fonds d’écran sans le filigrane…";
+"Aether can’t reach its server. Your wallpapers keep the watermark until it can, and Aether tries again by itself." = "Aether n’arrive pas à joindre son serveur. En attendant, vos fonds d’écran gardent le filigrane ; Aether réessaie tout seul.";
+"Aether’s server didn’t send the wallpapers without the watermark. Aether tries again in a few hours. If this stays, write to contact@aetherart.app." = "Le serveur d’Aether n’a pas envoyé les fonds d’écran sans filigrane. Aether réessaiera dans quelques heures. Si cela persiste, écrivez à contact@aetherart.app.";
+"When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Si vous avez acheté Support This Art, Aether envoie la preuve d’achat signée par Apple à aetherart.app, qui la vérifie avant d’envoyer un fond d’écran sans filigrane. Elle ne contient ni nom, ni adresse e-mail, ni données de paiement.";
+"Support This Art goes further" = "Support This Art va plus loin";
+"Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Les fonds d’écran Aether portent désormais le filigrane dans l’image. Si vous avez acheté Support This Art, Aether récupère chaque fond d’écran sans filigrane sur son propre serveur : les originaux des artistes ne sont plus publics.";

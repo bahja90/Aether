@@ -12,6 +12,8 @@ enum CatalogArtMatcher {
         let id: UUID
         let byteCount: Int64
         let sha256: String
+        /// The public copy with the watermark inside the picture (0.66), not the original.
+        var hasBurnedInMark = false
     }
 
     struct Candidate: Sendable {
@@ -20,24 +22,28 @@ enum CatalogArtMatcher {
     }
 
     static func assets(in wallpapers: [Wallpaper]) -> [Asset] {
-        wallpapers.compactMap { item in
-            item.remoteAsset.map { Asset(id: item.id, byteCount: $0.byteCount, sha256: $0.sha256.lowercased()) }
+        wallpapers.flatMap { item -> [Asset] in
+            guard let asset = item.remoteAsset else { return [] }
+            let published = Asset(id: item.id, byteCount: asset.byteCount, sha256: asset.sha256.lowercased(),
+                                  hasBurnedInMark: asset.clean != nil)
+            guard let clean = asset.clean else { return [published] }
+            return [published, Asset(id: item.id, byteCount: clean.byteCount, sha256: clean.sha256.lowercased())]
         }
     }
 
-    /// The catalog wallpaper whose file is identical to `url`, or nil. Throws when the file has a
+    /// The catalog file (either version) that is identical to `url`, or nil. Throws when the file has a
     /// catalog wallpaper's size but can't be read, so "unknown" is never taken for "personal".
-    static func match(_ url: URL, among assets: [Asset]) throws -> UUID? {
+    static func match(_ url: URL, among assets: [Asset]) throws -> Asset? {
         let size = try SceneArchive.size(of: url)
         let sameSize = assets.filter { $0.byteCount == size }
         guard !sameSize.isEmpty else { return nil }
         let digest = try SceneArchive.sha256(of: url)
-        return sameSize.first { $0.sha256 == digest }?.id
+        return sameSize.first { $0.sha256 == digest }
     }
 
     struct Result: Sendable, Equatable {
-        /// Import → the catalog wallpaper it is a copy of.
-        var copies: [UUID: UUID] = [:]
+        /// Import → the catalog file it is a copy of.
+        var copies: [UUID: Asset] = [:]
         /// Imports that were read and are not copies.
         var ownFiles: Set<UUID> = []
     }
@@ -47,7 +53,7 @@ enum CatalogArtMatcher {
         var result = Result()
         for file in files {
             do {
-                if let id = try match(file.url, among: assets) { result.copies[file.id] = id }
+                if let original = try match(file.url, among: assets) { result.copies[file.id] = original }
                 else { result.ownFiles.insert(file.id) }
             } catch { continue }
         }

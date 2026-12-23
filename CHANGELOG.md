@@ -1,3 +1,17 @@
+# 0.66.0 (88) — Release candidate 1 of 0.66: clean wallpapers only for supporters
+
+The owner approved the plan "Aether: clean wallpapers only for supporters" on 23 December 2026, after the security check of 0.65.6 showed that the originals were public files with the watermark drawn on top by the app.
+
+- **Two versions of a wallpaper:** a catalog entry can have `remoteAsset.clean` (checksum, size, file type). Then the public file has the watermark inside the picture, and the original is private. Entries without it work as before, so 0.66 runs with today's catalog and with the new one.
+- **Supporters** get the original from `aetherart.app/api/clean/…` (`CleanFileService`): the app sends the purchase Apple signed, the website checks it and answers with a pass for one hour. Downloads continue where they stopped and are checked by size and SHA-256.
+- **After buying, restoring or a refund** (`WallpaperLibrary.matchCopies`) every downloaded Aether wallpaper is replaced by the right version, the ones on a display first; wallpaper, crop, speed and playlists stay. If the server can't be reached the marked copy stays and Aether tries again after 30 seconds, 2, 10 and 30 minutes; a refusal is tried again with the next catalog check. The purchase section says which of these is happening.
+- **The app still draws the watermark** on every wallpaper that isn't paid for. Where the mark inside the picture is completely visible the drawn one lies exactly over it, so there is one mark; where a crop, a portrait or ultrawide display or the Dock hides it, the drawn one stands in the corner as before.
+- **Existing downloads** stay on the Mac when the catalog changes. They count as originals: supporters keep them, for everyone else they are replaced by the marked copy.
+- Copies of both versions are recognised when imported.
+- `Packaging/mark-wallpaper.swift` makes the marked copy of a video (or of a picture a browser can't open) on a Mac.
+- Privacy manifest: Purchase History for app functionality. Privacy text in Settings and next to the purchase button. New strings in all six languages.
+- ADR 0017, security rules, QA rows S6 to S10, `Release066Tests`.
+
 # 0.65.6 (87) — Release candidate 7 of 0.65: security check
 
 The owner, on 23 December 2026: "check the whole app and website for bugs, also make sure its safe against attacks, users cannt cheat around the support this art … also any development should follow this practice."

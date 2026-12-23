@@ -10,6 +10,7 @@ App Store Connect or users needs the owner's go-ahead. The 0.51-era gates are in
 - [ ] `bash Packaging/preflight.sh --install-check` green on the release commit (summary attached).
 - [ ] Version and build are new; README, CHANGELOG, RELEASE_STATUS and What's New agree.
 - [ ] Data changes listed, each with a migration test from the previous App Store version.
+- [ ] 0.66 and later: the website that sends the originals is live, and a sandbox purchase, restore and refund were tried against it (QA rows S6 to S10).
 - [ ] App Review notes drafted for this version (what is new, how to reach each feature, the purchase).
 
 ## Ship (owner's go-ahead)

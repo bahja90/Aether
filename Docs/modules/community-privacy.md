@@ -43,3 +43,7 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 ## Anonymous download count (stated from 0.65.2)
 
 Every finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads` for everyone, without a client identifier or cookies (0.64.10). Usage sharing (off by default) adds the identified usage event on top. Settings → About → Privacy states the anonymous count from 0.65.2; App Store Connect review notes and privacy answers must state it as well.
+
+## Purchase record (0.66)
+
+When a supporter needs a wallpaper without the watermark, `CleanFileService` posts `{"transaction": "<Apple's signed transaction>"}` to `https://aetherart.app/api/clean/pass`, without a client identifier or cookies, and downloads with the pass it gets. The website keeps a keyed hash of the purchase number with the pass (one hour), a daily count and refunds, not the record. Nothing is sent without the purchase. Settings → About → Privacy, the purchase section and the privacy policy say so. App Privacy: **Purchase History**, linked, app functionality, not tracking (`PrivacyInfo.xcprivacy`); the App Store Connect answers must be changed before 0.66 is submitted.

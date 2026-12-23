@@ -4,6 +4,7 @@
 
 Updated 23 December 2026:
 
+- **0.66.0 (88)**, release candidate 1 of 0.66, 23 December 2026, for `develop`: clean wallpapers only for supporters (plan approved by the owner the same day). Mac test results are recorded in the pull request. Needs the website change (Aether-Website, migration `0009-clean-files.sql`) before supporters can get originals; until the catalog is switched over it behaves like 0.65.6. A real purchase and refund against the server are UNVERIFIED until the owner has his own Apple Developer account. Not uploaded.
 - **0.65.6 (87)**, release candidate 7 of 0.65, 23 December 2026, for `develop`: the security check the owner asked for (see CHANGELOG). Not uploaded: the owner removed the app from the old developer account on 21 December 2026 and will register his own. Mac test results are recorded in the pull request.
 - **0.65.5 (86)**, release candidate 6 of 0.65, PR #59 into `develop`, 20 December 2026: the All Wallpapers grid removed from Discover at the owner's request (it would not scale to thousands of wallpapers); new All Wallpapers page with search and filters; grids load 60 cards at a time. The owner asked for it to be checked on his Mac, merged and uploaded to TestFlight (internal testing only, not submitted).
 - **0.65.4 (85)** was uploaded to App Store Connect on 20 December 2026 (internal TestFlight only, not submitted).

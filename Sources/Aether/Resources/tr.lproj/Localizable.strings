@@ -1306,3 +1306,11 @@
 /* 0.65.6: security check */
 "“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "“%@” bir Aether duvar kâğıdı; bu yüzden yeniden içe aktarılmak yerine Aether galerisinden açılıyor.";
 "This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "Bu resim güvenle açılamayacak kadar büyük. Aether en fazla 300 megapiksellik resimleri açar.";
+
+/* 0.66: wallpapers without the watermark from the server */
+"Downloading your wallpapers again without the watermark…" = "Duvar kâğıtlarınız filigransız olarak yeniden indiriliyor…";
+"Aether can’t reach its server. Your wallpapers keep the watermark until it can, and Aether tries again by itself." = "Aether sunucusuna ulaşamıyor. Ulaşana kadar duvar kâğıtlarınızda filigran kalır; Aether kendiliğinden yeniden dener.";
+"Aether’s server didn’t send the wallpapers without the watermark. Aether tries again in a few hours. If this stays, write to contact@aetherart.app." = "Aether sunucusu filigransız duvar kâğıtlarını göndermedi. Aether birkaç saat içinde yeniden dener. Sorun sürerse contact@aetherart.app adresine yazın.";
+"When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Support This Art’ı satın aldıysanız Aether, Apple’ın imzaladığı satın alma kaydını aetherart.app’e gönderir. Sunucu, filigransız bir duvar kâğıdı göndermeden önce bu kaydı denetler. Kayıtta ad, e-posta adresi veya ödeme bilgisi yoktur.";
+"Support This Art goes further" = "Support This Art artık daha kapsamlı";
+"Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Aether duvar kâğıtlarında filigran artık resmin içinde. Support This Art’ı satın aldıysanız Aether her duvar kâğıdının filigransız halini kendi sunucusundan alır; böylece sanatçıların özgün dosyaları artık herkese açık değildir.";

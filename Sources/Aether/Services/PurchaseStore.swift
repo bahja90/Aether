@@ -14,6 +14,14 @@ final class PurchaseStore: ObservableObject {
     @Published private(set) var product: Product?
     @Published private(set) var isBusy = false
     @Published private(set) var message: String?
+    /// The purchase as Apple signed it, while it grants the unlock. Aether's server checks it before
+    /// it hands out a wallpaper without the watermark (0.66). Kept in memory only.
+    private(set) var signedPurchase: String?
+    /// False until Apple's records were read once, so "not a supporter" is never assumed at launch.
+    private(set) var hasReadEntitlements = false
+    /// How far the wallpapers without the watermark are, for the purchase controls.
+    @Published var cleanCopies = CleanCopies.ready
+    enum CleanCopies { case ready, downloading, waitingForServer, refused }
     private var hasStarted = false
     private var updates: Task<Void, Never>?
 
@@ -40,11 +48,14 @@ final class PurchaseStore: ObservableObject {
     /// Read at launch, on every StoreKit update and every few hours while Aether runs, so a
     /// refund or a change of Apple Account takes effect without a restart.
     func refreshEntitlements() async {
-        var entitled = false
+        var signed: String?
         for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let transaction) = result, Self.grantsUnlock(transaction) else { continue }
-            entitled = true
+            signed = result.jwsRepresentation
         }
+        let entitled = signed != nil
+        signedPurchase = signed
+        hasReadEntitlements = true
         if isWatermarkRemoved != entitled { isWatermarkRemoved = entitled }
     }
 
