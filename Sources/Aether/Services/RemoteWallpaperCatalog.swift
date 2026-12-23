@@ -6,6 +6,36 @@ struct RemoteWallpaperAsset: Hashable, Codable, Sendable {
     var thumbnailURL: URL
     var sha256: String
     var byteCount: Int64
+    /// The original without the watermark (0.66). When it is set, `url`, `sha256` and `byteCount`
+    /// describe a public copy with the watermark inside the picture, and the original comes only
+    /// from Aether's server, for a purchase it checked (`CleanFileService`).
+    var clean: CleanWallpaperFile? = nil
+}
+
+struct CleanWallpaperFile: Hashable, Codable, Sendable {
+    var sha256: String
+    var byteCount: Int64
+    var fileExtension: String
+
+    enum CodingKeys: String, CodingKey { case sha256, byteCount, fileExtension = "extension" }
+}
+
+extension RemoteWallpaperAsset {
+    /// The original, described like a public file so the protected cache and the checksum work the
+    /// same way. `url` only carries the file type here; nothing is stored at that address.
+    var cleanVersion: RemoteWallpaperAsset? {
+        clean.map {
+            RemoteWallpaperAsset(url: url.deletingPathExtension().appendingPathExtension($0.fileExtension),
+                                 thumbnailURL: thumbnailURL, sha256: $0.sha256, byteCount: $0.byteCount)
+        }
+    }
+
+    /// Whether the file with this checksum has the watermark inside the picture; nil when it is
+    /// neither version of this wallpaper.
+    func hasBurnedInMark(inFileWithHash hash: String) -> Bool? {
+        if let clean, clean.sha256.lowercased() == hash.lowercased() { return false }
+        return sha256.lowercased() == hash.lowercased() ? clean != nil : nil
+    }
 }
 
 /// Only public objects from the configured bucket are accepted. No R2 credentials ship in Aether.
@@ -41,11 +71,13 @@ enum RemoteWallpaperCatalog {
     private static func transferPreferringCDN(_ url: URL, maximum: Int64, expected: RemoteWallpaperAsset? = nil,
                                               resumeFile: URL? = nil,
                                               progress: @escaping @Sendable (Double) async -> Void = { _ in }) async throws -> URL {
+        guard isAllowed(url) else { throw Failure.invalidCatalog }
         var lastError: Error = Failure.download
         for candidate in deliveryCandidates(for: url) {
             do {
                 if let resumeFile, let expected {
-                    return try await resumableTransfer(candidate, expected: expected, partial: resumeFile, progress: progress)
+                    return try await resumableTransfer(URLRequest(url: candidate), expected: expected, partial: resumeFile,
+                                                       delegate: CatalogRedirectPolicy(), isTrusted: isAllowed, progress: progress)
                 }
                 return try await transfer(candidate, maximum: maximum, expected: expected, progress: progress)
             }
@@ -70,9 +102,23 @@ enum RemoteWallpaperCatalog {
                   asset.thumbnailURL.pathExtension.lowercased() == "jpg",
                   !item.variants.isEmpty, item.variants.count <= 10,
                   item.variants.allSatisfy({ (1...16384).contains($0.pixelWidth) && (1...16384).contains($0.pixelHeight) }),
-                  (item.kind == .staticImage ? ["png", "jpg", "jpeg", "heic", "webp"] : ["mp4", "mov", "m4v"]).contains(asset.url.pathExtension.lowercased())
+                  allowedExtensions(for: item.kind).contains(asset.url.pathExtension.lowercased()),
+                  asset.clean.map({ isValid($0, besides: asset, kind: item.kind) }) ?? true
             else { throw Failure.invalidCatalog }
         }
+    }
+
+    private static func allowedExtensions(for kind: WallpaperKind) -> [String] {
+        kind == .staticImage ? ["png", "jpg", "jpeg", "heic", "webp"] : ["mp4", "mov", "m4v"]
+    }
+
+    /// The two versions must be different files: with the same checksum the "watermarked" file
+    /// would be the original.
+    private static func isValid(_ clean: CleanWallpaperFile, besides asset: RemoteWallpaperAsset, kind: WallpaperKind) -> Bool {
+        clean.sha256.count == 64 && clean.sha256.allSatisfy { $0.isHexDigit && $0.isASCII }
+            && clean.sha256.lowercased() != asset.sha256.lowercased()
+            && (1...maximumAssetBytes).contains(clean.byteCount)
+            && allowedExtensions(for: kind).contains(clean.fileExtension)
     }
 
     static func decode(_ data: Data) throws -> CatalogManifest {
@@ -209,9 +255,12 @@ enum RemoteWallpaperCatalog {
 
     /// Downloads into `partial`, continuing with an HTTP Range request when part of the file exists.
     /// The finished file is verified against the catalog SHA-256; a corrupt partial is discarded.
-    private static func resumableTransfer(_ url: URL, expected: RemoteWallpaperAsset, partial: URL,
-                                          progress: @escaping @Sendable (Double) async -> Void) async throws -> URL {
-        guard isAllowed(url) else { throw Failure.invalidCatalog }
+    /// `refusal` turns an HTTP status that is not a download into an error.
+    static func resumableTransfer(_ start: URLRequest, expected: RemoteWallpaperAsset, partial: URL,
+                                  delegate: any URLSessionTaskDelegate, isTrusted: (URL) -> Bool,
+                                  refusal: (Int) -> any Error = { _ in Failure.download },
+                                  progress: @escaping @Sendable (Double) async -> Void) async throws -> URL {
+        guard start.url.map(isTrusted) == true else { throw Failure.invalidCatalog }
         let total = expected.byteCount
         var existing = Int64((try? partial.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
         if existing > total { try? FileManager.default.removeItem(at: partial); existing = 0 }
@@ -222,15 +271,19 @@ enum RemoteWallpaperCatalog {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 30
         configuration.timeoutIntervalForResource = 3 * 3600
-        let session = URLSession(configuration: configuration, delegate: CatalogRedirectPolicy(), delegateQueue: nil)
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.urlCache = nil
+        let session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        var request = start
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         if existing > 0 { request.setValue("bytes=\(existing)-", forHTTPHeaderField: "Range") }
         let (bytes, response) = try await session.bytes(for: request)
-        guard let http = response as? HTTPURLResponse, http.url.map(isAllowed) == true else { throw Failure.download }
+        guard let http = response as? HTTPURLResponse, http.url.map(isTrusted) == true else { throw Failure.download }
         guard let offset = ResumePlan.startOffset(requested: existing, status: http.statusCode,
                                                   contentRange: http.value(forHTTPHeaderField: "Content-Range"), total: total)
-        else { throw Failure.download }
+        else { throw refusal(http.statusCode) }
         if offset == 0 { FileManager.default.createFile(atPath: partial.path, contents: nil) }
         let handle = try FileHandle(forWritingTo: partial)
         defer { try? handle.close() }

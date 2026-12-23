@@ -11,6 +11,16 @@ Aether 0.46 replaces its bundled concept collection with the public R2 library.
 - Refresh Library fetches the manifest; a validated cached copy and the bundled bootstrap support offline browsing. Downloaded media remains playable offline.
 - Catalog downloads retain catalog watermark/purchase rules. Personal imports retain their existing rules.
 
+## Watermarked copies (0.66)
+
+Once the catalog is switched over, the public bucket holds only copies with the watermark inside the picture, and thumbnails. The originals are in the private bucket. Add and change wallpapers in the Observatory (`aetherart.app/admin`): it makes the marked copy of a still. For a video run
+
+```sh
+swift Packaging/mark-wallpaper.swift original.mp4 marked.mp4
+```
+
+on a Mac, look at the result, and choose it under "Watermarked copy". **Never upload an original to the public bucket**, and don't use the script below on a catalog that has `clean` entries (it refuses).
+
 ## Adding or changing wallpapers
 
 Uploading a new object alone does not add it to Aether. Update `catalog.json` too. Keep existing wallpaper IDs stable. Each entry must use `contentOrigin: "catalog"`, have no `sourceURL` or `previewResource`, and provide a `remoteAsset` object with the exact public URL, thumbnail URL, original SHA-256 and original byte count. Variants must record the original pixel dimensions. Use an actual JPEG poster for videos, not the MP4 as its thumbnail.

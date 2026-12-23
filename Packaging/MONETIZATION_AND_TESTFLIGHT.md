@@ -13,7 +13,7 @@ Target US base price: **USD 4.99**, one time. The app displays StoreKit's locali
 
 The implementation uses StoreKit 2 verified current entitlements and transaction updates. It handles pending/cancelled purchases, verification failures, refunds/revocations, explicit Restore Purchases, and product-unavailable states. The entitlement is not granted by a UserDefaults Boolean. No app account or subscription is needed.
 
-Watermarks are display overlays; source files are not modified. Exported poster frames receive a watermarked copy while locked. This is not DRM or a protected raw-download system: local media remain accessible, and previously exported files are not rewritten after a purchase. Existing imported files without provenance remain classified as personal for compatibility; newly downloaded packs persist their origin.
+Since 0.66 the public file of a catalog wallpaper has the watermark inside the picture and the app draws its own on top; the original comes from Aether's server after it checked the purchase (ADR 0017). Personal files are never modified. Exported poster frames receive a watermarked copy while locked. This is not DRM or a protected raw-download system: local media remain accessible, and previously exported files are not rewritten after a purchase. Existing imported files without provenance remain classified as personal for compatibility; newly downloaded packs persist their origin.
 
 ## 1. Update your Mac's project
 
@@ -42,6 +42,20 @@ If you use a cloned working copy, pull main after preserving your local changes 
 9. For the first production In-App Purchase, attach the product to the app version's review submission. TestFlight distribution does not publish the app or start charging real customers.
 
 The repository does not create or activate the real App Store Connect product or agreements.
+
+### Review notes for 0.66 (paste into App Store Connect, adjust the build number)
+
+> Aether Engine shows wallpapers on the Mac desktop. No account or login is needed.
+>
+> **Free use:** every wallpaper in the gallery can be downloaded and used for free, at full resolution. The free file has a visible "Aether Engine" watermark in its lower left corner.
+>
+> **In-app purchase "Support This Art"** (`com.bahja90.aether.removeWatermark`, non-consumable): Settings → General → Purchase, or the button at the bottom of the sidebar. It removes the watermark. To do this the app downloads the original of each wallpaper from our own server, aetherart.app. The app sends the signed StoreKit transaction to that server, which verifies Apple's signature, the bundle ID and the product, and then allows the download for one hour. Sandbox purchases are accepted, so this works during review. It needs an internet connection; until the original has arrived the wallpaper keeps its watermark.
+>
+> **To see it:** download any wallpaper in Discover, choose Apply, buy Support This Art, and the wallpaper changes to the version without the watermark within a few seconds. Restore Purchases is in Settings.
+>
+> **What is sent:** only for supporters, the signed transaction. It contains no name, email address or payment details. Our server stores a hash of the purchase number, a daily download count and refunds. This is stated in the app (Settings → About → Privacy, and next to the purchase button) and in our privacy policy.
+
+App Privacy answers for 0.66: add **Purchases → Purchase History**, used for App Functionality, linked to the user, not used for tracking. In App Information, set the App Store Server Notifications URL (version 2, production and sandbox) to `https://aetherart.app/api/apple/notifications`, so refunds reach the server.
 
 ## 3. Test through TestFlight
 

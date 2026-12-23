@@ -740,7 +740,8 @@ final class WallpaperEngine: ObservableObject {
         }
         closeRetiringWindow(on: display.id)
         let previousWindow = desktopWindows[display.id]
-        installWatermark(for: wallpaper, in: window, screen: screen, displayID: display.id)
+        installWatermark(for: wallpaper, in: window, screen: screen, displayID: display.id,
+                         mode: scalingMode, crop: crop, spanned: spanned)
         if isShowingIdleScreen { window.level = .screenSaver }
         if let previousWindow, crossfadeEnabled, !isSuspended,
            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
@@ -1365,11 +1366,16 @@ final class WallpaperEngine: ObservableObject {
         } else {
             // The copy is cut to the display's shape around the same point as the live wallpaper.
             let saved = purpose == .desktop ? assignments[displayID].flatMap { $0.wallpaperID == wallpaper.id ? $0.cropPosition : nil } : nil
+            let crop = saved ?? wallpaper.focusPoint ?? .center
+            // The copy is only the picture, so the mark inside it is enough where all of it shows.
+            let showsMark = wallpaper.hasBurnedInMark && Self.mediaSize(of: wallpaper).flatMap {
+                BurnedInMark.frame(picture: $0, on: screen.frame.size, mode: .fill, crop: crop)
+            } != nil
             DesktopStandIn.apply(source: url, isVideo: wallpaper.kind == .animated,
-                                 watermarked: wallpaper.requiresWatermark
+                                 watermarked: wallpaper.requiresWatermark && !showsMark
                                      && !(watermarkRemoved ?? PurchaseStore.shared.isWatermarkRemoved),
                                  wallpaperID: wallpaper.id, displayID: displayID, screen: screen, purpose: purpose,
-                                 crop: saved ?? wallpaper.focusPoint ?? .center)
+                                 crop: crop, burnedIn: wallpaper.hasBurnedInMark)
         }
     }
 
@@ -1509,31 +1515,62 @@ final class WallpaperEngine: ObservableObject {
                   let screen = displayManager.screen(for: displayID) else { continue }
             if let window = desktopWindows[displayID] {
                 watermarkViews[displayID]?.removeFromSuperview()
-                installWatermark(for: wallpaper, in: window, screen: screen, displayID: displayID)
+                installWatermark(for: wallpaper, in: window, screen: screen, displayID: displayID, mode: assignment.scalingMode,
+                                 crop: assignment.cropPosition ?? wallpaper.focusPoint ?? .center, spanned: assignment.spanned == true)
             }
             shownWallpapers[displayID]?.contentOrigin = wallpaper.contentOrigin
+            shownWallpapers[displayID]?.hasBurnedInMark = wallpaper.hasBurnedInMark
             matchSystemDesktop(wallpaper, displayID: displayID, screen: screen, mode: assignment.scalingMode,
                                spanned: assignment.spanned == true)
         }
     }
 
-    private func installWatermark(for wallpaper: Wallpaper, in window: NSWindow, screen: NSScreen, displayID: String) {
+    /// The file of this wallpaper was replaced by its version with or without the watermark
+    /// (`WallpaperLibrary.matchCopies`): shows the new file on the displays that show or load it.
+    func fileDidChange(for id: UUID, library: WallpaperLibrary, displayManager: DisplayManager) {
+        guard let current = library.wallpaper(id: id) else { return }
+        let shown = assignments.values.filter { $0.wallpaperID == id }
+        let loading = pendingRequests.filter { $0.value.wallpaperID == id }
+        // A panorama always covers every display.
+        if shown.contains(where: { $0.spanned == true })
+            || loading.keys.contains(where: { (pendingWindows[$0]?.contentView as? PlayerDesktopView)?.spanFrame != nil }) {
+            var wallpaper = current
+            wallpaper.playbackRate = Wallpaper.safePlaybackRate(loading.values.first?.rate ?? shown.first?.playbackRate ?? current.playbackRate)
+            applySpanned(wallpaper, displayManager: displayManager, recordHistory: false)
+            return
+        }
+        for display in displayManager.displays {
+            let assignment = shown.first { $0.displayID == display.id }
+            let request = loading[display.id]
+            // A display that is already changing to another wallpaper is left alone.
+            guard request != nil || (assignment != nil && pendingRequests[display.id] == nil),
+                  let mode = request?.mode ?? assignment?.scalingMode else { continue }
+            var wallpaper = current
+            wallpaper.playbackRate = Wallpaper.safePlaybackRate(request?.rate ?? assignment?.playbackRate ?? current.playbackRate)
+            apply(wallpaper, to: display, scalingMode: mode, displayManager: displayManager,
+                  cropPosition: request?.crop ?? assignment?.cropPosition, recordHistory: false)
+        }
+    }
+
+    /// The size of the picture or video, for finding the mark inside it.
+    static func mediaSize(of wallpaper: Wallpaper) -> CGSize? {
+        if wallpaper.kind == .staticImage { return wallpaper.playableURL.flatMap(pictureSize(at:)) }
+        return wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) }
+    }
+
+    private func installWatermark(for wallpaper: Wallpaper, in window: NSWindow, screen: NSScreen, displayID: String,
+                                  mode: WallpaperScalingMode, crop: CropPosition, spanned: Bool) {
         watermarkViews.removeValue(forKey: displayID)
         guard wallpaper.requiresWatermark, let content = window.contentView else { return }
-        let watermark = WallpaperWatermarkView(frame: .zero)
-        watermark.translatesAutoresizingMaskIntoConstraints = false
-        watermark.wantsLayer = true
-        watermark.isHidden = PurchaseStore.shared.isWatermarkRemoved
-        content.addSubview(watermark, positioned: .above, relativeTo: nil)
         // Keep clear of the Dock, including a Dock on the left side.
         let left = max(16, screen.visibleFrame.minX - screen.frame.minX + 16)
         let bottom = max(16, screen.visibleFrame.minY - screen.frame.minY + 16)
-        NSLayoutConstraint.activate([
-            watermark.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: left),
-            watermark.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -bottom),
-            watermark.widthAnchor.constraint(equalToConstant: 360),
-            watermark.heightAnchor.constraint(equalToConstant: 76)
-        ])
+        // The part of the screen without the menu bar and the Dock, from the top left corner.
+        let visible = CGRect(x: screen.visibleFrame.minX - screen.frame.minX, y: screen.frame.maxY - screen.visibleFrame.maxY,
+                             width: screen.visibleFrame.width, height: screen.visibleFrame.height)
+        let watermark = WallpaperWatermarkView.add(to: content, for: wallpaper, picture: spanned ? nil : Self.mediaSize(of: wallpaper),
+                                                   mode: mode, crop: crop, corner: CGPoint(x: left, y: bottom), visible: visible)
+        watermark.isHidden = PurchaseStore.shared.isWatermarkRemoved
         watermarkViews[displayID] = watermark
     }
 

@@ -1306,3 +1306,11 @@
 /* 0.65.6: security check */
 "“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "«%@» es un fondo de Aether, así que se abre desde la galería de Aether en lugar de importarse de nuevo.";
 "This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "Esta imagen es demasiado grande para abrirla de forma segura. Aether abre imágenes de hasta 300 megapíxeles.";
+
+/* 0.66: wallpapers without the watermark from the server */
+"Downloading your wallpapers again without the watermark…" = "Descargando de nuevo tus fondos sin la marca de agua…";
+"Aether can’t reach its server. Your wallpapers keep the watermark until it can, and Aether tries again by itself." = "Aether no puede conectar con su servidor. Hasta entonces tus fondos conservan la marca de agua; Aether lo intentará de nuevo por sí solo.";
+"Aether’s server didn’t send the wallpapers without the watermark. Aether tries again in a few hours. If this stays, write to contact@aetherart.app." = "El servidor de Aether no envió los fondos sin marca de agua. Aether lo intentará de nuevo en unas horas. Si sigue igual, escribe a contact@aetherart.app.";
+"When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Si has comprado Support This Art, Aether envía a aetherart.app el registro de compra firmado por Apple, que se comprueba antes de enviar un fondo sin marca de agua. No contiene nombre, correo electrónico ni datos de pago.";
+"Support This Art goes further" = "Support This Art va más allá";
+"Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Los fondos de Aether llevan ahora la marca de agua dentro de la imagen. Si has comprado Support This Art, Aether obtiene cada fondo sin ella desde su propio servidor, así que los originales de los artistas ya no son públicos.";

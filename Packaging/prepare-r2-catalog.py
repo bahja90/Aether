@@ -12,6 +12,8 @@ a = p.parse_args()
 a.output.mkdir(parents=True, exist_ok=True)
 manifest = json.loads(a.metadata.read_text())
 from urllib.parse import urlparse, unquote
+if any('clean' in item.get('remoteAsset', {}) for item in manifest['wallpapers']):
+    raise SystemExit('This catalog has watermarked public copies. Publish through the Observatory; this script would describe the originals as public files.')
 for item in manifest['wallpapers']:
     tags = item.get('tags', [])
     if (not isinstance(tags, list) or not 1 <= len(tags) <= 5

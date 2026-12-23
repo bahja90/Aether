@@ -126,6 +126,11 @@ The update rows matter most: they are what every existing user goes through.
 | S3 | F | M | In the sandbox, buy Support This Art, then refund it: the watermark returns on the desktop and on the lock screen without a restart (at the latest after 6 hours) |
 | S4 | F | M | Import your own JPEG, PNG, HEIC, a phone video and a Scene you exported: all still work, without a watermark |
 | S5 | F | M | Back up, restore, reopen: favourites, playlists and effects return; usage sharing, iCloud sync and launch at login stay as they were on this Mac |
+| S6 | F | M | Without the purchase, download a still and a video: one watermark on every display (built-in, external, portrait), sharp and not doubled; also with effects, on the screen saver and on the lock screen |
+| S7 | F | M | In the sandbox, buy Support This Art with three Aether wallpapers downloaded: the ones on the displays lose the watermark first, the others follow, and crop, speed and playlist stay |
+| S8 | F | M | Buy while offline: the picture keeps its watermark, the purchase section says why, and it disappears by itself after going online |
+| S9 | F | M | Refund the sandbox purchase: the watermark returns at once, the marked copies come back, and the server refuses a new download |
+| S10 | U | M | Update from 0.65.6 with downloaded wallpapers, before and after the catalog is switched over: nothing disappears from the library |
 
 ## Results
 

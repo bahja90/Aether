@@ -1403,3 +1403,11 @@
 /* 0.65.6: security check */
 "“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "„%@“ ist ein Aether-Hintergrundbild und wird deshalb aus der Aether-Galerie geöffnet, statt erneut importiert zu werden.";
 "This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "Dieses Bild ist zu groß, um es sicher zu öffnen. Aether öffnet Bilder mit bis zu 300 Megapixeln.";
+
+/* 0.66: wallpapers without the watermark from the server */
+"Downloading your wallpapers again without the watermark…" = "Deine Hintergrundbilder werden ohne Wasserzeichen neu geladen …";
+"Aether can’t reach its server. Your wallpapers keep the watermark until it can, and Aether tries again by itself." = "Aether erreicht seinen Server gerade nicht. Bis dahin behalten deine Hintergrundbilder das Wasserzeichen. Aether versucht es von selbst erneut.";
+"Aether’s server didn’t send the wallpapers without the watermark. Aether tries again in a few hours. If this stays, write to contact@aetherart.app." = "Der Aether-Server hat die Hintergrundbilder ohne Wasserzeichen nicht geschickt. Aether versucht es in ein paar Stunden erneut. Wenn es so bleibt, schreib an contact@aetherart.app.";
+"When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Wenn du „Support This Art“ gekauft hast, sendet Aether den von Apple signierten Kaufbeleg an aetherart.app. Dort wird er geprüft, bevor ein Hintergrundbild ohne Wasserzeichen verschickt wird. Er enthält weder Name noch E-Mail-Adresse noch Zahlungsdaten.";
+"Support This Art goes further" = "„Support This Art“ kann mehr";
+"Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Aether-Hintergrundbilder haben das Wasserzeichen jetzt im Bild selbst. Wenn du „Support This Art“ gekauft hast, holt Aether jedes Hintergrundbild ohne Wasserzeichen vom eigenen Server. So sind die Originale der Künstler nicht mehr öffentlich.";

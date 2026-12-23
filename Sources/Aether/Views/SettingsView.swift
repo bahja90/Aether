@@ -345,6 +345,8 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
             Text("When an Aether wallpaper finishes downloading, Aether tells its server which wallpaper it was, so artists can see how often their work is used. Only the wallpaper is sent, never an identifier for you or your Mac.")
                 .foregroundStyle(.secondary)
+            Text("When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details.")
+                .foregroundStyle(.secondary)
         }
         SettingsCard("Acknowledgements") {
             Text("The 3D depth effect uses Depth Anything V2 Small (Lihe Yang et al.), in Apple’s Core ML conversion, under the Apache License 2.0. It runs only on this Mac.")

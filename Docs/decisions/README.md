@@ -20,6 +20,7 @@ These are retrospective records of observed implementation, not invented histori
 | [0014-release-process](0014-release-process.md) | Release cycles, local preflight on the Mac, App Store compliance check, update safety (Accepted) |
 | [0015-release-0.65-update-safety](0015-release-0.65-update-safety.md) | Upgrade steps at launch, data-protection keychain for the catalog key, widget data schema, neutral folder import (Accepted) |
 | [0016-release-0.65.6-security](0016-release-0.65.6-security.md) | Untrusted files, exact copies of catalog art, purchase checks, pinned build actions (Accepted) |
+| [0017-release-0.66-clean-wallpapers-for-supporters](0017-release-0.66-clean-wallpapers-for-supporters.md) | Watermark inside public copies, originals from the server for a checked purchase (Accepted) |
 
 ## Template for the next numbered record
 
