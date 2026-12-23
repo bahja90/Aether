@@ -11,6 +11,7 @@ The owner approved the plan "Aether: clean wallpapers only for supporters" on 23
 - `Packaging/mark-wallpaper.swift` makes the marked copy of a video (or of a picture a browser can't open) on a Mac.
 - Privacy manifest: Purchase History for app functionality. Privacy text in Settings and next to the purchase button. New strings in all six languages.
 - ADR 0017, security rules, QA rows S6 to S10, `Release066Tests`.
+- The tests no longer add to the public download count of a wallpaper.
 
 # 0.65.6 (87) — Release candidate 7 of 0.65: security check
 

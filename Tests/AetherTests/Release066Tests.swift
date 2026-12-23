@@ -110,6 +110,7 @@ final class Release066Tests: XCTestCase {
         let item = try XCTUnwrap(before.wallpaper(id: old.id))
         try cache(original, as: XCTUnwrap(item.remoteAsset), in: store, keys: keys)
         before.signedPurchase = { nil }
+        before.countDownload = { _ in }
         let downloaded = await before.downloadWallpaper(item)
         XCTAssertEqual(downloaded?.hasBurnedInMark, false)
 
@@ -142,6 +143,7 @@ final class Release066Tests: XCTestCase {
 
         // Without the purchase: the marked copy, and nobody asks the server.
         library.signedPurchase = { nil }
+        library.countDownload = { _ in }
         library.downloadClean = { _, _, _, _, _ in XCTFail("no purchase, no request"); throw CleanFileService.Failure.refused }
         let free = await library.downloadWallpaper(item)
         XCTAssertEqual(free?.hasBurnedInMark, true)
@@ -216,12 +218,18 @@ final class Release066Tests: XCTestCase {
         try cache(marked, as: XCTUnwrap(item.remoteAsset), in: store, keys: keys)
         library.signedPurchase = { "signed-by-apple" }
         library.downloadClean = { _, _, _, _, _ in throw URLError(.notConnectedToInternet) }
+        let counted = expectation(description: "one download is counted, and not on the live website")
+        library.countDownload = { id in
+            XCTAssertEqual(id, entry.id)
+            counted.fulfill()
+        }
         var needsRetry = false
         library.cleanCopyMissing = { [weak library] in needsRetry = library?.needsCopyMatch(isSupporter: true) == true }
         let result = await library.downloadWallpaper(item)
         XCTAssertEqual(result?.hasBurnedInMark, true)
         XCTAssertTrue(needsRetry, "the swap is tried again later")
         XCTAssertNil(library.operationError)
+        await fulfillment(of: [counted], timeout: 5)
     }
 
     func testCopiesOfBothVersionsAreRecognised() throws {
