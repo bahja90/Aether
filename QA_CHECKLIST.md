@@ -117,6 +117,16 @@ The update rows matter most: they are what every existing user goes through.
 | R8 | F | A | `preflight.sh --install-check` signing report: the app and widget show the same team and app group (#46) |
 | R6 | F | M | Content: catalog wallpapers' names and rights notes are as the owner approved (see the rights register) |
 
+## 9. Security ([rules](Docs/SECURITY.md))
+
+| ID | Tier | How | Steps → expected |
+| --- | --- | --- | --- |
+| S1 | S | A | `security-check.py` and `Release0656Tests` pass (part of A1) |
+| S2 | F | M | Without the purchase, import a copy of a downloaded Aether wallpaper: the Aether wallpaper opens with a note, nothing is imported, and the desktop shows the watermark |
+| S3 | F | M | In the sandbox, buy Support This Art, then refund it: the watermark returns on the desktop and on the lock screen without a restart (at the latest after 6 hours) |
+| S4 | F | M | Import your own JPEG, PNG, HEIC, a phone video and a Scene you exported: all still work, without a watermark |
+| S5 | F | M | Back up, restore, reopen: favourites, playlists and effects return; usage sharing, iCloud sync and launch at login stay as they were on this Mac |
+
 ## Results
 
 Copy into the candidate's issue:

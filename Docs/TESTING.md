@@ -7,6 +7,7 @@ Read [AGENTS.md](../AGENTS.md) before executing commands. This matrix reflects s
 ```sh
 swift test
 python3 Packaging/release-version.py --check
+python3 Packaging/security-check.py              # Linux or Mac: the checked rules of Docs/SECURITY.md
 python3 Packaging/appstore-compliance-check.py   # Linux or Mac: no hidden / environment-switched code in the App Store target
 bash Packaging/preflight.sh                       # Mac: every automated check, results in build/preflight/
 bash Packaging/preflight.sh --install-check       # also the installed copy and widget registrations
@@ -43,7 +44,7 @@ For an authorized unsigned build use the command in AGENTS.md. Native fixture ca
 | Microphone explicit opt-in and denial/stop | ExpandedBatch42 clamps scalar samples | OS permission denial/revocation, missing input, stop during request and absence of audio retention/upload |
 | Diagnostics and privacy | No complete privacy/export tests | Logs remain local/bounded; exports reviewed for personal names; privacy manifest and store disclosures match traffic |
 | Resource packaging, versions, signing and releases | Existing workflows/scripts and Pipeline tests cover parts | Authorized signed artifact on clean Mac, App Store product/privacy configuration and current rights evidence |
-| Optional update feed / extended decoder | No full production integration tests; both unconfigured/unbundled | Review security/redistribution and build-specific behavior before enabling |
+| Optional update feed | No full production integration tests; both unconfigured/unbundled | Review security/redistribution and build-specific behavior before enabling |
 
 Before any release run the applicable automated suite and physical acceptance above, then follow [the release process](RELEASE_PROCESS.md), the [QA checklist](../QA_CHECKLIST.md) and the [ship checklist](SHIP_CHECKLIST.md), checked against the [known stale entries](CONTEXT_AUDIT.md). Historical test counts and screenshots do not certify a newer binary or live backend. Record exact commit, artifact version/build, hardware, pass/fail/skip and remaining gaps. Never use real user data as fixtures.
 

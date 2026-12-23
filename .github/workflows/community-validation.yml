@@ -16,17 +16,23 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - name: Versions, README and changelog agree
         run: python3 Packaging/release-version.py --check
       - name: App Store compliance (guideline 5.6)
         run: python3 Packaging/appstore-compliance-check.py
+      - name: Security rules (Docs/SECURITY.md)
+        run: python3 Packaging/security-check.py
   validate:
     needs: checks
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - run: python3 Packaging/release-version.py --check
       - run: swift test
       - name: Compile App Store app without uploading
@@ -54,7 +60,7 @@ jobs:
           done
       - name: Upload native layout review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Aether-layout-review
           path: build/layout-captures

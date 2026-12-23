@@ -1399,3 +1399,7 @@
 "Search, filter and sort every wallpaper in Aether" = "ابحث في كل خلفية في Aether وصفّها ورتّبها";
 "Opens every wallpaper with search and filters" = "يفتح كل الخلفيات مع البحث والتصفية";
 "Every wallpaper in Aether. Search, filter and sort; more appear as you scroll." = "كل خلفية في Aether. ابحث وصفِّ ورتّب؛ تظهر المزيد أثناء التمرير.";
+
+/* 0.65.6: security check */
+"“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "«%@» خلفية من Aether، لذا تُفتح من معرض Aether بدلًا من استيرادها مرة أخرى.";
+"This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "هذه الصورة أكبر من أن تُفتح بأمان. يفتح Aether الصور حتى 300 ميغابكسل.";

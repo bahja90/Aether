@@ -29,6 +29,16 @@ final class CommunityStore: ObservableObject {
         UserDefaults.standard.set(value, forKey: "Aether.CommunityID")
         return value
     }
+    /// Aether's website only: no cookies, no cache on disk, and a redirect never leaves the site, so
+    /// the installation identifier can't be passed on to another server (0.65.6).
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.urlCache = nil
+        configuration.timeoutIntervalForResource = 60
+        return URLSession(configuration: configuration, delegate: SameSiteRedirects(), delegateQueue: nil)
+    }()
     private let base = URL(string: "https://aetherart.app/api/")!
 
     func refresh() async {
@@ -86,7 +96,7 @@ final class CommunityStore: ObservableObject {
     /// Sent for everyone, with only the wallpaper's ID: no installation identifier. With usage
     /// sharing on, the usage record is also sent, as before.
     func recordDownload(_ id: UUID) async {
-        _ = try? await URLSession.shared.data(for: Self.downloadCountRequest(wallpaperID: id))
+        _ = try? await Self.session.data(for: Self.downloadCountRequest(wallpaperID: id))
         guard analyticsEnabled else { return }
         _ = try? await request("events", body: ["type": "download", "wallpaperID": id.uuidString.lowercased()])
     }
@@ -139,8 +149,22 @@ final class CommunityStore: ObservableObject {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await Self.session.data(for: request)
         guard let response = response as? HTTPURLResponse, (200...299).contains(response.statusCode), data.count < 2_000_000 else { throw URLError(.badServerResponse) }
         return data
+    }
+}
+
+/// Follows a redirect only to the same host over https.
+final class SameSiteRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    static func allows(_ next: URL?, from original: URL?) -> Bool {
+        guard let next, let original else { return false }
+        return next.scheme == "https" && next.host == original.host && next.port == original.port
+            && next.user == nil && next.password == nil
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(Self.allows(request.url, from: task.originalRequest?.url) ? request : nil)
     }
 }

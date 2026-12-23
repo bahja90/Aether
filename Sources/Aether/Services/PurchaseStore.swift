@@ -3,11 +3,12 @@ import StoreKit
 import Combine
 
 /// The App Store's verified transaction history is the source of truth.
-/// No preference or local "premium" flag can grant the unlock.
+/// No preference or local "premium" flag can grant the unlock, and neither can a purchase made in
+/// Xcode's StoreKit test environment, which macOS signs on the person's own Mac (0.65.6).
 @MainActor
 final class PurchaseStore: ObservableObject {
     static let shared = PurchaseStore()
-    static let watermarkProductID = "com.bahja90.aether.removeWatermark"
+    nonisolated static let watermarkProductID = "com.bahja90.aether.removeWatermark"
 
     @Published private(set) var isWatermarkRemoved = false
     @Published private(set) var product: Product?
@@ -36,17 +37,32 @@ final class PurchaseStore: ObservableObject {
         await loadProduct()
     }
 
+    /// Read at launch, on every StoreKit update and every few hours while Aether runs, so a
+    /// refund or a change of Apple Account takes effect without a restart.
     func refreshEntitlements() async {
         var entitled = false
         for await result in StoreKit.Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result,
-                  transaction.productID == Self.watermarkProductID,
-                  transaction.productType == .nonConsumable,
-                  transaction.revocationDate == nil,
-                  !transaction.isUpgraded else { continue }
+            guard case .verified(let transaction) = result, Self.grantsUnlock(transaction) else { continue }
             entitled = true
         }
-        isWatermarkRemoved = entitled
+        if isWatermarkRemoved != entitled { isWatermarkRemoved = entitled }
+    }
+
+    private static func grantsUnlock(_ transaction: StoreKit.Transaction) -> Bool {
+        grantsUnlock(productID: transaction.productID,
+                     isNonConsumable: transaction.productType == .nonConsumable,
+                     isRevoked: transaction.revocationDate != nil, isUpgraded: transaction.isUpgraded,
+                     appBundleID: transaction.appBundleID, runningBundleID: Bundle.main.bundleIdentifier,
+                     environment: transaction.environment)
+    }
+
+    /// The rules for a transaction Apple's signature already vouches for. Sandbox purchases stay
+    /// valid: App Review and TestFlight make those.
+    nonisolated static func grantsUnlock(productID: String, isNonConsumable: Bool, isRevoked: Bool, isUpgraded: Bool,
+                                         appBundleID: String, runningBundleID: String?,
+                                         environment: AppStore.Environment) -> Bool {
+        productID == watermarkProductID && isNonConsumable && !isRevoked && !isUpgraded
+            && appBundleID == runningBundleID && environment != .xcode
     }
 
     func loadProduct() async {
@@ -75,9 +91,7 @@ final class PurchaseStore: ObservableObject {
         do {
             switch try await product.purchase() {
             case .success(let result):
-                guard case .verified(let transaction) = result,
-                      transaction.productID == Self.watermarkProductID,
-                      transaction.revocationDate == nil else {
+                guard case .verified(let transaction) = result, Self.grantsUnlock(transaction) else {
                     message = String(localized: "The purchase could not be verified. Try Restore Purchases.")
                     return
                 }

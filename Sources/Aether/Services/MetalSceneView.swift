@@ -1013,7 +1013,7 @@ enum ScenePreviewClip {
     /// The first seconds of a video Scene, scaled down, as MP4.
     static func recordVideo(from video: URL, to output: URL) async throws {
         try? FileManager.default.removeItem(at: output)
-        let asset = AVURLAsset(url: video)
+        let asset = UntrustedMedia.video(video)
         guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1280x720) else {
             throw ScenePreviewClipError.unavailable
         }

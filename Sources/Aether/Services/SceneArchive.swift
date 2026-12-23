@@ -75,8 +75,14 @@ enum SceneArchive {
         guard media.count == 1 else { throw SceneArchiveError.damaged("no picture or video") }
         guard manifest.files.filter({ $0.role == "preview" }).count <= 1,
               manifest.files.filter({ $0.role == "clip" }).count <= 1 else { throw SceneArchiveError.damaged("repeated files") }
+        // Two files with one name would let the second replace the first after its checksum passed.
+        guard Set(manifest.files.map { $0.name.lowercased() }).count == manifest.files.count else {
+            throw SceneArchiveError.damaged("repeated files")
+        }
         var total: Int64 = 0
         for file in manifest.files {
+            // Each size on its own first, so adding them up can't overflow.
+            guard file.byteCount <= maximumTotalBytes else { throw SceneArchiveError.tooLarge }
             guard file.byteCount > 0, file.sha256.count == 64,
                   file.sha256.allSatisfy({ $0.isHexDigit }), file.name == safeName(file.name) else {
                 throw SceneArchiveError.damaged(file.name)

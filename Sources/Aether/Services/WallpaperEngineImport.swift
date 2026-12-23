@@ -51,7 +51,9 @@ enum WallpaperEngineImport {
         }
         for candidate in folders.prefix(2000) {
             let project = candidate.appendingPathComponent("project.json")
-            guard let data = try? Data(contentsOf: project), data.count < 1_000_000 else { continue }
+            // The size first: the file is only read when it is small enough to be a description.
+            guard let size = try? project.resourceValues(forKeys: [.fileSizeKey]).fileSize, size < 1_000_000,
+                  let data = try? Data(contentsOf: project), data.count < 1_000_000 else { continue }
             if let item = videoItem(projectJSON: data, in: candidate),
                fileManager.isReadableFile(atPath: item.url.path) {
                 scan.items.append(item)

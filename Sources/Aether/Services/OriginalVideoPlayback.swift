@@ -89,7 +89,7 @@ final class OriginalVideoPlayback {
         player.pause()
         looper?.disableLooping()
         player.removeAllItems()
-        let item = AVPlayerItem(url: source)
+        let item = UntrustedMedia.playerItem(source)
         configureItem?(item)
         if let start, let end, start.isFinite, end.isFinite, start >= 0, end > start {
             looper = AVPlayerLooper(player: player, templateItem: item,

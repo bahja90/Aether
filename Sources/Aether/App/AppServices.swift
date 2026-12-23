@@ -128,13 +128,24 @@ final class AppServices {
         // Keep the wallpapers current while Aether runs for days; the list is small. A check that
         // fails (at login the network is often not up yet) is tried again within minutes, not in
         // 6 hours, so "Can't check for new wallpapers" goes away by itself (0.65 QA).
-        catalogRefresh = Task { [library] in
+        catalogRefresh = Task { [weak self, library] in
             var failures = 0
+            // Also before the first network check, which can take long or fail.
+            await self?.checkSupportState()
             while !Task.isCancelled {
                 failures = await library.refreshCatalog() ? 0 : failures + 1
+                await self?.checkSupportState()
                 try? await Task.sleep(for: Self.nextCatalogCheck(afterFailures: failures))
             }
         }
+    }
+
+    /// Keeps "Support this art" true while Aether runs: reads Apple's purchase record again, and
+    /// gives copies of Aether wallpapers found among the imports their watermark (0.65.6).
+    private func checkSupportState() async {
+        await PurchaseStore.shared.refreshEntitlements()
+        let changed = await library.recheckCatalogCopies()
+        if !changed.isEmpty { engine.originDidChange(for: changed, library: library, displayManager: displays) }
     }
 
     /// Waits after a failed catalog check: 30 s, 2 min, 10 min, then every 30 min; 6 hours after a good one.
@@ -211,7 +222,7 @@ final class AppServices {
         PurchaseStore.shared.$isWatermarkRemoved
             .removeDuplicates()
             .dropFirst()
-            .filter { $0 }
+            // Both ways (0.65.6): after a refund the macOS desktop picture gets its watermark back.
             .sink { [weak self] removed in
                 guard let self else { return }
                 // @Published sends the new value before the property changes, so the store still

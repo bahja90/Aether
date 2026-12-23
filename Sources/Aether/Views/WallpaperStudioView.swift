@@ -558,7 +558,7 @@ private struct WallpaperStudioEditor: View {
         guard !isExporting else { return }
         isExporting = true
         defer { isExporting = false }
-        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        let generator = AVAssetImageGenerator(asset: UntrustedMedia.video(url))
         generator.appliesPreferredTrackTransform = true
         do {
             let result = try await generator.image(at: CMTime(seconds: loopStart, preferredTimescale: 600))

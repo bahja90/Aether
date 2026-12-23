@@ -447,12 +447,18 @@ final class AutomationManager: ObservableObject {
     /// Shuffle picks made ahead of time, by playlist.
     private var upcomingPicks: [UUID: UUID] = [:]
 
+    /// Limits for playlists that come from a file or iCloud (0.65.6).
+    static let maximumPlaylistItems = 10_000
+    static let maximumSchedules = 500
+
     /// Replaces playlists from a backup or iCloud. Displays this Mac doesn't have are cleared,
     /// so the playlist uses the main display instead of waiting forever.
     func replacePlaylists(_ incoming: [WallpaperPlaylist], knownDisplayIDs: Set<String>) {
         playlists = incoming.prefix(200).map { item in
             var item = item
             item.intervalMinutes = RotationInterval.clampedMinutes(item.intervalMinutes)
+            item.name = String(item.name.prefix(200))
+            item.wallpaperIDs = Array(item.wallpaperIDs.prefix(Self.maximumPlaylistItems))
             if let id = item.displayID, !knownDisplayIDs.contains(id) { item.displayID = nil }
             return item
         }
@@ -467,7 +473,10 @@ final class AutomationManager: ObservableObject {
     func restore(from data: Data, knownDisplayIDs: Set<String>) -> Bool {
         guard let state = try? JSONDecoder().decode(AutomationState.self, from: data) else { return false }
         replacePlaylists(state.playlists, knownDisplayIDs: knownDisplayIDs)
-        schedules = state.schedules.filter { schedule in playlists.contains { $0.id == schedule.playlistID } }
+        schedules = Array(state.schedules.filter { schedule in
+            (0...23).contains(schedule.hour) && (0...59).contains(schedule.minute)
+                && playlists.contains { $0.id == schedule.playlistID }
+        }.prefix(Self.maximumSchedules))
         var profile = state.dayNight ?? DayNightProfile()
         if let id = profile.displayID, !knownDisplayIDs.contains(id) { profile.displayID = nil; profile.isEnabled = false }
         dayNight = profile

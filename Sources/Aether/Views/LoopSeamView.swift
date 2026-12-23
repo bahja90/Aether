@@ -25,7 +25,7 @@ struct LoopSeamView: View {
         }
         .task(id: "\(url.path)-\(range)") {
             failure = nil; startImage = nil; endImage = nil
-            let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+            let generator = AVAssetImageGenerator(asset: UntrustedMedia.video(url))
             generator.appliesPreferredTrackTransform = true
             generator.requestedTimeToleranceBefore = .zero
             generator.requestedTimeToleranceAfter = .zero

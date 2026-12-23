@@ -382,7 +382,7 @@ struct SettingsView: View {
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            let data = try Data(contentsOf: url)
+            let data = try BackupService.read(url)
             let summary = try BackupService.summary(of: data)
             restoreSummary = String(localized: "\(summary.favorites) favorites, \(summary.playlists) playlists and \(summary.settings) settings will replace the current ones on this Mac.")
             pendingRestore = data

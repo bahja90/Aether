@@ -4,7 +4,7 @@ Read [AGENTS.md](../../AGENTS.md) and [architecture](../ARCHITECTURE.md) first. 
 
 ## Purpose
 
-Owns local library state and validates readable media before accepting it. Imports copy into Wallpapers; unsupported native media can be normalized with AVFoundation. The extended converter hook is present but its binary is not bundled. Catalog media is validated and AES-GCM encrypted with a device-only Keychain key, then materialized into private session files.
+Owns local library state and validates readable media before accepting it. Imports copy into Wallpapers; unsupported native media can be normalized with AVFoundation. Catalog media is validated and AES-GCM encrypted with a device-only Keychain key, then materialized into private session files.
 
 ## Import type check, download queue and cleanup (0.56)
 - `ImportFileType.classify` runs before any decoding. Known non-media types are refused with a clear message; known image or video extensions are accepted when the type is unknown.
@@ -31,6 +31,10 @@ If changing Codable fields, check legacy round trips, duplicate recovery, offlin
 
 See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
+
+## Files from other people (0.65.6)
+
+`UntrustedMedia` opens every picture and video: allowed picture formats by content (JPEG, PNG, HEIC/HEIF, TIFF, WebP, GIF, BMP, AVIF), at most 300 megapixels, movies without references to other files or addresses. Symbolic links are followed before the checks. `SceneArchive.validate` refuses repeated names and bounds each size before adding them up. `BackupService` reads at most 32 MB and never restores consent, sync, login or upgrade state. See [security rules](../SECURITY.md).
 
 ## 0.61 additions
 

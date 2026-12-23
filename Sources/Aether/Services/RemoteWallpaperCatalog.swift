@@ -77,8 +77,12 @@ enum RemoteWallpaperCatalog {
 
     static func decode(_ data: Data) throws -> CatalogManifest {
         guard !data.isEmpty, data.count <= 2 * 1024 * 1024 else { throw Failure.invalidCatalog }
-        let manifest = try JSONDecoder().decode(CatalogManifest.self, from: data)
+        var manifest = try JSONDecoder().decode(CatalogManifest.self, from: data)
         try validate(manifest)
+        // One misleading artist link is dropped; the rest of the catalog stays usable.
+        for index in manifest.wallpapers.indices {
+            manifest.wallpapers[index].authorURL = UntrustedMedia.artistLink(manifest.wallpapers[index].authorURL)
+        }
         return manifest
     }
 

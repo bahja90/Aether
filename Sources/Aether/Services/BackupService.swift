@@ -12,8 +12,15 @@ enum BackupService {
     static let excludedKeys: Set<String> = [
         "Aether.CommunityID", "Aether.KnownDisplays.v1", "Aether.PauseUntil", "Aether.CatalogDownloadDates.v1",
         "Aether.WallpaperHistory.v1", "Aether.Review.Applies", "Aether.Review.FirstUse",
-        "Aether.Review.PromptedVersion", "Aether.log"
+        "Aether.Review.PromptedVersion", "Aether.log",
+        // 0.65.6: a file must not switch on sharing, sync or opening at login (the person does), and
+        // which upgrade steps ran belongs to this Mac's data, not to the backup.
+        "Aether.ShareUsage", "Aether.OwnRatings", CloudSyncService.enabledKey, LaunchAtLoginManager.wantedKey,
+        UpdateCoordinator.lastRunVersionKey, UpdateCoordinator.lastRunBuildKey, UpdateCoordinator.migrationLevelKey,
+        UpdateCoordinator.lastFailureKey, "Aether.PerformanceModeMigrated062", KeepTally.tallyKey, KeepTally.reportedKey
     ]
+    /// A real backup is a few hundred kilobytes.
+    static let maximumBytes = 32 * 1024 * 1024
 
     struct Summary: Equatable {
         var favorites = 0
@@ -52,12 +59,25 @@ enum BackupService {
         return try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
     }
 
+    /// Reads a chosen file, unless it is far too large to be a backup.
+    static func read(_ url: URL) throws -> Data {
+        guard let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= maximumBytes else {
+            throw Failure.notABackup
+        }
+        return try Data(contentsOf: url)
+    }
+
+    /// The settings in a backup that this Mac takes over.
+    static func restorable(_ preferences: [String: Any]) -> [String: Any] {
+        preferences.filter { key, _ in key.hasPrefix("Aether.") && !excludedKeys.contains(key) }
+    }
+
     /// Reads a backup without changing anything (for the confirmation message).
     static func summary(of data: Data) throws -> Summary {
         let root = try decode(data)
         var summary = Summary()
         summary.favorites = (root["favorites"] as? [String])?.count ?? 0
-        summary.settings = (root["preferences"] as? [String: Any])?.count ?? 0
+        summary.settings = (root["preferences"] as? [String: Any]).map { restorable($0).count } ?? 0
         if let state = root["automation"] as? Data,
            let decoded = try? JSONDecoder().decode(AutomationState.self, from: state) {
             summary.playlists = decoded.playlists.count
@@ -73,9 +93,7 @@ enum BackupService {
         let root = try decode(data)
         let result = try Self.summary(of: data)
         if let preferences = root["preferences"] as? [String: Any] {
-            for (key, value) in preferences where key.hasPrefix("Aether.") && !excludedKeys.contains(key) {
-                defaults.set(value, forKey: key)
-            }
+            for (key, value) in restorable(preferences) { defaults.set(value, forKey: key) }
         }
         if let ids = root["favorites"] as? [String] {
             library.setFavorites(Set(ids.compactMap(UUID.init(uuidString:))))
@@ -92,7 +110,8 @@ enum BackupService {
     }
 
     private static func decode(_ data: Data) throws -> [String: Any] {
-        guard let root = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+        guard data.count <= maximumBytes,
+              let root = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
               let version = root["format"] as? Int else { throw Failure.notABackup }
         guard version <= format else { throw Failure.newerFormat }
         return root

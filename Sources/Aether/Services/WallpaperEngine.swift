@@ -143,6 +143,8 @@ final class WallpaperEngine: ObservableObject {
     private var idleShownAt = Date.distantPast
     /// The wallpaper each display shows, for effects that depend on it (layers, the author's clock).
     private var shownWallpapers: [String: Wallpaper] = [:]
+    /// Imports recognised as copies of Aether wallpapers (see `CatalogArtMatcher`).
+    private var catalogCopies: Set<UUID> = []
     /// Assignments before a Focus filter changed the wallpaper; restored when the Focus ends.
     private var focusSnapshot: [String: DisplayAssignment]?
     private var retiringWindows: [String: NSWindow] = [:]
@@ -728,6 +730,9 @@ final class WallpaperEngine: ObservableObject {
                              crop: CropPosition, recordHistory: Bool, spanned: Bool = false) {
         window.isOpaque = true
         window.backgroundColor = .black
+        // The change may have been prepared before the check that recognised the file (0.65.6).
+        var wallpaper = wallpaper
+        if catalogCopies.contains(wallpaper.id) { wallpaper.contentOrigin = .catalog }
         let previousAssignment = assignments[display.id]
         if !spanned, previousAssignment?.spanned == true {
             // Replacing one slice ends the panorama; the other displays keep their slice for now.
@@ -1227,7 +1232,7 @@ final class WallpaperEngine: ObservableObject {
         }
         introTask?.cancel()
         introTask = Task { [weak self] in
-            let length = (try? await AVURLAsset(url: url).load(.duration)).map(CMTimeGetSeconds) ?? 10
+            let length = (try? await UntrustedMedia.video(url).load(.duration)).map(CMTimeGetSeconds) ?? 10
             let seconds = min(max(length.isFinite ? length : 10, 2), 60)
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             guard !Task.isCancelled, let self, let snapshot = self.introSnapshot else { return }
@@ -1490,6 +1495,26 @@ final class WallpaperEngine: ObservableObject {
         playingState.removeValue(forKey: displayID)
         guard let window = desktopWindows.removeValue(forKey: displayID) else { return }
         closeDesktopWindow(window)
+    }
+
+    /// Adds or removes the watermark on displays that show these wallpapers, after
+    /// `WallpaperLibrary.recheckCatalogCopies` found out what the files are. Playback goes on.
+    func originDidChange(for ids: Set<UUID>, library: WallpaperLibrary, displayManager: DisplayManager) {
+        for id in ids {
+            if library.wallpaper(id: id)?.requiresWatermark == true { catalogCopies.insert(id) }
+            else { catalogCopies.remove(id) }
+        }
+        for (displayID, assignment) in assignments where ids.contains(assignment.wallpaperID) {
+            guard let wallpaper = library.wallpaper(id: assignment.wallpaperID),
+                  let screen = displayManager.screen(for: displayID) else { continue }
+            if let window = desktopWindows[displayID] {
+                watermarkViews[displayID]?.removeFromSuperview()
+                installWatermark(for: wallpaper, in: window, screen: screen, displayID: displayID)
+            }
+            shownWallpapers[displayID]?.contentOrigin = wallpaper.contentOrigin
+            matchSystemDesktop(wallpaper, displayID: displayID, screen: screen, mode: assignment.scalingMode,
+                               spanned: assignment.spanned == true)
+        }
     }
 
     private func installWatermark(for wallpaper: Wallpaper, in window: NSWindow, screen: NSScreen, displayID: String) {

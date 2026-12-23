@@ -41,7 +41,7 @@ final class ScreenSaverWindows {
                 let player = AVQueuePlayer()
                 player.isMuted = true
                 player.preventsDisplaySleepDuringVideoPlayback = false
-                let looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: pick.url))
+                let looper = AVPlayerLooper(player: player, templateItem: UntrustedMedia.playerItem(pick.url))
                 let layer = AVPlayerLayer(player: player)
                 layer.videoGravity = .resizeAspectFill
                 layer.frame = content.bounds

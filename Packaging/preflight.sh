@@ -58,6 +58,7 @@ step() { # step <name> <command...>
 
 step "Version, README and changelog agree" python3 Packaging/release-version.py --check
 step "App Store compliance (guideline 5.6)" python3 Packaging/appstore-compliance-check.py
+step "Security rules" python3 Packaging/security-check.py
 step "Unit tests (swift test)" swift test
 grep -E "Executed [0-9]+ tests" "$OUT/Unit_tests_(swift_test).log" 2>/dev/null | tail -1 | sed 's/^/      /' | tee -a "$SUMMARY"
 
