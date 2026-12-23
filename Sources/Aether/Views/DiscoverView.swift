@@ -278,6 +278,8 @@ struct DiscoverView: View {
         if !wallpaper.requiresWatermark, let url = wallpaper.sourceURL {
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
             Button("Rename…") { editedTitle = wallpaper.title; renaming = wallpaper }
+        }
+        if wallpaper.remoteAsset == nil, wallpaper.sourceURL != nil {
             Button("Move to Trash…", role: .destructive) { deleting = wallpaper }
         }
     }
@@ -496,7 +498,7 @@ struct DiscoverView: View {
     }
 
     private func deleteSelected() {
-        for item in selected where item.sourceURL != nil && (item.remoteAsset != nil || !item.requiresWatermark) {
+        for item in selected where item.sourceURL != nil {
             do { try library.delete(item); engine.removeAssignments(for: item.id) }
             catch { library.operationError = error.localizedDescription }
         }

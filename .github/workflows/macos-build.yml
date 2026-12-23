@@ -15,8 +15,9 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 2
 
       - name: Show toolchain
@@ -84,7 +85,7 @@ jobs:
           python3 -c 'import os,zipfile; p="build/Aether-"+os.environ["AETHER_VERSION"]+"-"+os.environ["AETHER_BUILD"]+"-Xcode.zip"; z=zipfile.ZipFile(p); assert any(n.endswith("/AetherEngine.xcodeproj/project.pbxproj") for n in z.namelist()); assert z.comment.decode().strip()==os.environ["GITHUB_SHA"]'
 
       - name: Upload app and matching Xcode source
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-downloads
           path: |
@@ -98,7 +99,7 @@ jobs:
 
       - name: Upload layout review images
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Aether-${{ env.AETHER_VERSION }}-layout-review
           path: build/layout-captures
@@ -110,7 +111,7 @@ jobs:
 
       - name: Upload App Store screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Aether-App-Store-Screenshots
           path: build/store-screenshots
@@ -118,7 +119,7 @@ jobs:
           retention-days: 30
 
       - name: Upload compiled app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64
           path: build/Aether-${{ env.AETHER_VERSION }}-${{ env.AETHER_BUILD }}-arm64.zip

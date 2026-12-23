@@ -184,7 +184,7 @@ final class WidgetBridge {
     }
 
     nonisolated static func videoFrame(_ url: URL) async -> CGImage? {
-        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        let generator = AVAssetImageGenerator(asset: UntrustedMedia.video(url))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 700, height: 700)
         return try? await generator.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image

@@ -1302,3 +1302,7 @@
 "Search, filter and sort every wallpaper in Aether" = "Aether’daki her duvar kâğıdını ara, filtrele ve sırala";
 "Opens every wallpaper with search and filters" = "Tüm duvar kâğıtlarını arama ve filtrelerle açar";
 "Every wallpaper in Aether. Search, filter and sort; more appear as you scroll." = "Aether’daki her duvar kâğıdı. Ara, filtrele ve sırala; kaydırdıkça daha fazlası görünür.";
+
+/* 0.65.6: security check */
+"“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "“%@” bir Aether duvar kâğıdı; bu yüzden yeniden içe aktarılmak yerine Aether galerisinden açılıyor.";
+"This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "Bu resim güvenle açılamayacak kadar büyük. Aether en fazla 300 megapiksellik resimleri açar.";

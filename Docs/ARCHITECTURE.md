@@ -73,7 +73,7 @@ There are no R2 credentials or Aether account passwords in the client. Signing c
 | Apple StoreKit | Product price/purchase/restore may fail; no invented entitlement or price fallback |
 | Keychain | Protected downloads cannot decrypt; retained encrypted bytes may be retried |
 | AVFoundation / Metal / OS display APIs | Unsupported decode, unavailable GPU or disconnect affects rendering; see test matrix |
-| Optional `AetherVideoConverter` | Not bundled; media outside native/export support returns a recoverable import error |
+| Unsupported video formats | Aether starts no external converter (0.65.6); media outside native/export support returns a recoverable import error |
 | Optional update feed | Currently unconfigured; checks report status, with no updater installer implemented |
 
 The community backend, D1 schema, Access admin protection, deployed website and server retention/rate limiting are **UNVERIFIED**: their source is not in this repository. [Security observations and discrepancies](CONTEXT_AUDIT.md) must be considered before changing those boundaries.

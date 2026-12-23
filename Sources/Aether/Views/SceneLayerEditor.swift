@@ -167,9 +167,9 @@ struct SceneLayerEditor: View {
                     if let control = layer.artistControl {
                         LabeledContent {
                             if control.setting == .speed {
-                                AetherSlider(LocalizedStringKey(sliderName(control, layer)), value: value(layer.id, \.speed, fallback: 1), in: 0.1...3)
+                                AetherSlider("\(sliderName(control, layer))", value: value(layer.id, \.speed, fallback: 1), in: 0.1...3)
                             } else {
-                                AetherSlider(LocalizedStringKey(sliderName(control, layer)), value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1)
+                                AetherSlider("\(sliderName(control, layer))", value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1)
                             }
                         } label: {
                             Text(verbatim: sliderName(control, layer))

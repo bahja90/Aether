@@ -146,6 +146,12 @@ struct NowShowingView: View {
         }
     }
 
+    /// The title is the person's or an artist's text: shown as it is, never read as formatting.
+    private var titleText: Text {
+        if let title = entry.title { return Text(verbatim: title) }
+        return Text("Open Aether to choose a wallpaper")
+    }
+
     private var details: some View {
         VStack(alignment: .leading, spacing: 6) {
             // A small dark pill keeps the status readable over any artwork, and it stays on one line.
@@ -160,7 +166,7 @@ struct NowShowingView: View {
             .padding(.vertical, 3)
             .background(Color.black.opacity(0.35), in: Capsule())
             Spacer(minLength: 0)
-            Text(entry.title.map { LocalizedStringKey(stringLiteral: $0) } ?? LocalizedStringKey("Open Aether to choose a wallpaper"))
+            titleText
                 .font(family == .systemSmall ? .headline : .title3.weight(.semibold))
                 .foregroundStyle(.white)
                 .lineLimit(2)

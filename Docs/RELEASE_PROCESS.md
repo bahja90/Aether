@@ -80,7 +80,8 @@ submission per release.
 5. Docs are true: module docs, and for user-visible changes the release's CHANGELOG entry.
 6. Nothing changes payments, prices or in-app purchase products. Wallpaper makers are "Artist".
 7. No environment-variable switches, remote switches, hidden menus or dormant features in App
-   Store code (`Packaging/appstore-compliance-check.py` enforces the mechanical part).
+   Store code (`Packaging/appstore-compliance-check.py` enforces the mechanical part), and the
+   [security rules](SECURITY.md) are kept (`Packaging/security-check.py`).
 
 **A release is done when:**
 

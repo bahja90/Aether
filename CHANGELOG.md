@@ -1,3 +1,27 @@
+# 0.65.6 (87) — Release candidate 7 of 0.65: security check
+
+The owner, on 23 December 2026: "check the whole app and website for bugs, also make sure its safe against attacks, users cannt cheat around the support this art … also any development should follow this practice."
+
+**Support This Art**
+
+- **Copies of Aether wallpapers:** importing an exact copy of a catalog file (also through a link or inside a Scene) opens the catalog wallpaper instead of making a personal import without the watermark. Copies already in the library get their watermark after launch and after each catalog check; the file is not changed (`CatalogArtMatcher`). They can still be moved to the Trash.
+- **Purchases:** only a purchase Apple signed for this app counts; purchases from Xcode's StoreKit test no longer do. The purchase is read again every 6 hours, and after a refund the lock-screen picture gets its watermark back (before, only the desktop did).
+- **Desktop copy:** when the watermark can't be drawn, no copy is made (before, an unmarked one was).
+
+**Files from other people**
+
+- **Pictures and videos (`UntrustedMedia`):** pictures are recognised by content, limited to common formats and 300 megapixels, and checked before decoding; videos can't load other files or web addresses. Camera raw, Photoshop, PDF and SVG files are refused as pictures.
+- **Scenes:** a prepared Scene could crash Aether (sizes that overflow when added) or replace its picture after the checksum (two files with one name). Both are refused. Artist links must be plain public https addresses.
+- **Backups (bug):** restoring a backup rewound Aether's upgrade steps and could switch on usage sharing, iCloud sync and launch at login. These now stay as they are on this Mac. Files over 32 MB are refused.
+- Playlists and schedules from a backup or iCloud are bounded; `project.json` is only read when small; titles and slider names are shown as plain text.
+- The unused hook that could start an external video converter is gone.
+
+**Network and build**
+
+- Ratings, reports and counts use a session without cookies that follows redirects only on aetherart.app.
+- GitHub workflows use actions pinned to exact commits and keep no credentials.
+- New `Docs/SECURITY.md`, `Packaging/security-check.py` (preflight and pull requests), ADR 0016, QA rows S1–S5, `Release0656Tests`. New strings translated into all six languages.
+
 # 0.65.5 (86) — Release candidate 6 of 0.65: Discover without the list of every wallpaper
 
 The owner, on 0.65.4: "I don't think we need that section, the all wallpapers … in the future we might have thousands or … hundreds of thousands of wallpapers. That will slow down the app."

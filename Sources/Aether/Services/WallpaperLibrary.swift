@@ -144,6 +144,37 @@ final class WallpaperLibrary: ObservableObject {
         }
     }
 
+    /// Looks for exact copies of Aether wallpapers among the imports: files imported before this
+    /// check existed, or whose record in Library.json was edited or lost. They count as Aether
+    /// wallpapers (watermark until Support This Art). The file and everything else about it stays
+    /// as it is, and a file that is not a copy counts as the person's own again.
+    /// Returns the wallpapers whose state changed.
+    func recheckCatalogCopies() async -> Set<UUID> {
+        let assets = CatalogArtMatcher.assets(in: wallpapers)
+        let files = wallpapers.compactMap { item -> CatalogArtMatcher.Candidate? in
+            guard item.remoteAsset == nil, item.contentOrigin != .downloadedPack, let url = item.sourceURL else { return nil }
+            return .init(id: item.id, url: url)
+        }
+        guard !files.isEmpty, !assets.isEmpty else { return [] }
+        let result = await Task.detached(priority: .utility) { CatalogArtMatcher.check(files, among: assets) }.value
+        var changed: Set<UUID> = []
+        for file in files {
+            guard let item = wallpaper(id: file.id), item.remoteAsset == nil, item.sourceURL == file.url else { continue }
+            if let original = result.copies[file.id], !item.requiresWatermark {
+                let artist = wallpaper(id: original)?.author
+                update(id: file.id) {
+                    $0.contentOrigin = .catalog
+                    if ($0.author ?? "").isEmpty { $0.author = artist }
+                }
+                changed.insert(file.id)
+            } else if result.ownFiles.contains(file.id), item.contentOrigin == .catalog {
+                update(id: file.id) { $0.contentOrigin = .personal }
+                changed.insert(file.id)
+            }
+        }
+        return changed
+    }
+
     /// Removes this session's decrypted playback copies (when Aether quits).
     func finishProtectedSession() { protectedCache.finishSession() }
 
@@ -479,8 +510,27 @@ final class WallpaperLibrary: ObservableObject {
         if url.pathExtension.lowercased() == SceneArchive.fileExtension {
             return await importScene(from: url, contentOrigin: contentOrigin)
         }
+        // The real file behind a link, so every check below and the copy see the same bytes.
+        let file: URL
+        do {
+            file = try UntrustedMedia.regularFile(url)
+            // A copy of an Aether wallpaper opens the original, with its artist and its watermark.
+            let assets = CatalogArtMatcher.assets(in: wallpapers)
+            let original = try await Task.detached(priority: .userInitiated) {
+                try CatalogArtMatcher.match(file, among: assets)
+            }.value
+            if let original, let existing = wallpaper(id: original) {
+                previewedWallpaper = existing
+                selection = existing
+                notice = String(localized: "“\(existing.title)” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again.")
+                return existing
+            }
+        } catch {
+            importError = error.localizedDescription
+            return nil
+        }
         // The same file twice wastes space and clutters the gallery: open the existing one instead.
-        if let existing = DuplicateFinder.match(for: url, among: wallpapers) {
+        if let existing = DuplicateFinder.match(for: file, among: wallpapers) {
             previewedWallpaper = existing
             selection = existing
             notice = String(localized: "“\(existing.title)” is already in your library, so it wasn’t imported again.")
@@ -488,14 +538,14 @@ final class WallpaperLibrary: ObservableObject {
         }
 
         do {
-            let contentType = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
+            let contentType = try? file.resourceValues(forKeys: [.contentTypeKey]).contentType
             // Decide the kind from the file itself; anything that is neither image nor video is refused
             // here, before the video converter can report a misleading codec error.
-            let kind = try ImportFileType.classify(url, contentType: contentType)
+            let kind = try ImportFileType.classify(file, contentType: contentType)
             let candidate = Wallpaper(
                 title: url.deletingPathExtension().lastPathComponent,
                 collection: "My Wallpapers", category: .unspecified, kind: kind,
-                sourceURL: url,
+                sourceURL: file,
                 palette: .init(primary: "222632", secondary: "58667A", accent: "B9C8D8"),
                 variants: []
             )
@@ -504,7 +554,7 @@ final class WallpaperLibrary: ObservableObject {
             var prepared = candidate
             if kind == .animated { prepared.sourceURL = try await VideoCompatibility.prepare(candidate, in: conversionFolder) }
             let report = try await WallpaperAssetInspector.inspect(prepared)
-            let input = prepared.sourceURL ?? url
+            let input = prepared.sourceURL ?? file
             let folder = try wallpaperFolder()
             let safeName = url.deletingPathExtension().lastPathComponent
                 .replacingOccurrences(of: "/", with: "-")
@@ -558,13 +608,15 @@ final class WallpaperLibrary: ObservableObject {
         }
         isImporting = false
         guard let item = await importWallpaper(from: extracted.media, contentOrigin: contentOrigin) else { return nil }
+        // A Scene around a copy of an Aether wallpaper opened that wallpaper; its details stay the publisher's.
+        guard item.remoteAsset == nil else { return item }
         let manifest = extracted.manifest
         update(id: item.id) { wallpaper in
             let title = manifest.title.trimmingCharacters(in: .whitespacesAndNewlines)
             if !title.isEmpty { wallpaper.title = String(title.prefix(200)) }
             let author = manifest.author.trimmingCharacters(in: .whitespacesAndNewlines)
             if !author.isEmpty { wallpaper.author = String(author.prefix(100)) }
-            if let link = manifest.authorURL.flatMap(URL.init(string:)), link.scheme == "https" { wallpaper.authorURL = link }
+            if let link = UntrustedMedia.artistLink(manifest.authorURL.flatMap(URL.init(string:))) { wallpaper.authorURL = link }
             wallpaper.collection = "Scenes"
             wallpaper.sceneLayers = SceneLayer.normalized(manifest.layers)
             wallpaper.clockDesign = manifest.clock
@@ -904,7 +956,7 @@ final class WallpaperLibrary: ObservableObject {
                 ] as CFDictionary)
             }
         } else {
-            let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+            let generator = AVAssetImageGenerator(asset: UntrustedMedia.video(url))
             generator.appliesPreferredTrackTransform = true
             generator.maximumSize = CGSize(width: maxPixelSize, height: maxPixelSize)
             cgImage = try? await generator.image(at: CMTime(seconds: 0.15, preferredTimescale: 600)).image

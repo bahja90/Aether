@@ -12,6 +12,8 @@ Paths without a prefix below are under `Sources/Aether/Services/`: CommunityStor
 
 `refresh/rate/report/recordDownload/recordActiveDay/deleteParticipation`; API base `https://aetherart.app/api/`.
 
+Since 0.65.6 all requests use a session of their own without cookies or a disk cache, and a redirect is followed only on the same host, so `X-Aether-Client` never reaches another server.
+
 ## Dependencies
 
 UI sorting/ratings/report controls consume this service. WallpaperLibrary records successful downloads. Server source/D1/admin configuration is absent here.

@@ -20,7 +20,7 @@ Rules (from the [update safety plan](../plans/update-safety.md), approved 10 Dec
 
 | File | Owner | Format | Notes |
 | --- | --- | --- | --- |
-| `Library.json` | `WallpaperLibrary` | JSON `LibraryState` (imported wallpapers, favourites, tags, playback rates, Scene effects and layers, first-seen catalog dates) | Optional fields since 0.5x. Downloads that were not opened at launch are written back unchanged. An unreadable file is copied to `Library-recovery-<uuid>.json` before anything is written |
+| `Library.json` | `WallpaperLibrary` | JSON `LibraryState` (imported wallpapers, favourites, tags, playback rates, Scene effects and layers, first-seen catalog dates) | Optional fields since 0.5x. `contentOrigin` of an import that is an exact copy of a catalog wallpaper is `catalog` (0.65.6; the file itself is untouched, older versions read it). Downloads that were not opened at launch are written back unchanged. An unreadable file is copied to `Library-recovery-<uuid>.json` before anything is written |
 | `Wallpapers/` | `WallpaperLibrary` | Imported copies of the user's pictures and videos | Originals outside this folder are never moved or deleted |
 | Protected downloads | `ProtectedCatalogCache` | Encrypted catalog wallpapers (AES-GCM with the catalog key) | Opened on first use after launch, off the main thread |
 | `Catalog-cache.json` | `WallpaperLibrary` | Last catalog manifest | Can be rebuilt from the network |

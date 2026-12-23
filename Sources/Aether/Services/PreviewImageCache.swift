@@ -147,7 +147,7 @@ enum PreviewImageCache {
             images.setObject(image, forKey: posterKey, cost: stored.width * stored.height * 4)
             return image
         }
-        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        let generator = AVAssetImageGenerator(asset: UntrustedMedia.video(url))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 960, height: 960)
         do {

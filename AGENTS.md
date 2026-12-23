@@ -31,6 +31,7 @@ swift build
 swift run Aether
 swift test
 python3 Packaging/release-version.py --check
+python3 Packaging/security-check.py
 swift build --configuration release --arch arm64
 ```
 
@@ -56,6 +57,7 @@ On 2026-12-02 the owner (Mohamed Babiker) delegated day-to-day responsibility fo
 6. Preserve original imports, last working wallpapers and valid saved state on errors. Keep stable catalog IDs, hashes and provenance; catalog metadata stays publisher-managed, local tags are bounded to five, and StoreKit verified entitlements alone grant the unlock.
 7. Use the approved Aether Monogram consistently. For future wallpaper creation use franchise/brand (when applicable) followed by a distinct scene description; naming never establishes publication rights. Preserve existing title mappings unless explicitly asked to change them.
 8. App updates advance version/build together under [VERSIONING.md](VERSIONING.md); documentation-only changes do not bump them. Every new version also updates README.md (Current version, What's new, Current features), the top CHANGELOG.md entry and RELEASE_STATUS.md in the same change; `Packaging/release-version.py --check` fails otherwise and runs on every push. Respect task-specific app/website and preview/publication boundaries. Do not claim universal codec support, interpolation, DRM or an Apple submission based on a build.
+9. Keep the [security rules](Docs/SECURITY.md) in every change, app and website: today's standards, long-known and newly reported attacks, and no way around "Support this art" (owner, 23 December 2026). `Packaging/security-check.py` must pass.
 
 ## Read by task
 
@@ -70,6 +72,7 @@ Start with [architecture](Docs/ARCHITECTURE.md), then the relevant module:
 | Purchases and watermark | [Purchases](Docs/modules/purchases.md) |
 | Ratings, reports or usage | [Community and privacy](Docs/modules/community-privacy.md) |
 | UI, menu bar, microphone | [App and UI](Docs/modules/app-ui.md), [design](DESIGN_GUIDELINES.md), [categories](CATEGORIES.md) |
+| Anything that opens files, uses the network or shows wallpapers | [Security rules](Docs/SECURITY.md) |
 | Packaging, versions, distribution | [Build and release](Docs/modules/build-release.md) |
 | Planning, testing or shipping a release | [Release process](Docs/RELEASE_PROCESS.md), [QA checklist](QA_CHECKLIST.md), [ship checklist](Docs/SHIP_CHECKLIST.md) |
 

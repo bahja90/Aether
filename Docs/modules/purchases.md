@@ -12,6 +12,10 @@ Paths without a prefix below are under `Sources/Aether/Services/`: PurchaseStore
 
 `PurchaseStore.start/refreshEntitlements/loadProduct/purchase/restore`; product `com.bahja90.aether.removeWatermark`.
 
+Since 0.65.6 `grantsUnlock` holds every rule for a verified transaction: product, non-consumable, not revoked or upgraded, bought for this app's bundle identifier, and not from Xcode's StoreKit test (`.xcode`). Sandbox purchases count (App Review, TestFlight). `AppServices.checkSupportState` reads the entitlements again at launch and with every catalog check (6 hours), and the macOS desktop picture follows both a purchase and a refund.
+
+`CatalogArtMatcher` recognises an exact copy of a catalog file by size and SHA-256. Importing one opens the catalog wallpaper; `WallpaperLibrary.recheckCatalogCopies` gives copies already in the library `contentOrigin = catalog`, and `WallpaperEngine.originDidChange` updates the displays (ADR 0016).
+
 ## Dependencies
 
 Engine desktop watermark and Studio poster export depend on entitlement/origin policy. Personal imports are exempt under current model policy; downloaded packs retain provenance.

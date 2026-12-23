@@ -2,8 +2,9 @@
 
 ## Current build
 
-Updated 20 December 2026:
+Updated 23 December 2026:
 
+- **0.65.6 (87)**, release candidate 7 of 0.65, 23 December 2026, for `develop`: the security check the owner asked for (see CHANGELOG). Not uploaded: the owner removed the app from the old developer account on 21 December 2026 and will register his own. Mac test results are recorded in the pull request.
 - **0.65.5 (86)**, release candidate 6 of 0.65, PR #59 into `develop`, 20 December 2026: the All Wallpapers grid removed from Discover at the owner's request (it would not scale to thousands of wallpapers); new All Wallpapers page with search and filters; grids load 60 cards at a time. The owner asked for it to be checked on his Mac, merged and uploaded to TestFlight (internal testing only, not submitted).
 - **0.65.4 (85)** was uploaded to App Store Connect on 20 December 2026 (internal TestFlight only, not submitted).
 - **0.65.4 (85)**, release candidate 5 of 0.65, on branch `claude/instant-next`, 19 December 2026: Next made instant at the owner's request (all screens and the widget change together, the next wallpaper decoded ahead of time). Tested live on the owner's Mac with both displays (debug build): both screens change in the same moment, 138–157 ms after Next. The widget part needs the TestFlight build (the debug build has no app group). The owner asked for it to be merged and uploaded to TestFlight (internal testing only).

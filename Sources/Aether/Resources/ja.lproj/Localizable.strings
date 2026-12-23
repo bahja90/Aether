@@ -1302,3 +1302,7 @@
 "Search, filter and sort every wallpaper in Aether" = "Aetherのすべての壁紙を検索、絞り込み、並べ替え";
 "Opens every wallpaper with search and filters" = "検索とフィルタ付きですべての壁紙を開きます";
 "Every wallpaper in Aether. Search, filter and sort; more appear as you scroll." = "Aetherのすべての壁紙。検索、絞り込み、並べ替えができ、スクロールすると続きが表示されます。";
+
+/* 0.65.6: security check */
+"“%@” is an Aether wallpaper, so it opens from Aether’s gallery instead of being imported again." = "「%@」はAetherの壁紙のため、再度読み込まずにAetherのギャラリーから開きます。";
+"This picture is too large to open safely. Aether opens pictures up to 300 megapixels." = "この画像は大きすぎて安全に開けません。Aetherで開ける画像は3億画素までです。";

@@ -8,6 +8,8 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
+**0.65.6 (87)**, release candidate 7 of 0.65 (23 December 2026): 0.65.5 (86) with the results of a full security check. Copies of Aether's own wallpapers can't be used to avoid Support This Art, pictures, videos, Scenes and backups from other people are checked more strictly before they are opened, and every future change is tested against the [security rules](Docs/SECURITY.md).
+
 **0.65.5 (86)**, release candidate 6 of 0.65 (20 December 2026): 0.65.4 (85) with Discover as a front page. The All Wallpapers grid under Discover's rows is replaced by a Browse All Wallpapers card that opens a new All Wallpapers page with search, sort and filters, and every wallpaper grid now loads 60 cards at a time as you scroll, so the app stays quick as the catalog grows.
 
 **0.65.4 (85)**, release candidate 5 of 0.65 (19 December 2026): 0.65.3 (84) with Next made instant. Next (menu bar, shortcut, widget, Shortcuts) changes every screen that shows a wallpaper in the same moment, the next wallpaper is decoded ahead of time, so a large picture or a video no longer holds the change up, and the widget changes together with the desktop.
@@ -22,6 +24,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING
 
 ## What's new in 0.65
 
+- **Release candidate 7 (0.65.6):** a security check of the whole app. Importing a copy of an Aether wallpaper opens the original from the gallery, a refund brings the watermark back everywhere, and test purchases don't count. Pictures are recognised by what they contain, oversized ones are refused, and videos can't load anything from the internet. A backup no longer changes your sharing, iCloud or login choices.
 - **Release candidate 6 (0.65.5):** Discover shows the featured carousel and curated rows and ends with Browse All Wallpapers, which opens a page with every wallpaper, search and filters. Grids load page by page as you scroll instead of all at once.
 - **Release candidate 5 (0.65.4):** Next feels instant. With two screens, both change in the same moment (before, Next changed only one of them), the next wallpaper is decoded ahead of time so even a 6K picture or a 4K video changes at once, and the widget's picture and title change together with the desktop instead of a second or two later.
 - **Release candidate 4 (0.65.3):** with a second display, closing the laptop lid no longer leaves the laptop's wallpaper in a corner of the other screen, and opening it brings the laptop's live wallpaper and clock back. Desktop widgets keep the wallpaper's picture, title and buttons when an app is in front (before, they turned into a blank grey card on every screen). "Running on 2 displays" counts only the screens that are connected. VoiceOver can pick a screen saver or a playlist wallpaper in the picker.
@@ -125,6 +128,7 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - English, German, Arabic, French, Spanish, Turkish and Japanese.
 - Five-star ratings, private reports, Community artists, Submit Your Art and an artist page on the website (Help → Your Art) where artists follow their submissions, downloads, keeps and ratings. Personal imports have no community controls.
 - StoreKit Support This Art one-time purchase, Restore Purchases and watermark removal for Aether wallpapers.
+- Files from other people (pictures, videos, Scenes, backups) are checked by content and size before they are opened; Scenes never contain code.
 - Fan art of games labelled openly ("Fan art" and the work's owner in Details).
 - Anonymous download counts for artists (the wallpaper's ID only, stated in Settings → About → Privacy), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
 - Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
@@ -135,7 +139,7 @@ Playback uses original video frames rather than frame interpolation.
 
 Imports inspect actual media rather than relying only on filename extensions. Aether first tries native decoding, then an AVFoundation MP4 playback copy when needed. Unsupported, damaged or protected media produces a recoverable error while preserving the original and active wallpaper.
 
-An optional signed extended decoder is supported by the import pipeline but **is not bundled yet**. Universal video-format support is not claimed. Packaging, redistribution and codec testing requirements are documented in [Packaging/VIDEO_COMPATIBILITY.md](Packaging/VIDEO_COMPATIBILITY.md).
+Aether starts no external decoder. Universal video-format support is not claimed; see [Packaging/VIDEO_COMPATIBILITY.md](Packaging/VIDEO_COMPATIBILITY.md).
 
 ## Build and run
 
@@ -163,7 +167,7 @@ The minimum main window is 820 × 560 macOS points. Gallery columns adapt to wid
 
 App Store Connect state (versions in review, in-app purchase, privacy label) is recorded in [RELEASE_STATUS.md](RELEASE_STATUS.md#app-store-connect-status).
 
-Physical Apple Silicon acceptance, extended decoder packaging, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). How releases are made now: [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md) and the [ship checklist](Docs/SHIP_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
+Physical Apple Silicon acceptance, production signing/distribution, content-rights evidence, App Store privacy/purchase checks and final Monogram collateral remain tracked in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). How releases are made now: [Docs/RELEASE_PROCESS.md](Docs/RELEASE_PROCESS.md) and the [ship checklist](Docs/SHIP_CHECKLIST.md). Completing a test build does not submit or release the app through Apple.
 
 ## Project workflow
 

@@ -61,7 +61,7 @@ final class PreparedWallpapers {
 
     /// The exact frame the video starts on, so the change to the moving video is seamless.
     nonisolated static func firstFrame(_ key: Key) async -> CGImage? {
-        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: key.url))
+        let generator = AVAssetImageGenerator(asset: UntrustedMedia.video(key.url))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: key.pixels, height: key.pixels)
         generator.requestedTimeToleranceBefore = .zero

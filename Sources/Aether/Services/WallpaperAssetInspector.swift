@@ -34,6 +34,8 @@ enum WallpaperAssetInspector {
         do { return try await inspectMedia(wallpaper) }
         catch is CancellationError { throw CancellationError() }
         catch let error as InspectionFailure { throw error }
+        catch let error as UntrustedMedia.Failure { throw error }
+        catch let error as ImportFileType.Failure { throw error }
         catch { throw InspectionFailure.unreadableMedia }
     }
 
@@ -46,12 +48,11 @@ enum WallpaperAssetInspector {
         guard fileSize > 0 else { throw InspectionFailure.unreadableMedia }
 
         if wallpaper.kind == .staticImage {
-            guard let image = NSImage(contentsOf: url),
-                  let representation = image.representations.max(by: { $0.pixelsWide < $1.pixelsWide }) else {
+            // The format and size are checked from the header before the pixels are decoded.
+            guard let size = try UntrustedMedia.checkedImageSize(of: url), UntrustedMedia.decodes(url) else {
                 throw InspectionFailure.unreadableMedia
             }
-            let width = max(representation.pixelsWide, 1)
-            let height = max(representation.pixelsHigh, 1)
+            let (width, height) = size
             return WallpaperAssetReport(
                 pixelWidth: width,
                 pixelHeight: height,
@@ -63,7 +64,7 @@ enum WallpaperAssetInspector {
             )
         }
 
-        let asset = AVURLAsset(url: url)
+        let asset = UntrustedMedia.video(url)
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {
             throw InspectionFailure.unreadableMedia
         }

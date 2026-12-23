@@ -90,7 +90,14 @@ enum DesktopStandIn {
                     return
                 }
                 picture = cropped(picture, toAspect: aspect, anchor: crop)
-                if watermarked, let marked = try? WallpaperWatermarkView.posterCopy(of: picture) { picture = marked }
+                if watermarked {
+                    // Without its mark the copy isn't made; macOS keeps the picture it had (0.65.6).
+                    guard let marked = try? WallpaperWatermarkView.posterCopy(of: picture) else {
+                        await DiagnosticsService.shared.record("Desktop copy could not be marked")
+                        return
+                    }
+                    picture = marked
+                }
                 writeJPEG(picture, to: destination)
             }
             // Only the newest copy per display (and purpose) is kept.
@@ -105,7 +112,7 @@ enum DesktopStandIn {
 
     /// A sharp frame from early in a video, at most `longSide` pixels long.
     static func frame(of url: URL, longSide: Int) async -> CGImage? {
-        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        let generator = AVAssetImageGenerator(asset: UntrustedMedia.video(url))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: longSide, height: longSide)
         return try? await generator.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image
