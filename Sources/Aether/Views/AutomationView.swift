@@ -351,7 +351,8 @@ struct PlaylistCard: View {
 
     private var summary: String {
         let every = RotationInterval.description(playlist.intervalMinutes)
-        let count = playlist.usesFavorites == true ? String(localized: "Favorites") : String(localized: "\(items.count) wallpapers")
+        let count = playlist.usesFavorites == true ? String(localized: "Favorites") : items.count == 1
+            ? String(localized: "1 wallpaper") : String(localized: "\(items.count) wallpapers")
         let order = playlist.shuffles ? String(localized: "shuffled") : String(localized: "in order")
         return String(localized: "\(count) · every \(every) · \(order)")
     }
@@ -737,7 +738,7 @@ struct DayNightEditor: View {
         Picker(label, selection: selection) {
             Text("Choose a wallpaper").tag(Optional<UUID>.none)
             ForEach(library.wallpapers.filter { $0.playableURL != nil }) { wallpaper in
-                Text(wallpaper.title).tag(Optional(wallpaper.id))
+                Text(AppLayout.menuTitle(wallpaper.title)).tag(Optional(wallpaper.id))
             }
         }
     }

@@ -55,6 +55,9 @@ enum LayoutCaptureRunner {
             if let item = await library.importWallpaper(from: video) {
                 library.rename(item, to: "Very long imported video filename — layout inspection across compact windows and scaled displays")
             }
+            // Importing the same picture twice shows a notice; it must not cover the captures.
+            library.notice = nil; library.importError = nil; library.operationError = nil
+            try await Task.sleep(for: .milliseconds(500))
             library.selection = nil
             let sizes: [CGSize] = [.init(width: 820, height: 560), .init(width: 1024, height: 640),
                                    .init(width: 1440, height: 900), .init(width: 1920, height: 1080)]
@@ -182,8 +185,10 @@ enum LayoutCaptureRunner {
         library.selection = nil
         let routes: [SidebarSection] = [.discover, .browse, .community, .library, .studio, .history, .automation, .screenSaver]
         for screen in macBookScreens {
-            let size = CGSize(width: screen.width, height: visibleHeight(of: screen) - mainTitleBar)
-            window.setContentSize(size)
+            // macOS keeps the window inside the connected screen, so the tallest sizes have their
+            // real width but this Mac's height.
+            window.setFrame(NSRect(x: window.frame.minX, y: window.frame.minY, width: screen.width,
+                                   height: visibleHeight(of: screen)), display: true)
             func capture(_ page: String) throws {
                 let name = "macbook-\(Int(screen.width))x\(Int(screen.height))-\(page).png"
                 try saveWindowFrame(window, to: folder.appendingPathComponent(name))
@@ -194,12 +199,13 @@ enum LayoutCaptureRunner {
             }
             for route in routes {
                 show(route)
-                try await Task.sleep(for: .milliseconds(600))
+                try await Task.sleep(for: .milliseconds(1300))
                 try capture(route.id.replacingOccurrences(of: " ", with: "-"))
             }
             show(.browse)
-            if let item = library.wallpapers.first { library.select(item) }
-            try await Task.sleep(for: .milliseconds(800))
+            try await Task.sleep(for: .milliseconds(700))
+            if let item = library.wallpapers.first(where: { $0.sourceURL != nil }) { library.select(item) }
+            try await Task.sleep(for: .milliseconds(1500))
             try capture("details")
             library.selection = nil
         }

@@ -37,6 +37,13 @@ enum AppLayout {
         min(ideal, max(minimumPanelHeight, visibleHeight - chrome))
     }
 
+    /// A wallpaper's name in a pop-up menu. A menu that keeps its natural size is as wide as its
+    /// longest name, and an import can have a very long one; the middle is shortened.
+    static func menuTitle(_ title: String, limit: Int = 44) -> String {
+        guard title.count > limit else { return title }
+        return title.prefix(limit / 2) + "…" + title.suffix(limit - limit / 2 - 1)
+    }
+
     static func detailsSheetHeight(availableHeight: CGFloat) -> CGFloat {
         min(560, max(280, availableHeight - 48))
     }

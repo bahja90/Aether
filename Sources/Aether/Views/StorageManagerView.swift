@@ -25,6 +25,9 @@ struct StorageManagerView: View {
             HStack(spacing: 18) {
                 summary(String(localized: "My imports"), items.filter { $0.remoteAsset == nil })
                 summary(String(localized: "Aether wallpapers"), items.filter { $0.remoteAsset != nil })
+                Spacer()
+                Text("\(selectedItems.count) selected · \(size(selectedItems.reduce(0) { $0 + bytes($1) }))")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             List(selection: $selected) {
                 ForEach(items) { wallpaper in
@@ -69,14 +72,12 @@ struct StorageManagerView: View {
                     selected = Set(unused.map(\.id))
                 }
                 .help("Aether wallpapers that aren’t showing, aren’t favorites and haven’t been used for 30 days. They can be downloaded again.")
-                Text("\(selectedItems.count) selected · \(size(selectedItems.reduce(0) { $0 + bytes($1) }))")
-                    .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Move to Trash…", role: .destructive) { confirmingTrash = true }
                     .disabled(selectedItems.isEmpty)
             }
         }
-        .padding(22).panelFrame(width: 640, height: 460)
+        .padding(22).panelFrame(width: 720, height: 460)
         .confirmationDialog("Move \(selectedItems.count) wallpapers to Trash?", isPresented: $confirmingTrash) {
             Button("Move to Trash", role: .destructive) { trashSelected() }
         } message: {

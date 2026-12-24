@@ -21,6 +21,20 @@ final class MacBookScreenTests: XCTestCase {
         XCTAssertEqual(AppLayout.panelHeight(ideal: 300, visibleHeight: 200), 300, "never taller than designed")
     }
 
+    /// A long import name made Settings wider than its window: every switch was outside it.
+    func testLongNamesStayShortInMenus() {
+        XCTAssertEqual(AppLayout.menuTitle("Violet Current"), "Violet Current")
+        let long = AppLayout.menuTitle(String(repeating: "a", count: 60) + " end")
+        XCTAssertEqual(long.count, 44)
+        XCTAssertTrue(long.hasSuffix(" end"))
+    }
+
+    func testShortDetailsPanelLeavesRoomForItsTabs() {
+        XCTAssertLessThanOrEqual(WallpaperDetailLayout.previewMaxHeight(panelHeight: 450), 140)
+        XCTAssertTrue(WallpaperDetailLayout.isShort(panelHeight: 450))
+        XCTAssertFalse(WallpaperDetailLayout.isShort(panelHeight: 560))
+    }
+
     /// Before 0.67 the New Playlist, playlist, Time of Day and painting sheets were taller than a
     /// 13-inch MacBook Air screen with "Larger Text", so their buttons were below its edge.
     @MainActor

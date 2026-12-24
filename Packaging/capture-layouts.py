@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix="aether-layout-fixtures-") as fixtures:
     result = subprocess.run([
         str(binary), "-Aether.CompletedOnboarding", "YES", "-Aether.RestoreOnLaunch", "NO",
         "-Aether.ShowMenuBar", "NO", "-Aether.AnimatePreviews", "NO",
-    ], env=environment, timeout=600, check=True)
+    ], env=environment, timeout=900, check=True)
 if os.environ.get("AETHER_STORE_SCREENSHOTS") == "YES":
     report = json.loads((output / "store-complete.json").read_text())
     assert len(report["files"]) == 7

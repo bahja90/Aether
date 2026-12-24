@@ -381,10 +381,10 @@ private struct Sidebar: View {
         VStack(alignment: .leading, spacing: 0) {
             // In a short window the pages and displays scroll; the status card stays in place.
             ScrollView {
-                navigation.padding(10)
+                navigation.padding(.horizontal, 10).padding(.vertical, 6)
             }
             .scrollBounceBehavior(.basedOnSize)
-            footer.padding(10)
+            footer.padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 10)
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 270)
@@ -398,7 +398,7 @@ private struct Sidebar: View {
                     .accessibilityHidden(true)
                 Text("Aether").font(.headline)
             }
-            .padding(.horizontal, 8).padding(.bottom, 12)
+            .padding(.horizontal, 8).padding(.bottom, 8)
 
             SidebarNavButton(title: "Discover", icon: "sparkles", isOn: selection.navGroup == .discover) { selection = .discover }
             SidebarNavButton(title: "Community", icon: "person.2", isOn: selection.navGroup == .community) { selection = .community }
@@ -408,7 +408,7 @@ private struct Sidebar: View {
 
             Text("Your displays")
                 .font(.caption).foregroundStyle(.secondary)
-                .padding(.horizontal, 10).padding(.top, 16).padding(.bottom, 4)
+                .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 4)
             VStack(spacing: 2) {
                 ForEach(displays.displays) { display in
                     SidebarDisplayRow(display: display) { wallpaper in

@@ -11,6 +11,7 @@
 "%lld selected" = "%lld seçildi";
 "%lld selected · %@" = "%lld seçildi · %@";
 "%lld wallpapers" = "%lld duvar kâğıdı";
+"1 wallpaper" = "1 duvar kâğıdı";
 "%lld wallpapers are ready to use offline." = "%lld duvar kâğıdı çevrimdışı kullanıma hazır.";
 "%lld wallpapers · every %@" = "%lld duvar kâğıdı · her %@";
 "%lld wallpapers. Drag to change the order." = "%lld duvar kâğıdı. Sırayı değiştirmek için sürükleyin.";
