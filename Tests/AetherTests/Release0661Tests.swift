@@ -28,6 +28,11 @@ final class Release0661Tests: XCTestCase {
         XCTAssertFalse(CommunityStore().countsDownloads, "and can be taken back")
     }
 
+    func testTheWelcomeDoesNotChooseForThePerson() throws {
+        XCTAssertTrue(try source("Sources/Aether/Views/OnboardingView.swift").contains("@State private var countsDownloads = false"),
+                      "a switch that is already on is not consent")
+    }
+
     func testABackupDoesNotCarryTheChoice() {
         XCTAssertTrue(BackupService.excludedKeys.contains(CommunityStore.countDownloadsKey))
     }

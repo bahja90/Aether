@@ -42,7 +42,7 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 ## Anonymous download count (with consent since 0.66.1)
 
-A finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads`, without a client identifier or cookies, only when **Count my downloads for artists** is on (`CommunityStore.countsDownloads`, `Aether.CountDownloads`; ADR 0018). The welcome's last page asks; skipping it leaves the count off. Usage sharing (off by default) adds the identified usage event and doesn't depend on this switch. App Store Connect review notes and privacy answers must describe both.
+A finished catalog download posts `{"wallpaperID": ...}` to `https://aetherart.app/api/downloads`, without a client identifier or cookies, only when **Count my downloads for artists** is on (`CommunityStore.countsDownloads`, `Aether.CountDownloads`; ADR 0018). The welcome's last page shows the switch, off; nothing is counted unless the person turns it on. Usage sharing (off by default) adds the identified usage event and doesn't depend on this switch. App Store Connect review notes and privacy answers must describe both.
 
 ## Purchase record (0.66)
 

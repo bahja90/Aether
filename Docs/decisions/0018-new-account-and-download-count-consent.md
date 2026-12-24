@@ -11,7 +11,7 @@ A bundle ID stays with the account that first uploaded a build with it, so the n
 ## Decision
 
 - `Packaging/app-identity.py` changes the whole identity together, and its `--check` runs in preflight and on pull requests. The IDs stay as they are until the new account exists.
-- The download count is sent only when `Aether.CountDownloads` is on. The last page of the welcome shows the switch, on, and stores it when the person finishes that page. Skipping the welcome counts nothing. Settings → General → Community and Privacy has the same switch. Someone who updates from an earlier version starts with it off.
+- The download count is sent only when `Aether.CountDownloads` is on. The last page of the welcome shows the switch, off, and stores it when the person finishes that page. A switch that is already on is not consent under EU rules, so nothing is counted unless the person turns it on. Settings → General → Community and Privacy has the same switch. Someone who updates from an earlier version starts with it off.
 - A backup never carries that choice to another Mac, like the other sharing choices.
 - The privacy policy is linked in the welcome, Settings (General and About) and the Help menu.
 
@@ -22,5 +22,5 @@ A bundle ID stays with the account that first uploaded a build with it, so the n
 
 ## Consequences
 
-- Artists' download counts leave out people who skip the welcome or turn the switch off.
+- Artists' download counts cover only people who turned the switch on, so they are lower than before.
 - The website's privacy policy describes the switch.

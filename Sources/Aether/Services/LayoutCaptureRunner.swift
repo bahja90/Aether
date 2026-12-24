@@ -174,6 +174,19 @@ enum LayoutCaptureRunner {
         library.selection = nil
         library.previewedWallpaper = library.wallpapers.first
         let art = library.wallpapers
+        // Without "Paused for battery power" on a MacBook, and with the flat preview: the 3D one is
+        // drawn by Metal, which a view snapshot records as black. Both go back afterwards.
+        let batteryPause = engine.pauseOnBattery, living = engine.livingScene, idleScreen = engine.idleScreen
+        engine.pauseOnBattery = false
+        engine.updatePlaybackPolicy(system: system)
+        var flat = living
+        flat.depthEnabled = false
+        engine.setLivingScene(flat, library: library, displayManager: displays)
+        defer {
+            engine.pauseOnBattery = batteryPause
+            engine.setLivingScene(living, library: library, displayManager: displays)
+            engine.idleScreen = idleScreen
+        }
 
         func shot(_ file: String, _ section: SidebarSection, _ title: String, _ subtitle: String, wait: Double = 6) async throws {
             show(section)
@@ -194,10 +207,18 @@ enum LayoutCaptureRunner {
         try await shot("04-studio.jpg", .studio, "Make it yours",
                        "Bring your own pictures and videos into Studio.")
         let automation = AppServices.shared.automation
-        automation.createPlaylist(name: "Calm mornings", wallpaperIDs: art.prefix(5).map(\.id), intervalMinutes: 30, shuffles: true)
-        automation.createPlaylist(name: "After dark", wallpaperIDs: art.suffix(5).map(\.id), intervalMinutes: 120, shuffles: false)
+        // Playlists only show downloaded wallpapers.
+        let stills = art.filter { $0.kind == .staticImage }
+        let morning = stills.prefix(3), evening = stills.suffix(3)
+        for wallpaper in morning + evening where library.wallpaper(id: wallpaper.id)?.playableURL == nil {
+            guard await library.downloadWallpaper(wallpaper) != nil else { throw CaptureFailure.bitmap }
+        }
+        automation.createPlaylist(name: "Calm mornings", wallpaperIDs: morning.map(\.id), intervalMinutes: 30, shuffles: true)
+        automation.createPlaylist(name: "After dark", wallpaperIDs: evening.map(\.id), intervalMinutes: 120, shuffles: false)
         try await shot("05-playlists.jpg", .automation, "Wallpapers that change with your day",
                        "Rotate by timer, time of day or Focus.")
+        // Chosen but not switched on: it must not start on the Mac that takes the pictures.
+        for display in displays.displays { engine.idleScreen.setScreenSaver(first.id, for: display.id) }
         try await shot("06-screen-saver.jpg", .screenSaver, "Beautiful when you step away",
                        "Pick a screen saver for each display.")
 
@@ -213,8 +234,9 @@ enum LayoutCaptureRunner {
         settingsWindow.contentView = host
         settingsWindow.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .seconds(5))
+        hideBlurredLayers(in: host.layer)
         try saveStoreShot(host, to: folder.appendingPathComponent("07-purchase-review.jpg"),
-            title: "Support This Art", subtitle: "Aether Engine → Settings → General → Support This Art")
+            title: "Support This Art", subtitle: "Aether Engine → Settings → General → Support This Art", toBottom: true)
         settingsWindow.orderOut(nil)
         let report: [String: Any] = [
             "files": ["01-discover.jpg", "02-all-wallpapers.jpg", "03-details.jpg", "04-studio.jpg",
@@ -228,9 +250,16 @@ enum LayoutCaptureRunner {
             .write(to: folder.appendingPathComponent("store-complete.json"), options: .atomic)
     }
 
-    private static func saveStoreShot(_ view: NSView?, to url: URL, title: String, subtitle: String) throws {
+    /// A view snapshot draws blurred shapes with hard edges; the soft glow behind Settings is left out instead.
+    private static func hideBlurredLayers(in layer: CALayer?) {
+        guard let layer else { return }
+        if !(layer.filters ?? []).isEmpty { layer.isHidden = true }
+        layer.sublayers?.forEach { hideBlurredLayers(in: $0) }
+    }
+
+    private static func saveStoreShot(_ view: NSView?, to url: URL, title: String, subtitle: String, toBottom: Bool = false) throws {
         guard let view else { throw CaptureFailure.windowMissing }
-        scroll(view, toBottom: false)
+        scroll(view, toBottom: toBottom)
         view.layoutSubtreeIfNeeded()
         guard let capture = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw CaptureFailure.bitmap }
         view.cacheDisplay(in: view.bounds, to: capture)

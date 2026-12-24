@@ -6,8 +6,9 @@ struct OnboardingView: View {
     let complete: () -> Void
     let beginImport: () -> Void
     @State private var page = 0
-    /// Shown on the last page and stored only when that page is finished; Skip counts nothing.
-    @State private var countsDownloads = true
+    /// Shown on the last page, off until the person turns it on (a switch that is already on is not
+    /// consent), and stored only when that page is finished.
+    @State private var countsDownloads = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let pageCount = 3
@@ -80,9 +81,11 @@ struct OnboardingView: View {
             Text("Aether wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription.")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
+                .fixedSize(horizontal: false, vertical: true)
             Text("Your own imports are always watermark-free. Restore Purchases is in Settings.")
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
+                .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: AetherTheme.Spacing.s) {
                 DownloadCountControl(isOn: $countsDownloads)
                 Link("Privacy Policy", destination: AetherLinks.privacyPolicy).aetherLink().font(.caption)
