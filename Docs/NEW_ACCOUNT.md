@@ -2,6 +2,8 @@
 
 Aether left its first developer account on 21 December 2026. Nothing was ever released there. The owner registers his own account; this is the order of work from then on. Store texts, review notes and App Privacy answers are in the owner's submission pack, not in this repository.
 
+Since 24 December 2026 the Xcode project names no team at all, at the owner's request: nothing here may use the first account. Unsigned builds, tests and preflight work as before. An archive needs step 3 first.
+
 ## What can't move
 
 | What | Why | What happens instead |
