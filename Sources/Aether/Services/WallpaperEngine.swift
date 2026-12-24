@@ -455,7 +455,9 @@ final class WallpaperEngine: ObservableObject {
         guard !isSuspended, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
               let (displayID, window) = desktopWindows.first(where: { $0.value.frame.contains(point) }),
               playingState[displayID] == true, let scene = Self.sceneView(in: window), scene.living.clickRipples,
-              let primary = NSScreen.screens.first else { return }
+              let primary = NSScreen.screens.first,
+              !NSScreen.screens.contains(where: { DesktopClick.isInDockStrip(point, screen: $0.frame, visible: $0.visibleFrame) })
+        else { return }
         let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
         // Window bounds use a top-left origin on the primary display.
         guard DesktopClick.reachesDesktop(CGPoint(x: point.x, y: primary.frame.maxY - point.y), windows: windows) else { return }

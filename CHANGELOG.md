@@ -8,6 +8,7 @@ The owner, on 24 December 2026: "look online for the best wallpaper engine app, 
 - **Rules for apps** (Playlists page): while an app is open, or only while it is in front, Aether pauses, or shows a wallpaper or a saved setup. Afterwards the wallpapers from before come back, also after a crash. A wallpaper the person chooses themselves stays.
 - **Saved setups** (Playlists page and menu bar): what every display shows, with crop and speed, saved under a name.
 - **Every MacBook screen:** the window, Settings and all sheets fit also with Larger Text; before, buttons could be below the edge of the screen. A long video name no longer pushes the switches out of Settings.
+- **Fixed:** the light that follows the pointer didn't show over videos (since 0.61).
 - Backups contain colors, rules and setups; they never turn listening on. New strings in all six languages. ADR 0019, security rules, QA rows F9 to F13, S11 and R10, `Release067Tests`.
 
 # 0.66.1 (89) — Release candidate 2 of 0.66: ready for the new developer account

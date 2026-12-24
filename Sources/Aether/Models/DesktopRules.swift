@@ -119,4 +119,11 @@ enum DesktopClick {
             return rect.contains(point)
         }
     }
+
+    /// The Dock's window covers the whole screen, so macOS doesn't tell where the Dock itself is.
+    /// It does keep the Dock's strip out of the space for windows; a click there counts as the Dock.
+    /// All values use AppKit's bottom-left origin. The strip on top is the menu bar, a window of its own.
+    static func isInDockStrip(_ point: CGPoint, screen: CGRect, visible: CGRect) -> Bool {
+        screen.contains(point) && (point.y < visible.minY || point.x < visible.minX || point.x > visible.maxX)
+    }
 }

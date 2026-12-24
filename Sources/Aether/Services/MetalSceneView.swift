@@ -466,7 +466,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         attachment.alphaBlendOperation = .add
         attachment.sourceRGBBlendFactor = .one
         attachment.destinationRGBBlendFactor = .one
-        attachment.sourceAlphaBlendFactor = .zero
+        // Over a video the light needs opacity to show; on a picture opacity is already full.
+        attachment.sourceAlphaBlendFactor = .one
         attachment.destinationAlphaBlendFactor = .one
         return try device.makeRenderPipelineState(descriptor: descriptor)
     }
@@ -914,7 +915,9 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
                 alpha=alpha*(1.0-c.a)+c.a;
             }
         }
-        return float4(clamp(color,0.0,1.0), overlay ? clamp(alpha,0.0,1.0) : 1.0);
+        color=clamp(color,0.0,1.0);
+        // macOS drops light without opacity over a video, so light brings as much opacity as it is bright.
+        return float4(color, overlay ? clamp(max(alpha,max(color.r,max(color.g,color.b))),0.0,1.0) : 1.0);
     }
 
     struct TrailOut { float4 position [[position]]; float across; float along; };
@@ -933,7 +936,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         float core=exp(-a*a*28.0);
         float fade=pow(1.0-in.along,1.6);
         float3 c=palette(colors,in.along)*(glow*0.55+core*1.1)*fade;
-        return float4(c,0);
+        return float4(c,max(c.r,max(c.g,c.b)));
     }
 
     struct SparkOut { float4 position [[position]]; float size [[point_size]]; float alpha; float hue; };
@@ -944,7 +947,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     fragment float4 sparkFragment(SparkOut in [[stage_in]], float2 pc [[point_coord]], constant float4 *colors [[buffer(0)]]) {
         float r=length(pc-0.5)*2.0;
         float g=exp(-r*r*5.0)*in.alpha;
-        return float4(palette(colors,in.hue)*g*1.2,0);
+        float3 c=palette(colors,in.hue)*g*1.2;
+        return float4(c,max(c.r,max(c.g,c.b)));
     }
     """
 }

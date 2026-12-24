@@ -211,6 +211,27 @@ final class Release067Tests: XCTestCase {
         XCTAssertTrue(DesktopClick.reachesDesktop(CGPoint(x: 900, y: 600), windows: all))
     }
 
+    func testClicksOnTheDockMakeNoRings() {
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        func inDock(_ x: CGFloat, _ y: CGFloat, _ visible: CGRect) -> Bool {
+            DesktopClick.isInDockStrip(CGPoint(x: x, y: y), screen: screen, visible: visible)
+        }
+        let below = CGRect(x: 0, y: 80, width: 1440, height: 790)
+        XCTAssertTrue(inDock(700, 40, below))
+        XCTAssertFalse(inDock(700, 400, below))
+        XCTAssertTrue(inDock(20, 400, CGRect(x: 70, y: 0, width: 1370, height: 870)), "Dock on the left")
+        XCTAssertTrue(inDock(1430, 400, CGRect(x: 0, y: 0, width: 1370, height: 870)), "Dock on the right")
+        XCTAssertFalse(DesktopClick.isInDockStrip(CGPoint(x: 2000, y: 10), screen: screen, visible: below), "another display")
+    }
+
+    /// Light over a video needs opacity, or macOS doesn't show it (found on the Mac, 24 December 2026).
+    func testLightOverVideosHasOpacity() throws {
+        let shader = try source("Sources/Aether/Services/MetalSceneView.swift")
+        XCTAssertFalse(shader.contains("sourceAlphaBlendFactor = .zero"))
+        XCTAssertFalse(shader.contains("return float4(c,0);"))
+        XCTAssertTrue(shader.contains("max(alpha,max(color.r,max(color.g,color.b)))"))
+    }
+
     func testRingsEndAndStayFew() {
         var rings = ClickRipples()
         XCTAssertFalse(rings.advance(now: 0))
