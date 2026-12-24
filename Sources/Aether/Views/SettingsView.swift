@@ -48,7 +48,7 @@ struct SettingsView: View {
             }
             .id(section)
         }
-        .frame(width: 820, height: 600)
+        .panelFrame(width: 820, height: 600, chrome: AppLayout.windowChrome)
         .background(AetherBackground(palette: [AetherTheme.violet, AetherTheme.orchid], drifts: false))
         .background(WindowAppearance(appearance: preferences.appearance))
         .background(HiddenWindowTitle())

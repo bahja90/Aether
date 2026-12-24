@@ -12,6 +12,12 @@ struct ReportProblemView: View {
     @State private var preview = ""
     @State private var showingPreview = false
     @State private var message: String?
+    @Environment(\.visibleScreenHeight) private var testHeight
+    /// Shorter on a small MacBook screen, so Create Email stays above the Dock.
+    @MainActor private var previewHeight: CGFloat {
+        let visible = testHeight ?? NSScreen.main?.visibleFrame.height ?? 800
+        return min(150, max(60, visible - AppLayout.windowChrome - 450))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -45,7 +51,7 @@ struct ReportProblemView: View {
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(height: 150)
+                    .frame(height: previewHeight)
                 }
             }
             if let message {

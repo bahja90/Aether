@@ -47,3 +47,72 @@ final class TitleHidingView: NSView {
     }
     func hideTitle() { window?.titleVisibility = .hidden }
 }
+
+private struct VisibleScreenHeightKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
+
+extension EnvironmentValues {
+    /// Stands in for the height between the menu bar and the Dock, so tests can lay a panel out
+    /// for a screen that isn't connected. Nil (always, in the running app) means the real screen.
+    var visibleScreenHeight: CGFloat? {
+        get { self[VisibleScreenHeightKey.self] }
+        set { self[VisibleScreenHeightKey.self] = newValue }
+    }
+}
+
+/// Gives its content the height available for a panel on the screen in use, and again when the
+/// display, its resolution or the Dock changes.
+@MainActor
+private struct PanelHeightReader: ViewModifier {
+    enum Use {
+        /// A panel of this size, shorter where the screen is.
+        case panel(width: CGFloat, height: CGFloat)
+        /// Fields as tall as they need to be, scrolling past what is left beside `reserved`.
+        case fields(reserved: CGFloat)
+    }
+    let use: Use
+    let chrome: CGFloat
+    @Environment(\.visibleScreenHeight) private var testHeight
+    @State private var screenHeight = PanelHeightReader.currentScreenHeight()
+
+    /// `NSScreen.main` is the screen of the window in use.
+    private static func currentScreenHeight() -> CGFloat { NSScreen.main?.visibleFrame.height ?? 800 }
+
+    private func height(_ ideal: CGFloat) -> CGFloat {
+        AppLayout.panelHeight(ideal: ideal, visibleHeight: testHeight ?? screenHeight, chrome: chrome)
+    }
+
+    func body(content: Content) -> some View {
+        sized(content)
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
+                screenHeight = Self.currentScreenHeight()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeScreenNotification)) { _ in
+                screenHeight = Self.currentScreenHeight()
+            }
+    }
+
+    @ViewBuilder private func sized(_ content: Content) -> some View {
+        switch use {
+        case .panel(let width, let ideal):
+            content.frame(width: width, height: height(ideal))
+        case .fields(let reserved):
+            ScrollView { content }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: height(.infinity) - reserved)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+extension View {
+    /// For sheets and fixed-size windows whose content can scroll: use instead of `.frame(width:height:)`.
+    @MainActor func panelFrame(width: CGFloat, height: CGFloat, chrome: CGFloat = AppLayout.sheetChrome) -> some View {
+        modifier(PanelHeightReader(use: .panel(width: width, height: height), chrome: chrome))
+    }
+
+    /// For the fields of a sheet that has no fixed height. `reserved` is what the title, the
+    /// buttons and the padding around the fields take, so those always stay on the screen.
+    @MainActor func scrollsInShortPanel(reserving reserved: CGFloat, chrome: CGFloat = AppLayout.sheetChrome) -> some View {
+        modifier(PanelHeightReader(use: .fields(reserved: reserved), chrome: chrome))
+    }
+}

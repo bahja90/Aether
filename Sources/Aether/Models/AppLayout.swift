@@ -3,7 +3,9 @@ import Foundation
 /// Layout uses macOS points, not display pixels: Retina scaling must not change breakpoints.
 enum AppLayout {
     static let minimumWindowWidth: CGFloat = 820
-    static let minimumWindowHeight: CGFloat = 560
+    /// Low enough for the shortest MacBook screens: a 13-inch MacBook Air set to 960 × 600 points
+    /// has about 480 left between the menu bar and the Dock, 52 of them for the title bar.
+    static let minimumWindowHeight: CGFloat = 420
     static let minimumBrowserWidth: CGFloat = 520
     static let minimumInspectorWidth: CGFloat = 320
     static let splitDividerWidth: CGFloat = 1
@@ -21,6 +23,18 @@ enum AppLayout {
     static func showsInlineDetails(detailWidth: CGFloat) -> Bool {
         // Leave breathing room beyond the hard minimums when opening a third column.
         detailWidth >= 960
+    }
+
+    /// What surrounds a panel on the screen: the main window's title bar plus a little room for a
+    /// sheet, only the title bar for a window of its own.
+    static let sheetChrome: CGFloat = 64
+    static let windowChrome: CGFloat = 36
+    static let minimumPanelHeight: CGFloat = 340
+
+    /// The height of a sheet or fixed-size window: its design height, or less where the space
+    /// between the menu bar and the Dock is shorter, so its buttons are never below the screen.
+    static func panelHeight(ideal: CGFloat, visibleHeight: CGFloat, chrome: CGFloat = sheetChrome) -> CGFloat {
+        min(ideal, max(minimumPanelHeight, visibleHeight - chrome))
     }
 
     static func detailsSheetHeight(availableHeight: CGFloat) -> CGFloat {

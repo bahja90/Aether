@@ -76,7 +76,7 @@ struct StorageManagerView: View {
                     .disabled(selectedItems.isEmpty)
             }
         }
-        .padding(22).frame(width: 640, height: 460)
+        .padding(22).panelFrame(width: 640, height: 460)
         .confirmationDialog("Move \(selectedItems.count) wallpapers to Trash?", isPresented: $confirmingTrash) {
             Button("Move to Trash", role: .destructive) { trashSelected() }
         } message: {

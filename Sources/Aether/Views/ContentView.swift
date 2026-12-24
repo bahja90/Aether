@@ -378,6 +378,19 @@ private struct Sidebar: View {
     @EnvironmentObject private var system: SystemStateMonitor
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // In a short window the pages and displays scroll; the status card stays in place.
+            ScrollView {
+                navigation.padding(10)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            footer.padding(10)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 270)
+    }
+
+    private var navigation: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 9) {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
@@ -396,20 +409,20 @@ private struct Sidebar: View {
             Text("Your displays")
                 .font(.caption).foregroundStyle(.secondary)
                 .padding(.horizontal, 10).padding(.top, 16).padding(.bottom, 4)
-            ScrollView {
-                VStack(spacing: 2) {
-                    ForEach(displays.displays) { display in
-                        SidebarDisplayRow(display: display) { wallpaper in
-                            if !selection.isGallery { selection = .discover }
-                            library.select(wallpaper)
-                        }
+            VStack(spacing: 2) {
+                ForEach(displays.displays) { display in
+                    SidebarDisplayRow(display: display) { wallpaper in
+                        if !selection.isGallery { selection = .discover }
+                        library.select(wallpaper)
                     }
                 }
             }
-            .frame(maxHeight: 220)
-            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
-            Spacer(minLength: 12)
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 3) {
             SidebarSupportButton()
             Button { library.presentImporter = true } label: {
                 Label("Import Wallpaper", systemImage: "plus")
@@ -423,9 +436,6 @@ private struct Sidebar: View {
             .accessibilityHint("Choose a local image or video")
             LiveStatusCard()
         }
-        .padding(10)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 270)
     }
 }
 

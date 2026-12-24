@@ -358,7 +358,7 @@ struct PlaylistCard: View {
 }
 
 /// Everything in one playlist: reorder by dragging, remove, add more, and change its settings.
-private struct PlaylistDetailView: View {
+struct PlaylistDetailView: View {
     let playlistID: UUID
     @EnvironmentObject private var automation: AutomationManager
     @EnvironmentObject private var library: WallpaperLibrary
@@ -430,7 +430,7 @@ private struct PlaylistDetailView: View {
             }
         }
         .padding(24)
-        .frame(width: 780, height: 640)
+        .panelFrame(width: 780, height: 640)
         .sheet(isPresented: $adding) { AddToPlaylistView(playlistID: playlistID) }
     }
 
@@ -607,7 +607,7 @@ private struct ReorderDropDelegate: DropDelegate {
 }
 
 /// Picks downloaded wallpapers to add to a playlist.
-private struct AddToPlaylistView: View {
+struct AddToPlaylistView: View {
     let playlistID: UUID
     @EnvironmentObject private var automation: AutomationManager
     @EnvironmentObject private var library: WallpaperLibrary
@@ -659,11 +659,11 @@ private struct AddToPlaylistView: View {
             }
         }
         .padding(24)
-        .frame(width: 760, height: 600)
+        .panelFrame(width: 760, height: 600)
     }
 }
 
-private struct DayNightEditor: View {
+struct DayNightEditor: View {
     @EnvironmentObject private var automation: AutomationManager
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var displays: DisplayManager
@@ -675,36 +675,39 @@ private struct DayNightEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Time of Day").font(.title2.bold())
-            Toggle("Change the wallpaper with the time of day", isOn: $profile.isEnabled)
-                .toggleStyle(AuroraToggleStyle())
-            DayTimeline(profile: profile, editable: { phase, minute in profile.setStart(phase, minute: minute) })
-            Text("Drag the dots to change when each part of the day starts, or set the times below.")
-                .font(.caption).foregroundStyle(.secondary)
-            Picker("Display", selection: $profile.displayID) {
-                Text("Choose a display").tag(Optional<String>.none)
-                ForEach(displays.displays) { display in Text(display.name).tag(Optional(display.id)) }
-            }
-            playlistPicker("Day collection", selection: $profile.dayPlaylistID)
-            if profile.dayPlaylistID == nil { wallpaperPicker("Day wallpaper", selection: $profile.dayWallpaperID) }
-            DatePicker("Day starts", selection: timeBinding(day: true), displayedComponents: .hourAndMinute)
-            playlistPicker("Night collection", selection: $profile.nightPlaylistID)
-            if profile.nightPlaylistID == nil { wallpaperPicker("Night wallpaper", selection: $profile.nightWallpaperID) }
-            DatePicker("Night starts", selection: timeBinding(day: false), displayedComponents: .hourAndMinute)
-            DisclosureGroup("Dawn and dusk (optional)", isExpanded: $showsTwilight) {
-                VStack(alignment: .leading, spacing: 12) {
-                    wallpaperPicker("Dawn wallpaper", selection: $profile.dawnWallpaperID)
-                    DatePicker("Dawn starts", selection: twilightBinding(dawn: true), displayedComponents: .hourAndMinute)
-                        .disabled(profile.dawnWallpaperID == nil)
-                    wallpaperPicker("Dusk wallpaper", selection: $profile.duskWallpaperID)
-                    DatePicker("Dusk starts", selection: twilightBinding(dawn: false), displayedComponents: .hourAndMinute)
-                        .disabled(profile.duskWallpaperID == nil)
-                    Text("Dawn lasts until day starts, and dusk until night starts.")
-                        .font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 18) {
+                Toggle("Change the wallpaper with the time of day", isOn: $profile.isEnabled)
+                    .toggleStyle(AuroraToggleStyle())
+                DayTimeline(profile: profile, editable: { phase, minute in profile.setStart(phase, minute: minute) })
+                Text("Drag the dots to change when each part of the day starts, or set the times below.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Picker("Display", selection: $profile.displayID) {
+                    Text("Choose a display").tag(Optional<String>.none)
+                    ForEach(displays.displays) { display in Text(display.name).tag(Optional(display.id)) }
                 }
-                .padding(.top, 6)
+                playlistPicker("Day collection", selection: $profile.dayPlaylistID)
+                if profile.dayPlaylistID == nil { wallpaperPicker("Day wallpaper", selection: $profile.dayWallpaperID) }
+                DatePicker("Day starts", selection: timeBinding(day: true), displayedComponents: .hourAndMinute)
+                playlistPicker("Night collection", selection: $profile.nightPlaylistID)
+                if profile.nightPlaylistID == nil { wallpaperPicker("Night wallpaper", selection: $profile.nightWallpaperID) }
+                DatePicker("Night starts", selection: timeBinding(day: false), displayedComponents: .hourAndMinute)
+                DisclosureGroup("Dawn and dusk (optional)", isExpanded: $showsTwilight) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        wallpaperPicker("Dawn wallpaper", selection: $profile.dawnWallpaperID)
+                        DatePicker("Dawn starts", selection: twilightBinding(dawn: true), displayedComponents: .hourAndMinute)
+                            .disabled(profile.dawnWallpaperID == nil)
+                        wallpaperPicker("Dusk wallpaper", selection: $profile.duskWallpaperID)
+                        DatePicker("Dusk starts", selection: twilightBinding(dawn: false), displayedComponents: .hourAndMinute)
+                            .disabled(profile.duskWallpaperID == nil)
+                        Text("Dawn lasts until day starts, and dusk until night starts.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .padding(.top, 6)
+                }
+                Text("Uses this Mac’s local clock, including timezone changes. Evaluated within 30 seconds while Aether is running; a sleeping Mac catches up after waking.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            Text("Uses this Mac’s local clock, including timezone changes. Evaluated within 30 seconds while Aether is running; a sleeping Mac catches up after waking.")
-                .font(.caption).foregroundStyle(.secondary)
+            .scrollsInShortPanel(reserving: 150)
             HStack {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Spacer()
@@ -923,7 +926,7 @@ struct PlaylistEditorView: View {
             }
         }
         .padding(24)
-        .frame(width: 780, height: 680)
+        .panelFrame(width: 780, height: 680)
     }
 }
 
