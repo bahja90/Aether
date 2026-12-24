@@ -20,7 +20,7 @@ Rules (from the [update safety plan](../plans/update-safety.md), approved 10 Dec
 
 | File | Owner | Format | Notes |
 | --- | --- | --- | --- |
-| `Library.json` | `WallpaperLibrary` | JSON `LibraryState` (imported wallpapers, favourites, tags, playback rates, Scene effects and layers, first-seen catalog dates) | Optional fields since 0.5x. `contentOrigin` of an import that is an exact copy of a catalog wallpaper is `catalog` (0.65.6; the file itself is untouched, older versions read it). Downloads that were not opened at launch are written back unchanged. An unreadable file is copied to `Library-recovery-<uuid>.json` before anything is written |
+| `Library.json` | `WallpaperLibrary` | JSON `LibraryState` (imported wallpapers, favourites, tags, playback rates, Scene effects and layers, colors per wallpaper (`colorLooks`, 0.67, optional), first-seen catalog dates) | Optional fields since 0.5x. `contentOrigin` of an import that is an exact copy of a catalog wallpaper is `catalog` (0.65.6; the file itself is untouched, older versions read it). Downloads that were not opened at launch are written back unchanged. An unreadable file is copied to `Library-recovery-<uuid>.json` before anything is written |
 | `Wallpapers/` | `WallpaperLibrary` | Imported copies of the user's pictures and videos | Originals outside this folder are never moved or deleted |
 | Protected downloads | `ProtectedCatalogCache` | Encrypted catalog wallpapers (AES-GCM with the catalog key) | Opened on first use after launch, off the main thread. Named by checksum, so since 0.66 the copy with the watermark and the original are separate files; the one that doesn't fit the purchase is removed once the other has arrived |
 | `Catalog-cache.json` | `WallpaperLibrary` | Last catalog manifest | Can be rebuilt from the network |
@@ -38,6 +38,9 @@ Rules (from the [update safety plan](../plans/update-safety.md), approved 10 Dec
 | `LaunchAtLoginWanted` | `LaunchAtLoginManager` (the user's choice, kept apart from macOS's registration) |
 | `ShowMenuBar`, `RestoreOnLaunch`, `Appearance`, `AnimatePreviews`, `WallpaperColors`, `LibrarySort`, `RecentSearches`, `AutoCleanDownloads`, `SceneFPS`, `LivingSceneSettingsChanged`, `GlobalHotKeys.Enabled`, `Notify.*`, `Review.*` | Settings and views |
 | `ShareUsage`, `CountDownloads` (0.66.1, not in backups), `CommunityID`, `OwnRatings` | `CommunityStore` (anonymous) |
+| `DisplaySetups.v1`, `AppRules.v1` (0.67, JSON lists, in backups; entries that can't be read are skipped) | `DesktopRules` |
+| `AppRuleSnapshot` (0.67, not in backups: the wallpapers to bring back when a rule ends) | `WallpaperEngine` |
+| `MacSoundEffects.v1`, `SoundSource.v1` (0.67, not in backups) | `AudioReactiveMonitor` |
 | `iCloudSync` | `CloudSyncService` |
 | `LastSection` | Removed by upgrade step 2 (0.65): the app opens on Discover |
 

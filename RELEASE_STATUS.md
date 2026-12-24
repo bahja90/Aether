@@ -2,8 +2,9 @@
 
 ## Current build
 
-Updated 23 December 2026:
+Updated 24 December 2026:
 
+- **0.67.0 (90)**, release candidate 1 of 0.67, 24 December 2026, for `develop`: the features the owner asked for after a comparison with the best wallpaper apps (see CHANGELOG). Mac results are recorded in the pull request. NOT archived or uploaded. 0.66.1 (89) is the build prepared for the first submission from the owner's new account; it is kept at `23a9075`.
 - **0.66.1 (89)**, release candidate 2 of 0.66, 23 December 2026, for `develop`: what App Review needs for a first submission from the owner's new account (see CHANGELOG). Mac preflight at de758a4: 346 tests pass; only the installed-copy check fails, because 0.65.5 is installed. A trial switch to a made-up account passed the tests and the Release build. NOT archived or uploaded; a real purchase, refund and restore need the new account.
 - **0.66.0 (88)**, release candidate 1 of 0.66, 23 December 2026, for `develop`: clean wallpapers only for supporters (plan approved by the owner the same day). Mac preflight on 23 December at `0c86e78`: all checks pass, 340 tests, 0 failures; the only code change after it is the blending in `Packaging/mark-wallpaper.swift`, which isn't part of the app and was checked by itself on the Mac. Preflight again at `bb2c341` (download count in tests): all checks pass, 340 tests, 0 failures. The website change is live, and the live catalog was switched to the 49 watermarked copies on 23 December 2026 (owner's OK); the app's own code accepts it (checked on the Mac). The 49 public originals were deleted the same day (owner's OK); one was still in Cloudflare's cache right after that. The private originals stay. A real purchase and refund against the server are UNVERIFIED until the owner has his own Apple Developer account. Not uploaded.
 - **0.65.6 (87)**, release candidate 7 of 0.65, 23 December 2026, for `develop`: the security check the owner asked for (see CHANGELOG). Not uploaded: the owner removed the app from the old developer account on 21 December 2026 and will register his own. Mac test results are recorded in the pull request.

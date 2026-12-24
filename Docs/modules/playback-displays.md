@@ -84,3 +84,9 @@ When any Living Scenes feature is on, still wallpapers (not spanned slices) rend
 - macOS desktop picture: `syncSystemDesktop` ("Match the macOS desktop picture to Aether") uses the user's own stills as they are and `DesktopStandIn.apply` for everything else: a sharp copy at the display's size (≤ 3840 px), watermarked unless removed (0.64.2; 0.64 used a blur). `refreshSystemDesktopPictures` replaces the copies after a purchase.
 - Screen savers per display (Screen Saver page in the sidebar since 0.64.2): `IdleScreenSettings.screenSavers` / `screenSaver(for:)` / `setScreenSaver(_:for:)`; `WallpaperEngine.screenSaverPicks()` and `ScreenSaverWindows` show a chosen wallpaper in its own window above everything; other displays raise their desktop window as before. `screenSaverLibrary` and `screenSaverDisplays` are set by `AppServices`.
 
+## 0.67 additions
+
+- **Colors:** `Wallpaper.colorLook` (`ColorLook`, bounded). Stills go through the scene shader or `ColorLookFilter`; videos get an `AVVideoComposition` from `LiveColorLook` only when they have a look, set on every item of the looper. `WallpaperEngine.refreshLook` updates open windows at once and the macOS desktop picture after 600 ms.
+- **Water rings:** `ClickRipples` in `MetalSceneView` (at most 4, 2.2 s each); `updateClickMonitor()` starts and stops the global monitor; `DesktopClick.reachesDesktop` decides from window positions.
+- **Sound:** `updateSoundNeed()` tells `AudioReactiveMonitor` whether a playing wallpaper has a sound effect; only then does `SystemAudioTap` run.
+- **Rules for apps:** `showForApp/endAppRule/setPausedForApp`. The snapshot from before the rule is stored in `Aether.AppRuleSnapshot` and restored at quit or at the next launch.

@@ -91,3 +91,8 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 
 - `MainWindowCoordinator.setLaunchOpener`: `WallpaperCommands` hands the coordinator an `openWindow(id: "aether-main")` action when SwiftUI builds the menus at launch. The window's own opener (`MainWindowRegistration`) only exists once a window has been shown, so after a login launch with no window the Dock icon and the menu-bar "Open Aether" had nothing to open. `show()` now uses the window's opener, else the launch opener, and also brings back a showing or minimized `aether-main` window that never registered.
 - Widget: the picture sits in an overlay on `Color.clear`, so it fills the widget without setting the layout's size. A scaled-to-fill `Image` in the `ZStack` made the stack as large as the picture, which pushed the title, buttons and status past the widget's edges. The status sits in a dark pill; the large widget uses regular-size buttons.
+
+## 0.67 additions
+
+- Settings → Playback → Sound for Effects replaces Microphone for Effects (`AudioInputSettingsView`): source, switch, status and how to allow it in System Settings.
+- The Effects tab has Colors (`ColorLookEditor`) and the water rings switch. The menu bar has Saved Setups and names the active rule.

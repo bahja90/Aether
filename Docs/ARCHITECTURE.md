@@ -60,7 +60,7 @@ Paths below are relative to macOS API-resolved locations; sandboxed App Store bu
 
 ## Permissions and secrets
 
-App Store entitlements enable sandbox, user-selected read/write files, network client and audio input. Direct-test entitlements only declare audio input and do not establish sandbox equivalence. Imports balance security-scoped file access. Microphone permission is explicitly requested when enabling reactivity; only a transient loudness scalar is retained, with no recording/upload path.
+App Store entitlements enable sandbox, user-selected read/write files, network client and audio input. Direct-test entitlements only declare audio input and do not establish sandbox equivalence. Imports balance security-scoped file access. Microphone or system-audio permission is requested only when the person enables that source; only a transient loudness and eight levels are retained, with no recording/upload path.
 
 There are no R2 credentials or Aether account passwords in the client. Signing certificate/private key and notarization profile belong in Keychain, not source. `AETHER_SIGN_IDENTITY` names the signing identity. There is no in-app updater (removed in 0.64.15 after App Review guideline 5.6). The App Store target compiles with `APPSTORE`, which removes every capture/smoke hook, so the reviewed binary never changes behaviour from environment variables. Capture/smoke flags and build variables are listed in [build module](modules/build-release.md).
 

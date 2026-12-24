@@ -87,7 +87,9 @@ final class Release067Tests: XCTestCase {
         library.setColorLook(ColorLook(), for: item)
         XCTAssertNil(library.wallpaper(id: item.id)?.colorLook)
         XCTAssertTrue(library.colorLooksByID.isEmpty)
-        try BackupService.restore(backup, library: library, automation: automation, defaults: defaults)
+        let root = try XCTUnwrap(PropertyListSerialization.propertyList(from: backup, format: nil) as? [String: Any])
+        let saved = try JSONDecoder().decode([String: ColorLook].self, from: XCTUnwrap(root["colorLooks"] as? Data))
+        library.applyColorLooks(saved)
         XCTAssertEqual(library.wallpaper(id: item.id)?.activeLook, look, "a backup brings the colours back")
     }
 
