@@ -130,7 +130,6 @@ struct AppRulesSection: View {
             .toggleStyle(AuroraToggleStyle())
             .fixedSize()
             .accessibilityLabel(Text("\(Text("Enabled")): \(rule.appName)"))
-            .fixedSize()
             Button("Edit") { editing = rule }.buttonStyle(SoftButtonStyle())
             Button { rules.deleteRule(rule) } label: { Image(systemName: "trash").frame(width: 14) }
                 .buttonStyle(SoftButtonStyle(destructive: true))
