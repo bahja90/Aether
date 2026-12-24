@@ -26,5 +26,5 @@ The comparison covered the best-known wallpaper apps on Windows and the Mac. Aet
 ## Consequences
 
 - Mac owners on macOS 14.0 and 14.1 see only the microphone.
-- A video with a look costs more energy than one without, because each frame passes the filter.
+- A video with a look costs more energy than one without, because each frame passes the filter, and an HDR video plays in standard range while it has one.
 - App Review must hear about the sound permission; the notes are in `Packaging/MONETIZATION_AND_TESTFLIGHT.md`.

@@ -1481,7 +1481,7 @@
 "Another App…" = "Andere App …";
 "When" = "Wann";
 "What happens" = "Was passiert";
-"The animation stops and saves energy. The wallpaper stays visible and goes on when the app is done." = "Die Animation hält an und spart Energie. Das Hintergrundbild bleibt sichtbar und läuft weiter, wenn die App fertig ist.";
+"The animation stops and saves energy. The wallpaper stays visible and moves again when the rule ends." = "Die Animation hält an und spart Energie. Das Hintergrundbild bleibt sichtbar und läuft weiter, sobald die Regel endet.";
 "Save a setup on the Playlists page first." = "Sichere zuerst eine Anordnung auf der Seite „Playlists“.";
 "Setup" = "Anordnung";
 "Choose a setup" = "Anordnung wählen";
@@ -1494,7 +1494,7 @@
 "Water rings when you click" = "Wasserringe beim Klicken";
 "On the empty desktop, not on windows" = "Auf dem freien Schreibtisch, nicht auf Fenstern";
 "Effects that move with your music" = "Effekte, die sich mit deiner Musik bewegen";
-"Wallpapers can move with the sound your Mac plays, from music to games. Turn it on in Settings → Playback. Nothing is recorded." = "Hintergrundbilder können sich mit dem Ton deines Macs bewegen, von Musik bis Spiel. Schalte es unter Einstellungen → Wiedergabe ein. Nichts wird aufgenommen.";
+"Wallpapers can move with the sound your Mac plays, from music to games. Turn it on in Settings → Playback. Nothing is recorded." = "Hintergrundbilder können sich mit dem Ton deines Macs bewegen, von Musik bis zu Spielen. Schalte es unter Einstellungen → Wiedergabe ein. Nichts wird aufgenommen.";
 "Your colors" = "Deine Farben";
 "Give any wallpaper another look in its Effects tab, or set brightness, contrast, saturation, warmth and hue yourself." = "Gib jedem Hintergrundbild im Tab „Effekte“ einen anderen Look oder stelle Helligkeit, Kontrast, Sättigung, Wärme und Farbton selbst ein.";
 "Click the water" = "Klick aufs Wasser";

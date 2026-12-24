@@ -102,7 +102,8 @@ final class Release067Tests: XCTestCase {
         let picture = try XCTUnwrap(context.makeImage())
         for look in [ColorLook(brightness: -0.5), ColorLook(warmth: 0.8), ColorLook(contrast: 0.4, saturation: 0.5, hue: 0.3)] {
             let result = try XCTUnwrap(ColorLookFilter.apply(look, to: picture))
-            let colour = try XCTUnwrap(NSBitmapImageRep(cgImage: result).colorAt(x: 4, y: 4)?.usingColorSpace(.sRGB))
+            // The stored sRGB values: `colorAt` labels them Generic RGB, so converting would change them.
+            let colour = try XCTUnwrap(NSBitmapImageRep(cgImage: result).colorAt(x: 4, y: 4))
             let expected = look.apply(to: SIMD3(0.6, 0.3, 0.2))
             XCTAssertEqual(Float(colour.redComponent), expected.x, accuracy: 0.03, "\(look)")
             XCTAssertEqual(Float(colour.greenComponent), expected.y, accuracy: 0.03, "\(look)")

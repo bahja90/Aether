@@ -60,8 +60,18 @@ final class LiveColorLook: @unchecked Sendable {
     /// Runs every frame of `asset` through the look on the GPU. Used only for videos that have a
     /// look: all others keep playing straight from the decoder.
     func composition(for asset: AVAsset) async throws -> AVVideoComposition {
-        try await AVMutableVideoComposition.videoComposition(with: asset, applyingCIFiltersWithHandler: { [self] request in
+        let composition = try await AVMutableVideoComposition.videoComposition(with: asset, applyingCIFiltersWithHandler: { [self] request in
             request.finish(with: ColorLookFilter.apply(value, to: request.sourceImage), context: nil)
         })
+        // Without these, macOS shows the filtered frames darker than the plain video, and those of
+        // a file without colour tags too saturated. An HDR video plays in standard range with a look.
+        composition.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
+        if #available(macOS 15, *) {
+            composition.colorTransferFunction = AVVideoTransferFunction_IEC_sRGB
+        } else {
+            composition.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
+        }
+        composition.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
+        return composition
     }
 }

@@ -1384,7 +1384,7 @@
 "Another App…" = "Otra app…";
 "When" = "Cuándo";
 "What happens" = "Qué ocurre";
-"The animation stops and saves energy. The wallpaper stays visible and goes on when the app is done." = "La animación se detiene y ahorra energía. El fondo sigue visible y continúa cuando la app termina.";
+"The animation stops and saves energy. The wallpaper stays visible and moves again when the rule ends." = "La animación se detiene y ahorra energía. El fondo sigue visible y continúa cuando termina la regla.";
 "Save a setup on the Playlists page first." = "Guarda primero una configuración en la página “Listas”.";
 "Setup" = "Configuración";
 "Choose a setup" = "Elegir una configuración";

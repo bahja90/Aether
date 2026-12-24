@@ -1384,7 +1384,7 @@
 "Another App…" = "ほかのアプリ…";
 "When" = "タイミング";
 "What happens" = "動作";
-"The animation stops and saves energy. The wallpaper stays visible and goes on when the app is done." = "アニメーションが止まり、電力を節約します。壁紙は表示されたままで、アプリが終わると再開します。";
+"The animation stops and saves energy. The wallpaper stays visible and moves again when the rule ends." = "アニメーションが止まり、電力を節約します。壁紙は表示されたままで、ルールが終わると再開します。";
 "Save a setup on the Playlists page first." = "まず「プレイリスト」ページでセットアップを保存してください。";
 "Setup" = "セットアップ";
 "Choose a setup" = "セットアップを選択";

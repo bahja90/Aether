@@ -123,11 +123,13 @@ struct AppRulesSection: View {
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
-            Toggle("Enabled", isOn: Binding(get: { rule.isEnabled }, set: { on in
+            // The style draws the label even when labels are hidden, so the name is for VoiceOver only.
+            Toggle(isOn: Binding(get: { rule.isEnabled }, set: { on in
                 var copy = rule; copy.isEnabled = on; rules.saveRule(copy)
-            }))
+            })) { EmptyView() }
             .toggleStyle(AuroraToggleStyle())
-            .labelsHidden()
+            .fixedSize()
+            .accessibilityLabel(Text("\(Text("Enabled")): \(rule.appName)"))
             .fixedSize()
             Button("Edit") { editing = rule }.buttonStyle(SoftButtonStyle())
             Button { rules.deleteRule(rule) } label: { Image(systemName: "trash").frame(width: 14) }
@@ -211,7 +213,7 @@ private struct AppRuleEditor: View {
             }
             switch rule.action {
             case .pause:
-                Text("The animation stops and saves energy. The wallpaper stays visible and goes on when the app is done.")
+                Text("The animation stops and saves energy. The wallpaper stays visible and moves again when the rule ends.")
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             case .wallpaper:

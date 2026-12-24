@@ -1481,7 +1481,7 @@
 "Another App…" = "تطبيق آخر…";
 "When" = "متى";
 "What happens" = "ماذا يحدث";
-"The animation stops and saves energy. The wallpaper stays visible and goes on when the app is done." = "تتوقف الحركة لتوفير الطاقة. تبقى الخلفية ظاهرة وتستأنف حين ينتهي التطبيق.";
+"The animation stops and saves energy. The wallpaper stays visible and moves again when the rule ends." = "تتوقف الحركة لتوفير الطاقة. تبقى الخلفية ظاهرة وتستأنف حين تنتهي القاعدة.";
 "Save a setup on the Playlists page first." = "احفظ أولًا ترتيبًا في صفحة ”قوائم التشغيل“.";
 "Setup" = "الترتيب";
 "Choose a setup" = "اختر ترتيبًا";

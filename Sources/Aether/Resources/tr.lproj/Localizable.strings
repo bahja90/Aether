@@ -1384,7 +1384,7 @@
 "Another App…" = "Başka uygulama…";
 "When" = "Ne zaman";
 "What happens" = "Ne olur";
-"The animation stops and saves energy. The wallpaper stays visible and goes on when the app is done." = "Animasyon durur ve enerji tasarrufu sağlar. Duvar kâğıdı görünür kalır ve uygulama bitince devam eder.";
+"The animation stops and saves energy. The wallpaper stays visible and moves again when the rule ends." = "Animasyon durur ve enerji tasarrufu sağlar. Duvar kâğıdı görünür kalır ve kural bitince devam eder.";
 "Save a setup on the Playlists page first." = "Önce “Oynatma listeleri” sayfasında bir düzen kaydet.";
 "Setup" = "Düzen";
 "Choose a setup" = "Düzen seç";
