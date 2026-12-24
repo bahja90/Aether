@@ -57,7 +57,7 @@ struct SavedSetupsSection: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(setup.name).font(.headline).lineLimit(2)
-                Text("\(setup.assignments.count) displays").font(.caption).foregroundStyle(.secondary)
+                Text(setup.assignments.count == 1 ? "1 display" : "\(setup.assignments.count) displays").font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
             Button("Show") { engine.apply(setup, library: library, displayManager: displays) }

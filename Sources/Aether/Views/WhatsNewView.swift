@@ -46,7 +46,7 @@ enum WhatsNew {
     struct Item: Identifiable { let id = UUID(); let symbol: String; let title: String; let detail: String }
 
     static var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.66.1"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.67.0"
     }
 
     static let lastSeenKey = "Aether.LastSeenVersion"
@@ -59,6 +59,16 @@ enum WhatsNew {
     }
 
     static let highlights: [Item] = [
+        Item(symbol: "waveform", title: String(localized: "Effects that move with your music"),
+             detail: String(localized: "Wallpapers can move with the sound your Mac plays, from music to games. Turn it on in Settings → Playback. Nothing is recorded.")),
+        Item(symbol: "paintpalette", title: String(localized: "Your colors"),
+             detail: String(localized: "Give any wallpaper another look in its Effects tab, or set brightness, contrast, saturation, warmth and hue yourself.")),
+        Item(symbol: "drop", title: String(localized: "Click the water"),
+             detail: String(localized: "A click on the empty desktop sends water rings across wallpapers with effects.")),
+        Item(symbol: "app.badge", title: String(localized: "Rules for Apps"),
+             detail: String(localized: "Aether pauses, or shows another wallpaper, while an app you choose is open. Set it up on the Playlists page.")),
+        Item(symbol: "rectangle.on.rectangle", title: String(localized: "Saved Setups"),
+             detail: String(localized: "Save what all your displays show, and bring it back with one click from the Playlists page or the menu bar.")),
         Item(symbol: "checkmark.seal", title: String(localized: "Support This Art goes further"),
              detail: String(localized: "Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public.")),
         Item(symbol: "scroll", title: String(localized: "Smoother scrolling"),

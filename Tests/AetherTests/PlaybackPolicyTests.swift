@@ -3,11 +3,12 @@ import XCTest
 
 final class PlaybackPolicyTests: XCTestCase {
     func testResumeRequiresEveryPauseConditionToClear() {
-        for mask in 0..<64 {
-            let conditions = (0..<6).map { mask & (1 << $0) != 0 }
+        for mask in 0..<128 {
+            let conditions = (0..<7).map { mask & (1 << $0) != 0 }
             let reason = PlaybackPolicy.suspensionReason(
                 manual: conditions[0], sleeping: conditions[1], thermalPressure: conditions[2],
-                lowPower: conditions[3], battery: conditions[4], fullScreen: conditions[5]
+                lowPower: conditions[3], battery: conditions[4], fullScreen: conditions[5],
+                appRule: conditions[6]
             )
             XCTAssertEqual(reason == nil, mask == 0, "Pause mask: \(mask)")
         }

@@ -553,7 +553,7 @@ final class Release065Tests: XCTestCase {
     func testPauseReasonsAreTranslated() throws {
         // QA of 0.65.0 in Arabic: the status said "متوقفة مؤقتًا: battery power".
         let reasons = ["manual pause", "display sleep", "Reduce Motion", "thermal protection",
-                       "Low Power Mode", "battery power", "a full-screen application"]
+                       "Low Power Mode", "battery power", "a full-screen application", "an app you chose"]
         let source = try String(contentsOf: repositoryRoot.appendingPathComponent("Sources/Aether/Models/PlaybackPolicy.swift"), encoding: .utf8)
         for language in ["ar", "de", "es", "fr", "ja", "tr"] {
             let table = try strings(language)

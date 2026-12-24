@@ -5,8 +5,8 @@ import Foundation
 ///
 /// All five together are one colour matrix. The scene shader, the video filter and the picture
 /// filter use the same matrix, so a wallpaper looks the same in each of them. The file itself is
-/// never changed. The ranges are bounded so that nothing in a picture, the Aether watermark
-/// included, can be made unreadable (`Release067Tests`).
+/// never changed. The ranges are bounded, so light and dark parts of a picture always stay
+/// apart, and Aether's watermark is drawn over the finished colours, never changed by them.
 struct ColorLook: Codable, Hashable, Sendable {
     var brightness: Double = 0
     var contrast: Double = 0
