@@ -51,7 +51,7 @@ final class MacBookScreenTests: XCTestCase {
             library: WallpaperLibrary(storageDirectory: folder, catalogKeys: InMemoryCatalogKeyStore()),
             preferences: AppPreferences(defaults: defaults), engine: WallpaperEngine(),
             displays: DisplayManager(), system: SystemStateMonitor())
-        XCTAssertGreaterThanOrEqual(panels.count, 11)
+        XCTAssertGreaterThanOrEqual(panels.count, 12)
         for screen in LayoutCaptureRunner.macBookScreens {
             let visible = LayoutCaptureRunner.visibleHeight(of: screen)
             for panel in panels {

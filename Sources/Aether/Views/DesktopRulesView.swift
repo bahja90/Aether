@@ -169,7 +169,7 @@ private struct AppIcon: View {
     }
 }
 
-private struct AppRuleEditor: View {
+struct AppRuleEditor: View {
     @ObservedObject var rules: DesktopRules
     @State var rule: AppRule
     @EnvironmentObject private var library: WallpaperLibrary
@@ -242,7 +242,7 @@ private struct AppRuleEditor: View {
             }
         }
         .padding(24)
-        .frame(width: 700, height: rule.action == .wallpaper ? 600 : 330)
+        .panelFrame(width: 700, height: rule.action == .wallpaper ? 600 : 330)
     }
 
     private struct OpenApp { let bundleID: String; let name: String }

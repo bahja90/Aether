@@ -230,7 +230,9 @@ enum LayoutCaptureRunner {
             ("playlist", mainTitleBar, AnyView(PlaylistDetailView(playlistID: playlist))),
             ("add-to-playlist", mainTitleBar, AnyView(AddToPlaylistView(playlistID: playlist))),
             ("time-of-day", mainTitleBar, AnyView(DayNightEditor(profile: twilight))),
-            ("paint-effect", mainTitleBar, AnyView(EffectMaskPainter(wallpaper: wallpaper, layer: SceneLayer(kind: .fog)) { _ in }))
+            ("paint-effect", mainTitleBar, AnyView(EffectMaskPainter(wallpaper: wallpaper, layer: SceneLayer(kind: .fog)) { _ in })),
+            ("app-rule", mainTitleBar, AnyView(AppRuleEditor(rules: DesktopRules(defaults: UserDefaults(suiteName: "LayoutCapture.rules") ?? .standard),
+                rule: AppRule(bundleID: "com.apple.calculator", appName: "Calculator", action: .wallpaper))))
         ]
         if let display = displays.displays.first {
             panels.append(("screen-saver-picker", mainTitleBar, AnyView(ScreenSaverPicker(display: display) {})))
