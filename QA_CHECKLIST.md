@@ -46,6 +46,7 @@ The update rows matter most: they are what every existing user goes through.
 | W4 | F | M | Same with the menu-bar icon hidden, with Settings open, and with the window minimised |
 | W5 | F | M | Quit and relaunch; force-quit once and relaunch: everything restores |
 | W6 | F | M | Resize the window to its smallest and to full screen: no clipped controls on Discover, details, Studio, Playlists, Settings |
+| W7 | F | A/M | MacBook with System Settings → Displays → Larger Text, Dock visible: the main window, Settings and every sheet fit above the Dock, buttons included (`MacBookScreenTests`, `capture-layouts.py`) |
 
 ## 3. Widgets
 

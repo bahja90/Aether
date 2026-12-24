@@ -408,6 +408,8 @@ struct PlaylistDetailView: View {
                 HStack(alignment: .firstTextBaseline) {
                     if playlist.usesFavorites == true {
                         Text("Hearts decide what plays: adding a wallpaper here gives it a heart, and × takes the heart away. To pick wallpapers and their order yourself, choose “Choose wallpapers”.")
+                    } else if playlist.wallpaperIDs.count == 1 {
+                        Text("1 wallpaper")
                     } else if playlist.shuffles {
                         Text("\(playlist.wallpaperIDs.count) wallpapers, played in random order.")
                     } else {
