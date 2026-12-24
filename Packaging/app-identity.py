@@ -2,7 +2,8 @@
 """The app's identity with Apple: bundle ID, team and everything named after them.
 
 Apple ties a bundle ID to the first account that uploads a build with it, also after the app
-was removed. A new developer account therefore needs a new bundle ID, and with it a new widget
+was removed. While no account is chosen the team is empty: everything builds unsigned, and an
+archive needs a team first. A new developer account therefore needs a new bundle ID, and with it a new widget
 ID, app group and in-app purchase ID. This changes all of them together.
 
 Usage: python3 Packaging/app-identity.py --check
@@ -42,12 +43,12 @@ def read(name):
 def current():
     """(bundle ID, team) of the build, or an error when its parts disagree."""
     project = read(PROJECT)
-    teams = re.findall(r'DEVELOPMENT_TEAM = "?([^";]+)"?;', project)
+    teams = re.findall(r'DEVELOPMENT_TEAM = "?([^";]*)"?;', project)
     ids = re.findall(r'PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)"?;', project)
     bundle = plistlib.loads((ROOT / 'Packaging/Info.plist').read_bytes())['CFBundleIdentifier']
     problems = []
     if len(teams) != 4 or len(set(teams)) != 1:
-        problems.append(f'project.pbxproj: the app and the widget must name one team in all 4 configurations, found {teams}')
+        problems.append(f'project.pbxproj: the app and the widget must name one team, or none, in all 4 configurations, found {teams}')
     if sorted(ids) != sorted([bundle, bundle, f'{bundle}.widgets', f'{bundle}.widgets']):
         problems.append(f'project.pbxproj: bundle IDs {ids} do not belong to {bundle}')
     group = f'$(TeamIdentifierPrefix){bundle}.shared'
@@ -60,7 +61,7 @@ def current():
         for signal in ('next', 'pause'):
             if f'"{bundle}.widget.{signal}"' not in read(name):
                 problems.append(f'{name}: the {signal} signal is not {bundle}.widget.{signal}')
-    return bundle, (teams or ['?'])[0], problems
+    return bundle, (teams or ['?'])[0] or 'none', problems
 
 
 def main():
