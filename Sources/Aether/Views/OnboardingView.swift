@@ -16,13 +16,12 @@ struct OnboardingView: View {
     var body: some View {
         VStack(spacing: AetherTheme.Spacing.l) {
             Spacer(minLength: 0)
-            Group {
-                switch page {
-                case 0: welcome
-                case 1: features
-                default: support
-                }
+            // On a very short screen the page scrolls; the buttons below it stay in place.
+            ViewThatFits(in: .vertical) {
+                pageContent
+                ScrollView { pageContent.frame(maxWidth: .infinity) }
             }
+            .layoutPriority(1)
             .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                                                removal: .move(edge: .leading).combined(with: .opacity)))
             .id(page)
@@ -31,7 +30,7 @@ struct OnboardingView: View {
             controls
         }
         .padding(36)
-        .frame(width: 660, height: 520)
+        .panelFrame(width: 660, height: 520)
         .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
         .interactiveDismissDisabled()
         .onAppear {
@@ -39,6 +38,14 @@ struct OnboardingView: View {
             if let choice = UserDefaults.standard.object(forKey: CommunityStore.countDownloadsKey) as? Bool { countsDownloads = choice }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: page)
+    }
+
+    @ViewBuilder private var pageContent: some View {
+        switch page {
+        case 0: welcome
+        case 1: features
+        default: support
+        }
     }
 
     private var welcome: some View {

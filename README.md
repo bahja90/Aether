@@ -188,7 +188,7 @@ Settings are available through Aether → Settings (⌘,). Closing the main wind
 
 0.61 (54) passed one macOS check on 3 December 2026 (Actions run 47128959879): 165 Swift tests, the App Store compile with the widget extension, the launch smoke test and the 80 light and dark layout captures. Captures use isolated fixture media and do not certify every physical display, scaling mode or playback format.
 
-The minimum main window is 820 × 560 macOS points. Gallery columns adapt to width; details use a sheet when an inline inspector would squeeze the browser.
+The minimum main window is 820 × 420 macOS points, and sheets get shorter on small screens, so Aether fits every MacBook screen setting from 960 × 600 points up. Gallery columns adapt to width; details use a sheet when an inline inspector would squeeze the browser.
 
 App Store Connect state (versions in review, in-app purchase, privacy label) is recorded in [RELEASE_STATUS.md](RELEASE_STATUS.md#app-store-connect-status).
 

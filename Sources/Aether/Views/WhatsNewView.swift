@@ -36,7 +36,7 @@ struct WhatsNewView: View {
             }
         }
         .padding(28)
-        .frame(width: 560, height: 560)
+        .panelFrame(width: 560, height: 560)
         .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
         .tint(AetherTheme.violet)
     }

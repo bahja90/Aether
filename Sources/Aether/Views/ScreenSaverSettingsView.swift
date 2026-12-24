@@ -93,7 +93,7 @@ struct ScreenSaverSettingsView: View {
 }
 
 /// Picks one wallpaper as the screen saver of a display.
-private struct ScreenSaverPicker: View {
+struct ScreenSaverPicker: View {
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var library: WallpaperLibrary
     let display: DisplayProfile
@@ -108,7 +108,6 @@ private struct ScreenSaverPicker: View {
                     .foregroundStyle(.secondary)
             }
             WallpaperPickerGrid(wallpapers: library.wallpapers, selection: single, allowsSelectAll: false)
-                .frame(minHeight: 380)
             HStack {
                 Spacer()
                 Button("Cancel") { done() }
@@ -121,7 +120,7 @@ private struct ScreenSaverPicker: View {
             }
         }
         .padding(24)
-        .frame(width: 760, height: 600)
+        .panelFrame(width: 760, height: 600)
         .onAppear {
             if let current = engine.idleScreen.screenSaver(for: display.id) { selection = [current] }
         }

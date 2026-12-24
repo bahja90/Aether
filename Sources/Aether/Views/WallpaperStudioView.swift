@@ -40,9 +40,9 @@ struct WallpaperStudioView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     }
-                    .padding(16)
+                    .padding(.horizontal, 28).padding(.vertical, 10)
                     Divider()
-                    editor
+                    editor(showsTitle: false)
                 }
             } else {
                 wideWorkspace
@@ -82,14 +82,15 @@ struct WallpaperStudioView: View {
 
             Divider()
 
-            editor
+            editor(showsTitle: true)
         }
     }
 
+    /// The narrow layout's menu already shows the name, so the picture gets that room.
     @ViewBuilder
-    private var editor: some View {
+    private func editor(showsTitle: Bool) -> some View {
             if let selectedWallpaper {
-                WallpaperStudioEditor(wallpaper: selectedWallpaper)
+                WallpaperStudioEditor(wallpaper: selectedWallpaper, showsTitle: showsTitle)
                     .id(selectedWallpaper.id)
             } else {
                 ContentUnavailableView(
@@ -109,6 +110,7 @@ struct WallpaperStudioView: View {
 
 private struct WallpaperStudioEditor: View {
     let wallpaper: Wallpaper
+    let showsTitle: Bool
     @EnvironmentObject private var library: WallpaperLibrary
     @EnvironmentObject private var engine: WallpaperEngine
     @EnvironmentObject private var displays: DisplayManager
@@ -135,8 +137,9 @@ private struct WallpaperStudioEditor: View {
         return item
     }
 
-    init(wallpaper: Wallpaper) {
+    init(wallpaper: Wallpaper, showsTitle: Bool) {
         self.wallpaper = wallpaper
+        self.showsTitle = showsTitle
         _loopStart = State(initialValue: wallpaper.loopStart ?? 0)
         _loopEnd = State(initialValue: wallpaper.loopEnd ?? 12)
     }
@@ -152,14 +155,21 @@ private struct WallpaperStudioEditor: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                VStack(alignment: .leading, spacing: 10) {
+                if showsTitle {
+                    VStack(alignment: .leading, spacing: 10) {
                         Text(current.title)
                             .font(.title2.bold())
                             .lineLimit(2)
                             .truncationMode(.middle)
                             .help(current.title)
                         Text(LocalizedStringKey(current.kind.rawValue)).foregroundStyle(.secondary)
-                    validationBadge
+                        validationBadge
+                    }
+                } else {
+                    HStack(spacing: 10) {
+                        Text(LocalizedStringKey(current.kind.rawValue)).foregroundStyle(.secondary)
+                        validationBadge
+                    }
                 }
 
                 WallpaperMediaView(wallpaper: preview, scalingMode: scalingMode,
@@ -185,7 +195,7 @@ private struct WallpaperStudioEditor: View {
                 displayPanel
                 if scalingMode == .fill { CropControls(position: $crop) }
             }
-            .padding(28)
+            .padding(.horizontal, 28).padding(.vertical, showsTitle ? 28 : 14)
             .frame(maxWidth: 880)
             .frame(maxWidth: .infinity)
         }

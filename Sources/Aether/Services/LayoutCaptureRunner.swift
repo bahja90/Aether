@@ -55,6 +55,9 @@ enum LayoutCaptureRunner {
             if let item = await library.importWallpaper(from: video) {
                 library.rename(item, to: "Very long imported video filename — layout inspection across compact windows and scaled displays")
             }
+            // Importing the same picture twice shows a notice; it must not cover the captures.
+            library.notice = nil; library.importError = nil; library.operationError = nil
+            try await Task.sleep(for: .milliseconds(500))
             library.selection = nil
             let sizes: [CGSize] = [.init(width: 820, height: 560), .init(width: 1024, height: 640),
                                    .init(width: 1440, height: 900), .init(width: 1920, height: 1080)]
@@ -143,7 +146,11 @@ enum LayoutCaptureRunner {
             try await Task.sleep(for: .milliseconds(700))
             try saveWindowFrame(unitWindow, to: folder.appendingPathComponent("rotation-unit-controls.png"))
             unitWindow.orderOut(nil)
-            let report = try JSONSerialization.data(withJSONObject: ["captures": records,
+            let macBooks = try await captureMacBookScreens(window: window, folder: folder, library: library,
+                preferences: preferences, show: show)
+            let panels = try await capturePanels(folder: folder, automation: fixtureAutomation, library: library,
+                preferences: preferences, engine: engine, displays: displays, system: system)
+            let report = try JSONSerialization.data(withJSONObject: ["captures": records, "macBooks": macBooks, "panels": panels,
                 "note": "Native render captures require human review. Not a certification of every monitor or scaling mode."], options: [.prettyPrinted])
             try report.write(to: folder.appendingPathComponent("complete.json"), options: .atomic)
         } catch {
@@ -153,6 +160,112 @@ enum LayoutCaptureRunner {
         NSApp.terminate(nil)
     }
 
+
+    /// MacBook screens in points, from "Larger Text" to "More Space" (System Settings → Displays):
+    /// 13-inch and 15-inch Air, Neo, and 14-inch and 16-inch Pro. The two smallest are for a
+    /// 13-inch Air with "Show all resolutions" on.
+    static let macBookScreens: [CGSize] = [
+        .init(width: 960, height: 600), .init(width: 1024, height: 640), .init(width: 1024, height: 666),
+        .init(width: 1147, height: 745), .init(width: 1168, height: 755), .init(width: 1204, height: 753),
+        .init(width: 1280, height: 832), .init(width: 1470, height: 956), .init(width: 1512, height: 982),
+        .init(width: 1710, height: 1112), .init(width: 1728, height: 1117), .init(width: 1800, height: 1169),
+        .init(width: 2056, height: 1329)
+    ]
+    /// What is left between the menu bar (33 with a notch) and a Dock of the usual size (87),
+    /// as measured on a 13-inch MacBook Air.
+    static func visibleHeight(of screen: CGSize) -> CGFloat { screen.height - 33 - 87 }
+    static let mainTitleBar: CGFloat = 52
+    static let smallTitleBar: CGFloat = 28
+
+    /// The main window filling each MacBook screen above the Dock: every page, and the details.
+    private static func captureMacBookScreens(window: NSWindow, folder: URL, library: WallpaperLibrary,
+        preferences: AppPreferences, show: (SidebarSection) -> Void) async throws -> [[String: String]] {
+        var records: [[String: String]] = []
+        preferences.appearance = .dark
+        library.selection = nil
+        let routes: [SidebarSection] = [.discover, .browse, .community, .library, .studio, .history, .automation, .screenSaver]
+        for screen in macBookScreens {
+            // macOS keeps the window inside the connected screen, so the tallest sizes have their
+            // real width but this Mac's height.
+            window.setFrame(NSRect(x: window.frame.minX, y: window.frame.minY, width: screen.width,
+                                   height: visibleHeight(of: screen)), display: true)
+            func capture(_ page: String) throws {
+                let name = "macbook-\(Int(screen.width))x\(Int(screen.height))-\(page).png"
+                try saveWindowFrame(window, to: folder.appendingPathComponent(name))
+                let actual = window.frame.size
+                records.append(["file": name, "screen": "\(Int(screen.width))x\(Int(screen.height))",
+                    "windowWidth": "\(actual.width)", "windowHeight": "\(actual.height)",
+                    "screenWidth": "\(screen.width)", "visibleHeight": "\(visibleHeight(of: screen))"])
+            }
+            for route in routes {
+                show(route)
+                try await Task.sleep(for: .milliseconds(1300))
+                try capture(route.id.replacingOccurrences(of: " ", with: "-"))
+            }
+            show(.browse)
+            try await Task.sleep(for: .milliseconds(700))
+            if let item = library.wallpapers.first(where: { $0.sourceURL != nil }) { library.select(item) }
+            try await Task.sleep(for: .milliseconds(1500))
+            try capture("details")
+            library.selection = nil
+        }
+        return records
+    }
+
+    /// Every sheet and fixed-size window, with the height its title bar takes on the screen.
+    static func panels(automation: AutomationManager, library: WallpaperLibrary, preferences: AppPreferences,
+        engine: WallpaperEngine, displays: DisplayManager, system: SystemStateMonitor) -> [(name: String, titleBar: CGFloat, view: AnyView)] {
+        var twilight = DayNightProfile()
+        twilight.dawnWallpaperID = library.wallpapers.first?.id
+        let playlist = automation.playlists.first?.id ?? UUID()
+        let wallpaper = library.wallpapers.first ?? Wallpaper.samples[0]
+        var panels: [(String, CGFloat, AnyView)] = [
+            ("settings", smallTitleBar, AnyView(SettingsView())),
+            ("report-problem", smallTitleBar, AnyView(ReportProblemView())),
+            ("measure-performance", smallTitleBar, AnyView(PerformanceCheckView())),
+            ("welcome", mainTitleBar, AnyView(OnboardingView(complete: {}, beginImport: {}))),
+            ("whats-new", mainTitleBar, AnyView(WhatsNewView {})),
+            ("storage", smallTitleBar, AnyView(StorageManagerView())),
+            ("new-playlist", mainTitleBar, AnyView(PlaylistEditorView())),
+            ("playlist", mainTitleBar, AnyView(PlaylistDetailView(playlistID: playlist))),
+            ("add-to-playlist", mainTitleBar, AnyView(AddToPlaylistView(playlistID: playlist))),
+            ("time-of-day", mainTitleBar, AnyView(DayNightEditor(profile: twilight))),
+            ("paint-effect", mainTitleBar, AnyView(EffectMaskPainter(wallpaper: wallpaper, layer: SceneLayer(kind: .fog)) { _ in }))
+        ]
+        if let display = displays.displays.first {
+            panels.append(("screen-saver-picker", mainTitleBar, AnyView(ScreenSaverPicker(display: display) {})))
+        }
+        let launchAtLogin = LaunchAtLoginManager()
+        return panels.map { name, titleBar, view in
+            (name, titleBar, AnyView(view.environmentObject(automation).environmentObject(library)
+                .environmentObject(preferences).environmentObject(engine).environmentObject(displays)
+                .environmentObject(system).environmentObject(launchAtLogin)))
+        }
+    }
+
+    private static func capturePanels(folder: URL, automation: AutomationManager, library: WallpaperLibrary,
+        preferences: AppPreferences, engine: WallpaperEngine, displays: DisplayManager,
+        system: SystemStateMonitor) async throws -> [[String: String]] {
+        var records: [[String: String]] = []
+        for screen in [macBookScreens[0], macBookScreens[1], CGSize(width: 1470, height: 956)] {
+            let visible = visibleHeight(of: screen)
+            for panel in panels(automation: automation, library: library, preferences: preferences,
+                                engine: engine, displays: displays, system: system) {
+                let host = NSHostingView(rootView: panel.view.environment(\.visibleScreenHeight, visible))
+                let panelWindow = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize),
+                                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
+                panelWindow.isReleasedWhenClosed = false
+                panelWindow.contentView = host
+                panelWindow.makeKeyAndOrderFront(nil)
+                try await Task.sleep(for: .milliseconds(700))
+                let name = "panel-\(Int(screen.width))x\(Int(screen.height))-\(panel.name).png"
+                try saveWindowFrame(panelWindow, to: folder.appendingPathComponent(name))
+                records.append(["file": name, "height": "\(host.fittingSize.height + panel.titleBar)", "visibleHeight": "\(visible)"])
+                panelWindow.orderOut(nil)
+            }
+        }
+        return records
+    }
 
     /// Capture real SwiftUI views, with public sample artwork and no synthetic purchase state.
     private static func captureStoreScreenshots(window: NSWindow, folder: URL,

@@ -11,6 +11,7 @@
 "%lld selected" = "%lld seleccionados";
 "%lld selected · %@" = "%lld seleccionados · %@";
 "%lld wallpapers" = "%lld fondos";
+"1 wallpaper" = "1 fondo";
 "%lld wallpapers are ready to use offline." = "%lld fondos están listos para usar sin conexión.";
 "%lld wallpapers · every %@" = "%lld fondos · cada %@";
 "%lld wallpapers. Drag to change the order." = "%lld fondos. Arrastra para cambiar el orden.";

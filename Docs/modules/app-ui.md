@@ -26,7 +26,7 @@ Keyboard: ⌘O import, ⌘F search, ⌘R refresh catalog, ⌘L favorite selectio
 
 ## Gotchas
 
-Minimum main window is 820×560 points, not physical pixels. Keep Apply under Artist and gallery cards within available width. Keep appearance/preference notifications outside scene reconstruction. Audio opt-in requests OS permission and reduces samples to a transient clamped scalar; stopping must cancel late permission results.
+Minimum main window is 820×420 points, not physical pixels, so it fits above the Dock on a MacBook set to "Larger Text" (960×600 is the shortest screen). Give sheets and fixed-size windows `.panelFrame(width:height:)` instead of `.frame(width:height:)`, and wrap the fields of a sheet without a fixed height in `.scrollsInShortPanel(reserving:)`; add each new one to `LayoutCaptureRunner.panels`, which `MacBookScreenTests` lays out for every MacBook screen. Keep Apply under Artist and gallery cards within available width. Keep appearance/preference notifications outside scene reconstruction. Audio opt-in requests OS permission and reduces samples to a transient clamped scalar; stopping must cancel late permission results.
 
 ## Change together
 

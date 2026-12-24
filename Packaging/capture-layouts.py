@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix="aether-layout-fixtures-") as fixtures:
     result = subprocess.run([
         str(binary), "-Aether.CompletedOnboarding", "YES", "-Aether.RestoreOnLaunch", "NO",
         "-Aether.ShowMenuBar", "NO", "-Aether.AnimatePreviews", "NO",
-    ], env=environment, timeout=300, check=True)
+    ], env=environment, timeout=900, check=True)
 if os.environ.get("AETHER_STORE_SCREENSHOTS") == "YES":
     report = json.loads((output / "store-complete.json").read_text())
     assert len(report["files"]) == 7
@@ -34,4 +34,10 @@ report = json.loads(report_path.read_text())
 assert len(report["captures"]) == 80, "Missing native layout captures"
 for capture in report["captures"]:
     assert (output / capture["file"]).stat().st_size > 1000, capture["file"]
+too_big = [c["file"] for c in report["macBooks"]
+           if float(c["windowWidth"]) > float(c["screenWidth"]) or float(c["windowHeight"]) > float(c["visibleHeight"])]
+too_big += [p["file"] for p in report["panels"] if float(p["height"]) > float(p["visibleHeight"])]
+assert len(report["macBooks"]) == 13 * 9 and report["panels"], "Missing MacBook captures"
+assert not too_big, f"Does not fit the screen: {too_big}"
+print(f"PASS: {len(report['macBooks'])} main-window captures at 13 MacBook screen sizes and {len(report['panels'])} sheets and windows fit.")
 print("PASS: generated 80 native Light/Dark layout captures. Human visual review is still required.")

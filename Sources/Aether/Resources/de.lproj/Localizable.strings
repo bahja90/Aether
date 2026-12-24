@@ -14,6 +14,7 @@
 "%lld selected" = "%lld ausgewählt";
 "%lld selected · %@" = "%lld ausgewählt · %@";
 "%lld wallpapers" = "%lld Hintergrundbilder";
+"1 wallpaper" = "1 Hintergrundbild";
 "%lld wallpapers are ready to use offline." = "%lld Hintergrundbilder sind offline bereit.";
 "%lld wallpapers · every %@" = "%lld Hintergrundbilder · alle %@";
 "%lld wallpapers. Drag to change the order." = "%lld Hintergrundbilder. Zum Umsortieren ziehen.";
