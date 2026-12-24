@@ -6,6 +6,9 @@ struct OnboardingView: View {
     let complete: () -> Void
     let beginImport: () -> Void
     @State private var page = 0
+    /// Shown on the last page, off until the person turns it on (a switch that is already on is not
+    /// consent), and stored only when that page is finished.
+    @State private var countsDownloads = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let pageCount = 3
@@ -31,6 +34,10 @@ struct OnboardingView: View {
         .frame(width: 660, height: 520)
         .background(AetherBackground(palette: [.indigo, .purple, .orange], drifts: false))
         .interactiveDismissDisabled()
+        .onAppear {
+            // "Show Welcome Again": start from the choice made before.
+            if let choice = UserDefaults.standard.object(forKey: CommunityStore.countDownloadsKey) as? Bool { countsDownloads = choice }
+        }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: page)
     }
 
@@ -65,7 +72,7 @@ struct OnboardingView: View {
     private var support: some View {
         VStack(spacing: AetherTheme.Spacing.l) {
             Image(systemName: "heart.circle.fill")
-                .font(.system(size: 64))
+                .font(.system(size: 52))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(.pink)
                 .accessibilityHidden(true)
@@ -74,10 +81,25 @@ struct OnboardingView: View {
             Text("Aether wallpapers are free with an Aether Engine watermark. Support This Art removes it with a one-time purchase. No subscription.")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
+                .fixedSize(horizontal: false, vertical: true)
             Text("Your own imports are always watermark-free. Restore Purchases is in Settings.")
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).frame(maxWidth: 480)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: AetherTheme.Spacing.s) {
+                DownloadCountControl(isOn: $countsDownloads)
+                Link("Privacy Policy", destination: AetherLinks.privacyPolicy).aetherLink().font(.caption)
+            }
+            .padding(14)
+            .frame(maxWidth: 480, alignment: .leading)
+            .glassPanel(radius: 14)
         }
+    }
+
+    /// The last page's buttons: keep the choice made there, then go on.
+    private func finish(_ next: () -> Void) {
+        CommunityStore.shared.countsDownloads = countsDownloads
+        next()
     }
 
     private var pageDots: some View {
@@ -97,9 +119,9 @@ struct OnboardingView: View {
             if page > 0 { Button("Back") { page -= 1 } }
             if page < Self.pageCount - 1 { Button("Skip") { complete() }.buttonStyle(.plain).foregroundStyle(.secondary) }
             Spacer()
-            if page == Self.pageCount - 1 { Button("Import Files…") { beginImport() } }
+            if page == Self.pageCount - 1 { Button("Import Files…") { finish(beginImport) } }
             Button(page == Self.pageCount - 1 ? "Explore Wallpapers" : "Continue") {
-                if page == Self.pageCount - 1 { complete() } else { page += 1 }
+                if page == Self.pageCount - 1 { finish(complete) } else { page += 1 }
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)

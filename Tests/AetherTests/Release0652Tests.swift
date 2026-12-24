@@ -57,8 +57,8 @@ final class Release0652Tests: XCTestCase {
 
     func testNoticeAndPrivacyTextAreTranslated() throws {
         let settings = try String(contentsOf: repositoryRoot.appendingPathComponent("Sources/Aether/Views/SettingsView.swift"), encoding: .utf8)
-        XCTAssertTrue(settings.contains("Each finished catalog download is also counted anonymously"),
-                      "Settings states the download count that is sent for everyone")
+        XCTAssertTrue(settings.contains("Aether tells its server which wallpaper finished downloading"),
+                      "Settings states the download count (since 0.66.1 sent only with consent)")
         for language in ["de", "ar", "fr", "es", "tr", "ja"] {
             let url = repositoryRoot.appendingPathComponent("Sources/Aether/Resources/\(language).lproj/Localizable.strings")
             let table = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language)

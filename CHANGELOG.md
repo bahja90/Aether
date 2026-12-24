@@ -1,3 +1,15 @@
+# 0.66.1 (89) — Release candidate 2 of 0.66: ready for the new developer account
+
+The owner, on 23 December 2026: "do any tests or polishments that are required, to make the app ready to be submitted in my new Apple developer account".
+
+- **Download count asks first:** Aether tells its server which wallpaper finished downloading (for artists' counts) only when Count my downloads for artists is on. The welcome's last page shows the switch, off until the person turns it on, and Settings → General → Community and Privacy has it too. Before, it was sent for everyone and could not be turned off, which App Review guideline 5.1.1(ii) doesn't allow.
+- **Privacy policy in the app:** linked in the welcome, Settings → General, Settings → About and the Help menu (guideline 5.1.1(i)). Before, no screen linked to it.
+- **First launch without a connection to the catalog:** the catalog inside the app is today's. The one in 0.66.0 still named the public originals that were deleted on 23 December, so a download before the first catalog check failed.
+- **New account:** `Packaging/app-identity.py` changes the bundle ID, team, app group, widget ID and purchase ID together and checks that they agree (preflight and pull requests). Apple doesn't let the new account use the old bundle ID; see `Docs/NEW_ACCOUNT.md` and ADR 0018. The IDs in this build are still the old ones.
+- **Welcome:** the sentences about the watermark and the purchase are no longer cut off on the last page.
+- **App Store screenshots:** `Packaging/capture-layouts.py` takes seven current ones at 2880 × 1800, with Aether's own art only.
+- New strings in all six languages. `Release0661Tests`, QA row R9.
+
 # 0.66.0 (88) — Release candidate 1 of 0.66: clean wallpapers only for supporters
 
 The owner approved the plan "Aether: clean wallpapers only for supporters" on 23 December 2026, after the security check of 0.65.6 showed that the originals were public files with the watermark drawn on top by the app.

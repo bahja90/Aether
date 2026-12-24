@@ -15,7 +15,7 @@ enum BackupService {
         "Aether.Review.PromptedVersion", "Aether.log",
         // 0.65.6: a file must not switch on sharing, sync or opening at login (the person does), and
         // which upgrade steps ran belongs to this Mac's data, not to the backup.
-        "Aether.ShareUsage", "Aether.OwnRatings", CloudSyncService.enabledKey, LaunchAtLoginManager.wantedKey,
+        "Aether.ShareUsage", CommunityStore.countDownloadsKey, "Aether.OwnRatings", CloudSyncService.enabledKey, LaunchAtLoginManager.wantedKey,
         UpdateCoordinator.lastRunVersionKey, UpdateCoordinator.lastRunBuildKey, UpdateCoordinator.migrationLevelKey,
         UpdateCoordinator.lastFailureKey, "Aether.PerformanceModeMigrated062", KeepTally.tallyKey, KeepTally.reportedKey
     ]

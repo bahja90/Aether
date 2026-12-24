@@ -115,6 +115,7 @@ The update rows matter most: they are what every existing user goes through.
 | R5 | F | M | The in-app purchase is visible and reviewable in this build; nothing changes payments |
 | R7 | F | M | The widget extension's entitlements match the app's (app group, sandbox, application identifier): `codesign -d --entitlements - "…/AetherWidgets.appex"` on the archived build |
 | R8 | F | A | `preflight.sh --install-check` signing report: the app and widget show the same team and app group (#46) |
+| R9 | F | M | The privacy policy opens from the welcome, Settings → General, Settings → About and Help. The welcome shows Count my downloads for artists; the switch is off until it is turned on; with Skip, or with the switch off, a download sends nothing to `/api/downloads` |
 | R6 | F | M | Content: catalog wallpapers' names and rights notes are as the owner approved (see the rights register) |
 
 ## 9. Security ([rules](Docs/SECURITY.md))

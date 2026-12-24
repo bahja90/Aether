@@ -24,10 +24,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/violet-current.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/violet-current-9e102661-7d6b9725.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/violet-current-preview.jpg",
-        "sha256": "cfc4ee300a1db041a3166b11b23354b066bcaeae5481f4d563914e58e214950e",
-        "byteCount": 18816908
+        "sha256": "7d6b972509135b6537979c5b229b36fe4ad8a861651a38c8d4742b815ac8c312",
+        "byteCount": 28000809,
+        "clean": {
+          "sha256": "cfc4ee300a1db041a3166b11b23354b066bcaeae5481f4d563914e58e214950e",
+          "byteCount": 18816908,
+          "extension": "png"
+        }
       },
       "tags": [
         "Abstract",
@@ -60,10 +65,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/luminous-depths.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/luminous-depths-4a75ad70-526c2779.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/luminous-depths-preview.jpg",
-        "sha256": "29af575e4cd62392634ded41ce62a5ecd8ae3656ca95a51c153e4d9ef0d81102",
-        "byteCount": 19795955
+        "sha256": "526c2779d15565e5fbe3546a25f0940d0831f31c918c4bfec1dbc19398a74037",
+        "byteCount": 28861492,
+        "clean": {
+          "sha256": "29af575e4cd62392634ded41ce62a5ecd8ae3656ca95a51c153e4d9ef0d81102",
+          "byteCount": 19795955,
+          "extension": "png"
+        }
       },
       "tags": [
         "Jellyfish",
@@ -96,10 +106,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/golden-atrium.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/golden-atrium-73f43106-30326803.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/golden-atrium-preview.jpg",
-        "sha256": "f7fa6fd8e650533b7a34cfbc0ec4d4ebd1847c6080235237f1405717b364f2f4",
-        "byteCount": 20489240
+        "sha256": "30326803ebaa306dda38ad24c57329d3808a39462de6503a3c0090c55e220b8c",
+        "byteCount": 30633992,
+        "clean": {
+          "sha256": "f7fa6fd8e650533b7a34cfbc0ec4d4ebd1847c6080235237f1405717b364f2f4",
+          "byteCount": 20489240,
+          "extension": "png"
+        }
       },
       "tags": [
         "Architecture",
@@ -132,10 +147,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/midnight-velocity.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/midnight-velocity-60840da7-379d2757.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/midnight-velocity-preview.jpg",
-        "sha256": "5bd4e87f105ba6fd08d416cce9d4c9bcc71874d044de6b99d400614e123c4798",
-        "byteCount": 19530483
+        "sha256": "379d27570428b0e29d35b5364d38ed6ac24995ff7cbf5ed1a87fecb0afc931aa",
+        "byteCount": 30086363,
+        "clean": {
+          "sha256": "5bd4e87f105ba6fd08d416cce9d4c9bcc71874d044de6b99d400614e123c4798",
+          "byteCount": 19530483,
+          "extension": "png"
+        }
       },
       "tags": [
         "Supercar",
@@ -168,10 +188,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/alpine-reflection.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/alpine-reflection-403ee4ca-ef3ebde9.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/alpine-reflection-preview.jpg",
-        "sha256": "b6e03c23dcf6d9ba12fb1ef836bbd9ddadd782c54a22f632b57fed09f3491464",
-        "byteCount": 25593626
+        "sha256": "ef3ebde96406c2b53181451101533dbb8a5b879f29aa93a36ade8ba053eabe65",
+        "byteCount": 36070238,
+        "clean": {
+          "sha256": "b6e03c23dcf6d9ba12fb1ef836bbd9ddadd782c54a22f632b57fed09f3491464",
+          "byteCount": 25593626,
+          "extension": "png"
+        }
       },
       "tags": [
         "Mountains",
@@ -204,10 +229,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/above-the-horizon.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/above-the-horizon-d1c5bffe-51f48a06.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/above-the-horizon-preview.jpg",
-        "sha256": "4a9bd8530f6edbb522af71625a700fa6976a916c3b5b807f7d8d86e15a1b0344",
-        "byteCount": 18207638
+        "sha256": "51f48a06bde5f886d5f6d785094fc9559b9383172263c3b7e9b1a0ff1480fc9f",
+        "byteCount": 29016229,
+        "clean": {
+          "sha256": "4a9bd8530f6edbb522af71625a700fa6976a916c3b5b807f7d8d86e15a1b0344",
+          "byteCount": 18207638,
+          "extension": "png"
+        }
       },
       "tags": [
         "Aircraft",
@@ -240,10 +270,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/guardian-of-the-peaks.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/guardian-of-the-peaks-c87435d4-1d95f292.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/guardian-of-the-peaks-preview.jpg",
-        "sha256": "e93d3d4707e87e92130d11aa604d27fc352c73f29d6c7579fe70257a1380cdab",
-        "byteCount": 22375373
+        "sha256": "1d95f29276a2855dd0eea0037dc8b4ee8d9752f1b2cebbe5cf3d9cc535960b0b",
+        "byteCount": 32295148,
+        "clean": {
+          "sha256": "e93d3d4707e87e92130d11aa604d27fc352c73f29d6c7579fe70257a1380cdab",
+          "byteCount": 22375373,
+          "extension": "png"
+        }
       },
       "tags": [
         "Snow Leopard",
@@ -276,10 +311,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-forsaken-kingdom.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/the-forsaken-kingdom-dbdc6c1a-116de31a.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-forsaken-kingdom-preview.jpg",
-        "sha256": "657b5c42b95f4daf6f9963daaeaab482a5e8ee403358fd891dc7b1284c44c8a7",
-        "byteCount": 19820401
+        "sha256": "116de31a9d2c6726d6dedd7be1aad00d40759a21eff98bfb6f1b24cc223a670f",
+        "byteCount": 29508871,
+        "clean": {
+          "sha256": "657b5c42b95f4daf6f9963daaeaab482a5e8ee403358fd891dc7b1284c44c8a7",
+          "byteCount": 19820401,
+          "extension": "png"
+        }
       },
       "tags": [
         "Dark Fantasy",
@@ -312,10 +352,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/obsidian-dunes.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/obsidian-dunes-b9b6c885-02200107.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/obsidian-dunes-preview.jpg",
-        "sha256": "f2853007a8cffc6d845daf062d14ba60411cbdbae9622d472d73218f55775b65",
-        "byteCount": 16632576
+        "sha256": "02200107346ba65105485e43bd970c692d603bb5ba952c5d5be22f7fa8c2bb52",
+        "byteCount": 26499340,
+        "clean": {
+          "sha256": "f2853007a8cffc6d845daf062d14ba60411cbdbae9622d472d73218f55775b65",
+          "byteCount": 16632576,
+          "extension": "png"
+        }
       },
       "tags": [
         "Minimal",
@@ -348,10 +393,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/citadel-of-the-dawn.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/citadel-of-the-dawn-d7a44485-826c228b.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/citadel-of-the-dawn-preview.jpg",
-        "sha256": "f63063e93e991302cb50b6140eb696b0816eb8213b5939bf24049fe97bc5deb0",
-        "byteCount": 22196595
+        "sha256": "826c228be068b37276c227fd607ecf1c1d321eae8915df33f8985b7c6aae7d8e",
+        "byteCount": 32028236,
+        "clean": {
+          "sha256": "f63063e93e991302cb50b6140eb696b0816eb8213b5939bf24049fe97bc5deb0",
+          "byteCount": 22196595,
+          "extension": "png"
+        }
       },
       "tags": [
         "Fantasy",
@@ -384,10 +434,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/neon-afterglow.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/neon-afterglow-8e93b2c6-ddea1a14.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/neon-afterglow-preview.jpg",
-        "sha256": "6c509730d81fc62ba16d9b89177fe29f7c0a746a51428b6c3f977c0a7a9e5b06",
-        "byteCount": 22125024
+        "sha256": "ddea1a144f8c4d59d15343bcfc374df187966803511459ad7d0ea2ca511121f3",
+        "byteCount": 32117461,
+        "clean": {
+          "sha256": "6c509730d81fc62ba16d9b89177fe29f7c0a746a51428b6c3f977c0a7a9e5b06",
+          "byteCount": 22125024,
+          "extension": "png"
+        }
       },
       "tags": [
         "Cyberpunk",
@@ -420,10 +475,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/celestial-passage.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/celestial-passage-30f8051e-035bd448.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/celestial-passage-preview.jpg",
-        "sha256": "7cc8daeec03285d61ded0c47c048a50a21b15861c8e496facb9d193d3e4e49d7",
-        "byteCount": 20488137
+        "sha256": "035bd44851c1d8dff37e14a54c9383e037df30e2abfd82df27cda24a7225011c",
+        "byteCount": 30907129,
+        "clean": {
+          "sha256": "7cc8daeec03285d61ded0c47c048a50a21b15861c8e496facb9d193d3e4e49d7",
+          "byteCount": 20488137,
+          "extension": "png"
+        }
       },
       "tags": [
         "Space",
@@ -456,10 +516,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/eclipse-of-the-fallen.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/eclipse-of-the-fallen-83ae5ff6-8e150f22.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/eclipse-of-the-fallen-preview.jpg",
-        "sha256": "08423eb9de5e2f51d2e2bb5a8bf2b8701576372bc1285c538043edd516602e2d",
-        "byteCount": 19257120
+        "sha256": "8e150f2269babc3092291af220613c43b56a4b0f6158bf6a9cf5c5841225c4a4",
+        "byteCount": 28692290,
+        "clean": {
+          "sha256": "08423eb9de5e2f51d2e2bb5a8bf2b8701576372bc1285c538043edd516602e2d",
+          "byteCount": 19257120,
+          "extension": "png"
+        }
       },
       "tags": [
         "Dark Fantasy",
@@ -492,10 +557,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/quantum-nexus.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/quantum-nexus-768e4bb8-3c583242.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/quantum-nexus-preview.jpg",
-        "sha256": "1157f72f99a40fe2e0cf5a20c750f17778e06405a950e953e59d7abbf854ce38",
-        "byteCount": 23724011
+        "sha256": "3c583242a063e2b7ad0bf0b75c6ad39998a81235dc7e7e3398e711c418f8da21",
+        "byteCount": 34512167,
+        "clean": {
+          "sha256": "1157f72f99a40fe2e0cf5a20c750f17778e06405a950e953e59d7abbf854ce38",
+          "byteCount": 23724011,
+          "extension": "png"
+        }
       },
       "tags": [
         "Technology",
@@ -528,10 +598,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/moonlit-sanctuary.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/moonlit-sanctuary-e6574022-74c164bd.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/moonlit-sanctuary-preview.jpg",
-        "sha256": "f5bbc4d0edccbdfb286fa2d3c8195d87cb57883ece0ef144263e6f9d6350a245",
-        "byteCount": 25064685
+        "sha256": "74c164bd211d1ecf3d499fe3a36e75132391d259e6706adbcfcf634cccc9b1b5",
+        "byteCount": 35556270,
+        "clean": {
+          "sha256": "f5bbc4d0edccbdfb286fa2d3c8195d87cb57883ece0ef144263e6f9d6350a245",
+          "byteCount": 25064685,
+          "extension": "png"
+        }
       },
       "tags": [
         "Moonlight",
@@ -564,10 +639,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/ashbound-champion.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/ashbound-champion-7fc58bd4-27316ea8.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/ashbound-champion-preview.jpg",
-        "sha256": "cd724a5ff513967583817b599ac3ab406d5276c3fbcb7124c88096365ee399e0",
-        "byteCount": 19771647
+        "sha256": "27316ea8e9da46403032d4aa0fc9c636fb3bda5968ffad69748c44ff92d680f9",
+        "byteCount": 30156588,
+        "clean": {
+          "sha256": "cd724a5ff513967583817b599ac3ab406d5276c3fbcb7124c88096365ee399e0",
+          "byteCount": 19771647,
+          "extension": "png"
+        }
       },
       "tags": [
         "Gaming",
@@ -600,10 +680,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/sakura-sanctuary-4k-apple.mp4",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/sakura-sanctuary-c144b119-048dc92f.mp4",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/sakura-sanctuary-4k-preview.jpg",
-        "sha256": "5186c16235addab4934bad157a817c162ace9defa9488662f7b28bb7a3bd269e",
-        "byteCount": 248495681
+        "sha256": "048dc92ffd1dc3d3f484fe9bde92789b0bb21f6daf39121b955847bbeb6770dc",
+        "byteCount": 18382977,
+        "clean": {
+          "sha256": "5186c16235addab4934bad157a817c162ace9defa9488662f7b28bb7a3bd269e",
+          "byteCount": 248495681,
+          "extension": "mp4"
+        }
       },
       "tags": [
         "Cherry Blossoms",
@@ -636,10 +721,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/skybound-summer-c65188bba026d180.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/skybound-summer-6bf8a803-21f3feba.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/skybound-summer-c65188bba026d180-preview.jpg",
-        "sha256": "c65188bba026d180984d8fc70f53ebf4467b77d76bcdae7e6294959f314af309",
-        "byteCount": 20792849
+        "sha256": "21f3febadd998bd11baf929b5c55e0ef26b18c47d976a427687176fc171f1ac0",
+        "byteCount": 31017665,
+        "clean": {
+          "sha256": "c65188bba026d180984d8fc70f53ebf4467b77d76bcdae7e6294959f314af309",
+          "byteCount": 20792849,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -679,10 +769,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-astral-wanderer-68b617667487ef56.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/the-astral-wanderer-5a7b3f3d-55ab4b35.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-astral-wanderer-68b617667487ef56-preview.jpg",
-        "sha256": "68b617667487ef5602421a6ec66eb690e5e1c5dd6395b53606593962341ce9a3",
-        "byteCount": 21385479
+        "sha256": "55ab4b35e033699ff4af9acd2721c468172bf443bd89725c0dcaa5a39470c415",
+        "byteCount": 31255796,
+        "clean": {
+          "sha256": "68b617667487ef5602421a6ec66eb690e5e1c5dd6395b53606593962341ce9a3",
+          "byteCount": 21385479,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -722,10 +817,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/mission-red-dot-a0148988cc81f555.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/mission-red-dot-1fc4ee52-b6ce64c7.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/mission-red-dot-a0148988cc81f555-preview.jpg",
-        "sha256": "a0148988cc81f555e1193b4a5634a3339e23d553946df41b20f59e31ee3f6b3b",
-        "byteCount": 21166255
+        "sha256": "b6ce64c7765936b71028faf3179a55e32e6202d236264671653fbc4b41684597",
+        "byteCount": 31379981,
+        "clean": {
+          "sha256": "a0148988cc81f555e1193b4a5634a3339e23d553946df41b20f59e31ee3f6b3b",
+          "byteCount": 21166255,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -764,10 +864,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-last-screening-48f22e1650e1dc22.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/the-last-screening-4948d98a-9f8e8709.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/the-last-screening-48f22e1650e1dc22-preview.jpg",
-        "sha256": "48f22e1650e1dc227c270ee4f705ed5f1af4b3beaf32bc85ec379027df6dd597",
-        "byteCount": 19333144
+        "sha256": "9f8e870970951d57f390ad54f1de0fbbcaafdd021a952fdfeb3e6ab371d28e01",
+        "byteCount": 29156388,
+        "clean": {
+          "sha256": "48f22e1650e1dc227c270ee4f705ed5f1af4b3beaf32bc85ec379027df6dd597",
+          "byteCount": 19333144,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -807,10 +912,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/midnight-resonance-0e16600d66dc8b8c.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/midnight-resonance-186a17ca-b569c043.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/midnight-resonance-0e16600d66dc8b8c-preview.jpg",
-        "sha256": "0e16600d66dc8b8cc731c6008876c1ce16e1d2f327eec1747070c6899e5f4334",
-        "byteCount": 20260912
+        "sha256": "b569c043b69449fcf24ac381ded1bb8792b446b178ffd40ac22b6c58651decd3",
+        "byteCount": 30239522,
+        "clean": {
+          "sha256": "0e16600d66dc8b8cc731c6008876c1ce16e1d2f327eec1747070c6899e5f4334",
+          "byteCount": 20260912,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -850,10 +960,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/above-the-rim-487559d32c0d8ae5.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/above-the-rim-7a996a4e-f77d64f9.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/above-the-rim-487559d32c0d8ae5-preview.jpg",
-        "sha256": "487559d32c0d8ae538e12a5316e9c70ebd93be67f1bdb520120408074d7c9213",
-        "byteCount": 19845747
+        "sha256": "f77d64f981de7a2aaac313903f1b71172f97d24ee9c65fe6bffc012c33377e0c",
+        "byteCount": 30119194,
+        "clean": {
+          "sha256": "487559d32c0d8ae538e12a5316e9c70ebd93be67f1bdb520120408074d7c9213",
+          "byteCount": 19845747,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -892,10 +1007,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Elden%20Ring%20boss-fight%20wallpaper%20%20477253%20e8l.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/godfrey-storm-of-the-first-lord-2c2695ec-b8ad3d6d.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/godfrey-storm-of-the-first-lord-36e1f25adfa08b2c-preview.jpg",
-        "sha256": "36e1f25adfa08b2c43f49d453b7cad99c963526836e68bf1e826fce068624a15",
-        "byteCount": 22920068
+        "sha256": "b8ad3d6d1c3f6b7bbda914268c68bdbf827e427730e3cbe49b402a7ef3cc7575",
+        "byteCount": 33546805,
+        "clean": {
+          "sha256": "36e1f25adfa08b2c43f49d453b7cad99c963526836e68bf1e826fce068624a15",
+          "byteCount": 22920068,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -941,10 +1061,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Elden%20Ring%20boss-fight%20wallpaper%20%20853864%20gAD.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/maliketh-black-blade-ascendant-9125db8d-b97c04c7.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/maliketh-black-blade-ascendant-d8ccea773ce1f548-preview.jpg",
-        "sha256": "d8ccea773ce1f5480b1546edbf4b7a2fcebbd94f2f3a5c0cf2a664701cacde94",
-        "byteCount": 21986860
+        "sha256": "b97c04c794a077f710027d865abce688e574d62efae760b8b9cf7c634bc699f9",
+        "byteCount": 32148786,
+        "clean": {
+          "sha256": "d8ccea773ce1f5480b1546edbf4b7a2fcebbd94f2f3a5c0cf2a664701cacde94",
+          "byteCount": 21986860,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -990,10 +1115,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Elden%20Ring%20boss-fight%20wallpaper%20%20881277%20Qri.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/placidusax-storm-beyond-time-96eba115-ed420b07.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/placidusax-storm-beyond-time-e23b0f28db11de80-preview.jpg",
-        "sha256": "e23b0f28db11de8069572f0f47a38f04706d9a56848e075a3788a4b0fd354b09",
-        "byteCount": 20712472
+        "sha256": "ed420b07f03103a6a6c1eae4c99036e598b219f6c72880f531f463b88b8cee95",
+        "byteCount": 31241236,
+        "clean": {
+          "sha256": "e23b0f28db11de8069572f0f47a38f04706d9a56848e075a3788a4b0fd354b09",
+          "byteCount": 20712472,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1039,10 +1169,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Elden%20Ring%20boss-fight%20wallpaper%20%20914917%20v6W.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/radahn-starscourge-showdown-fabf03b2-a3325b57.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/radahn-starscourge-showdown-5cbbc86611c46aef-preview.jpg",
-        "sha256": "5cbbc86611c46aef3968e464a2cb0661f20fe3a7651a3db29b5becc73b4e8244",
-        "byteCount": 18973535
+        "sha256": "a3325b577eac066af7e9fef3f35b74112b7983c201fc5a6d15b70e61a1054d07",
+        "byteCount": 29001271,
+        "clean": {
+          "sha256": "5cbbc86611c46aef3968e464a2cb0661f20fe3a7651a3db29b5becc73b4e8244",
+          "byteCount": 18973535,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1088,10 +1223,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Elden%20Ring%20boss-fight%20wallpaper%20%20992889%20ifZ.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/malenia-blade-of-miquella-159d06af-6d11c02e.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/malenia-blade-of-miquella-d79660934a646c6f-preview.jpg",
-        "sha256": "d79660934a646c6f28d286047a30ae2b46b053aa4a72b996be50f0721c0bedd3",
-        "byteCount": 20436881
+        "sha256": "6d11c02ed507b0a1452323bc550cb074f46373a8fb9ad3640f029215a3b0b3fc",
+        "byteCount": 30918521,
+        "clean": {
+          "sha256": "d79660934a646c6f28d286047a30ae2b46b053aa4a72b996be50f0721c0bedd3",
+          "byteCount": 20436881,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1137,10 +1277,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/vice-city-sunset-partners-2da704a5841a870b-apple.mp4",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/vice-city-sunset-partners-2a77dea4-2d49267c.mp4",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/vice-city-sunset-partners-2da704a5841a870b-preview.jpg",
-        "sha256": "2da704a5841a870b16af3f4d0f1e266075a871034f736dbf4ac1b58285e35c15",
-        "byteCount": 170269530
+        "sha256": "2d49267c390d89e28d12abebd6ee36921a4e267ad19b3da1f4835cb2cf3ecb8a",
+        "byteCount": 18132178,
+        "clean": {
+          "sha256": "2da704a5841a870b16af3f4d0f1e266075a871034f736dbf4ac1b58285e35c15",
+          "byteCount": 170269530,
+          "extension": "mp4"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1193,10 +1338,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/maliketh-black-blade-vigil-f1b43403f8542ebf-apple.mp4",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/maliketh-black-blade-vigil-62063f69-46d07819.mp4",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/maliketh-black-blade-vigil-f1b43403f8542ebf-preview.jpg",
-        "sha256": "f1b43403f8542ebfbfe38bf4ac8e7f6b73b1723869918a68ff2df15ffe32f994",
-        "byteCount": 133610931
+        "sha256": "46d078190e5bdd36daef7d8ff020df57b26be7de5195bb0d3252d640e44635ca",
+        "byteCount": 18124721,
+        "clean": {
+          "sha256": "f1b43403f8542ebfbfe38bf4ac8e7f6b73b1723869918a68ff2df15ffe32f994",
+          "byteCount": 133610931,
+          "extension": "mp4"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1249,10 +1399,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/seven-star-standoff-bb7761fcf9c0e196-apple.mp4",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/seven-star-standoff-7d686d27-a2c51679.mp4",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/seven-star-standoff-bb7761fcf9c0e196-preview.jpg",
-        "sha256": "bb7761fcf9c0e1960785f3bf1fcc277b757fdc123ff3bdf14993893b8540c014",
-        "byteCount": 126904910
+        "sha256": "a2c5167984fd2bd9c6d530a46d7c5f6f4a814bbfe3e9d02aa0798ce5cb1acca2",
+        "byteCount": 17979756,
+        "clean": {
+          "sha256": "bb7761fcf9c0e1960785f3bf1fcc277b757fdc123ff3bdf14993893b8540c014",
+          "byteCount": 126904910,
+          "extension": "mp4"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1305,10 +1460,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20Vice%20City%20be%20818689%20D4z.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/ocean-drive-sunday-4cbbd25f-0349727f.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/ocean-drive-sunday-1900a3cfc505398f-preview.jpg",
-        "sha256": "1900a3cfc505398f76525012781e74151c337e5e5a2daeeec55767e781c77d09",
-        "byteCount": 23466128
+        "sha256": "0349727fc25b7482cf42b361ff8cb040ce71139728d661e234405223a9d5ba31",
+        "byteCount": 33879003,
+        "clean": {
+          "sha256": "1900a3cfc505398f76525012781e74151c337e5e5a2daeeec55767e781c77d09",
+          "byteCount": 23466128,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1353,10 +1513,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20Vice%20City%20pa%20252336%20hs9.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/vice-city-rooftops-195e4295-c6ad7e7d.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/vice-city-rooftops-9725cbf7a096b9b1-preview.jpg",
-        "sha256": "9725cbf7a096b9b1bd1a0ea5ad03b6ebab507eb8abb6965b007bbc9749a9379f",
-        "byteCount": 21377577
+        "sha256": "c6ad7e7d5f87ebe100785477bb6882542a1043569f30852141a2f487a7d5892e",
+        "byteCount": 31965507,
+        "clean": {
+          "sha256": "9725cbf7a096b9b1bd1a0ea5ad03b6ebab507eb8abb6965b007bbc9749a9379f",
+          "byteCount": 21377577,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1401,10 +1566,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20character%20wa%20653390%20uIS.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/lucia-neon-nights-0981cccc-5ffbc6dc.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/lucia-neon-nights-9ab9b16294295939-preview.jpg",
-        "sha256": "9ab9b16294295939ec895ed43628672e0f1cf44947c4e77006fdb164290b7c6e",
-        "byteCount": 20634888
+        "sha256": "5ffbc6dc2b68ff476cedde65500e66f0d822179d6c14037aebb947f5b01cc358",
+        "byteCount": 31215389,
+        "clean": {
+          "sha256": "9ab9b16294295939ec895ed43628672e0f1cf44947c4e77006fdb164290b7c6e",
+          "byteCount": 20634888,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1450,10 +1620,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20cinematic%20wa%20187272%207Ew.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/neon-getaway-ef0beb22-e85cee25.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/neon-getaway-9924a1a6a5193574-preview.jpg",
-        "sha256": "9924a1a6a5193574b04331b84b6a6e9460308bfe88737d595d45affc2f8d3fb4",
-        "byteCount": 21075838
+        "sha256": "e85cee25491efbc24858447c4fe8106bd8fd764b7cefe8ccd2077b4c38fe02ce",
+        "byteCount": 31412072,
+        "clean": {
+          "sha256": "9924a1a6a5193574b04331b84b6a6e9460308bfe88737d595d45affc2f8d3fb4",
+          "byteCount": 21075838,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1498,10 +1673,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20wallpaper%20Ja%20132016%20uUx.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/leonida-crossing-a10f3e71-ade42e15.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/leonida-crossing-6133b23b499afe5b-preview.jpg",
-        "sha256": "6133b23b499afe5bd29a841dce9c835a0c3b3f779e0100025a5c442243f8e324",
-        "byteCount": 19860773
+        "sha256": "ade42e15fe77db8fe2a851ef805e7f2b1bae72a19241da67ffb2cb393f862084",
+        "byteCount": 31038108,
+        "clean": {
+          "sha256": "6133b23b499afe5bd29a841dce9c835a0c3b3f779e0100025a5c442243f8e324",
+          "byteCount": 19860773,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1545,10 +1725,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20wallpaper%20Ja%20281247%20cgj.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/vice-city-dawn-escape-e3cb87b5-d3fdc225.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/vice-city-dawn-escape-01884cddb4d31bbf-preview.jpg",
-        "sha256": "01884cddb4d31bbfd13f72924d8e5a77042970c07588c678e50b3eb57ad77801",
-        "byteCount": 20668314
+        "sha256": "d3fdc22573c9de8078a947c4ea732171ff921b58725c788e0dc8b64f17b50247",
+        "byteCount": 32702228,
+        "clean": {
+          "sha256": "01884cddb4d31bbfd13f72924d8e5a77042970c07588c678e50b3eb57ad77801",
+          "byteCount": 20668314,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1593,10 +1778,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20wallpaper%20Ja%20855016%20bxg.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/midnight-offshore-8a7b6ff5-2c9b83cd.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/midnight-offshore-0def6a5a4375d260-preview.jpg",
-        "sha256": "0def6a5a4375d260a38ec5ff05ed2ed306477ecc5e7cfb8412c7ca33db03fe08",
-        "byteCount": 19942558
+        "sha256": "2c9b83cdb9cb2a52b85d13a8adb681d76d9bec13bbd84f2293d507e0e5c88af7",
+        "byteCount": 31581179,
+        "clean": {
+          "sha256": "0def6a5a4375d260a38ec5ff05ed2ed306477ecc5e7cfb8412c7ca33db03fe08",
+          "byteCount": 19942558,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1641,10 +1831,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20wallpaper%20a%20%20854924%20yX6.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/leonida-stormfront-15181634-b0f89768.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/leonida-stormfront-940f36b5c66e9d7c-preview.jpg",
-        "sha256": "940f36b5c66e9d7c512b2fda745be30598a1ac0571b4e40f567acc3a6347e5a7",
-        "byteCount": 21552511
+        "sha256": "b0f897688672ed8b7ee62c57466b1666e3476cf2960398b594e5cf7122dbcb63",
+        "byteCount": 31415229,
+        "clean": {
+          "sha256": "940f36b5c66e9d7c512b2fda745be30598a1ac0571b4e40f567acc3a6347e5a7",
+          "byteCount": 21552511,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1689,10 +1884,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20wallpaper%20fe%20397707%20Bjz.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/jason-last-light-004c5d9f-0fb07f46.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/jason-last-light-c7fa0d919a2c8fd0-preview.jpg",
-        "sha256": "c7fa0d919a2c8fd04e07896dd26b58a8f50fb350c307bea5e042e49befe9d40e",
-        "byteCount": 19084914
+        "sha256": "0fb07f46fb1b78778b589f68fc42aa2425b16be4270795c3512f31766ddfa881",
+        "byteCount": 29419799,
+        "clean": {
+          "sha256": "c7fa0d919a2c8fd04e07896dd26b58a8f50fb350c307bea5e042e49befe9d40e",
+          "byteCount": 19084914,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1737,10 +1937,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Grand%20Theft%20Auto%20VI%20wallpaper%20fe%20402413%20v1p.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/vice-city-afterglow-8d1f4442-c5ce85c6.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/vice-city-afterglow-0536fa3716d9fc1d-preview.jpg",
-        "sha256": "0536fa3716d9fc1dfcab4bc47ece6fafd93e7254a88ac86b8140a485bb0f9276",
-        "byteCount": 20712278
+        "sha256": "c5ce85c6c7886193e743240ba2c42e99d0f6c283ca7462e2dc83384284e9a8ff",
+        "byteCount": 31367344,
+        "clean": {
+          "sha256": "0536fa3716d9fc1dfcab4bc47ece6fafd93e7254a88ac86b8140a485bb0f9276",
+          "byteCount": 20712278,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1785,10 +1990,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20boss-duel%20wal%20961469%20dD6.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/duel-under-the-broken-bell-6d30d8b0-110ba7a4.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/duel-under-the-broken-bell-c43176b49cf5a0cc-preview.jpg",
-        "sha256": "c43176b49cf5a0ccf2312e1884ecb3116b97d1550927e525ddd047772cf4bd51",
-        "byteCount": 20872470
+        "sha256": "110ba7a4bf69c3e78631145aea9a38e721fb59533654f5b2fb95372f59a3926a",
+        "byteCount": 31156366,
+        "clean": {
+          "sha256": "c43176b49cf5a0ccf2312e1884ecb3116b97d1550927e525ddd047772cf4bd51",
+          "byteCount": 20872470,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1833,10 +2043,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20gameplay-styl%20238860%20rHy.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/commander-cleave-steel-shockwave-2e20928d-6224a70e.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/commander-cleave-steel-shockwave-6afc7f17e7b28cbe-preview.jpg",
-        "sha256": "6afc7f17e7b28cbe7fd52760fbc819ff0da230e2ce89dfab29ad0201d0821805",
-        "byteCount": 21950155
+        "sha256": "6224a70e2d104801d21f8ad45f032504c04aa1a3b251837e3a4e77d5a3640628",
+        "byteCount": 32866738,
+        "clean": {
+          "sha256": "6afc7f17e7b28cbe7fd52760fbc819ff0da230e2ce89dfab29ad0201d0821805",
+          "byteCount": 21950155,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1881,10 +2096,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20gameplay-styl%20504161%20v6k.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/seven-stars-sword-formation-e1b2bc0c-a761259d.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/seven-stars-sword-formation-e98d1d4a1837ed13-preview.jpg",
-        "sha256": "e98d1d4a1837ed133125e576016d849ca458390ab66c505cdbee053daaed2737",
-        "byteCount": 20812215
+        "sha256": "a761259de264a85b81ccbdf8be0e0f8dacd09a059255e90b4bd2eb10df742ea1",
+        "byteCount": 31872174,
+        "clean": {
+          "sha256": "e98d1d4a1837ed133125e576016d849ca458390ab66c505cdbee053daaed2737",
+          "byteCount": 20812215,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1929,10 +2149,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20gameplay-styl%2058443%20gxh.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/huangxing-pillar-counter-a2abce33-a6807deb.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/huangxing-pillar-counter-29ace77e4f3f71cd-preview.jpg",
-        "sha256": "29ace77e4f3f71cd7730a566eca1e6afd36449c0db9bf7d043b6020e6b9c876d",
-        "byteCount": 20232211
+        "sha256": "a6807deb5cf2357d3a8877ba5e5217f9594e57cbdc28cbef140440602a5ecfd4",
+        "byteCount": 30428505,
+        "clean": {
+          "sha256": "29ace77e4f3f71cd7730a566eca1e6afd36449c0db9bf7d043b6020e6b9c876d",
+          "byteCount": 20232211,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -1977,10 +2202,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20gameplay-styl%20618470%207fc.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/lion-dance-fire-duel-13ffaccd-5b072d25.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/lion-dance-fire-duel-a76f685ed81b7207-preview.jpg",
-        "sha256": "a76f685ed81b72077fcf704c606b1bcf29aadad49db1a488fd3bd48b972e7d40",
-        "byteCount": 21372104
+        "sha256": "5b072d25f72213a930d282d565d802363c39526b60efc123980eb722d1c0e265",
+        "byteCount": 32523329,
+        "clean": {
+          "sha256": "a76f685ed81b72077fcf704c606b1bcf29aadad49db1a488fd3bd48b972e7d40",
+          "byteCount": 21372104,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -2026,10 +2256,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20gameplay-styl%20802137%20xN3.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/tie-sha-axe-parry-5e4b612c-f2257e93.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/tie-sha-axe-parry-39921f178aac9215-preview.jpg",
-        "sha256": "39921f178aac9215a329e23a61597561229922a28b1fbaa90a386a72958731ae",
-        "byteCount": 21050017
+        "sha256": "f2257e93293b10184f63b88ccb8d3422363a0d8e2033aba8c1b09e210557394a",
+        "byteCount": 31965125,
+        "clean": {
+          "sha256": "39921f178aac9215a329e23a61597561229922a28b1fbaa90a386a72958731ae",
+          "byteCount": 21050017,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -2075,10 +2310,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20wallpaper%20Sou%20252398%20d33.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/temple-of-silent-steel-8ba9784b-e6457534.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/temple-of-silent-steel-0ff61052eb49388f-preview.jpg",
-        "sha256": "0ff61052eb49388ff83687df633cc7f6e281a4760b31be96ca419997bf86fd8a",
-        "byteCount": 19590347
+        "sha256": "e6457534b50956c89a9b4627cded3f77405215bdcef7457b0a48783ecd711331",
+        "byteCount": 29494446,
+        "clean": {
+          "sha256": "0ff61052eb49388ff83687df633cc7f6e281a4760b31be96ca419997bf86fd8a",
+          "byteCount": 19590347,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",
@@ -2123,10 +2363,15 @@
       "playbackRate": 1,
       "contentOrigin": "catalog",
       "remoteAsset": {
-        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/Phantom%20Blade%20Zero%20wallpaper%20Sou%20346739%20hsw.png",
+        "url": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/marked/crimson-snowfall-5555cd51-04c52998.png",
         "thumbnailURL": "https://pub-d4eb33962237430cb93ba7ef5996bdda.r2.dev/crimson-snowfall-772df28d7598f7fe-preview.jpg",
-        "sha256": "772df28d7598f7fe56363acbc8e9d59dc08714bfb9163c5a0828753ca03d0b44",
-        "byteCount": 21717449
+        "sha256": "04c52998a469e215244ae8b1eff923f9504f86eafb1adaff1a8b7a49d2db9ff9",
+        "byteCount": 32398239,
+        "clean": {
+          "sha256": "772df28d7598f7fe56363acbc8e9d59dc08714bfb9163c5a0828753ca03d0b44",
+          "byteCount": 21717449,
+          "extension": "png"
+        }
       },
       "provenance": {
         "creator": "Mohamed Babiker",

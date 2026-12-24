@@ -57,6 +57,7 @@ step() { # step <name> <command...>
 }
 
 step "Version, README and changelog agree" python3 Packaging/release-version.py --check
+step "App identity (bundle ID, team, purchase)" python3 Packaging/app-identity.py --check
 step "App Store compliance (guideline 5.6)" python3 Packaging/appstore-compliance-check.py
 step "Security rules" python3 Packaging/security-check.py
 step "Unit tests (swift test)" swift test

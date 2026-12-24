@@ -19,6 +19,12 @@ final class CommunityStore: ObservableObject {
     @Published var analyticsEnabled = UserDefaults.standard.bool(forKey: "Aether.ShareUsage") {
         didSet { UserDefaults.standard.set(analyticsEnabled, forKey: "Aether.ShareUsage") }
     }
+    /// The person's choice in the welcome or in Settings: count finished downloads for artists.
+    /// Nothing is counted until they made it (0.66.1, App Review guideline 5.1.1(ii)).
+    static let countDownloadsKey = "Aether.CountDownloads"
+    @Published var countsDownloads = UserDefaults.standard.bool(forKey: CommunityStore.countDownloadsKey) {
+        didSet { UserDefaults.standard.set(countsDownloads, forKey: Self.countDownloadsKey) }
+    }
     @Published private(set) var message: String?
     @Published private(set) var busy = false
     private var lastRefresh = Date.distantPast
@@ -93,10 +99,10 @@ final class CommunityStore: ObservableObject {
     }
 
     /// Counts a finished download so artists can see how often their work is used (0.64.10).
-    /// Sent for everyone, with only the wallpaper's ID: no installation identifier. With usage
-    /// sharing on, the usage record is also sent, as before.
+    /// Sent only with the person's consent (0.66.1), with only the wallpaper's ID: no installation
+    /// identifier. With usage sharing on, the usage record is also sent, as before.
     func recordDownload(_ id: UUID) async {
-        _ = try? await Self.session.data(for: Self.downloadCountRequest(wallpaperID: id))
+        if countsDownloads { _ = try? await Self.session.data(for: Self.downloadCountRequest(wallpaperID: id)) }
         guard analyticsEnabled else { return }
         _ = try? await request("events", body: ["type": "download", "wallpaperID": id.uuidString.lowercased()])
     }

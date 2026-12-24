@@ -1314,3 +1314,8 @@
 "When you’ve bought Support This Art, Aether sends the purchase record signed by Apple to aetherart.app, which checks it before it sends a wallpaper without the watermark. It contains no name, email address or payment details." = "Si vous avez acheté Support This Art, Aether envoie la preuve d’achat signée par Apple à aetherart.app, qui la vérifie avant d’envoyer un fond d’écran sans filigrane. Elle ne contient ni nom, ni adresse e-mail, ni données de paiement.";
 "Support This Art goes further" = "Support This Art va plus loin";
 "Aether wallpapers now have the watermark inside the picture. When you’ve bought Support This Art, Aether gets each wallpaper without it from its own server, so artists’ originals are no longer public." = "Les fonds d’écran Aether portent désormais le filigrane dans l’image. Si vous avez acheté Support This Art, Aether récupère chaque fond d’écran sans filigrane sur son propre serveur : les originaux des artistes ne sont plus publics.";
+
+/* 0.66.1: consent for the download count, privacy policy link */
+"Count my downloads for artists" = "Compter mes téléchargements pour les artistes";
+"If “Count my downloads for artists” is on, Aether tells its server which wallpaper finished downloading. Only the wallpaper is sent, never an identifier for you or your Mac. You can change this in Settings → General." = "Si « Compter mes téléchargements pour les artistes » est activé, Aether indique à son serveur quel fond d’écran a fini de se télécharger. Seul le fond d’écran est envoyé, jamais un identifiant de vous ou de votre Mac. Vous pouvez changer ce choix dans Réglages → Général.";
+"Privacy Policy" = "Politique de confidentialité";

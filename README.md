@@ -8,9 +8,11 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.66.0 (88)**
+**0.66.1 (89)**
 
-Release candidate 1 of 0.66 (23 December 2026): the free wallpapers have the watermark inside the picture, and the originals without it are private. After Support This Art, Aether shows its server the purchase that Apple signed and downloads each wallpaper again without the watermark; a refund brings the marked copies back. Works with today's catalog too, and goes out together with the website change of the same day ([ADR 0017](Docs/decisions/0017-release-0.66-clean-wallpapers-for-supporters.md)).
+Release candidate 2 of 0.66 (23 December 2026): 0.66.0 (88) made ready for the owner's new developer account. The download count for artists asks first, the privacy policy is linked in the app, the catalog inside the app is current, and one script changes the app's identity for the new account ([Docs/NEW_ACCOUNT.md](Docs/NEW_ACCOUNT.md)).
+
+**0.66.0 (88)**, release candidate 1 of 0.66 (23 December 2026): the free wallpapers have the watermark inside the picture, and the originals without it are private. After Support This Art, Aether shows its server the purchase that Apple signed and downloads each wallpaper again without the watermark; a refund brings the marked copies back. Works with today's catalog too, and goes out together with the website change of the same day ([ADR 0017](Docs/decisions/0017-release-0.66-clean-wallpapers-for-supporters.md)).
 
 **0.65.6 (87)**, release candidate 7 of 0.65 (23 December 2026): 0.65.5 (86) with the results of a full security check. Copies of Aether's own wallpapers can't be used to avoid Support This Art, pictures, videos, Scenes and backups from other people are checked more strictly before they are opened, and every future change is tested against the [security rules](Docs/SECURITY.md).
 
@@ -22,12 +24,13 @@ Release candidate 1 of 0.66 (23 December 2026): the free wallpapers have the wat
 
 - **Previous release candidate:** 0.64.16 (80), [as a ZIP](https://github.com/bahja90/Aether/archive/f658d652616e73a211cec8a81c2607d23683c4e7.zip) (commit `f658d65`), uploaded to App Store Connect on 9 December 2026 (not submitted). 0.64.15 (79) is on `main` (merge commit `2ec14fd`) until PR #51 brings 0.65.2 there. New work happens on `develop` ([release process](Docs/RELEASE_PROCESS.md)).
 - **Archive:** open `AetherEngine.xcodeproj`, then Product → Archive → Distribute → App Store Connect. The owner's team is set for both targets (Aether Engine and AetherWidgets).
-- **App Store:** 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) and the 0.65.0 (81) beta were rejected again under 5.6 on 11 December 2026; 0.65.2 (83) was resubmitted on 11 December 2026 and is Waiting for Review. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
+- **App Store:** not on the App Store yet. The app was removed from its first developer account on 21 December 2026 and will be submitted from the owner's own account. History: 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) and the 0.65.0 (81) beta were rejected again under 5.6 on 11 December 2026; 0.65.2 (83) was rejected the same way on 21 December 2026. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
 
 ## What's new in 0.66
 
+- **Your choice (0.66.1):** Aether counts a finished download for the artist only if you allow it, in the welcome or in Settings → General. The privacy policy is one click away in Settings and the Help menu.
 - **Support This Art goes further:** the watermark is part of the free wallpapers, at the same resolution, a little away from the edges so the Dock and a MacBook's screen don't hide it. Supporters get the original of every wallpaper from Aether's own server. Wallpapers already on the Mac are downloaded again without the watermark after the purchase, the ones on your displays first. When the server can't be reached, the wallpaper keeps its watermark and Aether tries again by itself.
 - **Privacy:** only supporters' purchase records are sent, to aetherart.app and only for this. Settings → About → Privacy, the purchase section and the privacy policy say so.
 

@@ -113,6 +113,7 @@ private struct WallpaperCommands: Commands {
             Button("Your Art (for Artists)…") { NSWorkspace.shared.open(AetherLinks.artistPage) }
             Button("Release Notes") { NSWorkspace.shared.open(AetherLinks.releaseNotes(for: WhatsNew.currentVersion)) }
             Button("Aether Support") { NSWorkspace.shared.open(AetherLinks.support) }
+            Button("Privacy Policy") { NSWorkspace.shared.open(AetherLinks.privacyPolicy) }
             Button("Report a Problem…") { openWindow(id: "report-problem") }
             Button("Measure Performance…") { showPerformanceCheck() }
         }

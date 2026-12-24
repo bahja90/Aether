@@ -21,6 +21,8 @@ jobs:
           persist-credentials: false
       - name: Versions, README and changelog agree
         run: python3 Packaging/release-version.py --check
+      - name: App identity (bundle ID, team, purchase)
+        run: python3 Packaging/app-identity.py --check
       - name: App Store compliance (guideline 5.6)
         run: python3 Packaging/appstore-compliance-check.py
       - name: Security rules (Docs/SECURITY.md)

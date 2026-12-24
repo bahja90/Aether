@@ -235,8 +235,9 @@ final class Release066Tests: XCTestCase {
     func testCopiesOfBothVersionsAreRecognised() throws {
         let clean = try picture(width: 65), marked = try picture(width: 64)
         let entry = try catalog(published: marked, clean: clean)
-        let assets = CatalogArtMatcher.assets(in: try RemoteWallpaperCatalog.decode(entry.json).wallpapers)
-        XCTAssertEqual(assets.count, 50, "49 wallpapers, one with two versions")
+        let wallpapers = try RemoteWallpaperCatalog.decode(entry.json).wallpapers
+        let assets = CatalogArtMatcher.assets(in: wallpapers)
+        XCTAssertEqual(assets.count, wallpapers.count * 2, "every wallpaper has two versions")
         let first = folder.appendingPathComponent("a.png"), second = folder.appendingPathComponent("b.png")
         try clean.write(to: first)
         try marked.write(to: second)
