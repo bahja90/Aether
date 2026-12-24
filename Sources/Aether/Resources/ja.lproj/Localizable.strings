@@ -11,6 +11,7 @@
 "%lld selected" = "%lld件選択";
 "%lld selected · %@" = "%lld件選択 · %@";
 "%lld wallpapers" = "%lld件の壁紙";
+"1 wallpaper" = "1件の壁紙";
 "%lld wallpapers are ready to use offline." = "%lld件の壁紙をオフラインで使用できます。";
 "%lld wallpapers · every %@" = "%lld件の壁紙 · %@ごと";
 "%lld wallpapers. Drag to change the order." = "壁紙%lld件。ドラッグで順番を変更できます。";

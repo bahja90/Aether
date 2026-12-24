@@ -60,22 +60,14 @@ struct WallpaperDetailView: View {
                 case .living: livingTab
                 case .info: infoTab
                 }
+                // In a short panel it takes its place below the tabs instead of covering them.
+                if WallpaperDetailLayout.isShort(panelHeight: geometry.size.height) {
+                    removeButton.padding(.horizontal, -16)
+                }
             }
             .padding(16)
         }
-        if current.sourceURL != nil {
-            Button(role: .destructive) {
-                showingDeleteConfirmation = true
-            } label: {
-                Label(current.remoteAsset == nil ? "Delete Wallpaper" : "Remove Download", systemImage: "trash")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .tint(.red)
-            .controlSize(.large)
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .help(current.remoteAsset == nil ? "Move the imported copy to the Trash" : "Remove the downloaded file; you can download it again at any time")
-        }
+        if !WallpaperDetailLayout.isShort(panelHeight: geometry.size.height) { removeButton }
         }
         }
         .contentShape(Rectangle())
@@ -115,6 +107,22 @@ struct WallpaperDetailView: View {
 
 
     // MARK: Inspector parts
+
+    @ViewBuilder private var removeButton: some View {
+        if current.sourceURL != nil {
+            Button(role: .destructive) {
+                showingDeleteConfirmation = true
+            } label: {
+                Label(current.remoteAsset == nil ? "Delete Wallpaper" : "Remove Download", systemImage: "trash")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(.red)
+            .controlSize(.large)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .help(current.remoteAsset == nil ? "Move the imported copy to the Trash" : "Remove the downloaded file; you can download it again at any time")
+        }
+    }
 
     private func previewBox(panelHeight: CGFloat) -> some View {
         // The black backing, corners and controls belong to the display-shaped box.
@@ -508,6 +516,9 @@ struct WallpaperDetailView: View {
 enum WallpaperDetailLayout {
     /// Taller previews when the panel has room; never more than ~40% of the panel.
     static func previewMaxHeight(panelHeight: CGFloat) -> CGFloat {
-        min(340, max(110, panelHeight * 0.38))
+        if isShort(panelHeight: panelHeight) { return min(140, max(110, panelHeight * 0.3)) }
+        return min(340, max(110, panelHeight * 0.38))
     }
+    /// Shorter than any window could be before 0.67: a MacBook screen with "Larger Text".
+    static func isShort(panelHeight: CGFloat) -> Bool { panelHeight < 500 }
 }

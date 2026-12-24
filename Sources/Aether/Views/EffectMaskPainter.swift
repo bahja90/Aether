@@ -75,7 +75,7 @@ struct EffectMaskPainter: View {
             }
         }
         .padding(24)
-        .frame(width: 820, height: 700)
+        .panelFrame(width: 820, height: 700)
     }
 
     /// Three numbered steps: this is a sequence, so the numbers carry meaning.

@@ -48,7 +48,7 @@ struct SettingsView: View {
             }
             .id(section)
         }
-        .frame(width: 820, height: 600)
+        .panelFrame(width: 820, height: 600, chrome: AppLayout.windowChrome)
         .background(AetherBackground(palette: [AetherTheme.violet, AetherTheme.orchid], drifts: false))
         .background(WindowAppearance(appearance: preferences.appearance))
         .background(HiddenWindowTitle())
@@ -124,7 +124,7 @@ struct SettingsView: View {
             Picker("Intro at login", selection: $engine.introWallpaperID) {
                 Text("None").tag(UUID?.none)
                 ForEach(library.wallpapers.filter { $0.kind == .animated && $0.playableURL != nil }) { wallpaper in
-                    Text(wallpaper.title).tag(UUID?.some(wallpaper.id))
+                    Text(AppLayout.menuTitle(wallpaper.title)).tag(UUID?.some(wallpaper.id))
                 }
             }
             .fixedSize()
