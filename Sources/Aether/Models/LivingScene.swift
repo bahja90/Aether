@@ -10,6 +10,8 @@ struct LivingSceneSettings: Codable, Equatable, Sendable {
     var trailStyle: TrailStyle = .aurora
     /// A soft spotlight that follows the pointer over the desktop.
     var pointerLight = false
+    /// Water rings spread from a click on the desktop (0.67).
+    var clickRipples = true
     var clock = ClockSettings()
     /// Clock position for individual displays (display ID → position); others use `clock.placement`.
     var clockPlacementByDisplay: [String: ClockPlacement] = [:]
@@ -19,9 +21,9 @@ struct LivingSceneSettings: Codable, Equatable, Sendable {
     var lowerFrameRateOnBattery = true
 
     /// Something on the desktop needs the scene renderer for a still image.
-    var needsRenderer: Bool { depthEnabled || trailEnabled || clock.isEnabled || pointerLight }
+    var needsRenderer: Bool { depthEnabled || trailEnabled || clock.isEnabled || pointerLight || clickRipples }
     /// Something should be drawn over a video wallpaper.
-    var needsVideoOverlay: Bool { effectsOnVideos && (trailEnabled || clock.isEnabled || pointerLight) }
+    var needsVideoOverlay: Bool { effectsOnVideos && (trailEnabled || clock.isEnabled || pointerLight || clickRipples) }
 
     /// The settings one desktop window uses: the wallpaper's own clock (a saved per-wallpaper clock,
     /// else the author's design) and the clock position chosen for that display.
@@ -80,6 +82,8 @@ struct LivingSceneSettings: Codable, Equatable, Sendable {
         trailEnabled = (try? c.decode(Bool.self, forKey: .trailEnabled)) ?? fallback.trailEnabled
         trailStyle = (try? c.decode(TrailStyle.self, forKey: .trailStyle)) ?? fallback.trailStyle
         pointerLight = (try? c.decode(Bool.self, forKey: .pointerLight)) ?? fallback.pointerLight
+        // Saved before 0.67: someone who switched the trail off gets no rings either.
+        clickRipples = (try? c.decode(Bool.self, forKey: .clickRipples)) ?? trailEnabled
         clock = (try? c.decode(ClockSettings.self, forKey: .clock)) ?? fallback.clock
         clockPlacementByDisplay = (try? c.decode([String: ClockPlacement].self, forKey: .clockPlacementByDisplay)) ?? [:]
         effectsOnVideos = (try? c.decode(Bool.self, forKey: .effectsOnVideos)) ?? fallback.effectsOnVideos

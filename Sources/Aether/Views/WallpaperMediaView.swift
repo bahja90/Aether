@@ -45,13 +45,14 @@ struct WallpaperMediaView: View {
     private func media(size: CGSize) -> some View {
         Group {
             if let url = mediaURL {
-                if !stillThumbnail && (wallpaper.usesScene || livingDepth || (showsClock && wallpaper.kind == .staticImage)) {
+                if !stillThumbnail && (wallpaper.usesScene || livingDepth || (wallpaper.activeLook != nil && wallpaper.kind == .staticImage) || (showsClock && wallpaper.kind == .staticImage)) {
                     ScenePreview(url: url, effect: wallpaper.sceneEffect ?? .fog,
                                  mode: scalingMode, speed: 1,
                                  playing: !reduceMotion && preferences.animatePreviews && isPlaybackEnabled && scenePhase == .active,
                                  fps: preferences.sceneFPS, crop: wallpaper.cropPosition ?? .center,
                                  layers: wallpaper.effectiveSceneLayers,
-                                 living: living ?? LivingSceneSettings(), depthAllowed: livingDepth, showsClock: showsClock)
+                                 living: living ?? LivingSceneSettings(), depthAllowed: livingDepth, showsClock: showsClock,
+                                 look: wallpaper.activeLook)
                         .id("\(url.path)-\(wallpaper.sceneEffect?.rawValue ?? "")-\(scalingMode.rawValue)")
                 } else if wallpaper.kind == .animated {
                     if !isPlaybackEnabled || !preferences.animatePreviews || reduceMotion || scenePhase != .active {
@@ -63,7 +64,8 @@ struct WallpaperMediaView: View {
                         scalingMode: scalingMode,
                         loopStart: wallpaper.loopStart,
                         loopEnd: wallpaper.loopEnd,
-                        sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center
+                        sourceSize: wallpaper.variants.first.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? CGSize(width: 16, height: 9), crop: wallpaper.cropPosition ?? .center,
+                        look: wallpaper.activeLook
                     )
                     }
                 } else if usesSmallPicture(size: size), let asset = wallpaper.remoteAsset {
@@ -141,9 +143,11 @@ private struct VideoPosterView: View {
             }
         }
         .clipped()
-        .task(id: wallpaper.playableURL) {
+        .task(id: "\(wallpaper.playableURL?.path ?? "")\(wallpaper.activeLook?.fileTag ?? "")") {
             guard let url = wallpaper.playableURL else { return }
-            image = await PreviewImageCache.videoPoster(at: url)
+            let poster = await PreviewImageCache.videoPoster(at: url)
+            guard !Task.isCancelled else { return }
+            image = wallpaper.activeLook.flatMap { poster?.applying($0) } ?? poster
         }
     }
 }
@@ -160,6 +164,7 @@ private struct ScenePreview: NSViewRepresentable {
     let living: LivingSceneSettings
     let depthAllowed: Bool
     var showsClock = false
+    var look: ColorLook?
 
     func makeNSView(context: Context) -> NSView {
         // Previews never need more than 2400 px; the desktop keeps full resolution.
@@ -174,6 +179,7 @@ private struct ScenePreview: NSViewRepresentable {
         view.speed = speed
         view.crop = crop
         view.layers = layers
+        view.look = look
         view.frameRateLimit = fps
         view.depthAllowed = depthAllowed
         // Previews only tilt: no cursor trail; the clock only in Studio's designer.
@@ -194,6 +200,7 @@ private struct LoopingVideoView: NSViewRepresentable {
     let loopEnd: Double?
     let sourceSize: CGSize
     let crop: CropPosition
+    var look: ColorLook?
 
     func makeNSView(context: Context) -> LoopingPlayerView {
         let view = LoopingPlayerView(
@@ -202,6 +209,7 @@ private struct LoopingVideoView: NSViewRepresentable {
             loopEnd: loopEnd
         )
         view.playback.setRate(rate)
+        view.playback.setLook(look)
         view.setScalingMode(scalingMode)
         view.setCrop(crop, sourceSize: sourceSize)
         return view
@@ -209,6 +217,7 @@ private struct LoopingVideoView: NSViewRepresentable {
 
     func updateNSView(_ view: LoopingPlayerView, context: Context) {
         view.playback.setRate(rate)
+        view.playback.setLook(look)
         view.setScalingMode(scalingMode)
         view.setCrop(crop, sourceSize: sourceSize)
         view.configureIfNeeded(url: url, loopStart: loopStart, loopEnd: loopEnd)

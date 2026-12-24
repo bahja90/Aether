@@ -14,7 +14,7 @@ struct AutomationView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                PageHeader("Playlists", subtitle: "Let your wallpapers change on their own: in playlists, by time of day or on a schedule.")
+                PageHeader("Playlists", subtitle: "Let your wallpapers change on their own: in playlists, by time of day, on a schedule or with the apps you use.")
 
                 // Time of day and schedules share one 24-hour timeline, so it is clear what plays when.
                 AutomationSection(title: "Your Day", icon: "sun.and.horizon") {
@@ -77,6 +77,9 @@ struct AutomationView: View {
                         .glassPanel(radius: 16)
                     }
                 }
+
+                SavedSetupsSection(rules: AppServices.shared.desktopRules)
+                AppRulesSection(rules: AppServices.shared.desktopRules)
             }
             .padding(30)
             .frame(maxWidth: 1100, alignment: .leading)
@@ -90,7 +93,7 @@ struct AutomationView: View {
 }
 
 /// A titled block on the Automation page with its main action on the right.
-private struct AutomationSection<Action: View, Content: View>: View {
+struct AutomationSection<Action: View, Content: View>: View {
     let title: LocalizedStringKey
     let icon: String
     @ViewBuilder var action: () -> Action
@@ -109,7 +112,7 @@ private struct AutomationSection<Action: View, Content: View>: View {
     }
 }
 
-private struct EmptyAutomationCard: View {
+struct EmptyAutomationCard: View {
     let icon: String
     let title: LocalizedStringKey
     let message: LocalizedStringKey

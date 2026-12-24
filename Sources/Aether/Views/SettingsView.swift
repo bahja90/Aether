@@ -188,7 +188,7 @@ struct SettingsView: View {
         SettingsCard("Right Now") {
             EnergyOverview()
         }
-        SettingsCard("Microphone for Effects") { AudioInputSettingsView() }
+        SettingsCard("Sound for Effects") { AudioInputSettingsView() }
     }
 
     private var transitionBinding: Binding<WallpaperTransition?> {

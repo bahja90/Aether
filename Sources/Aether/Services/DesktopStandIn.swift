@@ -34,11 +34,11 @@ enum DesktopStandIn {
     /// by file name) and buying Support This Art produces a new, unmarked copy.
     /// The crop point is part of the name too (0.64.5), so moving the crop makes a new copy and
     /// the uncropped copies made by 0.64.2 to 0.64.4 are never reused. A copy of a file that has the
-    /// watermark inside the picture says so too (0.66).
+    /// watermark inside the picture says so too (0.66), and so do the person's colours (0.67).
     static func fileName(displayID: String, wallpaperID: UUID, watermarked: Bool, purpose: Purpose = .desktop,
-                         crop: CropPosition = .center, burnedIn: Bool = false) -> String {
+                         crop: CropPosition = .center, burnedIn: Bool = false, look: ColorLook? = nil) -> String {
         let cropTag = "-c\(Int((crop.horizontal * 100).rounded()))x\(Int((crop.vertical * 100).rounded()))"
-        return "\(purpose.prefix)\(safe(displayID))-\(wallpaperID.uuidString)\(cropTag)\(burnedIn ? "-m" : "")\(watermarked ? "-w" : "").jpg"
+        return "\(purpose.prefix)\(safe(displayID))-\(wallpaperID.uuidString)\(cropTag)\(look?.fileTag ?? "")\(burnedIn ? "-m" : "")\(watermarked ? "-w" : "").jpg"
     }
 
     /// Cuts `image` to the display's shape around `anchor` (the wallpaper's crop point, used like
@@ -76,11 +76,11 @@ enum DesktopStandIn {
     @MainActor
     static func apply(source url: URL, isVideo: Bool, watermarked: Bool, wallpaperID: UUID,
                       displayID: String, screen: NSScreen, purpose: Purpose = .desktop, crop: CropPosition = .center,
-                      burnedIn: Bool = false) {
+                      burnedIn: Bool = false, look: ColorLook? = nil) {
         guard let folder = directory else { return }
         let destination = folder.appendingPathComponent(fileName(displayID: displayID, wallpaperID: wallpaperID,
                                                                  watermarked: watermarked, purpose: purpose, crop: crop,
-                                                                 burnedIn: burnedIn))
+                                                                 burnedIn: burnedIn, look: look))
         let aspect = screen.frame.height > 0 ? screen.frame.width / screen.frame.height : 0
         let prefix = purpose.prefix + safe(displayID) + "-"
         let size = longSide(for: screen)
@@ -94,6 +94,8 @@ enum DesktopStandIn {
                     return
                 }
                 picture = cropped(picture, toAspect: aspect, anchor: crop)
+                // The colours first, the watermark over them.
+                if let look { picture = ColorLookFilter.apply(look, to: picture) ?? picture }
                 if watermarked {
                     // Without its mark the copy isn't made; macOS keeps the picture it had (0.65.6).
                     guard let marked = try? WallpaperWatermarkView.posterCopy(of: picture) else {

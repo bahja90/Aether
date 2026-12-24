@@ -200,6 +200,10 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     /// (0.66). Known from the file's checksum, set when Aether opens the file, and never read from
     /// a catalog, backup or Library.json (see `CodingKeys`).
     var hasBurnedInMark = false
+    /// The colours this person chose for the wallpaper (0.67); nil shows the picture as it is.
+    var colorLook: ColorLook? = nil
+    /// The look to draw with, or nil when nothing changes.
+    var activeLook: ColorLook? { colorLook.flatMap { $0.isNeutral ? nil : $0.normalized } }
     /// The artist's clock: from an imported scene, or from the catalog.
     var authorClock: ClockSettings? { clockDesign ?? scene?.clock }
     /// A wallpaper with built-in effects or their own clock design.
@@ -280,6 +284,8 @@ struct Wallpaper: Identifiable, Hashable, Codable {
         case .embers: return [SceneLayer(id: id, kind: .embers, intensity: 1)]
         }
     }
+    /// An effect of this wallpaper moves with sound (0.67).
+    var movesWithSound: Bool { effectiveSceneLayers.contains { $0.isEnabled && ($0.reactsToAudio || $0.kind == .visualiser) } }
     var usesScene: Bool { kind == .staticImage && effectiveSceneLayers.contains(where: \.isEnabled) }
     var resolution: String {
         variants.max(by: { $0.pixelWidth < $1.pixelWidth })?.label ?? "Local"
@@ -291,7 +297,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case id, title, collection, category, kind, sourceURL, previewResource, sceneEffect, sceneLayers,
              cropPosition, palette, variants, isFavorite, playbackRate, loopStart, loopEnd, importedAt,
-             contentOrigin, remoteAsset, tags, author, authorURL, clockDesign, scene, focusPoint, fanArt
+             contentOrigin, remoteAsset, tags, author, authorURL, clockDesign, scene, focusPoint, fanArt, colorLook
     }
 
     init(

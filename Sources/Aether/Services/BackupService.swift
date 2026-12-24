@@ -17,7 +17,10 @@ enum BackupService {
         // which upgrade steps ran belongs to this Mac's data, not to the backup.
         "Aether.ShareUsage", CommunityStore.countDownloadsKey, "Aether.OwnRatings", CloudSyncService.enabledKey, LaunchAtLoginManager.wantedKey,
         UpdateCoordinator.lastRunVersionKey, UpdateCoordinator.lastRunBuildKey, UpdateCoordinator.migrationLevelKey,
-        UpdateCoordinator.lastFailureKey, "Aether.PerformanceModeMigrated062", KeepTally.tallyKey, KeepTally.reportedKey
+        UpdateCoordinator.lastFailureKey, "Aether.PerformanceModeMigrated062", KeepTally.tallyKey, KeepTally.reportedKey,
+        // 0.67: a file must not switch on listening to this Mac's sound, and what was showing
+        // before an app rule belongs to this Mac.
+        AudioReactiveMonitor.macSoundKey, AudioReactiveMonitor.sourceKey, WallpaperEngine.appRuleSnapshotKey
     ]
     /// A real backup is a few hundred kilobytes.
     static let maximumBytes = 32 * 1024 * 1024
@@ -53,7 +56,8 @@ enum BackupService {
             "appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development",
             "preferences": preferences(from: defaults),
             "favorites": library.favoriteIDs.map(\.uuidString).sorted(),
-            "sceneLayers": try JSONEncoder().encode(library.sceneLayersByID)
+            "sceneLayers": try JSONEncoder().encode(library.sceneLayersByID),
+            "colorLooks": try JSONEncoder().encode(library.colorLooksByID)
         ]
         if let state = automation.exportedState() { root["automation"] = state }
         return try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
@@ -101,6 +105,10 @@ enum BackupService {
         if let layers = root["sceneLayers"] as? Data,
            let decoded = try? JSONDecoder().decode([String: [SceneLayer]].self, from: layers) {
             library.applySceneLayers(decoded)
+        }
+        if let looks = root["colorLooks"] as? Data,
+           let decoded = try? JSONDecoder().decode([String: ColorLook].self, from: looks) {
+            library.applyColorLooks(decoded)
         }
         if let state = root["automation"] as? Data {
             _ = automation.restore(from: state, knownDisplayIDs: Set(displays.displays.map(\.id)))

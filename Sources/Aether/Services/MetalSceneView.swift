@@ -55,6 +55,17 @@ final class MetalSceneView: MTKView {
     deinit { NotificationCenter.default.removeObserver(self) }
     var crop: CropPosition = .center { didSet { sceneRenderer?.crop = crop; requestRedraw() } }
     var layers: [SceneLayer] = [] { didSet { sceneRenderer?.layers = layers; requestRedraw() } }
+    /// The person's colours for the picture (0.67); effects, the clock and the trail keep theirs.
+    var look: ColorLook? { didSet { if look != oldValue { sceneRenderer?.lookRows = look?.matrix ?? ColorLook.neutralMatrix; requestRedraw() } } }
+
+    /// Water rings spread from a click on the desktop (0.67). `point` is in screen coordinates.
+    func addClickRipple(atScreen point: CGPoint) {
+        guard !isPaused, let window, bounds.width > 0, bounds.height > 0 else { return }
+        let local = convert(window.convertPoint(fromScreen: point), from: nil)
+        guard bounds.contains(local) else { return }
+        sceneRenderer?.addClickRipple(SIMD2(Float(local.x / bounds.width), Float(1 - local.y / bounds.height)))
+        requestRedraw()
+    }
     var speed: Float = 1 {
         didSet { sceneRenderer?.speed = speed }
     }
@@ -201,7 +212,7 @@ final class MetalSceneView: MTKView {
             }
         }
         if old?.clock != living.clock { renderer.resetClock() }
-        if !living.trailEnabled { renderer.clearInteraction() }
+        if !living.trailEnabled || !living.clickRipples { renderer.clearInteraction() }
         requestRedraw()
     }
 }
@@ -281,6 +292,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     private var lastDrawableSize = CGSize.zero
     private var pointerUV = SIMD2<Float>(0.5, 0.5)
     private var pointerLightOn = false
+    var lookRows = ColorLook.neutralMatrix
+    private var clickRipples = ClickRipples()
     private let overlay: Bool
 
     init(device: MTLDevice, url: URL?, effect: SceneEffect, mode: WallpaperScalingMode, maxPixel: Int? = nil,
@@ -352,10 +365,17 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         }
     }
 
-    /// The shader's constant buffer: aligned float4 values, indices 0…12.
+    func addClickRipple(_ position: SIMD2<Float>) {
+        clickRipples.add(position, at: ProcessInfo.processInfo.systemUptime)
+        needsFrame = true
+    }
+
+    /// The shader's constant buffer: aligned float4 values, indices 0…12, then the colour look
+    /// (13…15) and the water rings from clicks (16…19).
     private func sceneUniforms(time: Float, drawableSize: CGSize, active: [SceneLayer], audio: Float, bands: [Float],
                                tilt: SIMD2<Float>, depthStrength: Float, clockOn: Bool,
-                               pointer: SIMD2<Float>, pointerOn: Bool) -> [SIMD4<Float>] {
+                               pointer: SIMD2<Float>, pointerOn: Bool,
+                               ripples: [SIMD4<Float>] = ClickRipples.none) -> [SIMD4<Float>] {
         var uniforms: [SIMD4<Float>] = [
             SIMD4(time, Float(drawableSize.width), Float(drawableSize.height), effect.shaderIndex),
             SIMD4(Float(texture.width), Float(texture.height), mode == .fill ? 1 : 0, overlay ? 1 : 0),
@@ -371,6 +391,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         while b.count < AudioBands.count { b.append(0) }
         uniforms.append(SIMD4(b[0], b[1], b[2], b[3]))
         uniforms.append(SIMD4(b[4], b[5], b[6], b[7]))
+        uniforms += lookRows
+        uniforms += ripples
         return uniforms
     }
 
@@ -454,6 +476,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
     func clearInteraction() {
         trail.clear()
         sparks.clear()
+        clickRipples.clear()
         lastPointer = nil
     }
 
@@ -615,6 +638,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             pointerLightOn = false
             wantsFrame = true
         }
+        // Rings move until they fade; the frame after the last one clears them.
+        if clickRipples.advance(now: now) { wantsFrame = true }
         guard wantsFrame else { return }
 
         guard let drawable = view.currentDrawable,
@@ -627,7 +652,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         uploadMasks(activeLayers)
         var uniforms = sceneUniforms(time: time, drawableSize: drawableSize, active: activeLayers, audio: audio,
                                      bands: AudioLevelBus.shared.bands, tilt: tilt.current, depthStrength: strength,
-                                     clockOn: clockTexture != nil, pointer: pointerUV, pointerOn: pointerLightOn)
+                                     clockOn: clockTexture != nil, pointer: pointerUV, pointerOn: pointerLightOn,
+                                     ripples: clickRipples.uniforms(now: now))
         encoder.setRenderPipelineState(pipeline)
         uniforms.withUnsafeMutableBytes { bytes in
             if let address = bytes.baseAddress {
@@ -679,6 +705,11 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         return mix(mix(hash(i),hash(i+float2(1,0)),f.x),
                    mix(hash(i+float2(0,1)),hash(i+float2(1,1)),f.x),f.y);
     }
+    // The person's colours: one matrix (u[13]…u[15]), the same as ColorLook and the video filter.
+    float3 look(constant float4 *u, float3 c) {
+        float4 v=float4(c,1.0);
+        return clamp(float3(dot(u[13],v),dot(u[14],v),dot(u[15],v)),0.0,1.0);
+    }
     // Premultiplied "over": with alpha 1 (a still picture) this is a plain mix.
     void blendOver(thread float3 &c, thread float &a, float3 col, float amount) {
         float k=clamp(amount,0.0,1.0);
@@ -717,6 +748,20 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         bool overlay=u[1].w>0.5;
         // Masks are painted on the picture, so they follow the picture, not the screen.
         float2 puv=clamp(uv,0.0,1.0);
+        // Water rings from clicks: u[16]…u[19] = position (unit, top-left origin), age in seconds, on.
+        float rings=0.0;
+        for(int i=0;i<4;i++) {
+          float4 ring=u[16+i];
+          if(ring.w<0.5) continue;
+          float2 d=(v.uv-ring.xy)*float2(aspect,1.0);
+          float far=length(d);
+          float front=far-ring.z*0.32;
+          float fade=exp(-ring.z*2.4)*smoothstep(0.0,0.08,ring.z);
+          float wave=sin(front*95.0)*exp(-front*front*420.0)*fade;
+          rings+=wave;
+          uv+=normalize(d+float2(0.00001))/float2(aspect,1.0)*wave*0.012;
+        }
+        if(fill) uv=clamp(uv,float2(0.0),float2(1.0));
         // Picture effects move where the image is read: water ripple, heat shimmer, sway.
         if(!overlay) {
           for(int layer=0; layer<int(u[2].z); layer++) {
@@ -741,7 +786,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         float alpha=0.0;
         if(!overlay) {
           if(any(uv<0.0)||any(uv>1.0)) return float4(0,0,0,1);
-          color=image.sample(s,uv).rgb;
+          color=look(u,image.sample(s,uv).rgb);
           alpha=1.0;
         }
         for(int layer=0; layer<int(u[2].z); layer++) {
@@ -815,7 +860,7 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             float3 b=float3(0.0);
             for(int i=0;i<8;i++) {
               float a=float(i)*0.785398;
-              b+=image.sample(s,uv+float2(cos(a),sin(a))*0.006*float2(1.0/max(aspect,0.1),1.0)).rgb;
+              b+=look(u,image.sample(s,uv+float2(cos(a),sin(a))*0.006*float2(1.0/max(aspect,0.1),1.0)).rgb);
             }
             b/=8.0;
             color+=max(b-0.55,0.0)*0.9*strengthL;
@@ -846,6 +891,8 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
             color+=tint*glow*shown;
           }
         }
+        // The crest of a ring catches the light; over a video that light is all there is to see.
+        color+=float3(0.82,0.92,1.0)*max(rings,0.0)*(overlay ? 0.3 : 0.12);
         // Pointer light: u[10] = pointer (unit, top-left origin), enabled.
         if(u[10].z>0.5) {
             float2 d=(v.uv-u[10].xy)*float2(aspect,1.0);
@@ -900,6 +947,38 @@ private final class SceneRenderer: NSObject, MTKViewDelegate {
         return float4(palette(colors,in.hue)*g*1.2,0);
     }
     """
+}
+
+/// The water rings of the last few clicks on the desktop.
+struct ClickRipples {
+    static let limit = 4
+    static let duration: Double = 2.2
+    static let none = [SIMD4<Float>](repeating: .zero, count: limit)
+    private var items: [(position: SIMD2<Float>, start: Double)] = []
+
+    var isEmpty: Bool { items.isEmpty }
+
+    /// The oldest ring gives way when a fifth click comes.
+    mutating func add(_ position: SIMD2<Float>, at time: Double) {
+        guard position.x.isFinite, position.y.isFinite else { return }
+        items.append((position, time))
+        if items.count > Self.limit { items.removeFirst(items.count - Self.limit) }
+    }
+
+    mutating func clear() { items.removeAll() }
+
+    /// Drops finished rings; true while any are drawn, and once more when the last one ends.
+    mutating func advance(now: Double) -> Bool {
+        guard !items.isEmpty else { return false }
+        items.removeAll { now - $0.start > Self.duration }
+        return true
+    }
+
+    func uniforms(now: Double) -> [SIMD4<Float>] {
+        var values = items.map { SIMD4<Float>($0.position.x, $0.position.y, Float(max(0, now - $0.start)), 1) }
+        while values.count < Self.limit { values.append(.zero) }
+        return values
+    }
 }
 
 /// Animation speed is based on elapsed seconds, never the number of rendered frames.

@@ -247,7 +247,7 @@ final class WallpaperLibrary: ObservableObject {
             var item = item
             item.isFavorite = old.isFavorite
             item.playbackRate = old.effectivePlaybackRate
-            item.sceneEffect = old.sceneEffect; item.sceneLayers = old.sceneLayers
+            item.sceneEffect = old.sceneEffect; item.sceneLayers = old.sceneLayers; item.colorLook = old.colorLook
             item.cropPosition = old.cropPosition; item.loopStart = old.loopStart; item.loopEnd = old.loopEnd
             // The downloaded file stays when it is either version of the entry: a catalog that moves
             // to watermarked copies must not throw away what is already on this Mac.
@@ -779,6 +779,21 @@ final class WallpaperLibrary: ObservableObject {
         if changed { save() }
     }
 
+    /// Colours per wallpaper, for backups.
+    var colorLooksByID: [String: ColorLook] {
+        Dictionary(uniqueKeysWithValues: wallpapers.compactMap { item in item.activeLook.map { (item.id.uuidString, $0) } })
+    }
+
+    func applyColorLooks(_ looks: [String: ColorLook]) {
+        var changed = false
+        for index in wallpapers.indices {
+            guard let look = looks[wallpapers[index].id.uuidString] else { continue }
+            wallpapers[index].colorLook = look.isNeutral ? nil : look.normalized
+            changed = true
+        }
+        if changed { save() }
+    }
+
     /// Moves extra copies to the Trash, keeping the first wallpaper of each group.
     @discardableResult
     func removeDuplicates(_ groups: [[Wallpaper]]) -> Int {
@@ -810,6 +825,11 @@ final class WallpaperLibrary: ObservableObject {
 
     func setSceneLayers(_ layers: [SceneLayer], for wallpaper: Wallpaper) {
         update(id: wallpaper.id) { $0.sceneLayers = SceneLayer.normalized(layers) }
+    }
+
+    /// Colours for one wallpaper; a neutral look is stored as none.
+    func setColorLook(_ look: ColorLook?, for wallpaper: Wallpaper) {
+        update(id: wallpaper.id) { $0.colorLook = look.flatMap { $0.isNeutral ? nil : $0.normalized } }
     }
 
     func setLoopRange(start: Double?, end: Double?, for wallpaper: Wallpaper) {
@@ -928,6 +948,7 @@ final class WallpaperLibrary: ObservableObject {
         for index in samples.indices {
             samples[index].sceneEffect = state.sceneEffects?[samples[index].id.uuidString]
             samples[index].sceneLayers = state.sceneLayers?[samples[index].id.uuidString]
+            samples[index].colorLook = state.colorLooks?[samples[index].id.uuidString]
             samples[index].isFavorite = state.favoriteIDs.contains(samples[index].id)
             samples[index].playbackRate = Wallpaper.safePlaybackRate(state.playbackRates[samples[index].id.uuidString] ?? 1)
         }
@@ -1016,7 +1037,8 @@ final class WallpaperLibrary: ObservableObject {
             }),
             sceneLayers: Dictionary(uniqueKeysWithValues: wallpapers.compactMap { item in
                 item.sceneLayers.map { (item.id.uuidString, $0) }
-            })
+            }),
+            colorLooks: colorLooksByID.isEmpty ? nil : colorLooksByID
         )
         do {
             let data = try JSONEncoder().encode(state)
@@ -1120,6 +1142,8 @@ private struct LibraryState: Codable {
     var playbackRates: [String: Float]
     var sceneEffects: [String: SceneEffect]?
     var sceneLayers: [String: [SceneLayer]]?
+    /// Colours per wallpaper (0.67). Optional: earlier versions ignore it.
+    var colorLooks: [String: ColorLook]?
 }
 
 private enum ImportFailure: LocalizedError {
