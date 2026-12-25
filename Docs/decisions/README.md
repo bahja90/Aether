@@ -22,7 +22,7 @@ These are retrospective records of observed implementation, not invented histori
 | [0016-release-0.65.6-security](0016-release-0.65.6-security.md) | Untrusted files, exact copies of catalog art, purchase checks, pinned build actions (Accepted) |
 | [0017-release-0.66-clean-wallpapers-for-supporters](0017-release-0.66-clean-wallpapers-for-supporters.md) | Watermark inside public copies, originals from the server for a checked purchase (Accepted) |
 | [0018-new-account-and-download-count-consent](0018-new-account-and-download-count-consent.md) | One script for the app's identity, consent for the download count (Proposed) |
-| [0019-release-0.67-sound-colors-rules](0019-release-0.67-sound-colors-rules.md) | Effects from the Mac's sound, desktop clicks, colors, rules for apps, saved setups (Proposed) |
+| [0019-release-0.67-sound-colors-rules](0019-release-0.67-sound-colors-rules.md) | Effects from the Mac's sound, desktop clicks, colors, rules for apps, saved setups (Accepted) |
 
 ## Template for the next numbered record
 

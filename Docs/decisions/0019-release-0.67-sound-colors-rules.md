@@ -1,8 +1,8 @@
 # 0019 — Sound from the Mac, colors, desktop clicks, app rules and saved setups
 
-Status: Proposed
+Status: Accepted
 Date: 24 December 2026
-Evidence / owner approval: the owner asked on 24 December 2026 to look at the best wallpaper apps, see what Aether is missing and add it. Accepted when he agrees to merge it.
+Evidence / owner approval: the owner asked on 24 December 2026 to look at the best wallpaper apps, see what Aether is missing and add it. He approved the merge on 25 December 2026 (pull request 66).
 
 ## Context
 
