@@ -19,6 +19,7 @@ final class AppServices {
     let automation = AutomationManager()
     let system = SystemStateMonitor()
     let launchAtLogin = LaunchAtLoginManager()
+    let desktopRules = DesktopRules()
 
     private(set) var hasStarted = false
     private var statusItem: StatusItemController?
@@ -80,6 +81,8 @@ final class AppServices {
             if !playsIntro { automation.tick(library: library, engine: engine, displayManager: displays) }
         }
         engine.restoreTimedPause(system: system)
+        // Rules for apps start once the saved wallpapers are back, so there is something to return to.
+        desktopRules.start(library: library, engine: engine, displays: displays, system: system)
         // Also when nothing was restored: the widget then says "Open Aether" instead of keeping
         // what an older version wrote.
         engine.publishNowShowing()
@@ -103,7 +106,8 @@ final class AppServices {
         WidgetBridge.shared.start(perform)
         if statusItem == nil {
             statusItem = StatusItemController(preferences: preferences, engine: engine,
-                library: library, displays: displays, system: system, automation: automation)
+                library: library, displays: displays, system: system, automation: automation,
+                desktopRules: desktopRules)
         }
         CloudSyncService.shared.connect(library: library, automation: automation, engine: engine, displays: displays)
         // Popular counts what people keep for a day (only reported with usage sharing on).

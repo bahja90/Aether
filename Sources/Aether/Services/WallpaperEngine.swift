@@ -147,6 +147,26 @@ final class WallpaperEngine: ObservableObject {
     private var catalogCopies: Set<UUID> = []
     /// Assignments before a Focus filter changed the wallpaper; restored when the Focus ends.
     private var focusSnapshot: [String: DisplayAssignment]?
+    /// True while a Focus filter decides the wallpaper. A rule for an app waits until it ends.
+    var isFocusActive: Bool { focusSnapshot != nil }
+    let focusEnded = PassthroughSubject<Void, Never>()
+    /// Assignments before a rule for an app changed the wallpaper (0.67); restored when the app is
+    /// done. Also saved, so a crash or a force quit never leaves the rule's wallpaper behind.
+    private var appRuleSnapshot: [String: DisplayAssignment]? {
+        didSet {
+            let data = appRuleSnapshot.flatMap { try? JSONEncoder().encode($0) }
+            UserDefaults.standard.set(data, forKey: Self.appRuleSnapshotKey)
+        }
+    }
+    static let appRuleSnapshotKey = "Aether.AppRuleSnapshot"
+    /// Displays where the person chose a wallpaper while a rule was showing its own; they keep it.
+    private var chosenDuringAppRule: Set<String> = []
+    /// A rule for an app shows its wallpaper right now; playlists wait.
+    var isAppRuleShowing: Bool { appRuleSnapshot != nil }
+    /// A rule for an app asks for a pause.
+    private(set) var isPausedForApp = false
+    private var clickMonitor: Any?
+    private var lookRefresh: Task<Void, Never>?
     private var retiringWindows: [String: NSWindow] = [:]
     private let historyKey = "Aether.WallpaperHistory.v1"
     private let pauseUntilKey = "Aether.PauseUntil"
@@ -313,6 +333,7 @@ final class WallpaperEngine: ObservableObject {
             reapplyStills(library: library, displayManager: displayManager)
         }
         updateLivingViews()
+        updateClickMonitor()
         if old.lowerFrameRateOnBattery != settings.lowerFrameRateOnBattery { refreshSceneFrameRates() }
     }
 
@@ -323,6 +344,7 @@ final class WallpaperEngine: ObservableObject {
         if wallpaper?.kind == .animated, !living.effectsOnVideos {
             living.trailEnabled = false
             living.pointerLight = false
+            living.clickRipples = false
             living.clock.isEnabled = false
         }
         return living
@@ -347,27 +369,99 @@ final class WallpaperEngine: ObservableObject {
         objectWillChange.send()
     }
 
-    /// Called after a wallpaper's effects or clock design change. If it is on a desktop, the desktop
+    /// Called after a wallpaper's effects, colours or clock design change. If it is on a desktop, the desktop
     /// shows the change at once: the scene renderer gets the new layers, a video gets a new overlay,
     /// and a plain still that now needs effects is switched to the renderer.
     func wallpaperDidChange(_ wallpaper: Wallpaper, library: WallpaperLibrary, displayManager: DisplayManager) {
+        defer { updateSoundNeed() }
+        refreshLook(of: wallpaper, library: library, displayManager: displayManager)
         for (displayID, window) in desktopWindows where assignments[displayID]?.wallpaperID == wallpaper.id {
-            guard assignments[displayID]?.spanned != true else { continue }
+            guard assignments[displayID]?.spanned != true else {
+                // A video spread over the displays changes its colours while it plays.
+                (window.contentView as? PlayerDesktopView)?.playback.setLook(wallpaper.activeLook)
+                continue
+            }
             var shown = wallpaper
             if let rate = assignments[displayID]?.playbackRate { shown.playbackRate = Wallpaper.safePlaybackRate(rate) }
             shownWallpapers[displayID] = shown
             if let scene = window.contentView as? MetalSceneView {
                 scene.layers = shown.effectiveSceneLayers
+                scene.look = shown.activeLook
                 scene.living = effectiveLiving(for: shown, displayID: displayID)
             } else if let video = window.contentView as? PlayerDesktopView {
+                video.playback.setLook(shown.activeLook)
                 configureOverlay(on: video, wallpaper: shown, displayID: displayID)
-            } else if shown.usesScene,
+            } else if shown.usesScene || shown.activeLook != nil,
                       let assignment = assignments[displayID],
                       let display = displayManager.displays.first(where: { $0.id == displayID }) {
                 apply(shown, to: display, scalingMode: assignment.scalingMode, displayManager: displayManager,
                       cropPosition: assignment.cropPosition, recordHistory: false)
             }
         }
+    }
+
+    /// New colours also belong in the macOS desktop picture and in a picture spread over the
+    /// displays. Both are made again, so this waits until the slider rests.
+    private func refreshLook(of wallpaper: Wallpaper, library: WallpaperLibrary, displayManager: DisplayManager) {
+        let showing = assignments.values.filter { $0.wallpaperID == wallpaper.id }
+        guard !showing.isEmpty, shownLooks[wallpaper.id] != wallpaper.activeLook else { return }
+        lookRefresh?.cancel()
+        lookRefresh = Task { [weak self, weak library, weak displayManager] in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled, let self, let library, let displayManager,
+                  let current = library.wallpaper(id: wallpaper.id) else { return }
+            self.shownLooks[current.id] = current.activeLook
+            let assignments = self.assignments.values.filter { $0.wallpaperID == current.id }
+            if current.kind == .staticImage, assignments.contains(where: { $0.spanned == true }) {
+                self.applySpanned(current, displayManager: displayManager, recordHistory: false)
+                return
+            }
+            for assignment in assignments {
+                guard let screen = displayManager.screen(for: assignment.displayID) else { continue }
+                self.matchSystemDesktop(current, displayID: assignment.displayID, screen: screen,
+                                        mode: assignment.scalingMode, spanned: assignment.spanned == true)
+            }
+        }
+    }
+    /// The colours each wallpaper had when the macOS desktop picture was made.
+    private var shownLooks: [UUID: ColorLook] = [:]
+
+    // MARK: Sound and clicks (0.67)
+
+    /// Aether listens to the Mac's sound only while a wallpaper that moves with it is playing.
+    private func updateSoundNeed() {
+        let needed = !isSuspended && desktopWindows.contains { displayID, _ in
+            playingState[displayID] == true && shownWallpapers[displayID]?.movesWithSound == true
+        }
+        AudioReactiveMonitor.shared.setNeeded(needed)
+    }
+
+    /// Clicks are watched only while the rings are on and a wallpaper is showing. Aether learns
+    /// that the mouse button went down and where the pointer is, nothing about other apps.
+    private func updateClickMonitor() {
+        let wanted = livingScene.clickRipples && !desktopWindows.isEmpty
+        if wanted, clickMonitor == nil {
+            clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
+                let point = NSEvent.mouseLocation
+                MainActor.assumeIsolated { self?.desktopClicked(at: point) }
+            }
+        } else if !wanted, let monitor = clickMonitor {
+            NSEvent.removeMonitor(monitor)
+            clickMonitor = nil
+        }
+    }
+
+    private func desktopClicked(at point: CGPoint) {
+        guard !isSuspended, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+              let (displayID, window) = desktopWindows.first(where: { $0.value.frame.contains(point) }),
+              playingState[displayID] == true, let scene = Self.sceneView(in: window), scene.living.clickRipples,
+              let primary = NSScreen.screens.first,
+              !NSScreen.screens.contains(where: { DesktopClick.isInDockStrip(point, screen: $0.frame, visible: $0.visibleFrame) })
+        else { return }
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        // Window bounds use a top-left origin on the primary display.
+        guard DesktopClick.reachesDesktop(CGPoint(x: point.x, y: primary.frame.maxY - point.y), windows: windows) else { return }
+        scene.addClickRipple(atScreen: point)
     }
 
     private func updateLivingViews() {
@@ -388,7 +482,7 @@ final class WallpaperEngine: ObservableObject {
     private func configureOverlay(on video: PlayerDesktopView, wallpaper: Wallpaper?, displayID: String) {
         let living = effectiveLiving(for: wallpaper, displayID: displayID)
         let layers = (wallpaper?.effectiveSceneLayers ?? []).filter { $0.isEnabled && !$0.kind.needsPicture }
-        let wanted = living.trailEnabled || living.pointerLight || living.clock.isEnabled || !layers.isEmpty
+        let wanted = living.trailEnabled || living.pointerLight || living.clickRipples || living.clock.isEnabled || !layers.isEmpty
         guard wanted else {
             if let overlay = video.overlay { overlay.setPlaying(false); video.overlay = nil }
             return
@@ -427,6 +521,7 @@ final class WallpaperEngine: ObservableObject {
     }
 
     func stopWallpaper(on displayID: String) {
+        if isAppRuleShowing { chosenDuringAppRule.insert(displayID) }
         removeWallpaper(from: displayID, preservingAssignment: false)
         saveAssignments()
         if assignments.isEmpty { AudioReactiveMonitor.shared.stop() }
@@ -472,6 +567,7 @@ final class WallpaperEngine: ObservableObject {
                                 cropPosition: cropPosition, recordHistory: recordHistory,
                                 imageOverride: imageOverride, spanned: spanned)
         if applied, byUser {
+            if isAppRuleShowing { chosenDuringAppRule.insert(display.id) }
             userChoices.send([display.id])
             // Choosing a wallpaper for a mirrored display by hand gives it its own wallpaper again.
             if mirrorSources.removeValue(forKey: display.id) != nil {
@@ -525,7 +621,8 @@ final class WallpaperEngine: ObservableObject {
         if !spanned { joinBatch(display.id) }
         let window = makeDesktopWindow(for: screen)
         // Living Scenes: stills get the scene renderer for depth tilt, the cursor trail and the clock.
-        let living = livingScene.needsRenderer && wallpaper.kind == .staticImage && imageOverride == nil && !spanned
+        let look = wallpaper.activeLook
+        let living = (livingScene.needsRenderer || look != nil) && wallpaper.kind == .staticImage && imageOverride == nil && !spanned
         // 0.64.4: the picture is loaded at the size this display needs, not the file's full size.
         let pixelLimit = pictureSize.flatMap {
             MetalSceneView.desktopPixelLimit(imageSize: $0, screenPixels: Self.pixelSize(of: screen), mode: scalingMode)
@@ -538,6 +635,7 @@ final class WallpaperEngine: ObservableObject {
             scene.speed = 1
             scene.crop = crop
             scene.layers = wallpaper.effectiveSceneLayers
+            scene.look = look
             scene.frameRateLimit = effectiveSceneFPS
             scene.isDesktop = true
             scene.depthAllowed = !LivingSceneSettings.depthDisabledIDs().contains(wallpaper.id)
@@ -559,11 +657,12 @@ final class WallpaperEngine: ObservableObject {
                     // Spread videos start together at a set host time (see syncSpannedVideos).
                     video.player.automaticallyWaitsToMinimizeStalling = false
                 }
+                video.playback.setLook(look)
                 configureOverlay(on: video, wallpaper: wallpaper, displayID: display.id)
             }
         } else {
-            window.contentView = ImageDesktopView(image: imageOverride ?? preparedPicture.map(PreviewImageCache.makeImage)
-                                                      ?? Self.desktopPicture(url, pixelLimit: pixelLimit),
+            let picture = imageOverride ?? preparedPicture.map(PreviewImageCache.makeImage) ?? Self.desktopPicture(url, pixelLimit: pixelLimit)
+            window.contentView = ImageDesktopView(image: look.flatMap { picture?.applying($0) } ?? picture,
                                                   mode: imageOverride == nil ? scalingMode : .fill, crop: imageOverride == nil ? crop : .center)
         }
         if let video = window.contentView as? PlayerDesktopView {
@@ -577,7 +676,7 @@ final class WallpaperEngine: ObservableObject {
             // 0.65.4: the video's first frame, decoded ahead of time, shows until the video is ready.
             if !spanned, let key = preparedKey(for: wallpaper, url: url, screen: screen, mode: scalingMode),
                let poster = prepared.image(for: key) {
-                video.holdPreparedPoster(poster)
+                video.holdPreparedPoster(look.flatMap { ColorLookFilter.apply($0, to: poster) } ?? poster)
             }
             if let previous = desktopWindows[display.id] {
                 window.order(.above, relativeTo: previous.windowNumber)
@@ -597,7 +696,7 @@ final class WallpaperEngine: ObservableObject {
                                   wallpaper: wallpaper, displayID: display.id)
                         return
                     }
-                    if video.isReadyForDisplay || video.hasPreparedPoster || video.prepareDecodedPoster() {
+                    if video.playback.isLookReady, video.isReadyForDisplay || video.hasPreparedPoster || video.prepareDecodedPoster() {
                         video.playback.endFrameProbe()
                         // Stays pending until shown, so a newer change on this display still closes it.
                         self.show(on: display.id) { [weak self] in
@@ -637,7 +736,10 @@ final class WallpaperEngine: ObservableObject {
     func applySpanned(_ wallpaper: Wallpaper, displayManager: DisplayManager, recordHistory: Bool = true,
                       byUser: Bool = false) -> Bool {
         let applied = applySpannedCore(wallpaper, displayManager: displayManager, recordHistory: recordHistory)
-        if applied, byUser { userChoices.send(displayManager.displays.map(\.id)) }
+        if applied, byUser {
+            if isAppRuleShowing { chosenDuringAppRule.formUnion(displayManager.displays.map(\.id)) }
+            userChoices.send(displayManager.displays.map(\.id))
+        }
         return applied
     }
 
@@ -790,6 +892,9 @@ final class WallpaperEngine: ObservableObject {
         let playing = shouldPlay(displayID: display.id, window: window)
         playingState[display.id] = playing
         if !playing { Self.setPlaying(false, in: window) }
+        shownLooks[wallpaper.id] = wallpaper.activeLook
+        updateSoundNeed()
+        updateClickMonitor()
         assignments[display.id] = DisplayAssignment(
             displayID: display.id,
             wallpaperID: wallpaper.id,
@@ -952,6 +1057,7 @@ final class WallpaperEngine: ObservableObject {
     func undoLastChange(library: WallpaperLibrary, displayManager: DisplayManager) -> Bool {
         if trial != nil { revertTrial(library: library, displayManager: displayManager); return true }
         guard let snapshot = undoStack.popLast() else { return false }
+        if isAppRuleShowing { chosenDuringAppRule.formUnion(displayManager.displays.map(\.id)) }
         restoreSnapshot(snapshot, library: library, displayManager: displayManager)
         undoNotice = nil
         lastUndoCapture = .distantPast
@@ -962,11 +1068,15 @@ final class WallpaperEngine: ObservableObject {
     func dismissUndoNotice() { undoNotice = nil }
 
     /// Puts every display back to a saved state without recording history or new undo steps.
-    private func restoreSnapshot(_ snapshot: [String: DisplayAssignment], library: WallpaperLibrary, displayManager: DisplayManager) {
+    /// Displays in `keeping` are left alone.
+    private func restoreSnapshot(_ snapshot: [String: DisplayAssignment], library: WallpaperLibrary, displayManager: DisplayManager,
+                                 keeping: Set<String> = []) {
         isRestoringSnapshot = true
         defer { isRestoringSnapshot = false }
-        for display in displayManager.displays {
+        for display in displayManager.displays where !keeping.contains(display.id) {
             if let saved = snapshot[display.id] {
+                // Still showing it: a video that was about to replace it must not appear any more.
+                if assignments[display.id] == saved, pendingWindows[display.id] != nil { cancelPendingWallpaper(on: display.id) }
                 guard saved.spanned != true, assignments[display.id] != saved,
                       var wallpaper = library.wallpaper(id: saved.wallpaperID), wallpaper.playableURL != nil else { continue }
                 wallpaper.playbackRate = Wallpaper.safePlaybackRate(saved.playbackRate)
@@ -1188,7 +1298,8 @@ final class WallpaperEngine: ObservableObject {
             // Full-screen apps pause only the display they are on (handled through `covered`
             // above), so a game on one display no longer stops the wallpaper on another.
             fullScreen: false,
-            reduceMotion: system.isReduceMotionEnabled
+            reduceMotion: system.isReduceMotionEnabled,
+            appRule: isPausedForApp
         )
         guard reason != suspensionReason else {
             if coverageChanged { applyPlaybackStates(force: false) }
@@ -1249,6 +1360,14 @@ final class WallpaperEngine: ObservableObject {
     func shutDownForQuit() {
         // Quitting during the intro keeps the real wallpapers for next time.
         if let snapshot = introSnapshot { assignments = snapshot; saveAssignments(); introSnapshot = nil }
+        // The same for a wallpaper that a rule for an app is showing.
+        if let snapshot = appRuleSnapshot {
+            assignments = afterAppRule(snapshot)
+            saveAssignments()
+            appRuleSnapshot = nil
+        }
+        if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
+        clickMonitor = nil
         introTask?.cancel()
         idleTimer?.invalidate()
         AudioReactiveMonitor.shared.stop()
@@ -1281,6 +1400,7 @@ final class WallpaperEngine: ObservableObject {
             playingState[displayID] = playing
             Self.setPlaying(playing, in: window)
         }
+        updateSoundNeed()
     }
 
     private static func setPlaying(_ playing: Bool, in window: NSWindow) {
@@ -1375,7 +1495,7 @@ final class WallpaperEngine: ObservableObject {
                                  watermarked: wallpaper.requiresWatermark && !showsMark
                                      && !(watermarkRemoved ?? PurchaseStore.shared.isWatermarkRemoved),
                                  wallpaperID: wallpaper.id, displayID: displayID, screen: screen, purpose: purpose,
-                                 crop: crop, burnedIn: wallpaper.hasBurnedInMark)
+                                 crop: crop, burnedIn: wallpaper.hasBurnedInMark, look: wallpaper.activeLook)
         }
     }
 
@@ -1445,7 +1565,10 @@ final class WallpaperEngine: ObservableObject {
 
     /// A Focus filter turned on: show this wallpaper everywhere, remembering what was there.
     func applyForFocus(_ wallpaper: Wallpaper, displayManager: DisplayManager) {
-        if focusSnapshot == nil { focusSnapshot = assignments }
+        // A Focus outranks a rule for an app: when it ends, the wallpaper from before both returns.
+        if focusSnapshot == nil { focusSnapshot = appRuleSnapshot.map(afterAppRule) ?? assignments }
+        appRuleSnapshot = nil
+        chosenDuringAppRule = []
         for display in displayManager.displays {
             apply(wallpaper, to: display, scalingMode: assignments[display.id]?.scalingMode ?? .fill,
                   displayManager: displayManager, recordHistory: false)
@@ -1457,6 +1580,64 @@ final class WallpaperEngine: ObservableObject {
         guard let snapshot = focusSnapshot else { return }
         focusSnapshot = nil
         restoreSnapshot(snapshot, library: library, displayManager: displayManager)
+        focusEnded.send()
+    }
+
+    // MARK: Rules for apps and saved setups (0.67)
+
+    /// Pauses every wallpaper while a chosen app is open or in front.
+    func setPausedForApp(_ paused: Bool, system: SystemStateMonitor) {
+        guard paused != isPausedForApp else { return }
+        isPausedForApp = paused
+        updatePlaybackPolicy(system: system)
+    }
+
+    /// A rule's app opened: show its wallpaper or setup, remembering what was there.
+    func showForApp(_ target: [String: DisplayAssignment], library: WallpaperLibrary, displayManager: DisplayManager) {
+        guard focusSnapshot == nil, !target.isEmpty else { return }
+        if trial != nil { revertTrial(library: library, displayManager: displayManager) }
+        // From one rule's app straight to another's: the first rule's wallpaper is not kept.
+        let before = appRuleSnapshot.map(afterAppRule) ?? assignments
+        appRuleSnapshot = before
+        chosenDuringAppRule = []
+        restoreSnapshot(before.merging(target) { $1 }, library: library, displayManager: displayManager)
+    }
+
+    /// The rule's app is done: put back what was showing, except where the person chose since.
+    func endAppRule(library: WallpaperLibrary, displayManager: DisplayManager) {
+        guard let snapshot = appRuleSnapshot else { return }
+        let target = afterAppRule(snapshot), kept = chosenDuringAppRule
+        appRuleSnapshot = nil
+        chosenDuringAppRule = []
+        restoreSnapshot(target, library: library, displayManager: displayManager, keeping: kept)
+    }
+
+    private func afterAppRule(_ snapshot: [String: DisplayAssignment]) -> [String: DisplayAssignment] {
+        AppRulePolicy.restored(snapshot, current: assignments, chosen: chosenDuringAppRule)
+    }
+
+    /// Shows a saved setup because the person asked for it. Displays it doesn't name stay as they
+    /// are. It can be undone, and playlists pause as after any other choice of theirs.
+    @discardableResult
+    func apply(_ setup: WallpaperSetup, library: WallpaperLibrary, displayManager: DisplayManager) -> Bool {
+        let connected = Set(displayManager.displays.map(\.id))
+        let wanted = setup.assignments.filter { id, assignment in
+            connected.contains(id) && library.wallpaper(id: assignment.wallpaperID)?.playableURL != nil
+        }
+        guard !wanted.isEmpty else {
+            status = String(localized: "This setup’s displays or wallpapers aren’t available right now")
+            return false
+        }
+        if trial != nil { finishTrialWithoutRestoring() }
+        captureUndoSnapshot()
+        if isAppRuleShowing { chosenDuringAppRule.formUnion(wanted.keys) }
+        together {
+            restoreSnapshot(assignments.merging(wanted) { $1 }, library: library, displayManager: displayManager)
+        }
+        userChoices.send(Array(wanted.keys))
+        undoNotice = UndoNotice(title: setup.name)
+        status = String(localized: "Showing “\(setup.name)”")
+        return true
     }
 
     /// Tells the desktop widget what is showing.
@@ -1470,6 +1651,7 @@ final class WallpaperEngine: ObservableObject {
 
     func removeCurrentWallpaper() {
         if !assignments.isEmpty { captureUndoSnapshot(); undoNotice = nil }
+        if let snapshot = appRuleSnapshot { chosenDuringAppRule.formUnion(Set(assignments.keys).union(snapshot.keys)) }
         AudioReactiveMonitor.shared.stop()
         for displayID in Set(desktopWindows.keys).union(pendingWindows.keys) {
             removeWallpaper(from: displayID, preservingAssignment: false)
@@ -1501,6 +1683,8 @@ final class WallpaperEngine: ObservableObject {
         playingState.removeValue(forKey: displayID)
         guard let window = desktopWindows.removeValue(forKey: displayID) else { return }
         closeDesktopWindow(window)
+        updateSoundNeed()
+        updateClickMonitor()
     }
 
     /// Adds or removes the watermark on displays that show these wallpapers, after
@@ -1685,6 +1869,12 @@ final class WallpaperEngine: ObservableObject {
         guard let data = UserDefaults.standard.data(forKey: assignmentKey),
               let decoded = try? JSONDecoder().decode([String: DisplayAssignment].self, from: data) else { return }
         assignments = decoded
+        // Aether ended without closing down while a rule for an app was showing its wallpaper.
+        if let saved = UserDefaults.standard.data(forKey: Self.appRuleSnapshotKey) {
+            if let before = try? JSONDecoder().decode([String: DisplayAssignment].self, from: saved) { assignments = before }
+            UserDefaults.standard.removeObject(forKey: Self.appRuleSnapshotKey)
+            saveAssignments()
+        }
     }
 
     private func saveAssignments() {
@@ -1841,7 +2031,7 @@ enum SystemDesktopSync {
     /// watermark and may not leave Aether's protected storage.
     static func isEligible(_ wallpaper: Wallpaper) -> Bool {
         wallpaper.kind == .staticImage && wallpaper.remoteAsset == nil && wallpaper.sourceURL != nil
-            && !wallpaper.requiresWatermark && !wallpaper.usesScene
+            && !wallpaper.requiresWatermark && !wallpaper.usesScene && wallpaper.activeLook == nil
     }
 
     static func options(for mode: WallpaperScalingMode) -> [NSWorkspace.DesktopImageOptionKey: Any] {

@@ -55,6 +55,18 @@ The repository does not create or activate the real App Store Connect product or
 >
 > **What is sent:** only for supporters, the signed transaction. It contains no name, email address or payment details. Our server stores a hash of the purchase number, a daily download count and refunds. This is stated in the app (Settings → About → Privacy, and next to the purchase button) and in our privacy policy.
 
+### Added in 0.67 (paste after the notes above)
+
+> **Sound for Effects** (Settings → Playback → Sound for Effects, off by default): lets wallpaper effects move with music. Source "Sound on This Mac" uses a Core Audio process tap (macOS 14.2 or later) and asks for macOS's System Audio Recording permission; source "Microphone" asks for the microphone. The app turns the sound into a loudness and eight levels in memory. It never records, saves or sends sound, and it listens only while a wallpaper with a sound effect is playing. To see it: add Sound Visualizer to a wallpaper in its Effects tab, turn the setting on and play music.
+>
+> **Water rings** (Effects tab): a click on the empty desktop draws rings on the wallpaper. The app uses the position of the click and of windows, never their titles or contents.
+>
+> **Colors** (Effects tab): looks and sliders for each wallpaper. The free watermark stays.
+>
+> **Rules for Apps and Saved Setups** (Playlists page): while an app the person picks is open or in front, the wallpaper pauses or changes. The app compares the names of running apps with those rules on the Mac; nothing is stored or sent.
+
+App Privacy answers for 0.67: nothing new, because sound, clicks and app names never leave the Mac.
+
 App Privacy answers for 0.66: add **Purchases → Purchase History**, used for App Functionality, linked to the user, not used for tracking. In App Information, set the App Store Server Notifications URL (version 2, production and sandbox) to `https://aetherart.app/api/apple/notifications`, so refunds reach the server.
 
 ## 3. Test through TestFlight

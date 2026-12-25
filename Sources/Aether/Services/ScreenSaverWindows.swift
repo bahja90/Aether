@@ -17,6 +17,7 @@ final class ScreenSaverWindows {
     private var windows: [String: NSWindow] = [:]
     private var loopers: [String: AVPlayerLooper] = [:]
     private var players: [String: AVQueuePlayer] = [:]
+    private var looks: [String: Task<Void, Never>] = [:]
 
     var shownDisplayIDs: Set<String> { Set(windows.keys) }
 
@@ -42,6 +43,13 @@ final class ScreenSaverWindows {
                 player.isMuted = true
                 player.preventsDisplaySleepDuringVideoPlayback = false
                 let looper = AVPlayerLooper(player: player, templateItem: UntrustedMedia.playerItem(pick.url))
+                if let look = pick.wallpaper.activeLook {
+                    looks[pick.displayID] = Task { [weak looper] in
+                        let composition = try? await LiveColorLook(look).composition(for: UntrustedMedia.video(pick.url))
+                        guard !Task.isCancelled, let composition else { return }
+                        for item in looper?.loopingPlayerItems ?? [] { item.videoComposition = composition }
+                    }
+                }
                 let layer = AVPlayerLayer(player: player)
                 layer.videoGravity = .resizeAspectFill
                 layer.frame = content.bounds
@@ -54,7 +62,7 @@ final class ScreenSaverWindows {
                 MetalSceneView.desktopPixelLimit(imageSize: $0, screenPixels: WallpaperEngine.pixelSize(of: pick.screen), mode: .fill)
             }) {
                 let layer = CALayer()
-                layer.contents = image
+                layer.contents = pick.wallpaper.activeLook.flatMap { image.applying($0) } ?? image
                 layer.contentsGravity = .resizeAspectFill
                 layer.frame = content.bounds
                 layer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
@@ -70,6 +78,8 @@ final class ScreenSaverWindows {
     }
 
     func hide() {
+        for task in looks.values { task.cancel() }
+        looks.removeAll()
         for player in players.values { player.pause(); player.removeAllItems() }
         players.removeAll()
         loopers.removeAll()

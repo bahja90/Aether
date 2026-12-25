@@ -54,7 +54,7 @@ enum SceneLayerKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .pulse: String(localized: "Brightness and color breathe slowly")
         case .bloom: String(localized: "Bright areas glow softly")
         case .vignette: String(localized: "Darker edges draw the eye to the centre")
-        case .visualiser: String(localized: "Bars along the bottom that move with music (uses the microphone)")
+        case .visualiser: String(localized: "Bars along the bottom that move with music")
         }
     }
 }

@@ -87,6 +87,11 @@ The update rows matter most: they are what every existing user goes through.
 | F6 | F | M | Settings: every page opens; backup and restore; iCloud sync on and off (favourites and playlists only) |
 | F7 | F | M | Help → Report a Problem and Measure Performance produce text to copy; nothing is sent without the user |
 | F8 | F | M | File → Import Wallpaper Folder… imports a folder of wallpapers and videos placed straight in it; no third-party product is named anywhere in the app (#44) |
+| F9 | F | M | Settings → Playback → Sound for Effects → Sound on This Mac: macOS asks once; with Sound Visualizer on a wallpaper the bars follow music from any app, on speakers and on headphones, and stop within seconds when Aether pauses or the wallpaper has no sound effect. Refusing shows how to allow it |
+| F10 | F | M | Click the empty desktop on each display: water rings on stills with effects and on videos; none for clicks on windows, icons in the Dock or the menu bar; the switch in Effects turns them off |
+| F11 | F | M | Effects → Colors: every look and slider changes the wallpaper at once, still and video, without a jump at the loop; desktop picture, screen saver and card follow; Back to the Original Colors undoes it |
+| F12 | F | M | Playlists → Rules for Apps: pause and show (wallpaper, setup), while open and only in front; afterwards the wallpaper from before returns, also after a force-quit; a wallpaper chosen during a rule stays |
+| F13 | F | M | Playlists → Saved Setups: save with two displays, change both, bring it back from the page and from the menu bar |
 
 ## 6. Purchase (check only, never change products or prices)
 
@@ -117,6 +122,7 @@ The update rows matter most: they are what every existing user goes through.
 | R7 | F | M | The widget extension's entitlements match the app's (app group, sandbox, application identifier): `codesign -d --entitlements - "…/AetherWidgets.appex"` on the archived build |
 | R8 | F | A | `preflight.sh --install-check` signing report: the app and widget show the same team and app group (#46) |
 | R9 | F | M | The privacy policy opens from the welcome, Settings → General, Settings → About and Help. The welcome shows Count my downloads for artists; the switch is off until it is turned on; with Skip, or with the switch off, a download sends nothing to `/api/downloads` |
+| R10 | F | M | The sound permission text matches the feature, the review notes describe sound, desktop clicks, colors, app rules and setups, and nothing listens before the switch is on |
 | R6 | F | M | Content: catalog wallpapers' names and rights notes are as the owner approved (see the rights register) |
 
 ## 9. Security ([rules](Docs/SECURITY.md))
@@ -133,6 +139,7 @@ The update rows matter most: they are what every existing user goes through.
 | S8 | F | M | Buy while offline: the picture keeps its watermark, the purchase section says why, and it disappears by itself after going online |
 | S9 | F | M | Refund the sandbox purchase: the watermark returns at once, the marked copies come back, and the server refuses a new download |
 | S10 | U | M | Update from 0.65.6 with downloaded wallpapers, before and after the catalog is switched over: nothing disappears from the library |
+| S11 | F | M | Without the purchase, set every slider to both ends on a still and a video: the watermark keeps its own colors on the desktop, the screen saver and the lock screen |
 
 ## Results
 

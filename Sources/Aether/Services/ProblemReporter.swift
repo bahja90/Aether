@@ -43,7 +43,7 @@ enum ProblemReporter {
         lines.append("Status: \(engine.status)")
         lines.append("Paused: manual=\(engine.isManuallyPaused) reason=\(engine.suspensionReason ?? "none") covered=\(engine.coveredScreens.count)")
         lines.append("Playback quality: \(engine.performanceMode.rawValue)")
-        lines.append("Effects: depth=\(living.depthEnabled) trail=\(living.trailEnabled) light=\(living.pointerLight) clock=\(living.clock.isEnabled) onVideos=\(living.effectsOnVideos)")
+        lines.append("Effects: depth=\(living.depthEnabled) trail=\(living.trailEnabled) light=\(living.pointerLight) rings=\(living.clickRipples) clock=\(living.clock.isEnabled) onVideos=\(living.effectsOnVideos)")
         lines.append("Library: \(imports) imports, \(downloads) downloads")
         lines.append("Problem: \(engine.playbackIssue?.message ?? "none")")
         lines.append("")

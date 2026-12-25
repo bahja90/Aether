@@ -303,7 +303,7 @@ struct WallpaperDetailView: View {
                 Toggle(isOn: living(\.effectsOnVideos)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Show on video wallpapers")
-                        Text("The trail, light and clock over videos").font(.caption).foregroundStyle(.secondary)
+                        Text("The trail, light, rings and clock over videos").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .toggleStyle(AuroraToggleStyle())
@@ -318,6 +318,13 @@ struct WallpaperDetailView: View {
                 }
                 Toggle(isOn: living(\.pointerLight)) { Text("Light that follows the pointer") }
                     .toggleStyle(AuroraToggleStyle())
+                Toggle(isOn: living(\.clickRipples)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Water rings when you click")
+                        Text("On the empty desktop, not on windows").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .toggleStyle(AuroraToggleStyle())
                 Toggle(isOn: living(\.clock.isEnabled)) { Text("Clock") }
                     .toggleStyle(AuroraToggleStyle())
                 if engine.livingScene.clock.isEnabled {
@@ -327,6 +334,7 @@ struct WallpaperDetailView: View {
             .disabled(current.kind == .animated && !engine.livingScene.effectsOnVideos)
             if current.playableURL != nil {
                 Divider()
+                ColorLookEditor(wallpaper: current)
                 SceneLayerEditor(wallpaper: current)
             }
         }

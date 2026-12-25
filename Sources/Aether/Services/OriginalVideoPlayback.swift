@@ -15,6 +15,12 @@ final class OriginalVideoPlayback {
     private var end: Double?
     private var playing = true
     private(set) var playbackRate: Float = 1
+    /// The colours drawn over every frame (0.67); nil plays the decoder's picture untouched.
+    private var liveLook: LiveColorLook?
+    private var lookComposition: AVVideoComposition?
+    private var lookTask: Task<Void, Never>?
+    /// False while a video that has a look is still getting its filter, so it never shows plain first.
+    var isLookReady: Bool { liveLook == nil || lookComposition != nil || lookTask == nil }
 
     func setRate(_ value: Float) {
         playbackRate = Wallpaper.safePlaybackRate(value)
@@ -39,6 +45,45 @@ final class OriginalVideoPlayback {
         start = loopStart
         end = loopEnd
         install()
+    }
+
+    /// Changes the colours without loading the video again.
+    func setLook(_ look: ColorLook?) {
+        guard let look, !look.isNeutral else {
+            guard liveLook != nil else { return }
+            liveLook = nil
+            applyLook()
+            return
+        }
+        if let liveLook {
+            guard liveLook.value != look else { return }
+            liveLook.value = look
+            // A paused video draws its frame again only when it gets the filter again.
+            if !playing { showLook() }
+        } else {
+            liveLook = LiveColorLook(look)
+            applyLook()
+        }
+    }
+
+    private func applyLook() {
+        lookTask?.cancel()
+        lookTask = nil
+        lookComposition = nil
+        guard let liveLook else { showLook(); return }
+        let asset = UntrustedMedia.video(source)
+        lookTask = Task { [weak self] in
+            let composition = try? await liveLook.composition(for: asset)
+            guard !Task.isCancelled, let self, self.liveLook === liveLook else { return }
+            self.lookTask = nil
+            self.lookComposition = composition
+            self.showLook()
+        }
+    }
+
+    private func showLook() {
+        let composition = lookComposition?.copy() as? AVVideoComposition
+        for item in looper?.loopingPlayerItems ?? [] { item.videoComposition = composition }
     }
 
     func setPlaying(_ value: Bool) {
@@ -76,6 +121,8 @@ final class OriginalVideoPlayback {
     }
 
     func stop() {
+        lookTask?.cancel()
+        lookTask = nil
         endFrameProbe()
         playing = false
         player.pause()
@@ -98,6 +145,7 @@ final class OriginalVideoPlayback {
         } else {
             looper = AVPlayerLooper(player: player, templateItem: item)
         }
+        if liveLook != nil { applyLook() }
         if playing { player.playImmediately(atRate: playbackRate) }
     }
 }

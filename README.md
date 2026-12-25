@@ -8,9 +8,11 @@ Website: [aetherart.app](https://aetherart.app) · Business and support: [contac
 
 ## Current version
 
-**0.66.1 (89)**
+**0.67.0 (90)**
 
-Release candidate 2 of 0.66 (23 December 2026): 0.66.0 (88) made ready for the owner's new developer account. The download count for artists asks first, the privacy policy is linked in the app, the catalog inside the app is current, and one script changes the app's identity for the new account ([Docs/NEW_ACCOUNT.md](Docs/NEW_ACCOUNT.md)).
+Release candidate 1 of 0.67 (24 December 2026): what the best wallpaper apps have and Aether missed. Effects move with the sound the Mac plays, clicks on the desktop make water rings, every wallpaper can have other colors, apps can pause or change the wallpaper, and what all displays show can be saved as a setup ([ADR 0019](Docs/decisions/0019-release-0.67-sound-colors-rules.md)).
+
+**0.66.1 (89)**, release candidate 2 of 0.66 (23 December 2026): 0.66.0 (88) made ready for the owner's new developer account. The download count for artists asks first, the privacy policy is linked in the app, the catalog inside the app is current, and one script changes the app's identity for the new account ([Docs/NEW_ACCOUNT.md](Docs/NEW_ACCOUNT.md)).
 
 **0.66.0 (88)**, release candidate 1 of 0.66 (23 December 2026): the free wallpapers have the watermark inside the picture, and the originals without it are private. After Support This Art, Aether shows its server the purchase that Apple signed and downloads each wallpaper again without the watermark; a refund brings the marked copies back. Works with today's catalog too, and goes out together with the website change of the same day ([ADR 0017](Docs/decisions/0017-release-0.66-clean-wallpapers-for-supporters.md)).
 
@@ -27,6 +29,14 @@ Release candidate 2 of 0.66 (23 December 2026): 0.66.0 (88) made ready for the o
 - **App Store:** not on the App Store yet. The app was removed from its first developer account on 21 December 2026 and will be submitted from the owner's own account. History: 0.54 (46) and every TestFlight build from 0.55 to 0.64.13 were rejected on 7 December 2026 under guideline 5.6. 0.64.15 (79) and the 0.65.0 (81) beta were rejected again under 5.6 on 11 December 2026; 0.65.2 (83) was rejected the same way on 21 December 2026. See [RELEASE_STATUS.md](RELEASE_STATUS.md) for the current state.
 
 See [CHANGELOG.md](CHANGELOG.md) for every change and [VERSIONING.md](VERSIONING.md) for version and build rules.
+
+## What's new in 0.67
+
+- **Effects that move with your music:** the Sound Visualizer and every effect with "React to sound" can follow the sound your Mac plays: music, films, games. Turn it on in Settings → Playback → Sound for Effects (macOS 14.2 or later). Nothing is recorded, saved or sent.
+- **Your colors:** give any wallpaper, still or video, one of ten new looks in its Effects tab, or set brightness, contrast, saturation, warmth and hue yourself. The file stays as it is.
+- **Click the water:** a click on the empty desktop sends water rings across wallpapers with effects.
+- **Rules for Apps:** while an app you choose is open or in front, Aether pauses, or shows another wallpaper or setup. Afterwards your wallpaper comes back.
+- **Saved Setups:** save what all your displays show and bring it back with one click, from the Playlists page or the menu bar.
 
 ## What's new in 0.66
 
@@ -143,7 +153,10 @@ Older versions are in [CHANGELOG.md](CHANGELOG.md).
 - Files from other people (pictures, videos, Scenes, backups) are checked by content and size before they are opened; Scenes never contain code.
 - Fan art of games labelled openly ("Fan art" and the work's owner in Details).
 - Anonymous download counts for artists (the wallpaper's ID only, stated in Settings → About → Privacy), optional usage sharing (off by default), deletion of community data, Help → Report a Problem, storage management and recoverable deletion.
-- Optional microphone-loudness reactivity for effects. Audio is never recorded or uploaded, and input needs explicit opt-in.
+- Effects that react to sound: the sound the Mac plays (macOS 14.2 or later) or the microphone, both off until you turn one on. Audio is never recorded or uploaded.
+- Colors per wallpaper: ten looks and sliders for brightness, contrast, saturation, warmth and hue, on stills and videos.
+- Water rings when you click the empty desktop.
+- Rules for apps (pause, or show a wallpaper or setup) and saved setups for all displays.
 
 Playback uses original video frames rather than frame interpolation.
 

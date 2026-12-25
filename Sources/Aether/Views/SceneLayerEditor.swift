@@ -45,7 +45,7 @@ struct SceneLayerEditor: View {
                         .toggleStyle(.checkbox)
                         SliderRow("Intensity") { AetherSlider("Intensity", value: value(layer.id, \.intensity, fallback: 0.6), in: 0...1) }
                         SliderRow("Layer speed") { AetherSlider("Layer speed", value: value(layer.id, \.speed, fallback: 1), in: 0.1...3) }
-                        Toggle("React to microphone loudness", isOn: value(layer.id, \.reactsToAudio, fallback: false))
+                        Toggle("React to sound", isOn: value(layer.id, \.reactsToAudio, fallback: false))
                             .toggleStyle(.checkbox).font(.caption)
                         maskRow(layer)
                         if authoring { artistControlEditor(layer) }
@@ -72,8 +72,8 @@ struct SceneLayerEditor: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if current.effectiveSceneLayers.contains(where: { $0.reactsToAudio || $0.kind == .visualiser }) {
-                    Button("Configure Audio Input in Settings…") { openSettings() }
-                    Text("Microphone input is off by default. Turn it on in Settings → Playback. System audio capture is not included.")
+                    Button("Choose the Sound in Settings…") { openSettings() }
+                    Text("Sound effects are off until you turn them on in Settings → Playback → Sound for Effects. They can move with the sound this Mac plays or with the microphone.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

@@ -117,7 +117,7 @@ final class Release0654Tests: XCTestCase {
         let engine = try source("Sources/Aether/Services/WallpaperEngine.swift")
         XCTAssertTrue(engine.contains("prepared: preparedPicture"), "scenes use the prepared picture")
         XCTAssertTrue(engine.contains("preparedPicture.map(PreviewImageCache.makeImage)"), "stills use it")
-        XCTAssertTrue(engine.contains("video.holdPreparedPoster(poster)"), "videos show their first frame at once")
+        XCTAssertTrue(engine.contains("video.holdPreparedPoster(look.flatMap"), "videos show their first frame at once")
         XCTAssertTrue(engine.contains("video.isReadyForDisplay || video.hasPreparedPoster"))
         XCTAssertTrue(engine.contains("video.showPreparedPosterIfNeeded()\n                            self.finishApply("),
                       "the first frame appears with the change, not before it")

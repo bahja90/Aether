@@ -9,13 +9,15 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let displays: DisplayManager
     private let system: SystemStateMonitor
     private let automation: AutomationManager
+    private let desktopRules: DesktopRules
     private var item: NSStatusItem?
     private var visibility: AnyCancellable?
 
     init(preferences: AppPreferences, engine: WallpaperEngine, library: WallpaperLibrary,
-         displays: DisplayManager, system: SystemStateMonitor, automation: AutomationManager) {
+         displays: DisplayManager, system: SystemStateMonitor, automation: AutomationManager,
+         desktopRules: DesktopRules) {
         self.engine = engine; self.library = library; self.displays = displays
-        self.system = system; self.automation = automation
+        self.system = system; self.automation = automation; self.desktopRules = desktopRules
         super.init()
         setVisible(preferences.showMenuBar)
         visibility = preferences.objectWillChange.sink { [weak self, weak preferences] _ in
@@ -69,6 +71,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             add(String(localized: "Resume Playlist"), to: menu, action: #selector(resumeAutomation))
             menu.addItem(.separator())
         }
+        if let rule = desktopRules.activeRule {
+            let note = NSMenuItem(title: String(localized: "A rule for \(rule.appName) is active"), action: nil, keyEquivalent: "")
+            note.isEnabled = false; menu.addItem(note)
+            menu.addItem(.separator())
+        }
         add(String(localized: "Open Aether Engine"), to: menu, action: #selector(openApp))
         add(String(localized: "Next Wallpaper"), to: menu, action: #selector(nextWallpaper))
         add(String(localized: "Previous Wallpaper"), to: menu, action: #selector(previousWallpaper), enabled: !engine.history.isEmpty)
@@ -97,6 +104,15 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         add(String(localized: "Stop Playlist"), to: playlists, action: #selector(stopPlaylist))
         let playlistParent = NSMenuItem(title: String(localized: "Playlist"), action: nil, keyEquivalent: "")
         playlistParent.submenu = playlists; menu.addItem(playlistParent)
+        if !desktopRules.setups.isEmpty {
+            let setups = NSMenu()
+            for setup in desktopRules.setups {
+                let row = add(setup.name, to: setups, action: #selector(showSetup(_:)))
+                row.representedObject = setup.id.uuidString
+            }
+            let setupParent = NSMenuItem(title: String(localized: "Saved Setups"), action: nil, keyEquivalent: "")
+            setupParent.submenu = setups; menu.addItem(setupParent)
+        }
         let quality = NSMenu()
         for mode in PerformanceMode.allCases {
             let row = add(String(localized: String.LocalizationValue(mode.rawValue)), to: quality, action: #selector(setQuality(_:)))
@@ -156,6 +172,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             engine.apply(wallpaper, to: display, scalingMode: engine.assignments[display.id]?.scalingMode ?? .fill,
                          displayManager: displays, byUser: true)
         }
+    }
+    @objc private func showSetup(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let id = UUID(uuidString: raw),
+              let setup = desktopRules.setups.first(where: { $0.id == id }) else { return }
+        engine.apply(setup, library: library, displayManager: displays)
     }
     @objc private func nextWallpaper() {
         automation.skip(.next, library: library, engine: engine, displayManager: displays)

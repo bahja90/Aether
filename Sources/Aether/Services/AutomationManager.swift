@@ -196,6 +196,8 @@ final class AutomationManager: ObservableObject {
         displayManagerRef = displayManager
         migrateDisplayIDs(displayManager)
         evaluateSchedules(at: now)
+        // A rule for an app shows its own wallpaper; playlists go on when it ends (0.67).
+        guard !engine.isAppRuleShowing else { return }
         if activePlaylistID == nil {
             if let id = dayNight.displayID, pausedDisplayIDs.contains(id) {
                 dayNightStatus = "Paused because you chose a wallpaper"

@@ -21,5 +21,6 @@
 <key>AetherAppGroup</key><string>$(TeamIdentifierPrefix)com.bahja90.aether.shared</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Aether Engine shows your next calendar event under the desktop clock when you turn this on. Only the event's time and title are read, on this Mac; nothing is stored or sent.</string>
 <key>NSCalendarsUsageDescription</key><string>Aether Engine shows your next calendar event under the desktop clock when you turn this on. Only the event's time and title are read, on this Mac; nothing is stored or sent.</string>
+<key>NSAudioCaptureUsageDescription</key><string>Aether Engine reads the loudness of the sound this Mac plays only when you turn on sound effects, so wallpapers can move with your music. The sound is not recorded, stored or uploaded.</string>
 <key>NSMicrophoneUsageDescription</key><string>Aether Engine uses microphone loudness only when you enable audio-reactive effects. Audio is not recorded, stored or uploaded.</string>
 </dict></plist>

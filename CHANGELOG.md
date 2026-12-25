@@ -1,3 +1,16 @@
+# 0.67.0 (90) — What the best wallpaper apps have and Aether missed
+
+The owner, on 24 December 2026: "look online for the best wallpaper engine app, see what we are missing and add it".
+
+- **Effects move with the Mac's sound:** Settings → Playback → Sound for Effects has two sources. New: the sound this Mac plays (macOS 14.2 or later, `SystemAudioTap`, a private Core Audio tap). It is off until turned on, macOS asks for permission, and Aether listens only while a wallpaper with a sound effect is playing on a display. As with the microphone, the sound becomes a loudness and eight levels and is dropped at once.
+- **Water rings:** a click on the empty desktop sends rings across wallpapers with effects, still or video. A switch in the Effects tab turns them off; people who had turned the cursor trail off start with them off. Clicks on windows, the Dock and the menu bar do nothing. Only window positions are read, and no permission is needed.
+- **Colors per wallpaper:** 11 one-click looks and five sliders (brightness, contrast, saturation, warmth, hue) in the Effects tab, on stills and videos. The macOS desktop picture, the screen saver and the previews follow. The file is never changed, and the watermark is drawn over the finished colors.
+- **Rules for apps** (Playlists page): while an app is open, or only while it is in front, Aether pauses, or shows a wallpaper or a saved setup. Afterwards the wallpapers from before come back, also after a crash. A wallpaper the person chooses themselves stays.
+- **Saved setups** (Playlists page and menu bar): what every display shows, with crop and speed, saved under a name.
+- **Every MacBook screen:** the window, Settings and all sheets fit also with Larger Text; before, buttons could be below the edge of the screen. A long video name no longer pushes the switches out of Settings.
+- **Fixed:** the light that follows the pointer didn't show over videos (since 0.61).
+- Backups contain colors, rules and setups; they never turn listening on. New strings in all six languages. ADR 0019, security rules, QA rows F9 to F13, S11 and R10, `Release067Tests`.
+
 # 0.66.1 (89) — Release candidate 2 of 0.66: ready for the new developer account
 
 The owner, on 23 December 2026: "do any tests or polishments that are required, to make the app ready to be submitted in my new Apple developer account".

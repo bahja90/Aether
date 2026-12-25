@@ -32,6 +32,7 @@ final class Release057Tests: XCTestCase {
         settings.depthEnabled = false
         settings.trailEnabled = false
         settings.clock.isEnabled = false
+        settings.clickRipples = false
         XCTAssertFalse(settings.needsRenderer)
         settings.clock.isEnabled = true
         XCTAssertTrue(settings.needsRenderer)
@@ -256,6 +257,7 @@ final class Release057Tests: XCTestCase {
         var settings = LivingSceneSettings()
         XCTAssertFalse(settings.pointerLight)
         settings.depthEnabled = false; settings.trailEnabled = false; settings.clock.isEnabled = false
+        settings.clickRipples = false
         XCTAssertFalse(settings.needsRenderer)
         settings.pointerLight = true
         XCTAssertTrue(settings.needsRenderer)

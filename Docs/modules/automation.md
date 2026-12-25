@@ -43,3 +43,6 @@ See the [testing matrix](../TESTING.md) for coverage and physical acceptance.
 - **Timeline editing:** the Time of Day editor passes `editable` to `DayTimeline`; handles (`DayNightProfile.handles`) snap to 15 minutes (`snappedMinute(x:width:)`) and set starts with `setStart(_:minute:)`.
 - **Playlists:** `PlaylistDetailView` reorders (missing wallpapers keep their place at the end), removes, adds (`AddToPlaylistView`) and edits name, interval and shuffle. A card accepts dropped `WallpaperDrag` payloads; favourites playlists ignore drops.
 
+## 0.67 additions
+
+- **Rules for apps and saved setups** are on the Playlists page (`DesktopRulesView`), kept by `DesktopRules` (`Services/DesktopRulesManager.swift`), decided by `AppRulePolicy` (`Models/DesktopRules.swift`). App changes are followed with 0.7 s of delay, so ⌘Tab changes nothing. Order: Focus filter, rule, playlists and time of day; while a rule shows a wallpaper `AutomationManager.tick` waits.
